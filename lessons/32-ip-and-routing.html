@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP addresses and routing | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rt-top { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-bottom: .8rem; }
+  .rt-top form { display: flex; gap: .4rem; }
+  .rt-top input { font: 1rem var(--mono); width: 11rem; padding: .3rem .5rem; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); }
+  .rt-dest { font: .85rem var(--mono); margin: 0 0 .5rem; overflow-x: auto; white-space: nowrap; }
+  #rt-table td { font-size: .85rem; vertical-align: middle; }
+  #rt-table td.bits { font: .78rem var(--mono); white-space: nowrap; }
+  #rt-table td.bits b { background: var(--code-bg); font-weight: 600; }
+  #rt-table td.bits b.miss { background: var(--bad-bg); color: var(--bad); }
+  #rt-table tr.no { color: var(--pencil); }
+  #rt-table tr.win td { background: var(--hl); color: var(--hl-ink); }
+  #rt-table tr.win td.bits b { background: transparent; }
+  .rt-verdict { font: .95rem var(--sans); margin: 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 6: Networks and the web, lesson 2 of 6</div>
+    <h1>IP addresses and routing</h1>
+    <p class="lede">There are billions of devices on the internet, and no router could hold a list of all of them. Instead, addresses are handed out in blocks, and a router only needs to know which way each block lies. This lesson shows how a router reads an address and picks the way out, in a few nanoseconds per packet.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="rt-title">
+    <h2 id="rt-title" style="margin-top:0;font-size:1.25rem">Be the router</h2>
+    <div class="try">This router has five entries in its forwarding table. Pick a destination, or type any IPv4 address. The router compares the address bit by bit with every entry, and the longest prefix that matches wins.</div>
+    <div class="rt-top">
+      <div class="seg" id="rt-presets" role="group" aria-label="Example destinations"></div>
+      <form id="rt-form"><input id="rt-in" aria-label="Destination IP address" autocomplete="off" spellcheck="false"><button class="btn">Route</button></form>
+    </div>
+    <p class="rt-dest" id="rt-dest"></p>
+    <div class="table-scroll"><table id="rt-table"><thead><tr><th>Prefix</th><th>Bits compared</th><th>Match</th><th>Send to</th></tr></thead><tbody></tbody></table></div>
+    <p class="rt-verdict" id="rt-verdict" aria-live="polite"></p>
+  </section>
+  <p>Try <code>10.1.2.9</code>: four entries match, and the router sends it to the most specific one, Lab 2. The <code>0.0.0.0/0</code> entry matches everything, because it compares zero bits; it's the <em>default route</em>, used only when nothing more specific matches.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Read IPv4 addresses and prefixes like <code>10.1.0.0/16</code>, and count the addresses in a block.</li>
+      <li>Decide whether a host sends a packet directly or to its gateway.</li>
+      <li>Apply longest-prefix match to a forwarding table.</li>
+      <li>Explain what TTL is for and how traceroute uses it.</li>
+      <li>Describe how routers build their tables, and what NAT and IPv6 are for.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#addr">Addresses and prefixes</a></li>
+      <li><a href="#forward">Forwarding: longest-prefix match</a></li>
+      <li><a href="#ttl">TTL and traceroute</a></li>
+      <li><a href="#routing">Where the tables come from</a></li>
+      <li><a href="#nat">Running out: NAT and IPv6</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="addr">Addresses and prefixes</h2>
+  <p>An IPv4 address is 32 bits, written as four bytes in decimal: <code>10.1.2.9</code> is <code>00001010 00000001 00000010 00001001</code>. Addresses are given out in blocks that share their first bits, written as a <span class="hl">prefix</span>: <code>10.1.0.0/16</code> means "every address whose first 16 bits match <code>10.1</code>". The other 16 bits are free, so the block holds 2<sup>16</sup> = 65,536 addresses. This notation is called CIDR (classless inter-domain routing), and the <code>/16</code> is the prefix length.</p>
+  <p>Your laptop knows its own address and its network's prefix, say <code>192.168.1.23/24</code>. To send a packet, it checks: is the destination inside my <code>/24</code>? If so, it's on the same local network, and the laptop sends the frame straight to it (finding the destination's MAC address with a protocol called ARP). If not, it sends the frame to its <strong>default gateway</strong>, the router at the edge of the local network, and lets the router figure it out.</p>
+
+  <div class="problem" data-id="ip-p1" data-answer="256">
+    <span class="qtag">Practice 1</span>
+    <p class="q">How many addresses are in the block <code>192.168.1.0/24</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>32 bits in total, 24 fixed by the prefix.</details>
+    <div class="solution" hidden><p>32 − 24 = 8 free bits, so 2<sup>8</sup> = <strong>256</strong> addresses, <code>192.168.1.0</code> to <code>192.168.1.255</code>. On a typical network the first and last are reserved (the network itself and broadcast), leaving 254 for devices.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ip-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A laptop is <code>192.168.1.23/24</code>. Where does it send a frame for <code>192.168.2.40</code>?</p>
+    <div class="choices">
+      <button type="button" data-why="The third byte differs (1 vs 2), so the destination is outside the laptop's /24.">Directly to 192.168.2.40, since it's on the same network</button>
+      <button type="button">To its default gateway, because the first 24 bits don't match</button>
+      <button type="button" data-why="Broadcasting to everyone isn't how unicast packets are delivered.">To every device on the local network</button>
+      <button type="button" data-why="The address is perfectly valid; it's just on another network.">Nowhere: the address is invalid</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>To the gateway.</strong> <code>192.168.1</code> and <code>192.168.2</code> differ within the first 24 bits, so they're different networks, even though the numbers look close.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="forward">Forwarding: longest-prefix match</h2>
+  <p>A router has several links and a <strong>forwarding table</strong> of prefixes, each pointing to one of them. For every packet, it finds every prefix the destination falls inside and picks the <span class="hl">longest</span> one: the most specific information wins. That's what lets a router say "all of <code>10.0.0.0/8</code> goes to the campus core, except <code>10.1.2.0/24</code>, which is right here".</p>
+  <p>Big routers in the internet's core hold around a million IPv4 prefixes and forward hundreds of millions of packets per second, so this lookup is done in specialized hardware: tries walked a few bits at a time (lesson 15's trees, in silicon) or TCAM, a memory that compares a key with every entry at once.</p>
+
+  <div class="problem" data-id="ip-p2" data-answer="c">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A table has: <code>0.0.0.0/0 → A</code>, <code>10.0.0.0/8 → B</code>, <code>10.1.0.0/16 → C</code>, <code>10.1.2.0/24 → D</code>. Which link does a packet for <code>10.1.9.9</code> leave on? (Answer A, B, C, or D.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Check each prefix: does 10.1.9.9 start with 10.1.2? With 10.1? With 10?</details>
+    <div class="solution" hidden><p><strong>C</strong>. The /0, /8, and /16 match, but the /24 doesn't (the third byte is 9, not 2). The longest match is <code>10.1.0.0/16</code>. You can check it in the panel above.</p></div>
+  </div>
+
+  <div class="problem" data-id="ip-p3" data-answer="4096|4,096">
+    <span class="qtag">Practice 3</span>
+    <p class="q">How many addresses does a <code>/20</code> prefix cover?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>32 − 20 bits are free.</details>
+    <div class="solution" hidden><p>2<sup>12</sup> = <strong>4,096</strong>. Each bit shorter doubles the block: a /24 is 256, a /23 is 512, a /22 is 1,024.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="ttl">TTL and traceroute</h2>
+  <p>A mistake in routing tables can send packets around in a loop. To stop one from circling forever, every IP packet carries a <span class="hl">TTL</span> (time to live): a counter that every router lowers by one. When it reaches zero, the router drops the packet and sends an error back to the sender, an ICMP "time exceeded" message. Senders typically start at 64 or 128.</p>
+  <p><code>traceroute</code> (<code>tracert</code> on Windows) turns this into a tool. It sends a packet with TTL 1, which the first router drops and reports; then TTL 2, which the second router reports; and so on until the destination answers. Each error reveals one router on the path and how long the round trip took.</p>
+<pre><code>$ traceroute example.com
+ 1  192.168.1.1     1.8 ms    your home router
+ 2  10.20.0.1       9.4 ms    your ISP's first router
+ 3  ...</code></pre>
+
+  <div class="problem" data-id="ip-p4" data-answer="59">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A packet leaves your laptop with TTL 64 and passes through 5 routers. What's its TTL when it arrives?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each router subtracts one.</details>
+    <div class="solution" hidden><p>64 − 5 = <strong>59</strong>. A receiver can use this to guess how far away the sender is.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="routing">Where the tables come from</h2>
+  <p>Forwarding is the per-packet lookup. <strong>Routing</strong> is the slower background work of filling in the tables, done by routers talking to each other.</p>
+  <p>The internet is a network of about 75,000 independent networks, called <em>autonomous systems</em>: ISPs, universities, cloud providers, large companies. Inside one, routers run a protocol like OSPF that shares the network's map and computes shortest paths, Dijkstra's algorithm from lesson 17. Between them, they use <span class="hl">BGP</span> (Border Gateway Protocol): each network announces the prefixes it can reach, and its neighbors pass the announcements on. BGP is less about shortest paths than about business: who pays whom to carry traffic, and which routes each network is willing to use. And it largely runs on trust: a network can announce prefixes it doesn't own, which is what the story below is about.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="as-t" style="max-width:640px">
+      <title id="as-t">Three autonomous systems. A university announces 10.1.0.0/16 to its ISP, which passes the announcement on to a cloud provider. Packets for 10.1 then flow in the opposite direction, from the cloud to the ISP to the university.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="2">
+        <ellipse cx="90" cy="95" rx="75" ry="45"/><ellipse cx="300" cy="95" rx="75" ry="45"/><ellipse cx="510" cy="95" rx="75" ry="45"/>
+      </g>
+      <g class="glabel" text-anchor="middle"><text x="90" y="92">University</text><text x="300" y="92">ISP</text><text x="510" y="92">Cloud</text></g>
+      <g class="gsmall" text-anchor="middle"><text x="90" y="112">owns 10.1.0.0/16</text><text x="300" y="112">AS 2</text><text x="510" y="112">AS 3</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="2">
+        <path d="M150,60 Q195,30 240,60" marker-end="url(#arr)"/><path d="M360,60 Q405,30 450,60" marker-end="url(#arr)"/>
+        <path d="M450,130 Q405,160 360,130" marker-end="url(#arr)" stroke-dasharray="6 4"/><path d="M240,130 Q195,160 150,130" marker-end="url(#arr)" stroke-dasharray="6 4"/>
+      </g>
+      <g class="gsmall" text-anchor="middle"><text x="195" y="28">"I can reach 10.1/16"</text><text x="405" y="28">"via me: 10.1/16"</text><text x="300" y="182">packets for 10.1.x.x travel back along the announcements (dashed)</text></g>
+    </svg>
+    <figcaption>BGP announcements flow one way; traffic flows the other. Whoever announces a prefix attracts its packets.</figcaption>
+  </figure>
+
+  <div class="mcq" data-id="ip-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A company owns <code>203.0.112.0/22</code>. A misconfigured network elsewhere announces <code>203.0.113.0/24</code>, part of that block. What do routers that hear both announcements do with packets for <code>203.0.113.5</code>?</p>
+    <div class="choices">
+      <button type="button" data-why="Routers don't check ownership when forwarding; they just match prefixes.">Send them to the real owner, since it was there first</button>
+      <button type="button" data-why="Both prefixes match, which is perfectly normal; routers pick one.">Drop them, because two prefixes conflict</button>
+      <button type="button">Send them to the misconfigured network, because /24 is a longer match than /22</button>
+      <button type="button" data-why="Forwarding picks a single next hop per packet.">Split them evenly between both</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>The /24 wins.</strong> Longest-prefix match is doing exactly its job, on false information. That's the mechanism of a BGP hijack.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="nat">Running out: NAT and IPv6</h2>
+  <p>32 bits allow about 4.3 billion addresses, fewer than the number of people, let alone devices. On February 3, 2011, IANA, which hands out address blocks to the regional registries, gave away its last free blocks. Two things kept the internet growing.</p>
+  <p><strong>NAT</strong> (network address translation): some blocks are reserved as <em>private</em> (<code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>) and are never routed on the public internet. Every home network reuses them. Your router has one public address, and as packets leave, it rewrites the private source address and port to its own, remembering the mapping so replies find their way back. Billions of devices hide behind far fewer public addresses. The cost: devices behind a NAT can't easily be reached from outside, which breaks the original "any host can talk to any host" design.</p>
+  <p><strong>IPv6</strong> uses 128-bit addresses, written in hex like <code>2001:db8::1</code>, enough for every device ever to have its own. Adoption has been slow because IPv4 and IPv6 can't talk directly, so everyone runs both during the transition. Google measures the share of its users who connect over IPv6; it passed 40 percent in the 2020s.</p>
+
+  <div class="mcq" data-id="ip-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Your phone at home has the address <code>192.168.1.14</code>. A website's server logs your visit. Which address does it see?</p>
+    <div class="choices">
+      <button type="button">Your home router's public address, because NAT rewrote the source address</button>
+      <button type="button" data-why="Private addresses are never routed on the internet; the reply couldn't come back to it.">192.168.1.14</button>
+      <button type="button" data-why="A MAC address only matters on one link and never leaves your home network.">Your phone's MAC address</button>
+      <button type="button" data-why="Your ISP routes your traffic, but the source address on the packet is your router's.">No address at all</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>The router's public address.</strong> Thousands of homes all use <code>192.168.1.14</code> internally; only the NAT's public address is unique. (With IPv6, your phone usually has its own public address instead.)</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Pakistan takes down YouTube, 2008</h3>
+    <p>On February 24, 2008, Pakistan's government ordered the country's ISPs to block YouTube. Pakistan Telecom did it by announcing a route for <code>208.65.153.0/24</code>, part of YouTube's address space, pointing nowhere, intending it only for its own customers. But the announcement leaked to its upstream provider, PCCW, which passed it to the rest of the internet. YouTube's own announcement covered that range with a <code>/22</code>. Routers around the world compared the two, found the <code>/24</code> longer, and dutifully sent YouTube's traffic to Pakistan, where it was thrown away. YouTube was unreachable for most of the world for about two hours, until YouTube announced even more specific routes and PCCW withdrew the bad one. Nothing was hacked: BGP accepted an announcement on trust and longest-prefix match did the rest. Since then, networks have been adopting RPKI, which lets them check cryptographically who is allowed to announce which prefixes.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>An IPv4 address is 32 bits; a prefix <code>/n</code> fixes the first n bits and covers 2<sup>32−n</sup> addresses.</li>
+    <li>Same prefix: deliver directly. Otherwise: send to the default gateway.</li>
+    <li>Routers forward each packet using the longest matching prefix in their table.</li>
+    <li>TTL drops looping packets; traceroute uses those drops to map a path.</li>
+    <li>OSPF fills tables inside a network, BGP between networks, largely on trust. NAT and IPv6 answer IPv4's address shortage.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>Longest-prefix match with the standard <code>ipaddress</code> module:</p>
+<pre><code>import ipaddress as ip
+
+table = {
+    ip.ip_network("0.0.0.0/0"):   "ISP uplink",
+    ip.ip_network("10.0.0.0/8"):  "campus core",
+    ip.ip_network("10.1.0.0/16"): "engineering",
+    ip.ip_network("10.1.2.0/24"): "lab 2",
+}
+
+def route(dest):
+    addr = ip.ip_address(dest)
+    matches = [net for net in table if addr in net]
+    best = max(matches, key=lambda net: net.prefixlen)
+    return table[best]
+
+print(route("10.1.2.9"))     # lab 2
+print(route("10.1.9.9"))     # engineering
+print(route("8.8.8.8"))      # ISP uplink
+print(ip.ip_network("192.168.1.0/24").num_addresses)   # 256</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="ip-routing">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://textbook.cs168.io/" target="_blank" rel="noopener">Berkeley CS168 textbook</a><span>Its routing chapters cover forwarding, distance-vector and link-state routing, and BGP.</span></li>
+      <li><a href="https://cs144.github.io/" target="_blank" rel="noopener">Stanford CS144</a><span>One of its labs has you write a router's longest-prefix-match forwarding.</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc4632" target="_blank" rel="noopener">RFC 4632: Classless Inter-domain Routing</a><span>The specification of prefixes and CIDR notation.</span></li>
+      <li><a href="https://www.ripe.net/publications/news/youtube-hijacking-a-ripe-ncc-ris-case-study/" target="_blank" rel="noopener">RIPE NCC: YouTube hijacking case study</a><span>A minute-by-minute account of the 2008 incident from routing data.</span></li>
+      <li><a href="https://www.google.com/intl/en/ipv6/statistics.html" target="_blank" rel="noopener">Google IPv6 statistics</a><span>The share of Google's users connecting over IPv6, updated daily.</span></li>
+      <li><a href="https://docs.python.org/3/library/ipaddress.html" target="_blank" rel="noopener">Python docs: ipaddress</a><span>The module from the snippet, with networks, addresses, and containment checks.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Longest-prefix match: compare a destination with every forwarding-table entry, bit by bit.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const TABLE = [['0.0.0.0', 0, 'ISP uplink'], ['10.0.0.0', 8, 'Campus core'], ['10.1.0.0', 16, 'Engineering building'], ['10.1.2.0', 24, 'Lab 2'], ['192.168.0.0', 16, 'VPN gateway']];
+    const PRESETS = ['10.1.2.9', '10.1.9.9', '10.200.0.1', '192.168.4.20', '8.8.8.8'];
+    const parse = s => { const m = s.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/); if (!m) return null; const b = m.slice(1).map(Number); return b.every(x => x < 256) ? b.reduce((a, x) => a * 256 + x, 0) : null; };
+    const bin = n => n.toString(2).padStart(32, '0');
+    const dotted = s => s.match(/.{8}/g).join(' ');
+    let dest = '10.1.2.9';
+
+    function render() {
+      [...$('rt-presets').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === dest));
+      const d = parse(dest);
+      if (d === null) { $('rt-verdict').textContent = 'That isn’t an IPv4 address. Use four numbers from 0 to 255, like 10.1.2.9.'; return; }
+      const db = bin(d);
+      $('rt-dest').innerHTML = `Destination ${dest} = ${dotted(db)}`;
+      const rows = TABLE.map(([net, len, out]) => ({ net, len, out, ok: bin(parse(net)).slice(0, len) === db.slice(0, len) }));
+      const win = rows.filter(r => r.ok).sort((a, b) => b.len - a.len)[0];
+      $('rt-table').tBodies[0].innerHTML = rows.map(r => {
+        const nb = bin(parse(r.net)).slice(0, r.len);
+        // Show the prefix bits, marking the first bit that differs from the destination.
+        const miss = [...nb].findIndex((c, i) => c !== db[i]);
+        const bits = r.len === 0 ? '<i>(none: matches everything)</i>' :
+          '<b>' + dotted(nb.padEnd(32, '·')).slice(0, r.len + Math.floor((r.len - 1) / 8)) + '</b>';
+        const shown = miss < 0 ? bits : `<b>${dotted(nb.padEnd(32, '·')).slice(0, miss + Math.floor(miss / 8))}</b><b class="miss">${nb[miss]}</b>…`;
+        return `<tr class="${r === win ? 'win' : r.ok ? '' : 'no'}"><td><code>${r.net}/${r.len}</code></td><td class="bits">${shown}</td><td>${r.ok ? '✓' : '✗'}</td><td>${r.out}</td></tr>`;
+      }).join('');
+      const n = rows.filter(r => r.ok).length;
+      $('rt-verdict').innerHTML = `${n} ${n === 1 ? 'entry matches' : 'entries match'}. The longest is <code>${win.net}/${win.len}</code>, so the packet goes to <b>${win.out}</b>.`;
+    }
+    PRESETS.forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = p;
+      b.onclick = () => { dest = p; $('rt-in').value = p; render(); };
+      $('rt-presets').append(b);
+    });
+    $('rt-form').onsubmit = e => { e.preventDefault(); dest = $('rt-in').value.trim(); render(); };
+    $('rt-in').value = dest;
+    render();
+  })();
+</script>
+</body>
+</html>

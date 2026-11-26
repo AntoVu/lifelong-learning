@@ -73,7 +73,7 @@ window.CURRICULUM = [
     sources: ['Stanford CS144', 'Berkeley CS168'],
     lessons: [
       { id: 'layers', title: 'Layers and packets', href: 'lessons/31-layers-and-packets.html', minutes: 40 },
-      { id: 'ip-routing', title: 'IP addresses and routing', minutes: 40 },
+      { id: 'ip-routing', title: 'IP addresses and routing', href: 'lessons/32-ip-and-routing.html', minutes: 40 },
       { id: 'tcp', title: 'TCP: reliable delivery', minutes: 45 },
       { id: 'dns', title: 'DNS: names to addresses', minutes: 35 },
       { id: 'http', title: 'HTTP and HTTPS', minutes: 40 },
