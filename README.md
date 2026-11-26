@@ -32,7 +32,7 @@ Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 | 3 | Data structures and algorithms | 8 lessons |
 | 4 | Computer systems | 6 lessons |
 | 5 | Operating systems and concurrency | 6 lessons |
-| 6 | Networks and the web | Coming soon |
+| 6 | Networks and the web | 1 of 6 lessons |
 | 7 | Databases | Coming soon |
 | 8 | The engineer's toolkit | Coming soon |
 | 9 | Software design and architecture | Coming soon |

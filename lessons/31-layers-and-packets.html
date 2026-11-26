@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layers and packets | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .enc-top { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; margin-bottom: .9rem; }
+  .enc-top > span { font: 600 .85rem var(--sans); color: var(--ink-2); }
+  .enc { display: flex; min-height: 4.2rem; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; margin-bottom: .5rem; }
+  .enc div { display: flex; flex-direction: column; justify-content: center; padding: .35rem .45rem; border-right: 1.5px solid var(--ink); font: .78rem var(--mono); background: var(--paper); min-width: 0; overflow-wrap: anywhere; }
+  .enc div:last-child { border-right: 0; }
+  .enc div small { font: 600 .7rem var(--sans); color: var(--ink-2); }
+  .enc div.payload { flex: 1; background: var(--panel); }
+  .enc div.read { background: var(--hl); color: var(--hl-ink); }
+  .enc div.read small { color: var(--hl-ink); }
+  .enc-sum { font: .9rem var(--sans); margin: 0 0 1rem; }
+  .path { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .6rem; }
+  .path span { color: var(--pencil); }
+  .enc-note { font: .95rem var(--sans); margin: 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 6: Networks and the web, lesson 1 of 6</div>
+    <h1>Layers and packets</h1>
+    <p class="lede">When you load a web page, your request crosses a dozen machines built by different companies, over Wi-Fi, copper, and fiber, none of which know anything about web pages. It works because the internet is built in layers, and each layer wraps the one above it like an envelope inside an envelope. This lesson is the map for the rest of the stage.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="enc-title">
+    <h2 id="enc-title" style="margin-top:0;font-size:1.25rem">Wrap a request</h2>
+    <div class="try">Your browser wants to send a short web request. Add one layer at a time and watch the headers pile up. Then pick a device on the path to see which parts it actually reads.</div>
+    <div class="enc-top">
+      <span>Layers added</span><div class="seg" id="enc-layers" role="group" aria-label="How many layers"></div>
+    </div>
+    <div class="enc" id="enc-bar"></div>
+    <p class="enc-sum" id="enc-sum" aria-live="polite"></p>
+    <div class="seg path" id="enc-path" role="group" aria-label="Devices on the path"></div>
+    <p class="enc-note" id="enc-note" aria-live="polite"></p>
+  </section>
+  <p>Notice two things. First, the headers can be bigger than the message itself: for a short request, most of the bytes on the wire are envelopes. Second, the switches and routers in the middle never open the inner envelopes. A router doesn't know or care that this is a web request; it reads one address and passes the packet on.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain packet switching and why the internet uses it.</li>
+      <li>Name the four layers of the internet and what each one is responsible for.</li>
+      <li>Work out what's on the wire when a message is wrapped by each layer.</li>
+      <li>Tell latency from bandwidth, and calculate transmission and propagation delay.</li>
+      <li>State the end-to-end principle and why routers are kept simple.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#packets">Packet switching</a></li>
+      <li><a href="#layers">The layers</a></li>
+      <li><a href="#delay">Latency and bandwidth</a></li>
+      <li><a href="#e2e">Smart ends, simple middle</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="packets">Packet switching</h2>
+  <p>The telephone network worked by <strong>circuit switching</strong>: when you placed a call, the network reserved a path and a fixed amount of capacity for you, end to end, for the whole call, even while nobody was talking. That's wasteful for computers, which send in bursts: a few kilobytes, then silence, then a megabyte.</p>
+  <p>The internet uses <span class="hl">packet switching</span> instead. Data is cut into <em>packets</em>, each a few hundred to about 1,500 bytes, and each carries the address it's going to. Routers forward packets one at a time, sharing every link among everyone who's using it. Nothing is reserved. When too many packets arrive at once, a router holds them in a queue, and if the queue fills, it drops them. The network makes a <em>best effort</em> and promises nothing: packets can be lost, delayed, duplicated, or arrive out of order. Making that reliable is the job of a higher layer (lesson 3).</p>
+
+  <div class="mcq" data-id="net-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Why does packet switching suit computer traffic better than circuit switching?</p>
+    <div class="choices">
+      <button type="button" data-why="It's the opposite: a reserved circuit guarantees capacity, while packets can be delayed or dropped.">Packets are guaranteed to arrive, circuits aren't</button>
+      <button type="button">Computer traffic is bursty, so sharing links among everyone uses them far better than reserving capacity that sits idle</button>
+      <button type="button" data-why="Packet headers add bytes, so packets carry slightly more data, not less.">Packets have no overhead</button>
+      <button type="button" data-why="A circuit's path is fixed for the whole call; it's packets that can each take a different route.">Circuits can't cross more than one network</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Sharing.</strong> The cost is unpredictability: queues, delay, and loss when links are busy. The internet accepts that trade and repairs it at the ends.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="layers">The layers</h2>
+  <p>Networking is split into layers, each using the one below it as a service and hiding it from the one above. The internet's model has four:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Layer</th><th>Job</th><th>Examples</th><th>Addresses by</th></tr></thead>
+      <tbody>
+        <tr><td>Application</td><td>What the programs are saying</td><td>HTTP, DNS, SMTP</td><td>URLs, names</td></tr>
+        <tr><td>Transport</td><td>Connect a program on one host to a program on another</td><td>TCP (reliable), UDP (not)</td><td>Port numbers</td></tr>
+        <tr><td>Network</td><td>Get a packet across many networks to the right host</td><td>IP (IPv4, IPv6)</td><td>IP addresses</td></tr>
+        <tr><td>Link</td><td>Get a frame across one physical link to the next device</td><td>Ethernet, Wi-Fi</td><td>MAC addresses</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Sending goes down the stack: each layer adds its own <span class="hl">header</span> in front of what it was handed, which is called <em>encapsulation</em>. Receiving goes up: each layer strips its header and passes the rest up. You may also meet the older seven-layer OSI model, which splits some of these further; the numbers stuck (people say "layer 3" for IP and "layer 7" for applications), but the internet was built on these four.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 230" role="img" aria-labelledby="hg-t" style="max-width:640px">
+      <title id="hg-t">A laptop and a server each run all four layers. Between them, a switch runs only the link layer and a router runs the link and network layers. Data goes down the laptop's stack, across the switch and router, and up the server's stack.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="20" y="30" width="110" height="34"/><rect x="20" y="64" width="110" height="34"/><rect x="20" y="98" width="110" height="34"/><rect x="20" y="132" width="110" height="34"/>
+        <rect x="470" y="30" width="110" height="34"/><rect x="470" y="64" width="110" height="34"/><rect x="470" y="98" width="110" height="34"/><rect x="470" y="132" width="110" height="34"/>
+        <rect x="185" y="132" width="90" height="34"/>
+        <rect x="325" y="98" width="90" height="34" fill="var(--hl)"/><rect x="325" y="132" width="90" height="34"/>
+      </g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="75" y="52">Application</text><text x="75" y="86">Transport</text><text x="75" y="120">Network</text><text x="75" y="154">Link</text>
+        <text x="525" y="52">Application</text><text x="525" y="86">Transport</text><text x="525" y="120">Network</text><text x="525" y="154">Link</text>
+        <text x="230" y="154">Link</text><text x="370" y="120" fill="#1b2a41">Network</text><text x="370" y="154">Link</text>
+      </g>
+      <g class="glabel" text-anchor="middle"><text x="75" y="20">Laptop</text><text x="230" y="122">Switch</text><text x="370" y="88">Router</text><text x="525" y="20">Server</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="2">
+        <path d="M130,175 Q155,200 185,175" marker-end="url(#arr)"/>
+        <path d="M275,175 Q300,200 325,175" marker-end="url(#arr)"/>
+        <path d="M415,175 Q440,200 470,175" marker-end="url(#arr)"/>
+      </g>
+      <text x="300" y="222" class="gsmall" text-anchor="middle">Each hop opens only as many envelopes as it needs.</text>
+    </svg>
+    <figcaption>End hosts run every layer. A switch forwards by MAC address (link layer); a router forwards by IP address (network layer). Only the two ends see TCP and HTTP.</figcaption>
+  </figure>
+
+  <p>The layering is what lets the internet change underneath you. Wi-Fi, 5G, and fiber all carry IP, so HTTP never had to learn about any of them. IP is the narrow waist: many link technologies below, many applications above, one protocol in the middle that everyone agrees on.</p>
+
+  <div class="problem" data-id="net-p1" data-answer="158|158 bytes">
+    <span class="qtag">Practice 1</span>
+    <p class="q">An application sends 100 bytes over TCP, IPv4, and Ethernet. The TCP and IPv4 headers are 20 bytes each, and Ethernet adds a 14-byte header and a 4-byte checksum trailer. How many bytes is the frame?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add every header and the trailer to the payload.</details>
+    <div class="solution" hidden><p>100 + 20 + 20 + 14 + 4 = <strong>158 bytes</strong>. TCP and IP headers can be longer when they carry options; 20 bytes is their minimum. The hardware also sends an 8-byte preamble before each frame, which isn't counted as part of it.</p></div>
+  </div>
+
+  <div class="mcq" data-id="net-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A router in the middle of the internet receives a packet. Which header does it use to decide where the packet goes next?</p>
+    <div class="choices">
+      <button type="button" data-why="The HTTP request is inside, untouched; the router never parses it.">The HTTP request's Host line</button>
+      <button type="button" data-why="Ports identify programs on the end hosts. Routers forward by host address.">The TCP port number</button>
+      <button type="button">The destination IP address</button>
+      <button type="button" data-why="MAC addresses only mean something on one link. The router reads the frame's MAC header, then throws it away and writes a new one for the next link.">The destination MAC address</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>The destination IP address.</strong> Lesson 2 shows how a router turns that address into a choice of outgoing link.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="delay">Latency and bandwidth</h2>
+  <p>Two numbers describe a link, and they're easy to mix up. <strong>Bandwidth</strong> is how many bits per second it can carry. <span class="hl">Latency</span> is how long one bit takes to get from one end to the other. A packet's trip over one link has two main parts:</p>
+  <ul>
+    <li><strong>Transmission delay</strong>: the time to push all of the packet's bits onto the link, packet size ÷ bandwidth.</li>
+    <li><strong>Propagation delay</strong>: the time for the signal to travel the distance, distance ÷ signal speed. In fiber, light travels about 200,000 km per second, about two thirds of its speed in a vacuum.</li>
+  </ul>
+  <p>Add the time spent waiting in router queues, which depends on how busy the network is, and you have the delay of each hop. Faster links shrink transmission delay, but nothing shrinks propagation delay below the speed of light. That's why companies put servers near their users (lesson 6).</p>
+
+  <div class="problem" data-id="net-p2" data-answer="120|120us|120µs|120 microseconds">
+    <span class="qtag">Practice 2</span>
+    <p class="q">How many microseconds does it take to transmit a 1,500-byte packet onto a 100 Mbit/s link?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Convert bytes to bits first: 8 bits per byte.</details>
+    <div class="solution" hidden><p>1,500 × 8 = 12,000 bits. 12,000 ÷ 100,000,000 bits per second = 0.00012 s = <strong>120 µs</strong>.</p></div>
+  </div>
+
+  <div class="problem" data-id="net-p3" data-answer="10|10ms|10 ms">
+    <span class="qtag">Practice 3</span>
+    <p class="q">How many milliseconds does light take to cross 2,000 km of fiber, one way?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Light in fiber covers about 200,000 km per second, which is 200 km per millisecond.</details>
+    <div class="solution" hidden><p>2,000 ÷ 200 = <strong>10 ms</strong>. A round trip is 20 ms before any router has done anything. Real cables don't run in straight lines, so measured times are higher.</p></div>
+  </div>
+
+  <div class="mcq" data-id="net-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A game sends tiny 100-byte updates between Chicago and Sydney. The player upgrades from 100 Mbit/s to 1 Gbit/s. How much faster do updates arrive?</p>
+    <div class="choices">
+      <button type="button">Barely: transmitting 100 bytes already took microseconds, and the delay is almost all propagation across the Pacific</button>
+      <button type="button" data-why="Ten times the bandwidth only cuts the transmission part tenfold, and that part was tiny.">Ten times faster</button>
+      <button type="button" data-why="Bandwidth only matters for how long the bits take to push onto the link, which is already small.">Twice as fast</button>
+      <button type="button" data-why="It does help a little, by cutting transmission delay; it's just negligible here.">Slower, because faster links drop more packets</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Barely.</strong> Bandwidth decides how fast a big download finishes; latency decides how fast a small message arrives. Games, calls, and web page loads are mostly latency-bound.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="e2e">Smart ends, simple middle</h2>
+  <p>Why don't routers make delivery reliable themselves? A 1984 paper by Jerome Saltzer, David Reed, and David Clark gave the answer, now called the <span class="hl">end-to-end principle</span>: a function like reliability can only be done completely and correctly by the two ends, because only they know what was sent and what arrived intact. Even if every link were reliable, data could still be corrupted inside a router's memory or lost when one crashes, so the ends would have to check anyway. Building it into the middle costs everyone and doesn't remove the need.</p>
+  <p>So the internet keeps its core simple and fast, best-effort packet forwarding, and puts intelligence in the hosts. A happy side effect: new applications, from the web to video calls, could be invented by anyone with two computers, without asking the network's owners to change anything.</p>
+
+  <div class="mcq" data-id="net-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Every link on a path uses checksums and retransmits damaged frames. Does the receiving program still need its own end-to-end check?</p>
+    <div class="choices">
+      <button type="button" data-why="Link checks only cover the wire between two devices, not what happens inside them.">No, every hop was checked</button>
+      <button type="button" data-why="Checking at the ends isn't only about speed. It catches errors no link check can see.">Only if the network is slow</button>
+      <button type="button" data-why="Routers don't verify end-to-end data; they only forward it.">No, the routers check it end to end</button>
+      <button type="button">Yes: data can still be damaged inside a router or lost if one crashes, which no link check sees</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Yes.</strong> Link-level checks are still useful as a performance optimization, catching errors early, but only the ends can guarantee correctness. That's the end-to-end argument in one sentence.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>"LO", 1969</h3>
+    <p>On October 29, 1969, Charley Kline, a student in Leonard Kleinrock's lab at UCLA, sent the first message over the ARPANET, the packet-switched network that grew into the internet, to a computer at the Stanford Research Institute about 350 miles away. The plan was to type <code>LOGIN</code>. Kline typed L, and a colleague at SRI confirmed it over the phone; O arrived too. At G, the SRI system crashed. So the first message ever sent over the network was "LO". About an hour later they tried again, and it worked. Fourteen years later, on January 1, 1983, the ARPANET switched over to TCP/IP, the layered design from this lesson. It grew out of a 1974 paper by Vint Cerf and Bob Kahn, and it still carries the internet today.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>The internet is packet-switched: links are shared, nothing is reserved, and delivery is best effort.</li>
+    <li>Four layers: application (HTTP), transport (TCP/UDP, ports), network (IP, addresses), link (Ethernet/Wi-Fi, MAC).</li>
+    <li>Sending wraps each layer's header around the one above it; receiving unwraps. Routers read up to IP, switches only the link layer.</li>
+    <li>Delay per hop is transmission (size ÷ bandwidth), propagation (distance ÷ speed), and queueing. Bandwidth can grow; the speed of light can't.</li>
+    <li>End-to-end principle: keep the middle simple and do reliability at the ends.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>Two programs on your own machine talking over UDP, the thinnest transport layer. The OS adds the UDP and IP headers for you:</p>
+<pre><code>import socket
+
+server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)   # IPv4 + UDP
+server.bind(("127.0.0.1", 0))          # port 0: let the OS pick a free one
+addr = server.getsockname()
+print("server listening at", addr)
+
+client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+client.sendto(b"hello, network", addr) # one datagram, no connection needed
+data, sender = server.recvfrom(1500)
+print(data, "from", sender)            # the sender's port was picked by the OS too</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="layers">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs144.github.io/" target="_blank" rel="noopener">Stanford CS144: Introduction to Computer Networking</a><span>Its labs build a TCP implementation from scratch, layer by layer.</span></li>
+      <li><a href="https://textbook.cs168.io/" target="_blank" rel="noopener">Berkeley CS168 textbook</a><span>A free online textbook; its introduction covers layering, packet switching, and delay.</span></li>
+      <li><a href="https://book.systemsapproach.org/" target="_blank" rel="noopener">Computer Networks: A Systems Approach</a><span>Peterson and Davie's classic textbook, free online.</span></li>
+      <li><a href="https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf" target="_blank" rel="noopener">End-to-end arguments in system design (PDF)</a><span>Saltzer, Reed, and Clark's 1984 paper. Short and still widely cited.</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc791" target="_blank" rel="noopener">RFC 791: Internet Protocol</a><span>The 1981 specification of IPv4, including the header layout.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Encapsulation: wrap an HTTP request in TCP, IP, and Ethernet, then see what each device on the path reads.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const REQ = 'GET / HTTP/1.1\r\nHost: example.com\r\n\r\n';
+    const LAYERS = ['HTTP only', '+ TCP', '+ IP', '+ Ethernet'];
+    // Which segments each device reads, and what it does with them.
+    const DEVICES = {
+      Laptop: ['eth', 'ip', 'tcp', 'http', 'fcs'],
+      Switch: ['eth', 'fcs'],
+      'Router 1': ['eth', 'ip', 'fcs'],
+      'Router 2': ['eth', 'ip', 'fcs'],
+      Server: ['eth', 'ip', 'tcp', 'http', 'fcs'],
+    };
+    const NOTES = {
+      Laptop: 'The laptop built every layer: the browser wrote the HTTP request, and the operating system added TCP, IP, and Ethernet.',
+      Switch: 'The switch reads only the destination MAC address and sends the frame out of the right port. It never looks inside.',
+      'Router 1': 'The router checks the frame, reads the destination IP address, and picks the next hop. It lowers the IP header’s time-to-live by one, discards the old Ethernet header, and writes a new one for the next link.',
+      'Router 2': 'Same as the first router: it reads the IP address, not the TCP or HTTP inside. Each link along the way gets a fresh link-layer header.',
+      Server: 'The server unwraps everything: the network card checks the Ethernet frame, the OS handles IP and TCP, and the web server program finally reads the HTTP request.',
+    };
+    let layers = 4, device = null;
+    const len = REQ.length;
+
+    function render() {
+      [...$('enc-layers').children].forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === layers));
+      const segs = [];
+      if (layers >= 4) segs.push(['eth', 'Ethernet', 14, 'to/from MAC']);
+      if (layers >= 3) segs.push(['ip', 'IP', 20, 'to/from IP']);
+      if (layers >= 2) segs.push(['tcp', 'TCP', 20, 'ports, seq #']);
+      segs.push(['http', 'HTTP payload', len, 'GET / HTTP/1.1 Host: example.com']);
+      if (layers >= 4) segs.push(['fcs', 'Check', 4, 'CRC']);
+      const read = device ? DEVICES[device] : [];
+      $('enc-bar').innerHTML = segs.map(([k, name, n, body]) =>
+        `<div class="${k === 'http' ? 'payload' : ''} ${read.includes(k) ? 'read' : ''}"><small>${name} · ${n} B</small>${body}</div>`).join('');
+      const total = segs.reduce((t, s) => t + s[2], 0), over = total - len;
+      $('enc-sum').innerHTML = `<b>${total} bytes</b> in total: ${len} bytes of request and ${over} bytes of headers` +
+        (over ? ` (${Math.round(over / total * 100)}% overhead).` : '.');
+      $('enc-path').querySelectorAll('button').forEach(b => { b.disabled = layers < 4; b.setAttribute('aria-pressed', b.textContent === device); });
+      $('enc-note').textContent = layers < 4
+        ? 'Add all four layers to put the frame on the wire, then pick a device.'
+        : device ? NOTES[device] : 'Pick a device on the path to highlight the parts it reads.';
+    }
+    LAYERS.forEach((name, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = name;
+      b.onclick = () => { layers = i + 1; if (layers < 4) device = null; render(); };
+      $('enc-layers').append(b);
+    });
+    Object.keys(DEVICES).forEach((name, i) => {
+      if (i) { const s = document.createElement('span'); s.textContent = '→'; s.setAttribute('aria-hidden', 'true'); $('enc-path').append(s); }
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = name;
+      b.onclick = () => { device = device === name ? null : name; render(); };
+      $('enc-path').append(b);
+    });
+    render();
+  })();
+</script>
+</body>
+</html>
