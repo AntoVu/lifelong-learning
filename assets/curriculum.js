@@ -76,7 +76,7 @@ window.CURRICULUM = [
       { id: 'ip-routing', title: 'IP addresses and routing', href: 'lessons/32-ip-and-routing.html', minutes: 40 },
       { id: 'tcp', title: 'TCP: reliable delivery', href: 'lessons/33-tcp.html', minutes: 45 },
       { id: 'dns', title: 'DNS: names to addresses', href: 'lessons/34-dns.html', minutes: 35 },
-      { id: 'http', title: 'HTTP and HTTPS', minutes: 40 },
+      { id: 'http', title: 'HTTP and HTTPS', href: 'lessons/35-http.html', minutes: 40 },
       { id: 'url-to-page', title: 'From URL to page', minutes: 40 },
     ],
   },

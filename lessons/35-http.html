@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP and HTTPS | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .hx-top { display: grid; gap: .5rem; margin-bottom: .8rem; }
+  .hx-top > div { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; }
+  .hx-top > div > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 4.5rem; }
+  .hx-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+  @media (max-width: 700px) { .hx-body { grid-template-columns: 1fr; } }
+  .hx-body h3 { font: 600 .9rem var(--sans); color: var(--ink-2); margin: 0 0 .4rem; }
+  .hx-body pre { margin: 0; min-height: 9rem; font-size: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hx-status { font-weight: 700; }
+  .hx-verdict { font: .95rem var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 6: Networks and the web, lesson 5 of 6</div>
+    <h1>HTTP and HTTPS</h1>
+    <p class="lede">The web runs on a remarkably simple protocol. A client sends a few lines of text asking for something; the server replies with a status code, a few lines of headers, and the content. Almost every app you use, not just web pages, talks to its servers this way. This lesson reads those messages, then wraps them in encryption.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="hx-title">
+    <h2 id="hx-title" style="margin-top:0;font-size:1.25rem">Talk to a server</h2>
+    <div class="try">A small notes service runs at <code>api.example.com</code>. Build a request and send it to see the raw text of both messages. Try deleting note 7 and then fetching it, and try changing things while logged out.</div>
+    <div class="hx-top">
+      <div><span>Method</span><div class="seg" id="hx-method" role="group" aria-label="Method"></div></div>
+      <div><span>Path</span><div class="seg" id="hx-path" role="group" aria-label="Path"></div></div>
+      <div><span>Session</span><div class="seg" id="hx-auth" role="group" aria-label="Logged in or not"></div><button class="btn" type="button" id="hx-send">Send</button></div>
+    </div>
+    <div class="hx-body">
+      <div><h3>Request</h3><pre><code id="hx-req"></code></pre></div>
+      <div><h3>Response</h3><pre><code id="hx-res"></code></pre></div>
+    </div>
+    <p class="hx-verdict" id="hx-verdict" aria-live="polite"></p>
+  </section>
+  <p>Every exchange has the same shape. The request's first line says what to do (the method), to what (the path), and in which protocol version. The response's first line gives a three-digit status code. Headers follow as <code>Name: value</code> lines, then a blank line, then the body, if any.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Read and write a raw HTTP request and response.</li>
+      <li>Pick the right method, and explain safe and idempotent requests.</li>
+      <li>Interpret status codes by their class.</li>
+      <li>Explain how cookies and caching headers work on a stateless protocol.</li>
+      <li>Explain what HTTPS protects, and what HTTP/2 and HTTP/3 changed.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#msgs">Requests and responses</a></li>
+      <li><a href="#methods">Methods and what they promise</a></li>
+      <li><a href="#state">State, cookies, and caching</a></li>
+      <li><a href="#tls">HTTPS</a></li>
+      <li><a href="#versions">HTTP/1.1, 2, and 3</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="msgs">Requests and responses</h2>
+  <p>HTTP (Hypertext Transfer Protocol) runs on top of a TCP connection, usually to port 80, or 443 for HTTPS. A request names a <strong>method</strong> and a path, plus a <code>Host</code> header, because one server often hosts many sites at the same IP address. The response's <span class="hl">status code</span> is grouped by its first digit:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Class</th><th>Meaning</th><th>Common codes</th></tr></thead>
+      <tbody>
+        <tr><td>2xx</td><td>Success</td><td>200 OK, 201 Created, 204 No Content</td></tr>
+        <tr><td>3xx</td><td>Look elsewhere</td><td>301 Moved Permanently, 302 Found, 304 Not Modified</td></tr>
+        <tr><td>4xx</td><td>The client's mistake</td><td>400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests</td></tr>
+        <tr><td>5xx</td><td>The server's failure</td><td>500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The difference between 4xx and 5xx matters in practice: retrying a 4xx unchanged won't help, but a 503 might succeed in a moment. (1xx codes exist too, for informational messages during a request, but you'll rarely see them.)</p>
+
+  <div class="problem" data-id="http-p1" data-answer="404">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the panel, what status code do you get for <code>GET /notes/99</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Note 99 doesn't exist. Send the request and read the response's first line.</details>
+    <div class="solution" hidden><p><strong>404 Not Found</strong>. The server understood the request fine; there's just nothing at that path.</p></div>
+  </div>
+
+  <div class="mcq" data-id="http-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Your app calls an API and gets <code>503 Service Unavailable</code>. What's a sensible reaction?</p>
+    <div class="choices">
+      <button type="button" data-why="5xx means the server failed, not that your request was malformed.">Fix the request; it's malformed</button>
+      <button type="button" data-why="That's what 401 or 403 would suggest.">Ask the user to log in again</button>
+      <button type="button">Wait a little and retry, since the server is temporarily failing</button>
+      <button type="button" data-why="503 is usually temporary; the resource is still there.">Delete your local copy, since the resource is gone</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Back off and retry.</strong> Good clients wait longer after each failure (exponential backoff), so a struggling server isn't buried under instant retries. Servers can send a <code>Retry-After</code> header to say how long.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="methods">Methods and what they promise</h2>
+  <p>Methods aren't just names; they carry promises that the rest of the web relies on.</p>
+  <ul>
+    <li><code>GET</code> reads. It's <span class="hl">safe</span>: it must not change anything on the server, so browsers, caches, and crawlers may send it whenever they like.</li>
+    <li><code>POST</code> creates or triggers something. It's neither safe nor idempotent: sending it twice may create two notes, or charge a card twice.</li>
+    <li><code>PUT</code> replaces a resource and <code>DELETE</code> removes one. Both are <strong>idempotent</strong>: sending them twice leaves the server in the same state as sending them once.</li>
+  </ul>
+  <p>Idempotence is what makes retries safe. If a request times out, you don't know whether the server got it (lesson 3: was the request lost, or the reply?). Retrying a <code>DELETE</code> is harmless; retrying a <code>POST</code> might duplicate it. Payment APIs solve this by having the client send a unique "idempotency key" with each <code>POST</code>, so the server can recognize a repeat.</p>
+
+  <div class="mcq" data-id="http-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A request times out and you don't know if the server processed it. Which one can you safely resend without thinking?</p>
+    <div class="choices">
+      <button type="button" data-why="POST isn't idempotent; a resend might create a second order.">POST /orders</button>
+      <button type="button">DELETE /orders/42</button>
+      <button type="button" data-why="A POST that charges a card is exactly what you must not repeat blindly.">POST /payments</button>
+      <button type="button" data-why="Only one of these is idempotent.">All of them</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>DELETE /orders/42</strong>. If the first one worked, the second finds nothing to delete (perhaps a 404), but the end state is the same: order 42 is gone.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="state">State, cookies, and caching</h2>
+  <p>HTTP is <strong>stateless</strong>: each request stands alone, and the server needn't remember anything between them. That makes servers easy to scale, since any server can answer any request. But sites need to know who you are, so after you log in, the server sends a <span class="hl">cookie</span>: <code>Set-Cookie: session=…</code>. The browser stores it and sends it back as <code>Cookie: session=…</code> on every later request to that site. The panel's "Logged in" toggle adds exactly that header.</p>
+  <p>Headers also control <strong>caching</strong>. <code>Cache-Control: max-age=3600</code> lets the browser reuse a response for an hour without asking. After that, it can ask conditionally: a response carries an <code>ETag</code>, a version tag, and the browser later sends <code>If-None-Match: "v7"</code>. If nothing changed, the server replies <code>304 Not Modified</code> with no body, saving the download.</p>
+
+  <div class="mcq" data-id="http-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">The browser sends <code>If-None-Match: "v7"</code> and gets <code>304 Not Modified</code>. What happens next?</p>
+    <div class="choices">
+      <button type="button" data-why="304 isn't an error; it's a successful shortcut.">The browser shows an error</button>
+      <button type="button" data-why="That would be a 3xx redirect like 301 or 302, with a Location header.">The browser follows a redirect</button>
+      <button type="button" data-why="The point of 304 is to skip the download.">The body arrives in the next response</button>
+      <button type="button">The browser uses its cached copy, which is still current</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Use the cached copy.</strong> It cost one round trip but no download. With <code>max-age</code>, even that round trip is skipped until the time runs out.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="tls">HTTPS</h2>
+  <p>Plain HTTP is readable and changeable by anyone on the path: the café's Wi-Fi, your ISP, any router. <strong>HTTPS</strong> is HTTP inside <span class="hl">TLS</span> (Transport Layer Security), which gives three guarantees:</p>
+  <ul>
+    <li><strong>Confidentiality</strong>: the messages are encrypted.</li>
+    <li><strong>Integrity</strong>: any tampering is detected.</li>
+    <li><strong>Authentication</strong>: you're talking to the real <code>example.com</code>. The server presents a <em>certificate</em>, its public key signed by a certificate authority your browser or OS already trusts. Without this, an attacker could simply encrypt to you while pretending to be the site.</li>
+  </ul>
+  <p>The TLS handshake agrees on keys before any HTTP is sent. TLS 1.3 (2018) does it in one round trip, after TCP's one. What HTTPS doesn't promise is that the site is honest: a phishing site can have a perfectly valid certificate for its own lookalike name. The padlock means "private connection to this name", nothing more. HTTPS became the default in the late 2010s, helped by Let's Encrypt, a free certificate authority launched in 2015, and by browsers labeling plain HTTP pages "Not secure".</p>
+
+  <div class="problem" data-id="http-p2" data-answer="2|two">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A browser opens a brand new HTTPS connection using TCP and TLS 1.3. How many round trips pass before it can send the HTTP request?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>One for TCP's handshake, then the TLS handshake.</details>
+    <div class="solution" hidden><p><strong>2</strong>: one for TCP, one for TLS 1.3. The request goes out with the end of the second. TLS 1.2 needed two of its own, for 3 in total. On a 100 ms link, that's 200 ms before the request even leaves.</p></div>
+  </div>
+
+  <div class="mcq" data-id="http-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A site shows the padlock. What does that tell you?</p>
+    <div class="choices">
+      <button type="button">The connection is encrypted and the server holds a valid certificate for the name in the address bar</button>
+      <button type="button" data-why="Anyone can get a certificate for a domain they control, including scammers.">The site is safe and trustworthy</button>
+      <button type="button" data-why="TLS protects data in transit; what the server does with it afterward is up to the server.">Your data will be stored securely</button>
+      <button type="button" data-why="The certificate proves control of a domain name, not that it's a legitimate business.">The company behind the site has been verified as legitimate</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Private and authentic to that name.</strong> Always read the name itself: <code>paypa1.com</code> can have a valid padlock too.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="versions">HTTP/1.1, 2, and 3</h2>
+  <p>The messages in the panel are HTTP/1.1 (1997), still the clearest way to see what HTTP says. How they travel has changed twice since:</p>
+  <ul>
+    <li><strong>HTTP/1.1</strong> keeps a TCP connection open for several requests, but one at a time per connection, so browsers open about six connections per site to load pages with many files.</li>
+    <li><strong>HTTP/2</strong> (2015) sends the same requests in a compact binary form and <em>multiplexes</em> many at once over one TCP connection. But because TCP delivers bytes strictly in order, one lost packet stalls every request on the connection: head-of-line blocking, from lesson 3.</li>
+    <li><span class="hl">HTTP/3</span> (2022) runs over <strong>QUIC</strong>, a transport built on UDP. QUIC gives each request its own stream, so a loss only stalls that one, and it merges the transport and TLS handshakes into a single round trip. Servers advertise it with a header; <code>example.com</code> sends <code>alt-svc: h3=":443"</code>.</li>
+  </ul>
+
+  <div class="mcq" data-id="http-q5" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A page loads 30 images over a single HTTP/2 connection, and one packet is lost. What happens?</p>
+    <div class="choices">
+      <button type="button" data-why="HTTP/2 multiplexes the streams over one TCP connection, so they share its fate.">Only the image in that packet waits</button>
+      <button type="button" data-why="TCP recovers lost packets; nothing is restarted.">The whole page reloads</button>
+      <button type="button">All 30 images stall until TCP retransmits that packet, because TCP delivers bytes in order</button>
+      <button type="button" data-why="TCP never silently skips data.">The lost image is skipped</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Everything stalls.</strong> That's the main thing HTTP/3 fixes: over QUIC, only the stream that lost data waits.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The accelerator that clicked "delete", 2005</h3>
+    <p>In May 2005, Google released Web Accelerator, a browser add-on that made pages feel faster by fetching the links on a page in the background before you clicked them. That's fine on the web as HTTP intends it, since <code>GET</code> is safe. But some web apps used plain links for actions like "delete this page", with a JavaScript "Are you sure?" pop-up in front. The accelerator didn't run the pop-ups; it just followed the links. 37signals, the makers of Basecamp, wrote that users of their Backpack app reported pages "disappearing" until they traced it to the accelerator. The bug wasn't really Google's: those apps had made <code>GET</code> change data, breaking the one promise the rest of the web is built to trust. It's why, to this day, anything that changes data uses <code>POST</code>, <code>PUT</code>, or <code>DELETE</code>.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A request is a method, a path, headers, and an optional body; a response is a status code, headers, and a body.</li>
+    <li>Status classes: 2xx success, 3xx look elsewhere, 4xx client error, 5xx server error.</li>
+    <li>GET is safe; PUT and DELETE are idempotent; POST is neither, so retry it carefully.</li>
+    <li>HTTP is stateless; cookies carry sessions, and Cache-Control and ETags avoid downloads.</li>
+    <li>HTTPS adds encryption, integrity, and authentication with certificates. HTTP/2 multiplexes; HTTP/3 moves to QUIC to escape TCP's head-of-line blocking.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>Speak HTTP/1.1 by hand over a raw TCP socket:</p>
+<pre><code>import socket
+
+with socket.create_connection(("example.com", 80)) as s:
+    s.sendall(b"GET / HTTP/1.1\r\n"
+              b"Host: example.com\r\n"
+              b"Connection: close\r\n"
+              b"\r\n")                         # a blank line ends the headers
+    reply = b""
+    while chunk := s.recv(4096):
+        reply += chunk
+
+headers, _, body = reply.partition(b"\r\n\r\n")
+print(headers.decode())                        # HTTP/1.1 200 OK, then the headers</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="http">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview" target="_blank" rel="noopener">MDN: An overview of HTTP</a><span>The best practical reference, with a page for every header and status code.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status" target="_blank" rel="noopener">MDN: HTTP response status codes</a><span>Every code, what it means, and when to use it.</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9110" target="_blank" rel="noopener">RFC 9110: HTTP Semantics</a><span>The current specification of methods, status codes, and headers, including safe and idempotent.</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc8446" target="_blank" rel="noopener">RFC 8446: TLS 1.3</a><span>The protocol behind HTTPS today.</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9114" target="_blank" rel="noopener">RFC 9114: HTTP/3</a><span>HTTP over QUIC.</span></li>
+      <li><a href="https://signalvnoise.com/archives2/google_web_accelerator_hey_not_so_fast_an_alert_for_web_app_designers.php" target="_blank" rel="noopener">Signal v. Noise: Google Web Accelerator, hey, not so fast</a><span>37signals' 2005 post from the story.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // A tiny in-page notes API. Requests and responses are shown as raw HTTP/1.1 text.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const REASON = { 200: 'OK', 201: 'Created', 204: 'No Content', 401: 'Unauthorized', 404: 'Not Found', 405: 'Method Not Allowed' };
+    let notes, nextId, method = 'GET', path = '/notes', auth = true;
+    const reset = () => { notes = new Map([[3, 'Buy milk'], [7, 'Read RFC 9110']]); nextId = 8; };
+    reset();
+
+    function request() {
+      const body = method === 'POST' ? '{"text": "Call mom"}' : '';
+      return [`${method} ${path} HTTP/1.1`, 'Host: api.example.com', auth ? 'Cookie: session=4f9a2c' : null,
+        body ? 'Content-Type: application/json' : null, body ? `Content-Length: ${body.length}` : null, '', body].filter(l => l !== null).join('\n');
+    }
+    // Returns [status, headers, body, explanation]; may change server state.
+    function handle() {
+      const id = path === '/notes' ? null : +path.split('/')[2];
+      if (method !== 'GET' && !auth) return [401, [], '{"error": "log in first"}', 'No session cookie, so the server refuses to change anything. Reading was allowed; writing isn’t.'];
+      if (id === null) {
+        if (method === 'GET') return [200, [], JSON.stringify([...notes].map(([i, t]) => ({ id: i, text: t }))), 'The whole collection, as JSON.'];
+        if (method === 'POST') { const i = nextId++; notes.set(i, 'Call mom'); return [201, [`Location: /notes/${i}`], `{"id": ${i}, "text": "Call mom"}`, `Created note ${i}. Send it again and you get another note: POST isn’t idempotent.`]; }
+        return [405, ['Allow: GET, POST'], '', 'You can’t delete the whole collection here. The Allow header lists what is allowed.'];
+      }
+      if (method === 'POST') return [405, ['Allow: GET, DELETE'], '', 'POST goes to the collection (/notes), not to one note.'];
+      if (!notes.has(id)) return [404, [], '{"error": "no such note"}', method === 'DELETE' ? 'Already gone. The end state is the same as after the first DELETE: that’s idempotence.' : `There’s no note ${id}.`];
+      if (method === 'GET') return [200, ['Cache-Control: max-age=60', `ETag: "v${id}"`], JSON.stringify({ id, text: notes.get(id) }), 'One note. The browser may reuse this response for 60 seconds.'];
+      notes.delete(id);
+      return [204, [], '', `Deleted note ${id}. 204 means success with nothing to send back. Now try GET on it.`];
+    }
+    function send() {
+      const [code, hs, body, why] = handle();
+      const lines = [`HTTP/1.1 ${code} ${REASON[code]}`, 'Date: Sat, 28 Nov 2026 19:42:00 GMT', ...hs];
+      if (body) lines.push('Content-Type: application/json', `Content-Length: ${body.length}`);
+      lines.push('', body);
+      $('hx-res').textContent = lines.join('\n');
+      $('hx-verdict').innerHTML = `<span class="hx-status">${code} ${REASON[code]}.</span> ${why}`;
+    }
+    function render() {
+      $('hx-req').textContent = request();
+      $('hx-res').textContent = '';
+      $('hx-verdict').textContent = 'Press Send.';
+    }
+    const seg = (id, opts, get, set) => opts.forEach(([label, v]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', get() === v);
+      b.onclick = () => { set(v); [...$(id).children].forEach(c => c.setAttribute('aria-pressed', c === b)); render(); };
+      $(id).append(b);
+    });
+    seg('hx-method', [['GET', 'GET'], ['POST', 'POST'], ['DELETE', 'DELETE']], () => method, v => method = v);
+    seg('hx-path', [['/notes', '/notes'], ['/notes/7', '/notes/7'], ['/notes/99', '/notes/99']], () => path, v => path = v);
+    seg('hx-auth', [['Logged in', true], ['Logged out', false]], () => auth, v => auth = v);
+    $('hx-send').onclick = send;
+    render();
+  })();
+</script>
+</body>
+</html>
