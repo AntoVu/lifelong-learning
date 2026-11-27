@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS: names to addresses | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .dn-top { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-bottom: .8rem; }
+  .dn-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1rem; }
+  @media (max-width: 700px) { .dn-body { grid-template-columns: 1fr; } }
+  .dn-body h3 { font: 600 .9rem var(--sans); color: var(--ink-2); margin: 0 0 .4rem; }
+  .dn-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+  .dn-steps li { display: grid; grid-template-columns: 1.6rem 1fr auto; gap: .5rem; padding: .4rem .6rem; border: 1.5px solid var(--rule); border-radius: 6px; font: .88rem/1.45 var(--sans); background: var(--paper); }
+  .dn-steps li.now { border-color: var(--ink); background: var(--hl); color: var(--hl-ink); }
+  .dn-steps li b { font: 700 .8rem var(--mono); }
+  .dn-steps li .ms { font: .78rem var(--mono); color: var(--ink-2); white-space: nowrap; }
+  .dn-steps li.now .ms { color: var(--hl-ink); }
+  .dn-cache { list-style: none; padding: 0; margin: 0; font: .78rem/1.6 var(--mono); border: 1.5px solid var(--ink); border-radius: 6px; background: var(--panel); padding: .4rem .6rem; min-height: 4rem; }
+  .dn-cache li.new { background: var(--hl); color: var(--hl-ink); }
+  .dn-cache .empty { color: var(--pencil); font-family: var(--sans); }
+  .dn-verdict { font: .95rem var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 6: Networks and the web, lesson 4 of 6</div>
+    <h1>DNS: names to addresses</h1>
+    <p class="lede">Routers deliver packets to IP addresses, but people type names. DNS, the Domain Name System, is the internet's phone book: a database of hundreds of millions of names, split across many thousands of servers that no single organization runs, that still answers most questions in a few milliseconds. The trick is a hierarchy plus a lot of caching.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="dn-title">
+    <h2 id="dn-title" style="margin-top:0;font-size:1.25rem">Resolve a name</h2>
+    <div class="try">You're a recursive resolver, the server your laptop asks. Pick a name and step through the lookup. Then look up the same name again, and a sibling name, and watch the cache do the work.</div>
+    <div class="dn-top">
+      <div class="seg" id="dn-names" role="group" aria-label="Name to look up"></div>
+      <button class="btn" type="button" id="dn-next">Next step</button>
+      <button class="linkish" type="button" id="dn-flush">Empty the cache</button>
+    </div>
+    <div class="dn-body">
+      <div><h3>Queries</h3><ol class="dn-steps" id="dn-steps"></ol></div>
+      <div><h3>Resolver's cache</h3><ul class="dn-cache" id="dn-cache"></ul></div>
+    </div>
+    <p class="dn-verdict" id="dn-verdict" aria-live="polite"></p>
+  </section>
+  <p>The first lookup walks the whole hierarchy: root, then <code>.com</code>, then the domain's own servers. The second is answered from the cache instantly. A sibling name skips straight to the domain's servers, because the resolver already knows where they are. (The server names are real; the addresses for <code>example.com</code> are made up from a range reserved for examples.)</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Describe the DNS hierarchy: root, top-level domains, and authoritative servers.</li>
+      <li>Trace a lookup from your laptop through a recursive resolver.</li>
+      <li>Read the common record types: A, AAAA, CNAME, MX, NS.</li>
+      <li>Explain TTLs and why a DNS change can take a while to be seen everywhere.</li>
+      <li>Explain why a DNS failure can take a whole company offline.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#hier">A hierarchy of names</a></li>
+      <li><a href="#resolve">How a lookup works</a></li>
+      <li><a href="#records">Records and TTLs</a></li>
+      <li><a href="#wire">On the wire, and trusting the answer</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="hier">A hierarchy of names</h2>
+  <p>Names are read right to left. <code>www.example.com</code> lives inside <code>example.com</code>, which lives inside <code>com</code>, which lives under the unnamed <strong>root</strong>. Each level <em>delegates</em> the levels below it: the root knows which servers run each top-level domain (TLD), like <code>.com</code>, <code>.org</code>, or <code>.uk</code>; the <code>.com</code> servers know which servers are in charge of each <code>.com</code> domain; and those <span class="hl">authoritative servers</span> hold the actual records. Nobody has to store everything, and each domain's owner controls their own records.</p>
+  <p>The root is served by 13 named server identities, <code>a.root-servers.net</code> to <code>m.root-servers.net</code>, run by 12 independent organizations. Each name is actually hundreds of machines around the world sharing one address (a technique called <em>anycast</em>: several places announce the same prefix in BGP, and routing sends you to the nearest one).</p>
+
+  <div class="mcq" data-id="dns-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which servers are authoritative for the records of <code>shop.example.com</code>?</p>
+    <div class="choices">
+      <button type="button" data-why="The root only knows where each TLD's servers are.">The root servers</button>
+      <button type="button" data-why="The .com servers only know which servers handle example.com; they refer you onward.">The .com servers</button>
+      <button type="button">The name servers example.com's owner has set up (or pays a DNS provider to run)</button>
+      <button type="button" data-why="Your resolver only caches answers it got from somewhere else.">Your ISP's resolver</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>example.com's own name servers.</strong> Delegation means each owner answers for their part of the tree.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="resolve">How a lookup works</h2>
+  <p>Your laptop doesn't walk the tree itself. Its operating system has a tiny <em>stub resolver</em> that sends one question to a <span class="hl">recursive resolver</span>, usually run by your ISP, or a public one like Cloudflare's <code>1.1.1.1</code> or Google's <code>8.8.8.8</code>. The recursive resolver does the legwork: it asks a root server, follows the referral to the TLD servers, follows that to the domain's authoritative servers, and hands the final answer back. Your browser and OS keep small caches of their own in front of all this.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 230" role="img" aria-labelledby="rs-t" style="max-width:640px">
+      <title id="rs-t">The laptop asks the recursive resolver once. The resolver asks the root, which refers it to .com; asks .com, which refers it to example.com's servers; and asks those, which answer with the address. The resolver returns the answer to the laptop.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="2">
+        <rect x="15" y="95" width="100" height="44" rx="6"/>
+        <rect x="190" y="95" width="120" height="44" rx="6" fill="var(--hl)"/>
+        <rect x="440" y="10" width="140" height="40" rx="6"/><rect x="440" y="97" width="140" height="40" rx="6"/><rect x="440" y="184" width="140" height="40" rx="6"/>
+      </g>
+      <g class="glabel" text-anchor="middle"><text x="65" y="122">Laptop</text><text x="250" y="122" fill="#1b2a41">Resolver</text></g>
+      <g class="gsmall" text-anchor="middle"><text x="510" y="35">Root server</text><text x="510" y="122">.com server</text><text x="510" y="209">example.com server</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="2">
+        <path d="M115,110 H186" marker-end="url(#arr)"/><path d="M190,126 H119" marker-end="url(#arr)"/>
+        <path d="M310,100 L436,34" marker-end="url(#arr)"/>
+        <path d="M310,117 H436" marker-end="url(#arr)"/>
+        <path d="M310,134 L436,200" marker-end="url(#arr)"/>
+      </g>
+      <g class="gsmall"><text x="372" y="90">1: "ask .com"</text><text x="350" y="109">2: "ask ns1…"</text><text x="372" y="150">3: the address</text></g>
+    </svg>
+    <figcaption>One question from the laptop, up to three from the resolver. With a warm cache, it's usually zero or one.</figcaption>
+  </figure>
+
+  <div class="problem" data-id="dns-p1" data-answer="3|three">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A resolver with an empty cache (it knows only the root servers' addresses) looks up <code>www.example.com</code>. How many queries does it send?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>One per level of the tree it has to ask. Try it in the panel after emptying the cache.</details>
+    <div class="solution" hidden><p><strong>3</strong>: root, <code>.com</code>, and example.com's authoritative server. (If the referral named servers whose addresses it didn't know, it would need extra lookups for those too; DNS includes "glue" addresses in referrals to avoid that.)</p></div>
+  </div>
+
+  <div class="problem" data-id="dns-p2" data-answer="1|one">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Right after that, the same resolver looks up <code>mail.example.com</code>. How many queries does it send now?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did the resolver learn about example.com during the first lookup?</details>
+    <div class="solution" hidden><p><strong>1</strong>. It cached the referral to example.com's name servers, so it asks them directly. That's why the root servers aren't overwhelmed: most lookups never reach them.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="records">Records and TTLs</h2>
+  <p>DNS stores typed <strong>records</strong>. The common ones:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Type</th><th>Maps a name to</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>A</code></td><td>an IPv4 address</td><td><code>www.example.com A 192.0.2.10</code></td></tr>
+        <tr><td><code>AAAA</code></td><td>an IPv6 address</td><td><code>www.example.com AAAA 2001:db8::10</code></td></tr>
+        <tr><td><code>CNAME</code></td><td>another name (an alias)</td><td><code>blog.example.com CNAME example.github.io</code></td></tr>
+        <tr><td><code>MX</code></td><td>the mail servers for a domain</td><td><code>example.com MX 10 mail.example.com</code></td></tr>
+        <tr><td><code>NS</code></td><td>the name servers for a zone</td><td><code>example.com NS ns1.example.com</code></td></tr>
+        <tr><td><code>TXT</code></td><td>free text, often proof of ownership</td><td><code>example.com TXT "v=spf1 …"</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Every record comes with a <span class="hl">TTL</span>, a number of seconds that resolvers may cache it. (Same name as IP's TTL from lesson 2, different meaning: here it's time, not hops.) Long TTLs mean fewer queries and faster lookups; short TTLs mean changes take effect sooner. When you move a site to a new server, anyone whose resolver cached the old address keeps using it until the TTL runs out. Teams planning a move lower the TTL a day or two ahead.</p>
+
+  <div class="problem" data-id="dns-p3" data-answer="60|60 minutes|60min">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Your site's <code>A</code> record has a TTL of 3600. You change the address. In the worst case, how many minutes might some users keep going to the old address?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A resolver that cached the record just before your change may keep it for the full TTL.</details>
+    <div class="solution" hidden><p>3,600 seconds = <strong>60 minutes</strong>. (Some resolvers and apps ignore TTLs and cache longer, so in practice keep the old server running a little beyond that.)</p></div>
+  </div>
+
+  <div class="mcq" data-id="dns-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Your phone is on an IPv6 network and wants the IPv6 address of <code>www.example.com</code>. Which record type does it ask for?</p>
+    <div class="choices">
+      <button type="button" data-why="A records hold 32-bit IPv4 addresses only.">A</button>
+      <button type="button">AAAA</button>
+      <button type="button" data-why="A CNAME is an alias to another name, not an address.">CNAME</button>
+      <button type="button" data-why="NS records name the servers for a zone.">NS</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>AAAA</strong>, "quad A": four times as many bits as an A record. Most devices ask for both and use whichever works (a technique called Happy Eyeballs).</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="wire">On the wire, and trusting the answer</h2>
+  <p>A DNS question and answer usually fit in one small packet each, so DNS runs over <strong>UDP on port 53</strong>: no handshake, one round trip. If the answer doesn't arrive, the resolver simply asks again. Large answers fall back to TCP.</p>
+  <p>Classic DNS has two weaknesses. Queries are unencrypted, so anyone on the path can see which sites you look up; DNS over HTTPS and DNS over TLS fix that by wrapping queries in an encrypted connection, and most browsers can use them. And answers aren't signed, so an attacker who can forge a reply that arrives first can send you to their own server. In 2008, Dan Kaminsky showed a way to poison a resolver's cache in seconds; resolvers were patched in a coordinated release to randomize their source ports, making forged replies much harder to guess. The long-term fix is <strong>DNSSEC</strong>, which signs records so resolvers can verify them, though many domains still don't use it.</p>
+
+  <div class="mcq" data-id="dns-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Why does DNS normally use UDP rather than TCP?</p>
+    <div class="choices">
+      <button type="button">A lookup is one small question and one small answer, so a TCP handshake would add a whole round trip for nothing; if a packet is lost, the resolver just asks again</button>
+      <button type="button" data-why="UDP is no more secure than TCP; neither encrypts anything.">UDP is encrypted</button>
+      <button type="button" data-why="Routers don't care which transport a packet carries.">Routers prioritize UDP</button>
+      <button type="button" data-why="DNS does use TCP for large answers and zone transfers.">TCP can't carry DNS messages</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>One round trip instead of two.</strong> Lesson 3's handshake would double the cost of each query, and retrying a lost question is trivial.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Facebook disappears, 2021</h3>
+    <p>On October 4, 2021, a command run during routine maintenance accidentally disconnected Facebook's backbone network from its data centers. Facebook's DNS servers were designed to protect users from a broken network: when they couldn't reach the data centers, they stopped announcing their own address prefixes in BGP. So the rest of the internet lost every route to Facebook's DNS servers. <code>facebook.com</code>, <code>instagram.com</code>, and <code>whatsapp.com</code> stopped resolving for billions of people, and resolvers everywhere were flooded with retries. Facebook's own internal tools depended on the same DNS and network, so engineers couldn't fix it remotely and had to get physical access to data center hardware, which was deliberately hard to get into. The outage lasted about six hours. The two layers from lessons 2 and 4, BGP and DNS, failed together.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>DNS is a delegated hierarchy: root → TLD → authoritative servers for each domain.</li>
+    <li>Your device asks a recursive resolver, which walks the tree and caches everything it learns.</li>
+    <li>Records are typed: A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail), NS (delegation).</li>
+    <li>TTL sets how long answers are cached: speed versus how fast changes spread.</li>
+    <li>DNS usually runs over UDP port 53. It's unencrypted and unsigned by default; DoH and DNSSEC address that.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>Ask your operating system's resolver, the same way a browser does:</p>
+<pre><code>import socket
+
+for family, _, _, _, addr in socket.getaddrinfo("example.com", 443, proto=socket.IPPROTO_TCP):
+    print(family.name, addr[0])    # AF_INET for IPv4 (A), AF_INET6 for IPv6 (AAAA)</code></pre>
+  <p>From a terminal, <code>nslookup example.com</code> works everywhere, and <code>dig +trace example.com</code> (Linux, macOS) shows each step of the walk from the root.</p>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="dns">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://textbook.cs168.io/" target="_blank" rel="noopener">Berkeley CS168 textbook</a><span>Its application-layer chapters cover DNS in depth.</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc1034" target="_blank" rel="noopener">RFC 1034: Domain names, concepts and facilities</a><span>Paul Mockapetris's 1987 design, still readable and still how DNS works.</span></li>
+      <li><a href="https://root-servers.org/" target="_blank" rel="noopener">root-servers.org</a><span>A live map of every root server instance and the organizations running them.</span></li>
+      <li><a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/" target="_blank" rel="noopener">Meta engineering: More details about the October 4 outage</a><span>Facebook's own account of the story.</span></li>
+      <li><a href="https://howdns.works/" target="_blank" rel="noopener">How DNS works</a><span>A friendly illustrated walk through a lookup.</span></li>
+      <li><a href="https://docs.python.org/3/library/socket.html#socket.getaddrinfo" target="_blank" rel="noopener">Python docs: socket.getaddrinfo</a><span>The call from the snippet.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // A recursive resolver with a cache. Root server addresses are always known (the "root hints" file).
+  (function () {
+    const $ = id => document.getElementById(id);
+    // The zones a lookup walks through, and what each server says.
+    const NS = {
+      com: ['a.gtld-servers.net', '192.5.6.30'],
+      org: ['v0n0.pir-ns.org', '199.19.56.1'],
+      'example.com': ['ns1.example.com', '198.51.100.53'],
+      'example.org': ['ns1.example.org', '198.51.100.54'],
+    };
+    const ADDR = { 'www.example.com': '192.0.2.10', 'mail.example.com': '192.0.2.25', 'www.example.org': '203.0.113.7' };
+    const COST = { root: 20, tld: 30, auth: 45 };   // round-trip times in ms, made up but realistic
+    let cache = new Map(), steps = [], shown = 0, name = 'www.example.com', fresh = new Set();
+
+    function plan(n) {
+      const labels = n.split('.'), tld = labels.at(-1), zone = labels.slice(-2).join('.');
+      if (cache.has(n)) return [{ text: `Cache hit: <b>${n}</b> is ${ADDR[n]}. No queries needed.`, ms: 0, learn: [] }];
+      const out = [];
+      if (!cache.has(zone)) {
+        if (!cache.has(tld)) out.push({ text: `Ask a root server (a.root-servers.net, 198.41.0.4): where is ${n}? It answers: I don't know, but .${tld} is handled by ${NS[tld][0]}.`, ms: COST.root, learn: [tld] });
+        out.push({ text: `Ask the .${tld} server ${NS[tld][0]}: where is ${n}? It answers: ask ${zone}'s name server, ${NS[zone][0]} at ${NS[zone][1]}.`, ms: COST.tld, learn: [zone] });
+      }
+      out.push({ text: `Ask ${NS[zone][0]}: where is ${n}? It answers with the record: <b>${n} A ${ADDR[n]}</b>, TTL 300.`, ms: COST.auth, learn: [n] });
+      return out;
+    }
+    const entry = k => ADDR[k] ? `${k} A ${ADDR[k]}` : `${k.includes('.') ? k : '.' + k} NS ${NS[k][0]}`;
+
+    function render() {
+      [...$('dn-names').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === name));
+      let t = 0;
+      $('dn-steps').innerHTML = steps.slice(0, shown).map((s, i) => { t += s.ms; return `<li class="${i === shown - 1 ? 'now' : ''}"><b>${i + 1}</b><span>${s.text}</span><span class="ms">${s.ms} ms</span></li>`; }).join('');
+      $('dn-cache').innerHTML = cache.size ? [...cache.keys()].map(k => `<li class="${fresh.has(k) ? 'new' : ''}">${entry(k)}</li>`).join('') : '<li class="empty">Empty, apart from the root servers’ addresses, which every resolver ships with.</li>';
+      const finished = shown === steps.length;
+      $('dn-next').disabled = finished;
+      const q = steps.filter(s => s.ms).length;
+      $('dn-verdict').innerHTML = finished
+        ? `Answered <b>${name}</b> in ${t} ms with ${q} ${q === 1 ? 'query' : 'queries'}. Pick another name, or the same one again.`
+        : `Looking up <b>${name}</b>: ${steps.length - shown} step${steps.length - shown === 1 ? '' : 's'} to go. Press Next step.`;
+    }
+    function start(n) { name = n; steps = plan(n); shown = 0; fresh = new Set(); render(); }
+    $('dn-next').onclick = () => {
+      const s = steps[shown++];
+      fresh = new Set(s.learn);
+      s.learn.forEach(k => cache.set(k, true));
+      render();
+    };
+    $('dn-flush').onclick = () => { cache = new Map(); start(name); };
+    Object.keys(ADDR).forEach(n => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = n;
+      b.onclick = () => start(n);
+      $('dn-names').append(b);
+    });
+    start(name);
+  })();
+</script>
+</body>
+</html>
