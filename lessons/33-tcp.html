@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP: reliable delivery | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sw-top { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; align-items: center; margin-bottom: .8rem; }
+  .sw-top > div { display: flex; gap: .5rem; align-items: center; }
+  .sw-top > div > span { font: 600 .85rem var(--sans); color: var(--ink-2); }
+  #sw-svg { width: 100%; max-width: 600px; display: block; margin: 0 auto .6rem; }
+  #sw-svg .seg-line { stroke: var(--ink); stroke-width: 2; }
+  #sw-svg .ack-line { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  #sw-svg .resend { stroke: #c0492b; }
+  #sw-svg .x { fill: #c0492b; font: 700 16px var(--sans); }
+  .sw-verdict { font: .95rem var(--sans); margin: 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 6: Networks and the web, lesson 3 of 6</div>
+    <h1>TCP: reliable delivery</h1>
+    <p class="lede">IP will lose your packets, reorder them, and occasionally deliver one twice, and it won't tell you. Yet when you download a file, every byte arrives, in order. TCP builds that guarantee out of an unreliable network using numbers, acknowledgments, and timers. It also keeps millions of senders from drowning the network they share.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sw-title">
+    <h2 id="sw-title" style="margin-top:0;font-size:1.25rem">Send five segments</h2>
+    <div class="try">A sender (left) sends five segments to a receiver (right), 60 ms round trip; time runs downward. Change how many segments may be in flight at once, then lose segment 2 and see how TCP notices and recovers.</div>
+    <div class="sw-top">
+      <div><span>Window</span><div class="seg" id="sw-win" role="group" aria-label="Window size"></div></div>
+      <div><span>Network</span><div class="seg" id="sw-loss" role="group" aria-label="Packet loss"></div></div>
+    </div>
+    <svg id="sw-svg" role="img" aria-label="Sequence diagram of segments and acknowledgments"></svg>
+    <p class="sw-verdict" id="sw-verdict" aria-live="polite"></p>
+  </section>
+  <p>With a window of 1, the sender waits a full round trip for every segment, and the link sits idle most of the time. With a window of 4, it keeps several segments in flight and finishes in a fraction of the time. When a segment is lost, the receiver keeps acknowledging the last thing it got in order, and the sender reads those repeated acknowledgments as a sign of loss, without waiting for a timer.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain what ports, UDP, and TCP add on top of IP.</li>
+      <li>Walk through the three-way handshake.</li>
+      <li>Use sequence numbers and acknowledgments to reason about what's been received.</li>
+      <li>Calculate the throughput limit a window sets.</li>
+      <li>Describe how TCP detects loss and how congestion control reacts.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#ports">Ports, UDP, and TCP</a></li>
+      <li><a href="#handshake">Opening a connection</a></li>
+      <li><a href="#acks">Sequence numbers and acknowledgments</a></li>
+      <li><a href="#window">Windows: keeping the pipe full</a></li>
+      <li><a href="#congestion">Congestion control</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="ports">Ports, UDP, and TCP</h2>
+  <p>IP delivers packets to a host. But a host runs many programs, so the transport layer adds <strong>port numbers</strong>, 16-bit numbers that name a program's socket: web servers listen on 443 (HTTPS) or 80 (HTTP), and your browser gets a random high port for each connection. A connection is identified by four numbers: source IP, source port, destination IP, destination port.</p>
+  <p><strong>UDP</strong> adds ports and a checksum and nothing else: send a datagram, maybe it arrives. That's ideal when late data is useless anyway, like a voice call or a game update, or for a quick question and answer, like DNS (lesson 4). <span class="hl">TCP</span> adds a lot: a connection, a reliable in-order byte stream, flow control so a fast sender doesn't overwhelm a slow receiver, and congestion control so senders don't overwhelm the network.</p>
+
+  <div class="mcq" data-id="tcp-q1" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A video call loses one packet of audio. Why do calling apps usually prefer UDP to TCP?</p>
+    <div class="choices">
+      <button type="button" data-why="Both run over the same IP network; UDP doesn't get faster routing.">UDP packets are routed faster</button>
+      <button type="button" data-why="UDP has the same checksum; the difference is what happens after a loss.">TCP can't carry audio</button>
+      <button type="button" data-why="UDP doesn't encrypt anything by itself.">UDP is encrypted</button>
+      <button type="button">TCP would stop delivering later audio until the lost packet is resent, and by then that audio is too late to play</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Late is as bad as lost.</strong> TCP delivers bytes in order, so one loss holds up everything behind it. That's called <em>head-of-line blocking</em>, and it comes back in lesson 5.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="handshake">Opening a connection</h2>
+  <p>Before sending data, TCP sets up a connection with a <span class="hl">three-way handshake</span>. The client sends a <code>SYN</code> carrying its starting sequence number. The server replies <code>SYN-ACK</code>: its own starting number, plus an acknowledgment of the client's. The client sends an <code>ACK</code>. Now both sides know the other is there and where its byte numbering starts. Starting numbers are random, so a stray packet from an old connection, or an attacker guessing, can't easily be mistaken for this one.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 560 220" role="img" aria-labelledby="hs-t" style="max-width:600px">
+      <title id="hs-t">The three-way handshake. The client sends SYN with seq 4000. The server answers SYN-ACK with seq 9000 and ack 4001. The client sends ACK 9001, and data can flow. Each arrow takes half a round trip.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g class="glabel" text-anchor="middle"><text x="120" y="20">Client</text><text x="440" y="20">Server</text></g>
+      <g stroke="var(--rule)" stroke-width="2"><path d="M120,30 V210"/><path d="M440,30 V210"/></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="2">
+        <path d="M120,40 L436,85" marker-end="url(#arr)"/>
+        <path d="M440,95 L124,140" marker-end="url(#arr)"/>
+        <path d="M120,150 L436,195" marker-end="url(#arr)"/>
+      </g>
+      <g class="mono" font-size="13">
+        <text x="280" y="52" text-anchor="middle">SYN seq=4000</text>
+        <text x="280" y="107" text-anchor="middle">SYN-ACK seq=9000 ack=4001</text>
+        <text x="280" y="162" text-anchor="middle">ACK ack=9001 (data may follow)</text>
+      </g>
+      <text x="110" y="145" class="gsmall" text-anchor="end">1 RTT</text>
+    </svg>
+    <figcaption>Every new TCP connection costs one round trip before the client can send its request. On a 100 ms link, that's 100 ms before any data moves.</figcaption>
+  </figure>
+
+  <div class="mcq" data-id="tcp-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Why does the server's SYN-ACK acknowledge 4001 when the client's SYN had sequence number 4000?</p>
+    <div class="choices">
+      <button type="button" data-why="Numbers aren't per packet; they count bytes, and SYN counts as one.">Because it's the second packet</button>
+      <button type="button">The SYN counts as one byte in the sequence space, and an ACK names the next byte expected</button>
+      <button type="button" data-why="The 1 isn't random; ACK numbers follow a strict rule.">It adds a random offset for security</button>
+      <button type="button" data-why="The server does accept it; ACK 4001 means everything through 4000 arrived.">The server rejected byte 4000</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>ACKs name the next byte expected.</strong> "ack=4001" means "I have everything up to and including 4000; send 4001 next." The SYN uses up one sequence number so it can be acknowledged like data.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="acks">Sequence numbers and acknowledgments</h2>
+  <p>TCP numbers every <em>byte</em> it sends. Each segment carries the sequence number of its first byte, and the receiver sends back a <span class="hl">cumulative acknowledgment</span>: the number of the next byte it expects, meaning everything before it has arrived. With those numbers, the receiver can put segments back in order, drop duplicates, and say exactly what's missing.</p>
+  <p>The sender keeps a copy of everything not yet acknowledged and detects loss two ways. A <strong>timeout</strong>: if no acknowledgment arrives within a retransmission timeout (computed from measured round-trip times), it resends the oldest unacknowledged segment. And <strong>fast retransmit</strong>: when a segment is lost but later ones arrive, the receiver keeps acknowledging the same number. Three duplicate ACKs tell the sender, well before the timer fires, which segment to resend. In the panel, compare "Lose segment 2" with a window of 1 (timeout) and 4 (duplicate ACKs).</p>
+
+  <div class="problem" data-id="tcp-p1" data-answer="1500">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A segment carries 500 bytes starting at sequence number 1000, and everything before it has arrived. What acknowledgment number does the receiver send back?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The segment holds bytes 1000 through 1499. What's the next byte expected?</details>
+    <div class="solution" hidden><p><strong>1500</strong>: bytes 1000 to 1499 have arrived, so 1500 comes next.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tcp-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A sender gets four ACKs in a row, all saying 3000. What does that tell it?</p>
+    <div class="choices">
+      <button type="button">The segment starting at byte 3000 was probably lost, but later segments are getting through</button>
+      <button type="button" data-why="If the receiver had 3000 onward in order, the ACK number would have moved past 3000.">Everything up to the end was received</button>
+      <button type="button" data-why="Duplicates show the receiver is getting packets, so the connection is very much alive.">The connection is dead</button>
+      <button type="button" data-why="ACKs would stop entirely if the receiver were gone.">The receiver crashed</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Byte 3000 is missing.</strong> Each later segment that arrives triggers another "still waiting for 3000". The first ACK was normal; the next three are duplicates, so TCP retransmits 3000 right away.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="window">Windows: keeping the pipe full</h2>
+  <p>Waiting for each ACK before sending the next segment ("stop and wait") wastes the link: the sender sends one segment per round trip. Instead, TCP lets a <span class="hl">window</span> of unacknowledged bytes be in flight, sliding forward as ACKs arrive. At most one window is sent per round trip, so</p>
+  <p style="text-align:center"><strong>throughput ≤ window ÷ round-trip time</strong></p>
+  <p>The window is the smaller of two limits. The receiver advertises how much buffer space it has left in every ACK, which is <em>flow control</em>. And the sender keeps its own estimate of what the network can take, the <em>congestion window</em>, next section.</p>
+
+  <div class="problem" data-id="tcp-p2" data-answer="640|640kb/s|640 kb/s|640kbps">
+    <span class="qtag">Practice 2</span>
+    <p class="q">The window is 64 KB and the round-trip time is 100 ms. What's the most throughput this connection can get, in KB per second?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>One window per round trip, and there are 10 round trips per second.</details>
+    <div class="solution" hidden><p>64 KB ÷ 0.1 s = <strong>640 KB/s</strong>, about 5 Mbit/s, however fast the link is. That's why TCP gained a "window scale" option in 1992: the original 16-bit window field topped out at 64 KB, far too little for fast, long-distance links.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="congestion">Congestion control</h2>
+  <p>If every sender blasted at full speed, router queues would overflow, packets would be dropped, senders would retransmit, and the extra traffic would make everything worse. TCP senders hold themselves back with a <strong>congestion window</strong>, using loss as the signal that the network is full:</p>
+  <ul>
+    <li><strong>Slow start</strong>: a new connection starts small, about 10 segments today, and doubles its window every round trip, finding the available capacity quickly.</li>
+    <li><span class="hl">AIMD</span> (additive increase, multiplicative decrease): after that, grow by one segment per round trip, and on a loss, cut the window in half. Probe gently, back off hard.</li>
+  </ul>
+  <p>When many connections share a link, AIMD tends to push them toward equal shares. Modern variants change the curve: Linux has defaulted to CUBIC since 2006, and Google's BBR estimates bandwidth and round-trip time directly instead of waiting for losses. And a newer transport, QUIC, rebuilds TCP's ideas on top of UDP so it can be updated without changing operating systems (lesson 5).</p>
+
+  <div class="problem" data-id="tcp-p3" data-answer="80|80 segments">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A connection starts slow start with a window of 10 segments. With no losses, how many segments is the window after 3 round trips?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>It doubles once per round trip.</details>
+    <div class="solution" hidden><p>10 → 20 → 40 → <strong>80</strong>. "Slow" start is exponential; it's only slow compared to sending everything at once, which is what TCP did before 1988.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tcp-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A connection's congestion window is 40 segments when it detects a loss through duplicate ACKs. Under AIMD, what's its window next?</p>
+    <div class="choices">
+      <button type="button" data-why="That's additive decrease; AIMD decreases multiplicatively.">39</button>
+      <button type="button" data-why="Dropping all the way to 1 is the reaction to a timeout, which signals worse trouble.">1</button>
+      <button type="button">20</button>
+      <button type="button" data-why="A loss means the network is full, so the sender must slow down.">41</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>20</strong>: halved, then it grows by one per round trip again. That produces TCP's famous sawtooth. (A timeout is treated as more serious: the window falls to 1 segment and slow start begins again.)</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Congestion collapse, 1986</h3>
+    <p>In October 1986, the link between Lawrence Berkeley Laboratory and UC Berkeley, sites about 400 yards apart, saw its throughput fall from 32 kilobits per second to 40 bits per second, a thousandfold drop. Nothing was broken. TCP at the time sent as much as the receiver's window allowed, so when queues overflowed and packets were lost, every sender retransmitted at full speed, which filled the queues again. The network was busy carrying copies of packets that would be dropped. Van Jacobson and Michael Karels worked out why, and their 1988 paper "Congestion Avoidance and Control" added slow start, AIMD, and better round-trip-time estimates to TCP. Those few changes are a large part of why the internet could keep growing.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>UDP adds ports to IP; TCP adds a reliable, ordered byte stream, flow control, and congestion control.</li>
+    <li>The three-way handshake (SYN, SYN-ACK, ACK) costs one round trip and agrees on starting sequence numbers.</li>
+    <li>Sequence numbers count bytes; ACKs name the next byte expected. Loss is detected by timeout or by three duplicate ACKs.</li>
+    <li>Throughput ≤ window ÷ RTT, so the window has to grow with the link.</li>
+    <li>Congestion control: slow start, then add one segment per RTT and halve on loss.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>A TCP server and client on your own machine. The handshake happens inside <code>create_connection</code> and <code>accept</code>:</p>
+<pre><code>import socket, threading
+
+server = socket.create_server(("127.0.0.1", 0))   # a listening TCP socket
+port = server.getsockname()[1]
+
+def serve():
+    conn, addr = server.accept()      # returns once the handshake is done
+    with conn:
+        conn.sendall(conn.recv(1024).upper())
+
+threading.Thread(target=serve).start()
+with socket.create_connection(("127.0.0.1", port)) as c:   # SYN, SYN-ACK, ACK
+    c.sendall(b"hello over tcp")
+    print(c.recv(1024))               # b'HELLO OVER TCP'</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="tcp">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs144.github.io/" target="_blank" rel="noopener">Stanford CS144</a><span>Its labs have you build a TCP sender and receiver, including retransmission timers.</span></li>
+      <li><a href="https://textbook.cs168.io/" target="_blank" rel="noopener">Berkeley CS168 textbook</a><span>Chapters on reliability, TCP, and congestion control.</span></li>
+      <li><a href="https://ee.lbl.gov/papers/congavoid.pdf" target="_blank" rel="noopener">Jacobson: Congestion Avoidance and Control (PDF)</a><span>The 1988 paper from the story, opening with the 1986 collapse.</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9293" target="_blank" rel="noopener">RFC 9293: Transmission Control Protocol</a><span>The current TCP specification (2022), which replaced the original from 1981.</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc5681" target="_blank" rel="noopener">RFC 5681: TCP Congestion Control</a><span>Slow start, congestion avoidance, fast retransmit, and fast recovery.</span></li>
+      <li><a href="https://docs.python.org/3/library/socket.html" target="_blank" rel="noopener">Python docs: socket</a><span>The API from the snippet; the same calls exist in C.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Sliding window simulator. Time unit = 5 ms. Segments are numbered 1..N; an ACK names the next segment expected.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const N = 5, GAP = 2, D = 6, RTO = 20, MS = 5;   // send spacing, one-way delay, retransmission timeout
+
+    function simulate(W, lose) {
+      const lines = [], q = [];
+      let base = 1, next = 1, dup = 0, lastSend = -Infinity, timer = null, expected = 1, dropped = false, done = null;
+      const buf = new Set(), events = [];
+      const send = (s, t, why) => {
+        const lost = s === lose && !dropped;
+        if (lost) dropped = true;
+        lines.push({ kind: 'seg', s, t0: t, t1: t + D, lost, why });
+        if (!lost) q.push({ t: t + D, kind: 'seg', s });
+        lastSend = t;
+        if (timer === null) timer = t + RTO;
+      };
+      for (let t = 0; t < 400 && done === null; t++) {
+        for (const e of q.filter(e => e.t === t)) {
+          if (e.kind === 'seg') {
+            // Receiver: buffer out-of-order segments, ACK the next one expected.
+            if (e.s === expected) { expected++; while (buf.has(expected)) { buf.delete(expected); expected++; } }
+            else if (e.s > expected) buf.add(e.s);
+            const isDup = lines.some(l => l.kind === 'ack' && l.a === expected);
+            lines.push({ kind: 'ack', a: expected, t0: t, t1: t + D, dup: isDup });
+            q.push({ t: t + D, kind: 'ack', a: expected });
+          } else if (e.a > base) {
+            base = e.a; dup = 0;
+            timer = base < next ? t + RTO : null;
+            if (base > N) done = t;
+          } else if (e.a === base && ++dup === 3) {
+            events.push(`At ${t * MS} ms, the third duplicate ACK arrives, so the sender resends segment ${base} at once (fast retransmit).`);
+            send(base, t, 'fast'); timer = t + RTO;
+          }
+        }
+        if (done !== null) break;
+        if (timer !== null && t >= timer) {
+          events.push(`At ${t * MS} ms, the timer for segment ${base} runs out after ${RTO * MS} ms with no progress, so the sender resends it.`);
+          send(base, t, 'timeout'); timer = t + RTO; dup = 0;
+        }
+        if (next <= N && next < base + W && t - lastSend >= GAP) send(next++, t);
+      }
+      return { lines, done, events };
+    }
+
+    let W = 1, lose = 0;
+    function render() {
+      const { lines, done, events } = simulate(W, lose);
+      const Y = t => 30 + t * 8, L = 170, R = 430, H = Y(done) + 25;
+      const svg = $('sw-svg');
+      svg.setAttribute('viewBox', `0 0 600 ${H}`);
+      let s = `<text x="${L}" y="18" class="glabel" text-anchor="middle">Sender</text><text x="${R}" y="18" class="glabel" text-anchor="middle">Receiver</text>` +
+        `<path d="M${L},26 V${H - 10} M${R},26 V${H - 10}" stroke="var(--rule)" stroke-width="2"/>`;
+      for (const l of lines) {
+        if (l.kind === 'seg') {
+          const y0 = Y(l.t0), y1 = Y(l.t1), cls = 'seg-line' + (l.why ? ' resend' : '');
+          if (l.lost) {
+            const mx = (L + R) / 2, my = (y0 + y1) / 2;
+            s += `<path d="M${L},${y0} L${mx},${my}" class="${cls}"/><text x="${mx + 4}" y="${my + 5}" class="x">✗</text>`;
+          } else s += `<path d="M${L},${y0} L${R},${y1}" class="${cls}"/>`;
+          s += `<text x="${L - 8}" y="${y0 + 4}" class="gsmall" text-anchor="end">${l.why ? 'resend ' : 'seg '}${l.s}${l.why === 'timeout' ? ' (timeout)' : l.why ? ' (3 dup ACKs)' : ''}</text>`;
+        } else {
+          s += `<path d="M${R},${Y(l.t0)} L${L},${Y(l.t1)}" class="ack-line"/>` +
+            `<text x="${R + 8}" y="${Y(l.t0) + 4}" class="gsmall">ack ${l.a}${l.dup ? ' (dup)' : ''}</text>`;
+        }
+      }
+      s += `<text x="${L - 8}" y="${Y(done) + 4}" class="gsmall" text-anchor="end" style="font-weight:700">done: ${done * MS} ms</text>`;
+      svg.innerHTML = s;
+      $('sw-verdict').innerHTML = `All ${N} segments acknowledged after <b>${done * MS} ms</b>. ` +
+        (events.length ? events.join(' ') : W === 1 ? 'With one segment in flight, each needs its own round trip.' : 'Several segments travel at once, so the round trips overlap.');
+    }
+    const seg = (id, opts, get, set) => opts.forEach(([label, v]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      b.onclick = () => { set(v); [...$(id).children].forEach(c => c.setAttribute('aria-pressed', c === b)); render(); };
+      b.setAttribute('aria-pressed', get() === v);
+      $(id).append(b);
+    });
+    seg('sw-win', [['1 segment', 1], ['4 segments', 4]], () => W, v => W = v);
+    seg('sw-loss', [['No loss', 0], ['Lose segment 2', 2]], () => lose, v => lose = v);
+    render();
+  })();
+</script>
+</body>
+</html>
