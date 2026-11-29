@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From URL to page | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .wf-opts { margin-bottom: .9rem; }
+  .wf { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .3rem .7rem; align-items: center; font: .85rem var(--sans); margin-bottom: .4rem; }
+  @media (max-width: 560px) { .wf { grid-template-columns: 7.5rem minmax(0, 1fr); font-size: .78rem; } }
+  .wf .lane { position: relative; height: 1.4rem; background: var(--paper); border-radius: 3px; }
+  .wf .bar { position: absolute; top: 0; bottom: 0; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--panel); }
+  .wf .bar.rt { background: var(--ink); }
+  .wf .bar.paint { background: var(--hl); }
+  .wf-axis { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .7rem; font: .72rem var(--mono); color: var(--ink-2); margin-bottom: .8rem; }
+  @media (max-width: 560px) { .wf-axis { grid-template-columns: 7.5rem minmax(0, 1fr); } }
+  .wf-axis div { position: relative; height: 1em; }
+  .wf-axis div span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .wf-axis div span:first-child { transform: none; }
+  .wf-axis div span:last-child { transform: translateX(-100%); }
+  .wf-key { font: .8rem var(--sans); color: var(--ink-2); margin: 0 0 .6rem; }
+  .wf-key i { display: inline-block; width: .9rem; height: .7rem; border: 1.5px solid var(--ink); border-radius: 2px; vertical-align: -1px; margin: 0 .25rem 0 .6rem; }
+  .wf-verdict { font: .95rem var(--sans); margin: 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 6: Networks and the web, lesson 6 of 6</div>
+    <h1>From URL to page</h1>
+    <p class="lede">"What happens when you type a URL and press Enter?" is a classic interview question because the honest answer uses everything in this stage: DNS, IP, TCP, TLS, and HTTP, followed by the browser's own work of turning bytes into pixels. This lesson puts the pieces in order and shows where the time actually goes.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="wf-title">
+    <h2 id="wf-title" style="margin-top:0;font-size:1.25rem">Load a page</h2>
+    <div class="try">This is the timeline of loading a simple page: one HTML file that needs one stylesheet and one script. The server is 120 ms away (round trip). Turn on each improvement and watch which bars disappear or shrink.</div>
+    <div class="seg wf-opts" id="wf-opts" role="group" aria-label="Improvements"></div>
+    <p class="wf-key"><i style="background:var(--ink)"></i>waiting on round trips<i style="background:var(--panel)"></i>sending data or computing<i style="background:var(--hl)"></i>painting</p>
+    <div id="wf-rows"></div>
+    <div class="wf-axis" aria-hidden="true"><span></span><div><span style="left:0">0</span><span style="left:25%">200</span><span style="left:50%">400</span><span style="left:75%">600</span><span style="left:100%">800 ms</span></div></div>
+    <p class="wf-verdict" id="wf-verdict" aria-live="polite"></p>
+  </section>
+  <p>With nothing cached and a far-away server, most of the time is spent waiting on round trips, not transferring data: the page is small, but every handshake and every request costs a trip across the ocean and back. Every improvement that matters either removes a round trip or makes each one shorter.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>List the steps from typing a URL to seeing a page, naming the protocol at each one.</li>
+      <li>Count the round trips a page load needs, and estimate its time.</li>
+      <li>Explain how CDNs, connection reuse, caching, and HTTP/3 make pages faster.</li>
+      <li>Describe how a browser turns HTML, CSS, and JavaScript into pixels, and what blocks it.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#steps">The steps, in order</a></li>
+      <li><a href="#rtt">Counting round trips</a></li>
+      <li><a href="#faster">Making it faster</a></li>
+      <li><a href="#render">From bytes to pixels</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="steps">The steps, in order</h2>
+  <p>You type <code>https://example.com/news</code> and press Enter.</p>
+  <ol>
+    <li><strong>Parse the URL.</strong> Scheme <code>https</code> (so TLS, default port 443), host <code>example.com</code>, path <code>/news</code>. The browser checks its own cache: a fresh copy of the page would end the story here.</li>
+    <li><strong>DNS</strong> (lesson 4). Browser cache, OS cache, then the recursive resolver, which may walk the tree. Result: an IP address.</li>
+    <li><strong>Connect</strong> (lessons 2 and 3). The OS opens a TCP connection to that address on port 443: a SYN, routed hop by hop by longest-prefix match, then SYN-ACK and ACK.</li>
+    <li><strong>TLS</strong> (lesson 5). Agree on keys, and check the server's certificate for <code>example.com</code>.</li>
+    <li><strong>HTTP</strong>. Send <code>GET /news</code> with the <code>Host</code> header and any cookies. The server builds the page, perhaps asking its database (stage 7), and sends back <code>200 OK</code> with the HTML.</li>
+    <li><strong>Render</strong>. The browser parses the HTML, finds the CSS, scripts, and images it references, fetches those (steps 2 to 5 again, for any new host), and draws the page.</li>
+  </ol>
+  <p>Underneath all of it, each packet is wrapped in TCP, IP, and Ethernet or Wi-Fi headers (lesson 1), and unwrapped at the other end.</p>
+
+  <div class="problem" data-id="url-p1" data-answer="443">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Which port does the browser connect to for <code>https://example.com/news?page=2</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>No port is written in the URL, so the scheme's default applies.</details>
+    <div class="solution" hidden><p><strong>443</strong>, the default for HTTPS. A URL can override it, as in <code>https://example.com:8443/</code>. The <code>?page=2</code> part is the <em>query string</em>; it's sent to the server as part of the request path.</p></div>
+  </div>
+
+  <div class="mcq" data-id="url-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these has to happen before the TCP handshake can start?</p>
+    <div class="choices">
+      <button type="button" data-why="TLS runs over the TCP connection, so it comes after.">The TLS handshake</button>
+      <button type="button">The DNS lookup, because TCP needs the server's IP address</button>
+      <button type="button" data-why="The request is sent over the connection, after it exists.">Sending the GET request</button>
+      <button type="button" data-why="CSS is discovered only after the HTML arrives.">Downloading the CSS</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>DNS first.</strong> Each step needs the result of the one before it: a name gives an address, an address gives a connection, a connection carries TLS, and TLS carries HTTP.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="rtt">Counting round trips</h2>
+  <p>For small pages, a good estimate of load time is simply <span class="hl">round trips × RTT</span>. A cold HTTPS request over TCP with TLS 1.3 costs one round trip for TCP, one for TLS, and one for the request and response. Add DNS if it isn't cached, then at least one more round trip for the CSS and scripts the HTML refers to. Bandwidth barely enters into it until files get large.</p>
+
+  <div class="problem" data-id="url-p2" data-answer="300|300ms|300 ms">
+    <span class="qtag">Practice 2</span>
+    <p class="q">The RTT to a server is 100 ms. DNS is cached and server time is negligible. Over TCP with TLS 1.3, how many milliseconds until the first byte of the HTML arrives on a new connection?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>TCP handshake, TLS handshake, then the request and its response.</details>
+    <div class="solution" hidden><p>3 round trips × 100 ms = <strong>300 ms</strong>, for a page that might be 20 KB.</p></div>
+  </div>
+
+  <div class="problem" data-id="url-p3" data-answer="200|200ms|200 ms">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Same server, but now over HTTP/3, where QUIC combines the transport and TLS handshakes into one round trip. How many milliseconds until the first byte?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>One round trip for the combined handshake, one for the request.</details>
+    <div class="solution" hidden><p>2 × 100 = <strong>200 ms</strong>, a third faster without touching the server's code. (QUIC and TLS 1.3 can even send the request in the very first flight to a server they've talked to before, called 0-RTT, though that only suits requests that are safe to replay.)</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="faster">Making it faster</h2>
+  <ul>
+    <li><span class="hl">CDNs</span> (content delivery networks) run servers in hundreds of cities and answer from the one nearest you, often from a cache. Shorter distance means a shorter RTT, so every round trip gets cheaper at once. Most large sites sit behind one: Cloudflare, Akamai, Fastly, Amazon CloudFront.</li>
+    <li><strong>Reuse connections.</strong> Once a connection is open, later requests to the same host skip DNS, TCP, and TLS entirely. HTTP/2 and HTTP/3 send all of a page's requests over that one connection.</li>
+    <li><strong>Cache.</strong> Files that rarely change, like stylesheets and images, are served with long <code>Cache-Control</code> lifetimes and a new file name whenever they change, so repeat visits don't download them at all.</li>
+    <li><strong>Fewer, smaller, earlier.</strong> Compress text (gzip or Brotli), shrink images, and let the browser discover important files early (<code>&lt;link rel="preload"&gt;</code>, or <code>preconnect</code> to open a connection to another host ahead of time).</li>
+  </ul>
+
+  <div class="mcq" data-id="url-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A site moves its pages behind a CDN with a server in the user's city. Which part of the load gets faster for that user?</p>
+    <div class="choices">
+      <button type="button">Every round trip, because the server answering is much closer</button>
+      <button type="button" data-why="The CDN doesn't change the user's own link speed.">Only the user's download bandwidth</button>
+      <button type="button" data-why="Paint time depends on the user's device, not on the network.">Only the browser's painting</button>
+      <button type="button" data-why="A CDN usually helps a lot, by cutting propagation delay.">Nothing, a CDN only saves the site money</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Every round trip.</strong> Lesson 1's propagation delay is set by distance, and a CDN is the one tool that shortens the distance. In the panel, compare the bars with and without "Nearby CDN".</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="render">From bytes to pixels</h2>
+  <p>As the HTML streams in, the browser parses it into the <strong>DOM</strong>, a tree of elements, and the CSS into style rules. It combines them to work out which elements are visible and how they're styled, runs <em>layout</em> to compute every box's size and position, then <em>paints</em> pixels. CSS is <strong>render-blocking</strong>: the browser won't paint until it has the stylesheets, to avoid showing unstyled content that then jumps.</p>
+  <p>A plain <code>&lt;script src="app.js"&gt;</code> is worse: it's <strong>parser-blocking</strong>. The browser stops reading the HTML, downloads the script, and runs it before continuing, because the script might change the page. Adding <code>defer</code> lets the browser keep parsing and run the script once the HTML is done; <code>async</code> runs it as soon as it arrives. This lesson's own scripts sit at the very end of the page for the same reason.</p>
+
+  <div class="mcq" data-id="url-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A page's <code>&lt;head&gt;</code> has <code>&lt;script src="analytics.js"&gt;</code>, which takes 400 ms to fetch. Nothing on the page depends on it. What's the best fix?</p>
+    <div class="choices">
+      <button type="button" data-why="Moving it inside the head doesn't change that it blocks the parser.">Move it above the stylesheet</button>
+      <button type="button" data-why="Inlining 400 ms of download into the HTML still delays everything after it.">Copy the script's code into the HTML</button>
+      <button type="button" data-why="The bytes still have to arrive; the parser would still wait for them.">Compress it</button>
+      <button type="button">Add <code>async</code> (or <code>defer</code>) so the browser keeps parsing while it downloads</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>async or defer.</strong> Since nothing depends on it, <code>async</code> is fine; use <code>defer</code> when scripts must run in order after parsing.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The CDN that went dark, 2021</h3>
+    <p>On May 12, 2021, Fastly, one of the large CDNs, deployed software containing a bug that only a specific customer configuration could trigger. Nearly four weeks later, early on June 8, one customer pushed a perfectly valid configuration change that matched those conditions, and 85% of Fastly's network started returning errors. For up to an hour, sites including Reddit, Amazon, The New York Times, The Guardian, and the UK government's gov.uk failed to load in much of the world. Fastly noticed within a minute and had 95% of its network working again within 49 minutes. The servers behind those sites were fine the whole time; the step that failed was the one that's supposed to make them faster. When much of the web passes through a handful of CDNs, DNS providers, and clouds, their bad days become everyone's.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>URL → cache check → DNS → TCP → TLS → HTTP request → HTML → more requests → layout and paint.</li>
+    <li>For small pages, load time ≈ round trips × RTT. Count them: DNS, TCP, TLS, request, then subresources.</li>
+    <li>CDNs shorten every round trip; reused connections, HTTP/3, and caching remove round trips.</li>
+    <li>CSS blocks painting; plain scripts block parsing. Use <code>defer</code> or <code>async</code>.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>Time the first steps of a real page load yourself:</p>
+<pre><code>import socket, time
+
+host = "example.com"
+t0 = time.perf_counter()
+ip = socket.getaddrinfo(host, 80, proto=socket.IPPROTO_TCP)[0][4][0]   # DNS
+t1 = time.perf_counter()
+s = socket.create_connection((ip, 80))                                # TCP handshake
+t2 = time.perf_counter()
+s.sendall(f"GET / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n".encode())
+s.recv(1)                                                             # first byte back
+t3 = time.perf_counter()
+s.close()
+
+ms = lambda a, b: f"{(b - a) * 1000:.0f} ms"
+print("DNS", ms(t0, t1), "| connect", ms(t1, t2), "| first byte", ms(t2, t3))</code></pre>
+  <p>Run it twice: the second DNS lookup is usually near 0 ms, thanks to caching. In a browser, open the developer tools' Network tab and hover a request's timing bar to see the same phases for real pages.</p>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="url-to-page">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">That's the end of stage 6. You've followed a request from bits on a wire to pixels on a screen. Stage 7, <strong>Databases</strong>, looks at what the server does with it: storing, finding, and safely changing data.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://github.com/alex/what-happens-when" target="_blank" rel="noopener">What happens when…</a><span>A famously detailed, community-written answer to this lesson's question, down to the keyboard interrupt.</span></li>
+      <li><a href="https://web.dev/articles/critical-rendering-path" target="_blank" rel="noopener">web.dev: Understand the critical path</a><span>How browsers go from HTML to pixels, and what blocks them.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script" target="_blank" rel="noopener">MDN: The script element</a><span>Exactly how <code>async</code> and <code>defer</code> behave.</span></li>
+      <li><a href="https://hpbn.co/" target="_blank" rel="noopener">High Performance Browser Networking</a><span>Ilya Grigorik's free book on latency, TCP, TLS, and HTTP from the browser's side.</span></li>
+      <li><a href="https://www.fastly.com/blog/summary-of-june-8-outage" target="_blank" rel="noopener">Fastly: Summary of June 8 outage</a><span>The company's own account of the story.</span></li>
+      <li><a href="https://cs144.github.io/" target="_blank" rel="noopener">Stanford CS144</a><span>The course this stage draws on, start to finish.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Page-load waterfall: one HTML file, then a stylesheet and a script fetched in parallel.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const MAX = 800, SERVER = 40, HTML_DL = 20, SUB_DL = 30, PARSE = 10, PAINT = 30, DNS = 40;
+    const OPTS = [['dns', 'DNS cached'], ['reuse', 'Connection already open'], ['tls13', 'TLS 1.3 (not 1.2)'], ['h3', 'HTTP/3'], ['cdn', 'Nearby CDN']];
+    const on = { dns: false, reuse: false, tls13: false, h3: false, cdn: false };
+
+    function rows() {
+      const RTT = on.cdn ? 20 : 120, out = [];
+      let t = 0, trips = 0;
+      const add = (label, len, kind, rt = 0) => { out.push({ label, t, len, kind }); t += len; trips += rt; };
+      if (!on.dns) add('DNS lookup', DNS, 'rt');
+      if (!on.reuse) {
+        if (on.h3) add('QUIC + TLS handshake', RTT, 'rt', 1);
+        else { add('TCP handshake', RTT, 'rt', 1); add(on.tls13 ? 'TLS 1.3 handshake' : 'TLS 1.2 handshake', RTT * (on.tls13 ? 1 : 2), 'rt', on.tls13 ? 1 : 2); }
+      }
+      add('Wait for HTML', RTT + SERVER, 'rt', 1);
+      add('Download HTML', HTML_DL, 'work');
+      add('Parse, find CSS + JS', PARSE, 'work');
+      const start = t;
+      add('Fetch CSS', RTT + SUB_DL, 'rt', 1);
+      out.push({ label: 'Fetch JS (parallel)', t: start, len: RTT + SUB_DL, kind: 'rt' });
+      add('Layout and paint', PAINT, 'paint');
+      return { out, total: t, trips, RTT };
+    }
+    function render() {
+      [...$('wf-opts').children].forEach(b => {
+        const k = b.dataset.k;
+        b.setAttribute('aria-pressed', on[k] || (k === 'tls13' && on.h3));
+        if (k === 'tls13') b.disabled = on.h3;
+      });
+      const { out, total, trips, RTT } = rows();
+      $('wf-rows').innerHTML = out.map(r => `<div class="wf"><span>${r.label}</span><div class="lane"><div class="bar ${r.kind === 'rt' ? 'rt' : r.kind}" style="left:${r.t / MAX * 100}%;width:${Math.max(r.len / MAX * 100, .6)}%" title="${r.len} ms"></div></div></div>`).join('');
+      $('wf-verdict').innerHTML = `First paint at <b>${total} ms</b>: ${trips} round trip${trips === 1 ? '' : 's'} of ${RTT} ms${on.dns ? '' : ', plus the DNS lookup'}, plus ${HTML_DL + PARSE + PAINT + SUB_DL + SERVER} ms of server time, transfer, and rendering.` +
+        (on.h3 ? ' QUIC always uses TLS 1.3, so that option is built in.' : '');
+    }
+    OPTS.forEach(([k, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.dataset.k = k;
+      b.onclick = () => { on[k] = !on[k]; render(); };
+      $('wf-opts').append(b);
+    });
+    render();
+  })();
+</script>
+</body>
+</html>

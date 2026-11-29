@@ -88,3 +88,11 @@ test('stage-5 achievement needs every stage 5 lesson finished', () => {
   P.completeLesson(s, 'filesystems', false, '2026-11-24');
   assert.ok(P.checkAchievements(s, '2026-11-24').includes('stage-5'));
 });
+
+test('stage-6 achievement needs every stage 6 lesson finished', () => {
+  const s = P.fresh();
+  ['layers', 'ip-routing', 'tcp', 'dns', 'http'].forEach(id => P.completeLesson(s, id, false, '2026-11-28'));
+  assert.ok(!P.checkAchievements(s, '2026-11-28').includes('stage-6'));
+  P.completeLesson(s, 'url-to-page', false, '2026-11-28');
+  assert.ok(P.checkAchievements(s, '2026-11-28').includes('stage-6'));
+});

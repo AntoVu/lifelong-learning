@@ -77,7 +77,7 @@ window.CURRICULUM = [
       { id: 'tcp', title: 'TCP: reliable delivery', href: 'lessons/33-tcp.html', minutes: 45 },
       { id: 'dns', title: 'DNS: names to addresses', href: 'lessons/34-dns.html', minutes: 35 },
       { id: 'http', title: 'HTTP and HTTPS', href: 'lessons/35-http.html', minutes: 40 },
-      { id: 'url-to-page', title: 'From URL to page', minutes: 40 },
+      { id: 'url-to-page', title: 'From URL to page', href: 'lessons/36-url-to-page.html', minutes: 40 },
     ],
   },
   { title: 'Databases', summary: 'The relational model, SQL, indexes, transactions, and how storage engines work.', sources: ['CMU 15-445', 'Berkeley CS186'] },
