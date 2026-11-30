@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tables, keys, and SQL | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .qp-sql { margin: .8rem 0; padding: .5rem 0; background: var(--code-bg); border-radius: 8px; font: .88rem/1.7 var(--mono); overflow-x: auto; }
+  .qp-sql div { padding: 0 .9rem; white-space: pre; }
+  .qp-sql div.on { background: var(--hl); color: var(--hl-ink); }
+  .qp-controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .6rem 0; }
+  .qp-count { font: .85rem var(--sans); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .qp-note { font: .95rem var(--sans); margin: 0 0 .6rem; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+  .qp-table table, .db-tables table { font: .85rem var(--mono); margin: .3rem 0 .8rem; }
+  .qp-table th, .db-tables th { font: 650 .8rem var(--mono); }
+  .qp-table tr.drop td { text-decoration: line-through; color: var(--pencil); }
+  .qp-table tr.g1 td { background: color-mix(in srgb, var(--hl) 22%, transparent); }
+  .qp-table td.null { color: var(--pencil); font-style: italic; }
+  .qp-rows { font: 600 .8rem var(--sans); color: var(--ink-2); margin: 0; }
+  .db-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 1rem; }
+  .db-tables h3 { font: 600 .85rem var(--mono); margin: .6rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 7: Databases, lesson 1 of 6</div>
+    <h1>Tables, keys, and SQL</h1>
+    <p class="lede">Almost every app you use is a thin layer over a database. When the server from stage 6 gets a request, it usually asks a database a question, and the question is written in SQL, a language from the 1970s that is still everywhere. SQL is unusual: you describe the answer you want, not the steps to get it, and the database works out the steps. This lesson covers the model underneath (tables and keys) and how to read a query the way the database does.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="qp-title">
+    <h2 id="qp-title" style="margin-top:0;font-size:1.25rem">Run a query one clause at a time</h2>
+    <div class="try">Pick a query and step through it. The highlighted line is the clause being applied. Notice that the database doesn't run the clauses in the order they're written.</div>
+    <div class="seg" id="qp-pick" role="group" aria-label="Choose a query"></div>
+    <div class="qp-sql" id="qp-sql"></div>
+    <div class="qp-controls">
+      <button class="btn" type="button" id="qp-back">Back</button>
+      <button class="btn" type="button" id="qp-next">Next clause</button>
+      <span class="qp-count" id="qp-count" aria-live="polite"></span>
+    </div>
+    <p class="qp-note" id="qp-note" aria-live="polite"></p>
+    <p class="qp-rows" id="qp-rows"></p>
+    <div class="qp-table table-scroll" id="qp-table"></div>
+    <details>
+      <summary>See the three tables in this database</summary>
+      <div class="db-tables" id="db-tables"></div>
+    </details>
+  </section>
+  <p>Two things to notice. First, <code>SELECT</code> is written first but runs near the end: the database finds and filters rows before it decides which columns to show. Second, every step takes a table and produces a table. That's the whole trick of the relational model, and it's why queries can be combined so freely.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain what a database gives you that plain files don't.</li>
+      <li>Describe tables, rows, and columns, and use primary and foreign keys to connect tables.</li>
+      <li>Read a <code>SELECT</code> query in the order the database evaluates it.</li>
+      <li>Predict how many rows an inner join and a left join return.</li>
+      <li>Group rows with <code>GROUP BY</code>, filter groups with <code>HAVING</code>, and handle <code>NULL</code> correctly.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#why">Why not just use files?</a></li>
+      <li><a href="#model">Tables and keys</a></li>
+      <li><a href="#sql">Reading a query</a></li>
+      <li><a href="#joins">Joins</a></li>
+      <li><a href="#groups">Grouping and NULL</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="why">Why not just use files?</h2>
+  <p>You could keep student records in a CSV file and write a loop to search it. That works until several things happen at once. Two web requests edit the file at the same moment, and one overwrites the other (the race conditions of stage 5). The power fails halfway through a write, and the file is half old, half new. The file grows to a hundred million rows, and every search reads all of it. Someone wants a new kind of question answered, and you write another loop.</p>
+  <p>A <span class="hl">database management system</span> (DBMS) handles all of that once, for every program: it lets many clients read and write safely at the same time, keeps data intact through crashes, finds rows quickly with indexes, and answers questions you didn't plan for. The rest of this stage opens each of those up. This lesson starts with the interface: how data is shaped and how you ask for it.</p>
+  <p>The key idea came from Edgar Codd at IBM in 1970: <strong>data independence</strong>. Programs should describe <em>what</em> data they want in terms of a simple logical model, and never depend on <em>how</em> it's stored. Then the database is free to change the storage, add an index, or pick a faster plan without breaking a single program.</p>
+
+  <!-- 2 -->
+  <h2 id="model">Tables and keys</h2>
+  <p>In the <span class="hl">relational model</span>, all data lives in <em>relations</em>, which everyone calls tables. A table has a fixed set of named, typed <em>columns</em> (its schema) and any number of <em>rows</em>, each giving one value per column. Rows have no built-in order: if you want them sorted, you ask. And a value is a single thing, a number or a string, not a list. A student taking three courses isn't one row with a list of three courses; it's three rows in another table.</p>
+  <p>Two kinds of keys tie it together:</p>
+  <ul>
+    <li>A <span class="hl">primary key</span> is a column, or set of columns, whose value is unique for every row. It's how you name exactly one row. <code>students.id</code> is one. In <code>enrollments</code>, neither column alone is unique (Ada takes two courses; CS186 has three students), but the pair <code>(student_id, course_code)</code> is.</li>
+    <li>A <span class="hl">foreign key</span> is a column whose values must match a primary key in another table. <code>enrollments.student_id</code> refers to <code>students.id</code>. The database rejects an enrollment for a student who doesn't exist. That guarantee is called <em>referential integrity</em>.</li>
+  </ul>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 200" role="img" aria-labelledby="schema-t" style="max-width:640px">
+      <title id="schema-t">Three tables. students has columns id, name, and year, with id as the primary key. courses has code, title, and credits, with code as the primary key. enrollments has student_id, course_code, and grade; student_id points to students.id and course_code points to courses.code, and the pair is its primary key.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="20" y="30" width="150" height="105"/><rect x="225" y="30" width="150" height="105"/><rect x="430" y="30" width="150" height="105"/>
+        <rect x="20" y="58" width="150" height="25" fill="var(--hl)"/>
+        <rect x="225" y="58" width="150" height="50" fill="var(--hl)"/>
+        <rect x="430" y="58" width="150" height="25" fill="var(--hl)"/>
+      </g>
+      <g class="glabel" text-anchor="middle"><text x="95" y="49">students</text><text x="300" y="49">enrollments</text><text x="505" y="49">courses</text></g>
+      <g class="mono" font-size="13">
+        <text x="32" y="75" style="fill:#1b2a41">id  (PK)</text><text x="32" y="100">name</text><text x="32" y="125">year</text>
+        <text x="237" y="75" style="fill:#1b2a41">student_id</text><text x="237" y="100" style="fill:#1b2a41">course_code</text><text x="237" y="125">grade</text>
+        <text x="442" y="75" style="fill:#1b2a41">code  (PK)</text><text x="442" y="100">title</text><text x="442" y="125">credits</text>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="2">
+        <path d="M225,70 C200,70 195,70 172,70" marker-end="url(#arr)"/>
+        <path d="M375,95 C405,95 405,70 428,70" marker-end="url(#arr)"/>
+      </g>
+      <text x="300" y="160" class="gsmall" text-anchor="middle">Highlighted columns are primary keys. Arrows are foreign keys:</text>
+      <text x="300" y="178" class="gsmall" text-anchor="middle">each enrollment points to one student and one course.</text>
+    </svg>
+    <figcaption>The schema behind the query widget. <code>enrollments</code> connects students to courses: one row per student per course.</figcaption>
+  </figure>
+
+  <p>Notice what <code>enrollments</code> doesn't store: the student's name or the course's title. It stores keys and looks the rest up. Every fact lives in exactly one place, so changing a course title means changing one row. Lesson 2 turns that habit into rules.</p>
+
+  <div class="mcq" data-id="db-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Why does <code>enrollments</code> store <code>course_code</code> instead of copying each course's title and credits into every enrollment row?</p>
+    <div class="choices">
+      <button type="button" data-why="Copying would make the table bigger, not smaller, but size isn't the main reason.">Text columns aren't allowed in tables with a foreign key</button>
+      <button type="button" data-why="Joins aren't slower than copies in any way that matters here, and that isn't the reason anyway.">Lookups by code are faster than reading a copy</button>
+      <button type="button">So each fact is stored once: if a title changes, one row changes, and no copy can be left out of date</button>
+      <button type="button" data-why="Rows can hold any number of columns; nothing stops you from copying. It's a design choice.">A row can only have three columns</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>One fact, one place.</strong> With copies, renaming "Databases" means updating every enrollment, and missing one leaves the data contradicting itself. Lesson 2 calls this an update anomaly.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Grace is already enrolled in CS186. A bug inserts <code>(2, 'CS186', 81)</code> into <code>enrollments</code> again. What does the database do?</p>
+    <div class="choices">
+      <button type="button" data-why="That's what a plain list or CSV file would do. The key exists to prevent it.">Adds a second row, so Grace appears twice in CS186</button>
+      <button type="button">Rejects the insert, because the primary key <code>(student_id, course_code)</code> already has the pair (2, CS186)</button>
+      <button type="button" data-why="Databases don't merge rows on their own. An insert either adds a row or fails.">Replaces the old row with the new one</button>
+      <button type="button" data-why="Student 2 exists, so the foreign key is satisfied. The problem is a different constraint.">Rejects it, because student 2 doesn't exist</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>It rejects it.</strong> The constraint is checked by the database on every write, so it holds no matter which program, or which bug, does the writing.</p></div>
+  </div>
+
+  <div class="problem" data-id="db-p1" data-answer="0|0 rows|zero|none">
+    <span class="qtag">Practice 1</span>
+    <p class="q">With foreign keys enforced, a program runs <code>INSERT INTO enrollments VALUES (6, 'CS186', 88)</code>. There is no student with id 6. How many rows does the insert add?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>student_id</code> must match some <code>students.id</code>.</details>
+    <div class="solution" hidden><p><strong>0.</strong> The insert fails with a foreign key error. One catch to know: SQLite only enforces foreign keys after <code>PRAGMA foreign_keys = ON</code>, for backward compatibility. PostgreSQL and MySQL's InnoDB enforce them by default.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="sql">Reading a query</h2>
+  <p><span class="hl">SQL</span> is <em>declarative</em>: a query says what the result should contain, not how to compute it. You don't say "loop over students, look up each one's enrollments." You say which rows and columns you want, and the database's query optimizer picks the algorithm (lesson 5). The same query might scan a whole table today and use an index tomorrow, and it returns the same rows either way.</p>
+  <p>The basic shape is <code>SELECT</code> columns <code>FROM</code> tables <code>WHERE</code> condition. The trap is that the written order isn't the order of meaning. The database evaluates the clauses logically in this order:</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 120" role="img" aria-labelledby="order-t" style="max-width:640px">
+      <title id="order-t">The logical order of a SELECT query: FROM and JOIN, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY, then LIMIT.</title>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="4" y="30" width="72" height="34" rx="4"/><rect x="88" y="30" width="62" height="34" rx="4"/><rect x="162" y="30" width="78" height="34" rx="4"/>
+        <rect x="252" y="30" width="66" height="34" rx="4"/><rect x="330" y="30" width="66" height="34" rx="4" fill="var(--hl)"/>
+        <rect x="408" y="30" width="86" height="34" rx="4"/><rect x="506" y="30" width="58" height="34" rx="4"/>
+      </g>
+      <g class="mono" font-size="12" text-anchor="middle">
+        <text x="40" y="52">FROM</text><text x="119" y="52">WHERE</text><text x="201" y="52">GROUP BY</text>
+        <text x="285" y="52">HAVING</text><text x="363" y="52" style="fill:#1b2a41">SELECT</text><text x="451" y="52">ORDER BY</text><text x="535" y="52">LIMIT</text>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.5">
+        <path d="M76,47 L86,47" marker-end="url(#arr2)"/><path d="M150,47 L160,47" marker-end="url(#arr2)"/><path d="M240,47 L250,47" marker-end="url(#arr2)"/>
+        <path d="M318,47 L328,47" marker-end="url(#arr2)"/><path d="M396,47 L406,47" marker-end="url(#arr2)"/><path d="M494,47 L504,47" marker-end="url(#arr2)"/>
+      </g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="40" y="84">which rows</text><text x="40" y="99">exist (joins)</text>
+        <text x="119" y="84">keep some</text><text x="201" y="84">collapse into</text><text x="201" y="99">groups</text>
+        <text x="285" y="84">keep some</text><text x="285" y="99">groups</text><text x="363" y="84">pick columns</text>
+        <text x="451" y="84">sort</text><text x="535" y="84">cut off</text>
+      </g>
+      <text x="300" y="18" class="gsmall" text-anchor="middle">Written first, SELECT runs sixth.</text>
+    </svg>
+    <figcaption>The logical order. Real databases are free to do the work differently, as long as the result is the same as if they'd followed it.</figcaption>
+  </figure>
+
+  <p>This order explains a lot of confusing errors. A column alias made in <code>SELECT</code> doesn't exist yet when <code>WHERE</code> runs, but it does by <code>ORDER BY</code>. Aggregates like <code>COUNT</code> can't appear in <code>WHERE</code>, because groups haven't been formed yet. Go back to the widget and watch where each line lights up.</p>
+
+  <div class="mcq" data-id="db-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">PostgreSQL rejects <code>SELECT name AS n FROM students WHERE n = 'Ada'</code> with "column n does not exist". Why?</p>
+    <div class="choices">
+      <button type="button"><code>WHERE</code> is evaluated before <code>SELECT</code>, so the alias <code>n</code> hasn't been defined yet</button>
+      <button type="button" data-why="Aliases can be any valid name, including one letter.">Aliases must be longer than one letter</button>
+      <button type="button" data-why="Comparing strings with = is fine in SQL.">Strings can't be compared with =</button>
+      <button type="button" data-why="You can alias any column. The problem is when the alias can be used.">You can't rename a column that's a primary key</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Evaluation order.</strong> Write <code>WHERE name = 'Ada'</code> instead. <code>ORDER BY n</code> would work, since it runs after <code>SELECT</code>. SQLite happens to accept the alias in <code>WHERE</code> as an extension, which is a good reason not to learn SQL from one database alone.</p></div>
+  </div>
+
+  <div class="problem" data-id="db-p2" data-answer="4|4 rows|four">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Using the tables in the widget, how many rows does <code>SELECT * FROM enrollments WHERE grade &gt;= 85</code> return?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Open "See the three tables" in the widget and count the grades of 85 or more.</details>
+    <div class="solution" hidden><p>The grades are 92, 88, 75, 81, 70, 90, 95, 67, 84. Four are at least 85: 92, 88, 90, 95. <strong>4 rows.</strong></p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="joins">Joins</h2>
+  <p>Data is split across tables, so most real questions need a <span class="hl">join</span> to put it back together. Conceptually, a join is two steps. First, pair every row of one table with every row of the other (the <em>cross product</em>). Then keep only the pairs where the <code>ON</code> condition holds. With 5 students and 9 enrollments, that's 45 pairs, and <code>ON e.student_id = s.id</code> keeps the 9 that actually belong together. No real database builds all 45 pairs first; lesson 5 shows the faster algorithms. But the result is defined as if it did.</p>
+  <p>An ordinary (<em>inner</em>) <code>JOIN</code> drops rows that have no match. Edsger has no enrollments, so he vanishes from <code>students JOIN enrollments</code>. A <code>LEFT JOIN</code> keeps every row of the left table, and when there's no match it fills the right table's columns with <code>NULL</code>. Step through the "Left join" query in the widget and look for Edsger's row.</p>
+  <p>You may have seen joins drawn as overlapping circles. Those diagrams describe set operations, not joins, and they hide the thing that most often surprises people: a join can <em>multiply</em> rows. Grace matches three enrollments, so she appears three times. Join a big table to another without the right <code>ON</code> condition and the result can be enormous.</p>
+
+  <div class="problem" data-id="db-p3" data-answer="45|45 rows">
+    <span class="qtag">Practice 3</span>
+    <p class="q">How many rows does <code>SELECT * FROM students, enrollments</code> return? (Listing two tables with a comma and no condition is a cross product.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Every student is paired with every enrollment.</details>
+    <div class="solution" hidden><p>5 × 9 = <strong>45</strong>. This is why a forgotten join condition is dangerous: two tables of a million rows each would produce a trillion.</p></div>
+  </div>
+
+  <div class="problem" data-id="db-p4" data-answer="10|10 rows">
+    <span class="qtag">Practice 4</span>
+    <p class="q">The inner join <code>students s JOIN enrollments e ON e.student_id = s.id</code> returns 9 rows. How many does the same query return with <code>LEFT JOIN</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which students have no enrollments at all?</details>
+    <div class="solution" hidden><p>Every enrollment matches exactly one student, giving the same 9 rows. Edsger matches none, so the left join adds one row for him with <code>NULL</code> in the enrollment columns: <strong>10</strong>.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">You want every course with its number of enrolled students, including courses nobody has taken yet. Which <code>FROM</code> clause do you need?</p>
+    <div class="choices">
+      <button type="button" data-why="An inner join drops courses with no enrollments, which are exactly the ones you were asked to include.">courses c JOIN enrollments e ON e.course_code = c.code</button>
+      <button type="button" data-why="This keeps every enrollment, but courses with no enrollments are on the right side and would still be dropped.">enrollments e LEFT JOIN courses c ON e.course_code = c.code</button>
+      <button type="button" data-why="Without a condition this pairs every course with every enrollment, so the counts would all be 9.">courses c, enrollments e</button>
+      <button type="button">courses c LEFT JOIN enrollments e ON e.course_code = c.code</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Courses on the left of a <code>LEFT JOIN</code>.</strong> The table whose rows must all survive goes on the left. Then <code>COUNT(e.course_code)</code> gives 0 for empty courses, as the next section explains.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="groups">Grouping and NULL</h2>
+  <p><span class="hl"><code>GROUP BY</code></span> collapses rows that share a value into one row per group. After grouping, each output row stands for many input rows, so you can only select the grouping columns and <em>aggregates</em> over each group: <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>. <code>WHERE</code> filters rows before grouping; <code>HAVING</code> filters groups after. Step through the "Group" query to see CS161, with one student, removed by <code>HAVING</code>.</p>
+  <p><span class="hl"><code>NULL</code></span> means "no value" or "unknown". It isn't zero and it isn't an empty string, and it follows its own rules. Any comparison with <code>NULL</code>, even <code>NULL = NULL</code>, gives <em>unknown</em> rather than true or false, and <code>WHERE</code> only keeps rows where the condition is true. To test for it, write <code>IS NULL</code>. Aggregates skip <code>NULL</code>s: <code>COUNT(column)</code> counts non-null values, while <code>COUNT(*)</code> counts rows. That difference is why the left join query shows 0 for Edsger.</p>
+
+  <div class="mcq" data-id="db-q5" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You want courses whose average grade is above 80. Where does the condition <code>AVG(grade) &gt; 80</code> go?</p>
+    <div class="choices">
+      <button type="button" data-why="WHERE runs before GROUP BY, when there are no groups to average yet. Databases reject aggregates in WHERE.">In <code>WHERE</code>, before <code>GROUP BY</code></button>
+      <button type="button">In <code>HAVING</code>, after <code>GROUP BY course_code</code></button>
+      <button type="button" data-why="ORDER BY sorts rows; it never removes any.">In <code>ORDER BY</code></button>
+      <button type="button" data-why="Putting AVG in SELECT shows the average, but keeps every course.">In <code>SELECT</code></button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong><code>HAVING</code>.</strong> The averages only exist once rows are grouped. With the widget's data, that keeps CS186 (89.3), CS101 (82.5), and CS161 (84.0), and drops MA221 (75.0).</p></div>
+  </div>
+
+  <div class="problem" data-id="db-p5" data-answer="1|1 course|one">
+    <span class="qtag">Practice 5</span>
+    <p class="q">In the "Left join" query, suppose <code>COUNT(e.course_code)</code> were changed to <code>COUNT(*)</code>. What count would Edsger get?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many rows does Edsger have after the left join? <code>COUNT(*)</code> counts rows, nulls or not.</details>
+    <div class="solution" hidden><p><strong>1.</strong> The left join gives Edsger one row, padded with <code>NULL</code>s. <code>COUNT(*)</code> counts that row; <code>COUNT(e.course_code)</code> skips it because the value is <code>NULL</code>. A classic bug: reports that say every customer has at least one order.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db-q6" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Some enrollments have no grade yet, stored as <code>NULL</code>. <code>SELECT * FROM enrollments WHERE grade = NULL</code> returns nothing. Why?</p>
+    <div class="choices">
+      <button type="button" data-why="NULL can be stored in any column that isn't declared NOT NULL.">Integer columns can't hold <code>NULL</code></button>
+      <button type="button" data-why="The syntax is valid, which is what makes this bug easy to miss. It runs and quietly returns nothing.">It's a syntax error</button>
+      <button type="button"><code>grade = NULL</code> is unknown for every row, never true, so <code>WHERE</code> keeps nothing. Use <code>grade IS NULL</code></button>
+      <button type="button" data-why="NULL isn't zero. A grade of 0 and a missing grade are different facts.">NULL is stored as 0, so it should be <code>grade = 0</code></button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Three-valued logic.</strong> SQL conditions can be true, false, or unknown, and anything compared with <code>NULL</code> is unknown. The same trap catches <code>grade &lt;&gt; 90</code>, which also skips the ungraded rows.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="callout">
+    <p><strong>The missing <code>WHERE</code>.</strong> <code>DELETE FROM enrollments WHERE student_id = 4</code> removes one student's enrollments. Run it with the last part cut off, by a stray keypress or a bad copy, and <code>DELETE FROM enrollments</code> removes every row, instantly and without asking. The same goes for <code>UPDATE</code>. Two habits help: run a <code>SELECT</code> with the same <code>WHERE</code> first to see exactly which rows you'll touch, and make changes inside a transaction you can roll back (lesson 6). Backups that you've actually tested restoring are the last line of defense.</p>
+  </div>
+  <div class="story">
+    <h3>The paper IBM didn't want to sell, 1970</h3>
+    <p>In June 1970, Edgar "Ted" Codd, a mathematician at IBM's San Jose research lab, published "A Relational Model of Data for Large Shared Data Banks" in <em>Communications of the ACM</em>. At the time, programs navigated data by following pointers from record to record, so changing how data was stored meant rewriting the programs. Codd proposed tables and a mathematical query language instead. IBM was slow to adopt it, in part because it was earning well from IMS, its existing navigational database. Researchers in San Jose built a prototype anyway, System R, and in 1974 Donald Chamberlin and Raymond Boyce published its query language, SEQUEL. The name was later shortened to SQL because "SEQUEL" was already a trademark of a British aircraft company, which is why many people still say "sequel". The first commercial SQL database didn't come from IBM: a small company called Relational Software released Oracle V2 in 1979 (there was no V1; the name sounded more mature). IBM followed with SQL/DS in 1981 and DB2 in 1983. Codd received the Turing Award in 1981, and SQL became an ANSI standard in 1986.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A DBMS gives every program safe concurrent access, crash safety, fast lookups, and ad-hoc queries, and hides how data is stored.</li>
+    <li>Tables have typed columns and unordered rows. A primary key names one row; a foreign key must match a primary key elsewhere.</li>
+    <li>SQL is declarative. Logical order: <code>FROM</code>/<code>JOIN</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</li>
+    <li>A join is a filtered cross product. Inner joins drop unmatched rows; left joins keep them with <code>NULL</code>s. Joins can multiply rows.</li>
+    <li><code>WHERE</code> filters rows, <code>HAVING</code> filters groups. Compare with <code>IS NULL</code>, and remember <code>COUNT(column)</code> skips <code>NULL</code>s.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>Python ships with SQLite, a complete database in one file (or in memory). This builds the widget's tables and runs its "Left join" query:</p>
+<pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("PRAGMA foreign_keys = ON")  # SQLite leaves them off by default
+db.executescript("""
+CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER);
+CREATE TABLE enrollments (
+  student_id INTEGER REFERENCES students(id),
+  course_code TEXT, grade INTEGER,
+  PRIMARY KEY (student_id, course_code));
+INSERT INTO students VALUES (1,'Ada',3), (2,'Grace',2), (3,'Alan',3), (4,'Edsger',1), (5,'Barbara',2);
+INSERT INTO enrollments VALUES (1,'CS186',92), (1,'MA221',88), (2,'CS101',75), (2,'CS186',81),
+  (2,'MA221',70), (3,'CS101',90), (3,'CS186',95), (5,'MA221',67), (5,'CS161',84);
+""")
+rows = db.execute("""
+  SELECT s.name, COUNT(e.course_code) AS courses
+  FROM students s LEFT JOIN enrollments e ON e.student_id = s.id
+  GROUP BY s.id, s.name
+  ORDER BY courses DESC, s.name""")
+for row in rows:
+    print(row)                          # ('Grace', 3) ... ('Edsger', 0)
+
+try:
+    db.execute("INSERT INTO enrollments VALUES (6, 'CS186', 88)")
+except sqlite3.IntegrityError as e:
+    print("rejected:", e)               # FOREIGN KEY constraint failed</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="relational">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://15445.courses.cs.cmu.edu/" target="_blank" rel="noopener">CMU 15-445/645: Database Systems</a><span>Andy Pavlo's course; the lectures on the relational model and SQL are free on YouTube.</span></li>
+      <li><a href="https://cs186berkeley.net/" target="_blank" rel="noopener">Berkeley CS186: Introduction to Database Systems</a><span>Its <a href="https://cs186berkeley.net/notes/" target="_blank" rel="noopener">course notes</a> start with SQL and build down to storage and transactions, the same path as this stage.</span></li>
+      <li><a href="https://www.seas.upenn.edu/~zives/03f/cis550/codd.pdf" target="_blank" rel="noopener">A Relational Model of Data for Large Shared Data Banks (PDF)</a><span>Codd's 1970 paper. The first section, on data independence, reads well today.</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/tutorial-sql.html" target="_blank" rel="noopener">PostgreSQL tutorial: The SQL Language</a><span>A short, clear tour of tables, queries, joins, and aggregates.</span></li>
+      <li><a href="https://www.sqlite.org/lang_select.html" target="_blank" rel="noopener">SQLite: SELECT</a><span>The reference, with diagrams of the full syntax and how each clause is processed.</span></li>
+      <li><a href="https://www.sqlite.org/nulls.html" target="_blank" rel="noopener">SQLite: NULL handling</a><span>A table of how different databases treat NULL in edge cases. They don't all agree.</span></li>
+      <li><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">Python sqlite3 documentation</a><span>Includes how to pass values safely with placeholders instead of building SQL strings.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Query pipeline: evaluate each preset query clause by clause, in logical order, and show the table after each step.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const DB = {
+      students: { cols: ['id', 'name', 'year'], rows: [[1, 'Ada', 3], [2, 'Grace', 2], [3, 'Alan', 3], [4, 'Edsger', 1], [5, 'Barbara', 2]] },
+      courses: { cols: ['code', 'title', 'credits'], rows: [['CS101', 'Intro to programming', 4], ['CS161', 'Security', 4], ['CS186', 'Databases', 4], ['MA221', 'Linear algebra', 3]] },
+      enrollments: { cols: ['student_id', 'course_code', 'grade'], rows: [[1, 'CS186', 92], [1, 'MA221', 88], [2, 'CS101', 75], [2, 'CS186', 81], [2, 'MA221', 70], [3, 'CS101', 90], [3, 'CS186', 95], [5, 'MA221', 67], [5, 'CS161', 84]] },
+    };
+
+    // A table is { cols, rows } with rows as objects keyed by column name.
+    // Each step returns { view, marks, out }: what to draw, per-row classes, and what flows to the next step.
+    const scan = (t, a) => {
+      const T = DB[t], p = a ? a + '.' : '';
+      return { cols: T.cols.map(c => p + c), rows: T.rows.map(r => Object.fromEntries(T.cols.map((c, i) => [p + c, r[i]]))) };
+    };
+    const show = T => ({ view: T, marks: [], out: T });
+    const join = (T, B, on, left) => {
+      const rows = [], marks = [];
+      for (const r of T.rows) {
+        const m = B.rows.filter(b => on({ ...r, ...b }));
+        m.forEach(b => { rows.push({ ...r, ...b }); marks.push(''); });
+        if (!m.length && left) { rows.push({ ...r, ...Object.fromEntries(B.cols.map(c => [c, null])) }); marks.push(''); }
+      }
+      return show({ cols: T.cols.concat(B.cols), rows });
+    };
+    const filter = (T, pred) => ({ view: T, marks: T.rows.map(r => pred(r) ? '' : 'drop'), out: { cols: T.cols, rows: T.rows.filter(pred) } });
+    const group = (T, keys, aggs) => {
+      const k = r => JSON.stringify(keys.map(c => r[c]));
+      const sorted = T.rows.slice().sort((a, b) => keys.reduce((d, c) => d || (a[c] < b[c] ? -1 : a[c] > b[c] ? 1 : 0), 0));
+      const groups = [];
+      sorted.forEach(r => { const g = groups[groups.length - 1]; g && k(g[0]) === k(r) ? g.push(r) : groups.push([r]); });
+      const marks = groups.flatMap((g, i) => g.map(() => 'g' + (i % 2)));
+      const out = { cols: keys.concat(aggs.map(a => a[0])), rows: groups.map(g => Object.fromEntries(keys.map(c => [c, g[0][c]]).concat(aggs.map(([n, f]) => [n, f(g)])))) };
+      return { view: { cols: T.cols, rows: sorted }, marks, out };
+    };
+    const project = (T, items) => show({ cols: items.map(i => i[0]), rows: T.rows.map(r => Object.fromEntries(items.map(([n, f]) => [n, f(r)]))) });
+    const sort = (T, cmp) => show({ cols: T.cols, rows: T.rows.slice().sort(cmp) });
+    const limit = (T, n) => ({ view: T, marks: T.rows.map((r, i) => i < n ? '' : 'drop'), out: { cols: T.cols, rows: T.rows.slice(0, n) } });
+    const avg = (g, c) => g.reduce((s, r) => s + r[c], 0) / g.length;
+
+    const QUERIES = [
+      { name: 'Filter', sql: ['SELECT name, year', 'FROM students', 'WHERE year >= 2', 'ORDER BY name'], steps: [
+        [1, () => show(scan('students')), 'FROM comes first: start with every row of students.'],
+        [2, T => filter(T, r => r.year >= 2), 'WHERE tests each row and drops the ones where the condition isn’t true. Edsger, a first-year, is out.'],
+        [0, T => project(T, [['name', r => r.name], ['year', r => r.year]]), 'Only now does SELECT pick the columns. The id column is gone.'],
+        [3, T => sort(T, (a, b) => a.name.localeCompare(b.name)), 'ORDER BY sorts the result. Without it, the database may return rows in any order it likes.'],
+      ] },
+      { name: 'Join', sql: ['SELECT s.name, e.grade', 'FROM students s', '  JOIN enrollments e ON e.student_id = s.id', "WHERE e.course_code = 'CS186'", 'ORDER BY e.grade DESC', 'LIMIT 2'], steps: [
+        [1, () => show(scan('students', 's')), 'Start with students, nicknamed s so its columns can be told apart from the other table’s.'],
+        [2, T => join(T, scan('enrollments', 'e'), r => r['e.student_id'] === r['s.id']), 'JOIN pairs each student with each of their enrollments. Grace has three, so she appears three times. Edsger has none, so this inner join drops him. 5 students × 9 enrollments would be 45 pairs; ON keeps 9.'],
+        [3, T => filter(T, r => r['e.course_code'] === 'CS186'), 'WHERE keeps only the CS186 rows.'],
+        [0, T => project(T, [['name', r => r['s.name']], ['grade', r => r['e.grade']]]), 'SELECT keeps two columns.'],
+        [4, T => sort(T, (a, b) => b.grade - a.grade), 'ORDER BY ... DESC sorts from highest grade to lowest.'],
+        [5, T => limit(T, 2), 'LIMIT 2 keeps the first two rows: the top two CS186 grades.'],
+      ] },
+      { name: 'Group', sql: ['SELECT course_code, COUNT(*) AS n, ROUND(AVG(grade), 1) AS avg', 'FROM enrollments', 'GROUP BY course_code', 'HAVING COUNT(*) >= 2', 'ORDER BY avg DESC'], steps: [
+        [1, () => show(scan('enrollments')), 'Start with all nine enrollments.'],
+        [2, T => group(T, ['course_code'], [['COUNT(*)', g => g.length], ['AVG(grade)', g => avg(g, 'grade')]]), 'GROUP BY course_code puts rows with the same course together (shaded bands). Next, each band collapses to a single row, and aggregates are computed per band.'],
+        [3, T => filter(T, r => r['COUNT(*)'] >= 2), 'One row per course now. HAVING filters these groups, not individual rows: CS161 has only one student, so it’s out.'],
+        [0, T => project(T, [['course_code', r => r.course_code], ['n', r => r['COUNT(*)']], ['avg', r => r['AVG(grade)'].toFixed(1)]]), 'SELECT names the outputs and rounds the averages.'],
+        [4, T => sort(T, (a, b) => b.avg - a.avg), 'ORDER BY can use the alias avg, because it runs after SELECT. WHERE couldn’t.'],
+      ] },
+      { name: 'Left join', sql: ['SELECT s.name, COUNT(e.course_code) AS courses', 'FROM students s', '  LEFT JOIN enrollments e ON e.student_id = s.id', 'GROUP BY s.id, s.name', 'ORDER BY courses DESC, s.name'], steps: [
+        [1, () => show(scan('students', 's')), 'Start with every student.'],
+        [2, T => join(T, scan('enrollments', 'e'), r => r['e.student_id'] === r['s.id'], true), 'LEFT JOIN keeps every student, even without a match. Edsger has no enrollments, so his e columns are filled with NULL. 10 rows instead of 9.'],
+        [3, T => group(T, ['s.id', 's.name'], [['COUNT(e.course_code)', g => g.filter(r => r['e.course_code'] !== null).length]]), 'GROUP BY makes one group per student. COUNT(e.course_code) counts only non-NULL values, so Edsger’s group counts 0.'],
+        [0, T => project(T, [['name', r => r['s.name']], ['courses', r => r['COUNT(e.course_code)']]]), 'SELECT keeps the name and the count.'],
+        [4, T => sort(T, (a, b) => b.courses - a.courses || a.name.localeCompare(b.name)), 'Sort by count, highest first, breaking ties by name. Students with no courses show up as 0 instead of disappearing.'],
+      ] },
+    ];
+
+    let q = 0, step = 0;
+    const fmt = v => v === null ? 'NULL' : typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2) : String(v);
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const tableHTML = (T, marks = []) =>
+      `<table><thead><tr>${T.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
+      T.rows.map((r, i) => `<tr class="${marks[i] || ''}">${T.cols.map(c => `<td class="${r[c] === null ? 'null' : ''}">${esc(fmt(r[c]))}</td>`).join('')}</tr>`).join('') +
+      '</tbody></table>';
+
+    function render() {
+      const Q = QUERIES[q];
+      [...$('qp-pick').children].forEach((b, i) => b.setAttribute('aria-pressed', i === q));
+      let T = null, res;
+      for (let i = 0; i <= step; i++) { res = Q.steps[i][1](T); T = res.out; }
+      const [line, , note] = Q.steps[step];
+      $('qp-sql').innerHTML = Q.sql.map((l, i) => `<div class="${i === line ? 'on' : ''}">${esc(l)}</div>`).join('');
+      $('qp-count').textContent = `Step ${step + 1} of ${Q.steps.length}`;
+      $('qp-note').textContent = note;
+      const kept = res.out.rows.length, shown = res.view.rows.length;
+      $('qp-rows').textContent = res.marks.some(m => m[0] === 'g') ? `${shown} rows in ${kept} groups`
+        : res.marks.includes('drop') ? `${kept} of ${shown} rows kept` : `${shown} rows`;
+      $('qp-table').innerHTML = tableHTML(res.view, res.marks);
+      $('qp-back').disabled = step === 0;
+      $('qp-next').disabled = step === Q.steps.length - 1;
+    }
+    QUERIES.forEach((Q, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = Q.name;
+      b.onclick = () => { q = i; step = 0; render(); };
+      $('qp-pick').append(b);
+    });
+    $('qp-back').onclick = () => { step--; render(); };
+    $('qp-next').onclick = () => { step++; render(); };
+    $('db-tables').innerHTML = Object.keys(DB).map(t => `<div><h3>${t}</h3>${tableHTML(scan(t))}</div>`).join('');
+    render();
+  })();
+</script>
+</body>
+</html>
