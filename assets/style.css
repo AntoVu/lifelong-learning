@@ -160,10 +160,14 @@ details.hint summary { cursor: pointer; font: 600 .9rem var(--sans); color: var(
 @keyframes toast-in { from { transform: translateY(10px); opacity: 0; } }
 
 /* Lesson page */
-svg text { font-family: var(--sans); fill: var(--ink); }
+svg text { font-family: var(--sans); }
+/* Default ink, unless the text or a parent group sets a fill attribute (CSS would otherwise override it). */
+svg text:where(:not([fill])) { fill: var(--ink); }
+svg :where([fill]) text:where(:not([fill])) { fill: inherit; }
 /* Diagram labels */
 .glabel { font: 600 13px var(--sans); }
-.gsmall { font: 12px var(--sans); fill: var(--ink-2); }
+.gsmall { font: 12px var(--sans); }
+.gsmall:where(:not([fill])) { fill: var(--ink-2); }
 svg text.mono, svg .mono text { font-family: var(--mono); }
 pre { font: .9rem/1.6 var(--mono); background: var(--code-bg); padding: 1rem 1.2rem; border-radius: 8px; overflow-x: auto; }
 pre code { background: none; padding: 0; }
