@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indexes and B+ trees | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .bt-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .5rem 0; }
+  .bt-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); }
+  .bt-row input { width: 5.5rem; font: 1rem var(--mono); padding: .45rem .6rem; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); }
+  .bt-stat { font: .85rem var(--sans); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .bt-note { font: .95rem var(--sans); margin: .6rem 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+  .bt-view { overflow-x: auto; }
+  .bt-view svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 7: Databases, lesson 4 of 6</div>
+    <h1>Indexes and B+ trees</h1>
+    <p class="lede">Lesson 3 left rows in a heap file, in no particular order. Finding one student by id means reading every page until you hit them. An index fixes that: a separate structure, kept sorted, that maps a key to the record IDs of the rows that have it. Nearly every database uses the same structure for it, the B+ tree, invented in 1970 and still the default today. This lesson builds one.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bt-title">
+    <h2 id="bt-title" style="margin-top:0;font-size:1.25rem">Grow a B+ tree</h2>
+    <div class="try">Each box is a node, and in a real database each node is one page. This tree holds at most 3 keys per node. Insert 36 to watch a split ripple up and the tree grow a level, then find a key and scan a range.</div>
+    <div class="bt-row">
+      <span>Key</span><input id="bt-key" type="number" value="36" aria-label="Key">
+      <button class="btn" type="button" id="bt-ins">Insert</button>
+      <button class="btn" type="button" id="bt-find">Find</button>
+    </div>
+    <div class="bt-row">
+      <span>Range</span><input id="bt-lo" type="number" value="10" aria-label="Range start"><span>to</span><input id="bt-hi" type="number" value="30" aria-label="Range end">
+      <button class="btn" type="button" id="bt-scan">Scan</button>
+      <button class="btn" type="button" id="bt-reset">Reset</button>
+    </div>
+    <p class="bt-note" id="bt-note" aria-live="polite"></p>
+    <div class="bt-view" id="bt-view"></div>
+    <p class="bt-stat" id="bt-stat"></p>
+  </section>
+  <p>Look at how the tree grows. It never sprouts a long branch on one side. Splits push keys upward, and the only way to add a level is to split the root, which lifts every leaf one level deeper at once. So every leaf is always the same distance from the root, and every lookup costs the same number of page reads.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain what an index is and estimate the page reads it saves.</li>
+      <li>Describe a B+ tree's internal nodes, leaves, and leaf links.</li>
+      <li>Search, range-scan, and insert into a B+ tree, including splits.</li>
+      <li>Calculate a B+ tree's height from its fanout.</li>
+      <li>Tell clustered from secondary indexes, use composite and covering indexes, and know when an index won't help.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#why">What an index buys you</a></li>
+      <li><a href="#anatomy">Anatomy of a B+ tree</a></li>
+      <li><a href="#ops">Search, scan, and split</a></li>
+      <li><a href="#kinds">Kinds of index</a></li>
+      <li><a href="#cost">What indexes cost</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="why">What an index buys you</h2>
+  <p>Without an index, <code>SELECT * FROM students WHERE id = 4217</code> has only one plan: a <em>full table scan</em>, reading every page of the heap file and checking every row. Lesson 3's table of a million 100-byte rows fills about 12,800 pages, so that's 12,800 page reads to find one row.</p>
+  <p>An <span class="hl">index</span> is a second structure, built from one or more columns of the table (the <em>search key</em>), that stores each key alongside the record ID of its row, sorted by key. Sorted data can be searched in logarithmic time. A sorted array would work if the table never changed, but tables do change, and inserting into the middle of a sorted array on disk means shifting everything after it. We need something sorted, cheap to search in pages, and cheap to update. Lesson 15 in stage 3 had balanced binary search trees, which are close, but each node holds one key, so a million keys need about 20 levels, and every level is another page read.</p>
+
+  <div class="mcq" data-id="db4-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Why don't databases put indexes in a balanced binary search tree, one key per node, with each node in its own page?</p>
+    <div class="choices">
+      <button type="button" data-why="Binary search trees can be kept balanced, as lesson 15 showed. Balance isn't the problem.">Binary search trees can't be kept balanced</button>
+      <button type="button" data-why="Both structures give logarithmic search. The problem is the base of the logarithm, and what each step costs.">Binary search trees are slower in Big-O terms</button>
+      <button type="button">With two children per node, a million keys need about 20 levels, so about 20 page reads per lookup; a node with hundreds of children needs only 3 or 4</button>
+      <button type="button" data-why="Both can store any comparable keys, numbers or strings.">Binary search trees can only store numbers</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Fanout.</strong> log₂ of a million is about 20; log₅₀₀ of a million is about 2.2. When each step is a page read, the base of the logarithm matters enormously. Pack as many keys into a page as fit.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="anatomy">Anatomy of a B+ tree</h2>
+  <p>A <span class="hl">B+ tree</span> is a balanced search tree where each node is a page holding many keys:</p>
+  <ul>
+    <li><strong>Internal nodes</strong> hold keys and child pointers, one more pointer than keys. The keys are signposts: everything in the subtree left of key <em>k</em> is less than <em>k</em>, and everything to its right is at least <em>k</em>. Internal nodes hold no data.</li>
+    <li><strong>Leaf nodes</strong> hold every key with its record ID (or, in some designs, the whole row). All leaves are at the same depth.</li>
+    <li><strong>Leaves are linked</strong>, each pointing to the next in key order, so a range of keys can be read leaf to leaf without going back up the tree.</li>
+    <li>Every node except the root stays at least half full, which keeps the tree shallow and pages well used.</li>
+  </ul>
+  <p>The number of children per node is the <span class="hl">fanout</span>. Real nodes are 4 to 16 KB pages, and with keys of a few bytes plus pointers, a fanout of several hundred is normal. With fanout <em>f</em>, a tree of height <em>h</em> reaches about <em>f</em><sup><em>h</em></sup> entries: at a fanout of 500, three levels cover 125 million keys. The top levels are read so often that they stay in the buffer pool, so a lookup usually costs one or two actual disk reads.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 230" role="img" aria-labelledby="anat-t" style="max-width:640px">
+      <title id="anat-t">A two-level B+ tree. The root holds keys 20 and 40 with three child pointers. Three leaves hold 5 and 12; 20, 27, and 33; and 40 and 51. The leaves are linked left to right. Each leaf entry points down to a row in a heap file page, by record ID.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="245" y="20" width="110" height="32"/>
+        <rect x="40" y="100" width="110" height="32"/><rect x="230" y="100" width="140" height="32"/><rect x="450" y="100" width="110" height="32"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:13px">
+        <text x="285" y="41">20</text><text x="320" y="41">40</text>
+        <text x="75" y="121">5</text><text x="115" y="121">12</text>
+        <text x="260" y="121">20</text><text x="300" y="121">27</text><text x="340" y="121">33</text>
+        <text x="485" y="121">40</text><text x="525" y="121">51</text>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.5">
+        <path d="M253,52 L100,98" marker-end="url(#arr)"/><path d="M302,52 L300,98" marker-end="url(#arr)"/><path d="M347,52 L500,98" marker-end="url(#arr)"/>
+        <path d="M150,116 L228,116" marker-end="url(#arr)" stroke-dasharray="5 4"/><path d="M370,116 L448,116" marker-end="url(#arr)" stroke-dasharray="5 4"/>
+        <path d="M115,134 L160,178" marker-end="url(#arr)" stroke="var(--pencil)"/><path d="M300,134 L300,178" marker-end="url(#arr)" stroke="var(--pencil)"/><path d="M525,134 L450,178" marker-end="url(#arr)" stroke="var(--pencil)"/>
+      </g>
+      <g fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2">
+        <rect x="100" y="180" width="120" height="26"/><rect x="240" y="180" width="120" height="26"/><rect x="380" y="180" width="120" height="26"/>
+      </g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="160" y="197">heap page 9</text><text x="300" y="197">heap page 2</text><text x="440" y="197">heap page 31</text>
+        <text x="365" y="41" text-anchor="start">internal node: signposts only</text>
+        <text x="160" y="94">&lt; 20</text><text x="308" y="82" text-anchor="start">20 to 39</text><text x="430" y="66">≥ 40</text>
+        <text x="300" y="224">leaf entries hold record IDs (page, slot) pointing into the heap file</text>
+      </g>
+      <text x="410" y="150" class="gsmall" text-anchor="middle">dashed: leaf links</text>
+    </svg>
+    <figcaption>Internal nodes route the search; leaves hold the entries, are linked in order, and point to rows by record ID, the address from lesson 3.</figcaption>
+  </figure>
+
+  <div class="problem" data-id="db4-p1" data-answer="3|3 levels|three">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Each leaf holds 100 entries and each internal node has 100 children. How many levels does a B+ tree need to index 1,000,000 rows?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many leaves do 1,000,000 entries need? How many internal nodes point to that many leaves? Keep going until one node is left.</details>
+    <div class="solution" hidden><p>1,000,000 ÷ 100 = 10,000 leaves. 10,000 ÷ 100 = 100 internal nodes above them, and those 100 fit under a single root. Root, internal, leaf: <strong>3 levels</strong>. Real nodes are rarely completely full, so a real tree might need one more level, but height still grows painfully slowly: 100 million rows would need only 4 or 5.</p></div>
+  </div>
+
+  <div class="problem" data-id="db4-p2" data-answer="4|4 pages|four">
+    <span class="qtag">Practice 2</span>
+    <p class="q">With that 3-level index on <code>id</code>, how many pages does <code>WHERE id = 4217</code> read in total, counting the index pages and the heap page that holds the row? (Assume nothing is cached.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>One page per level of the tree, then follow the record ID.</details>
+    <div class="solution" hidden><p>Root, internal node, leaf, then the heap page: <strong>4 pages</strong>, instead of the full scan's 12,800. With the root and internal level cached, as they usually are, it's 2.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="ops">Search, scan, and split</h2>
+  <p><strong>Search</strong> starts at the root. In each internal node, find the first key greater than the one you want and follow the pointer to its left (or the last pointer if none is greater). At the leaf, the key is either there or nowhere. Use Find in the widget and the path lights up: one node per level.</p>
+  <p><strong>A range scan</strong>, such as <code>WHERE id BETWEEN 10 AND 30</code>, searches for the low end, then walks right along the leaf links until it passes the high end. Each extra leaf is one more page, read in key order. This is why B+ trees, unlike hash tables (lesson 13), are good at ranges, sorting, and prefixes: the leaves are the keys in order.</p>
+  <p><strong>Insert</strong> searches for the right leaf and adds the key there. If the leaf overflows, it splits in two, and the first key of the new right leaf is <em>copied</em> up into the parent as a new signpost. If that makes the parent overflow, it splits too, and its middle key <em>moves</em> up (internal nodes don't need to keep a copy). If the root splits, a new root is made above it, and the tree is one level taller. <strong>Delete</strong> is the reverse: if a node falls below half full, it borrows a key from a sibling or merges with one. Many real systems skip merging and just let pages stay partly empty, since the space is usually filled again by later inserts.</p>
+
+  <div class="problem" data-id="db4-p3" data-answer="2|2 leaves|two">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Start with an empty B+ tree that holds at most 3 keys per node, like the widget's. Insert 1, 2, 3, 4 in that order. How many leaves are there now?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The first three fit in one leaf. What happens when the fourth arrives?</details>
+    <div class="solution" hidden><p>1, 2, 3 fill the only leaf. 4 overflows it, so it splits into [1, 2] and [3, 4], 3 is copied up into a new root, and the tree now has <strong>2 leaves</strong> under a root holding [3].</p></div>
+  </div>
+
+  <div class="mcq" data-id="db4-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Why are B+ tree leaves linked to their neighbors?</p>
+    <div class="choices">
+      <button type="button" data-why="Point lookups go root to leaf and never need the links.">So point lookups can skip the root</button>
+      <button type="button">So a range scan can walk from one leaf to the next in key order without going back up the tree</button>
+      <button type="button" data-why="Balance comes from splitting and merging, not from the links.">To keep the tree balanced</button>
+      <button type="button" data-why="Record IDs point into the heap file; leaf links point to other leaves.">So leaves can find rows in the heap file</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Range scans.</strong> Find the start once, then read leaves in order. <code>ORDER BY id</code> and <code>WHERE id &gt; 100</code> get the same benefit.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="kinds">Kinds of index</h2>
+  <p>A table usually has several indexes, but they're not all alike.</p>
+  <p>In a <span class="hl">clustered index</span>, the rows themselves are stored in index order, usually in the leaves of the tree, so a table can have only one. MySQL's InnoDB always stores a table this way, clustered on its primary key; SQLite stores ordinary tables clustered on the rowid. Every other index is a <span class="hl">secondary index</span>: its leaves point to the row somewhere else. In PostgreSQL, tables are heap files, so every index is secondary and points to a record ID. In InnoDB, a secondary index stores the row's primary key instead, so a lookup by email searches the email index, then searches the primary-key tree to fetch the row.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 165" role="img" aria-labelledby="sec-t" style="max-width:640px">
+      <title id="sec-t">Two ways to find a row by email. Left, PostgreSQL style: the email index leaf holds a record ID, which points directly to a heap page. Right, InnoDB style: the email index leaf holds the primary key, which is then looked up in the clustered primary-key tree whose leaves hold the rows.</title>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <text x="150" y="18" class="glabel" text-anchor="middle">Heap table (PostgreSQL)</text>
+      <text x="450" y="18" class="glabel" text-anchor="middle">Clustered table (InnoDB)</text>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <path d="M150,30 L220,85 L80,85 Z"/><rect x="95" y="113" width="110" height="28" fill="var(--paper)"/>
+        <path d="M370,30 L440,85 L300,85 Z"/><path d="M525,30 L595,85 L455,85 Z" fill="var(--hl)"/>
+      </g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="150" y="77">email index</text><text x="150" y="132">heap page</text>
+        <text x="370" y="77">email index</text><text x="525" y="77" fill="#1b2a41">primary key tree</text>
+        <text x="158" y="104" text-anchor="start">record ID</text><text x="445" y="130">primary key</text>
+        <text x="560" y="103">leaves hold</text><text x="560" y="117">the rows</text>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6">
+        <path d="M150,87 L150,111" marker-end="url(#arr2)"/>
+        <path d="M400,88 C420,118 470,118 490,90" marker-end="url(#arr2)"/>
+      </g>
+      <text x="300" y="158" class="gsmall" text-anchor="middle">Either way, a secondary index lookup takes a second step to reach the row.</text>
+    </svg>
+    <figcaption>A secondary index finds a key, then needs a second step to fetch the row: a heap page (PostgreSQL) or another tree search (InnoDB).</figcaption>
+  </figure>
+
+  <p>A <span class="hl">composite index</span> covers several columns, sorted by the first, then by the second within ties, like a phone book sorted by last name, then first name. That makes it useful for any query that pins down a <em>leftmost prefix</em> of its columns:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Index on <code>(last, first)</code>; query filters on</th><th>Uses the index?</th></tr></thead>
+      <tbody>
+        <tr><td><code>last = 'Hopper'</code></td><td>Yes: all Hoppers are together.</td></tr>
+        <tr><td><code>last = 'Hopper' AND first = 'Grace'</code></td><td>Yes, both columns.</td></tr>
+        <tr><td><code>first = 'Grace'</code></td><td>Not for searching: Graces are scattered across every last name, like finding everyone named Grace in a phone book.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>And if every column a query needs is in the index, the database can answer from the index alone and never visit the table. That's a <span class="hl">covering index</span>, and it skips the second step entirely. SQLite's query planner says so out loud: <code>USING COVERING INDEX</code>.</p>
+
+  <div class="mcq" data-id="db4-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A table has an index on <code>(country, city)</code>. Which query can't use it to search?</p>
+    <div class="choices">
+      <button type="button" data-why="country is the leftmost column, so all rows for a country sit together in the index.">WHERE country = 'Japan'</button>
+      <button type="button" data-why="Both columns, in prefix order: the best case.">WHERE country = 'Japan' AND city = 'Osaka'</button>
+      <button type="button" data-why="Equality on country, then a range on city, still reads one contiguous stretch of the index.">WHERE country = 'Japan' AND city &gt; 'M'</button>
+      <button type="button">WHERE city = 'Osaka'</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong><code>city</code> alone.</strong> The index is sorted by country first, so Osakas could be under any country. Column order in a composite index matters: put the column you always filter on first.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="cost">What indexes cost</h2>
+  <p>If indexes are this good, why not index every column? Because every index is a copy of some of the data that must be kept in sync. An insert into a table with five indexes is six writes, and an update to an indexed column moves its entry within the tree. Indexes also take space and buffer pool memory. So you index the columns your queries actually search, join, and sort on, and you measure.</p>
+  <p>An index also doesn't always help reads. A secondary index gives you record IDs in key order, but the rows they point to are scattered across the heap, so each one can cost a random page read. If a query matches a large share of the table, it's cheaper to scan every page in order than to jump around. The query optimizer (lesson 5) estimates how many rows will match, the <em>selectivity</em>, and picks a scan or the index accordingly. That's why adding an index sometimes changes nothing: the optimizer decided not to use it.</p>
+  <p>B+ trees aren't the only kind. A <em>hash index</em> (lesson 13) answers equality lookups in one step but can't do ranges or sorting. Write-heavy systems like RocksDB and Cassandra use log-structured merge trees, which buffer writes in memory and write sorted runs sequentially. But for a general-purpose database, the B+ tree has been the answer for over fifty years.</p>
+
+  <div class="mcq" data-id="db4-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A table of a million rows fills 12,800 pages. A query matches 100,000 rows through a secondary index whose rows are scattered randomly across the heap. Why might the optimizer choose a full scan instead?</p>
+    <div class="choices">
+      <button type="button">Fetching 100,000 scattered rows could cost up to 100,000 random page reads, far more than reading all 12,800 pages in order</button>
+      <button type="button" data-why="Secondary indexes work for any number of matches. The question is whether they're cheaper.">Secondary indexes can only return one row</button>
+      <button type="button" data-why="Index leaves are already sorted by key. The cost is in fetching the rows they point to.">The index would have to be sorted first</button>
+      <button type="button" data-why="A full scan reads every row, so it can't miss any. Both plans return the same result.">The index might return the wrong rows</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Random reads add up.</strong> Indexes shine for selective queries, a handful of rows. For 10% of the table, the sequential scan wins. A clustered index changes the math, since matching rows sit together.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db4-q5" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A logging table receives thousands of inserts per second and is queried once a day. A teammate proposes indexing all 12 of its columns. What's the main cost?</p>
+    <div class="choices">
+      <button type="button" data-why="More indexes give the optimizer more choices; they don't make reads return wrong results or run slower in general.">Daily queries would get slower</button>
+      <button type="button" data-why="Databases allow many indexes per table, well beyond 12.">A table can't have more than one index</button>
+      <button type="button">Every insert must also update 12 B+ trees, multiplying the write work for indexes that are barely used</button>
+      <button type="button" data-why="Indexes are maintained automatically on every write; they don't go stale.">The indexes would go out of date</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Write amplification.</strong> Index what the daily query actually filters on, maybe one or two columns, and keep inserts fast.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="callout">
+    <p><strong>Fast on your laptop, slow in production.</strong> A query that filters on an unindexed column scans the whole table. With a hundred test rows, a scan takes microseconds and nobody notices. A year later the table has fifty million rows, every page view runs that query, and the database spends its days reading pages. The fix is often one <code>CREATE INDEX</code>, but finding it means looking at the plan: <code>EXPLAIN</code> in PostgreSQL and MySQL, <code>EXPLAIN QUERY PLAN</code> in SQLite. A <code>SCAN</code> of a big table where you expected a <code>SEARCH</code> is the first thing to look for.</p>
+  </div>
+  <div class="story">
+    <h3>What does the B stand for?</h3>
+    <p>Rudolf Bayer and Edward McCreight invented the B-tree in 1970 while working at Boeing Scientific Research Laboratories. They were solving exactly this lesson's problem: indexes too big to fit in memory, where only a few pages could be read at a time. Their paper, "Organization and Maintenance of Large Ordered Indices", circulated in July 1970 and was published in <em>Acta Informatica</em> in 1972. The B+ tree, with all the data in linked leaves, followed as a variant. The authors never said what the B stood for, and people have suggested balanced, broad, bushy, Boeing, and Bayer. When someone finally asked McCreight at a 2013 event, he said they had to give it a name over lunch: they worked for Boeing but couldn't use the name without talking to the lawyers, "So there's a B." And Bayer was the senior author: "So there's another B."</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>An index maps search-key values to record IDs, sorted, so lookups read a few pages instead of the whole table.</li>
+    <li>B+ tree: internal nodes are signposts, leaves hold every entry and are linked in order, all leaves at one depth.</li>
+    <li>High fanout keeps trees shallow: height is about log base <em>fanout</em> of the row count, so 3 or 4 levels covers almost anything.</li>
+    <li>Inserts split full nodes, pushing keys up; the tree grows only at the root, so it stays balanced.</li>
+    <li>Clustered: rows stored in index order (one per table). Secondary: a second step to fetch the row. Composite indexes need a leftmost prefix; covering indexes skip the table.</li>
+    <li>Indexes cost writes and space, and a scan beats an index when many rows match.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>Ask SQLite how it plans to run each query, before and after adding an index:</p>
+<pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE students (id INTEGER PRIMARY KEY, last TEXT, first TEXT, year INTEGER)")
+
+def plan(sql):
+    return [row[-1] for row in db.execute("EXPLAIN QUERY PLAN " + sql)]
+
+print(plan("SELECT * FROM students WHERE last = 'Hopper'"))   # ['SCAN students']
+db.execute("CREATE INDEX idx_name ON students (last, first)")
+print(plan("SELECT * FROM students WHERE last = 'Hopper'"))   # SEARCH ... USING INDEX idx_name (last=?)
+print(plan("SELECT * FROM students WHERE first = 'Grace'"))   # ['SCAN students']: not a leftmost prefix
+print(plan("SELECT first FROM students WHERE last = 'Hopper' AND first = 'Grace'"))
+                                                              # USING COVERING INDEX: no table visit
+print(plan("SELECT * FROM students WHERE id = 7"))            # the table itself is a B-tree on id</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="indexes">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://15445.courses.cs.cmu.edu/" target="_blank" rel="noopener">CMU 15-445/645: Database Systems</a><span>The B+ tree lectures cover deletion, concurrency in trees, and many real-world optimizations.</span></li>
+      <li><a href="https://cs186berkeley.net/notes/" target="_blank" rel="noopener">Berkeley CS186 course notes</a><span>The B+ tree note works through inserts, bulk loading, and clustered versus unclustered costs.</span></li>
+      <li><a href="https://infolab.usc.edu/csci585/Spring2010/den_ar/indexing.pdf" target="_blank" rel="noopener">Organization and Maintenance of Large Ordered Indexes (PDF)</a><span>Bayer and McCreight's 1972 paper that introduced the B-tree.</span></li>
+      <li><a href="https://use-the-index-luke.com/" target="_blank" rel="noopener">Use The Index, Luke</a><span>Markus Winand's free guide to indexing for developers, with examples for each major database.</span></li>
+      <li><a href="https://www.sqlite.org/eqp.html" target="_blank" rel="noopener">SQLite: EXPLAIN QUERY PLAN</a><span>How to read the plans from the Python snippet.</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/indexes-multicolumn.html" target="_blank" rel="noopener">PostgreSQL: Multicolumn Indexes</a><span>When a composite index helps, including the leftmost-prefix rule.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // B+ tree with at most MAXK keys per node, drawn as an SVG. Leaves hold the keys and link to the next leaf.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const MAXK = 3, PRESET = [24, 8, 40, 16, 56, 32, 48, 4, 12, 28];
+    let tree, hl = new Set(), hit = new Set(), hops = [];
+
+    // Nodes visited from the root to the leaf where `key` belongs.
+    function path(key) {
+      const p = [tree];
+      let n = tree;
+      while (!n.leaf) { let i = 0; while (i < n.keys.length && key >= n.keys[i]) i++; n = n.kids[i]; p.push(n); }
+      return p;
+    }
+    // Inserts key; returns split events, or null if the key is already there.
+    function insert(key) {
+      const p = path(key), leaf = p[p.length - 1], events = [];
+      if (leaf.keys.includes(key)) return null;
+      leaf.keys.push(key); leaf.keys.sort((a, b) => a - b);
+      let up = null, right = null;
+      for (let d = p.length - 1; d >= 0; d--) {
+        const node = p[d];
+        if (up !== null) {                     // place the separator and new child from the split below
+          let i = 0; while (i < node.keys.length && up >= node.keys[i]) i++;
+          node.keys.splice(i, 0, up); node.kids.splice(i + 1, 0, right);
+          up = null;
+        }
+        if (node.keys.length <= MAXK) break;
+        if (node.leaf) {                       // leaf split: copy the right half's first key up
+          right = { leaf: true, keys: node.keys.splice(2), next: node.next };
+          node.next = right; up = right.keys[0];
+          events.push(`the leaf overflowed and split, copying ${up} up`);
+        } else {                               // internal split: move the middle key up
+          up = node.keys[2];
+          right = { leaf: false, keys: node.keys.splice(3), kids: node.kids.splice(3) };
+          node.keys.pop();
+          events.push(`an internal node overflowed and split, moving ${up} up`);
+        }
+        if (d === 0) { tree = { leaf: false, keys: [up], kids: [node, right] }; events.push(`the root split, so a new root holding ${up} was made and the tree grew a level`); up = null; }
+      }
+      return events;
+    }
+    function reset() { tree = { leaf: true, keys: [], next: null }; PRESET.forEach(insert); hl = new Set(); hit = new Set(); hops = []; }
+
+    // Layout: leaves left to right, each parent centered over its children.
+    function draw() {
+      const KW = 30, PAD = 8, GAP = 16, LH = 74, NH = 30;
+      const w = n => Math.max(1, n.keys.length) * KW + PAD * 2;
+      const pos = new Map(); let x = 10, depth = 0;
+      (function place(n, d) {
+        depth = Math.max(depth, d);
+        if (n.leaf) { pos.set(n, { x, y: 10 + d * LH }); x += w(n) + GAP; return; }
+        n.kids.forEach(c => place(c, d + 1));
+        const a = pos.get(n.kids[0]), b = pos.get(n.kids[n.kids.length - 1]);
+        const cx = (a.x + w(n.kids[0]) / 2 + b.x + w(n.kids[n.kids.length - 1]) / 2) / 2;
+        pos.set(n, { x: cx - w(n) / 2, y: 10 + d * LH });
+      })(tree, 0);
+      let minX = Infinity, maxX = -Infinity;
+      pos.forEach((p, n) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x + w(n)); });
+      const W = maxX - minX + 20, H = 10 + depth * LH + NH + 14, dx = 10 - minX;
+      let edges = '', links = '', nodes = '';
+      pos.forEach((p, n) => {
+        const X = p.x + dx, on = hl.has(n);
+        if (!n.leaf) n.kids.forEach((c, i) => {
+          const q = pos.get(c);
+          edges += `<path d="M${X + PAD + i * KW},${p.y + NH} L${q.x + dx + w(c) / 2},${q.y}" stroke="${hl.has(n) && hl.has(c) ? 'var(--ink)' : 'var(--pencil)'}" stroke-width="${hl.has(n) && hl.has(c) ? 2.4 : 1.2}"/>`;
+        });
+        if (n.leaf && n.next) {
+          const q = pos.get(n.next), hot = hops.includes(n) && hops.includes(n.next);
+          links += `<path d="M${X + w(n)},${p.y + NH / 2} L${q.x + dx - 2},${q.y + NH / 2}" stroke="var(--ink)" stroke-dasharray="${hot ? '' : '4 3'}" stroke-width="${hot ? 2.4 : 1.2}" marker-end="url(#bt-arr)"/>`;
+        }
+        nodes += `<rect x="${X}" y="${p.y}" width="${w(n)}" height="${NH}" rx="3" fill="${on ? 'var(--hl)' : n.leaf ? 'var(--paper)' : 'var(--panel)'}" stroke="var(--ink)" stroke-width="1.5"/>`;
+        n.keys.forEach((k, j) => {
+          nodes += `<text x="${X + PAD + j * KW + KW / 2}" y="${p.y + 20}" text-anchor="middle" class="mono"${on ? ' fill="#1b2a41"' : ''} style="font-size:13px;font-weight:${hit.has(k) && n.leaf ? 700 : 400}${hit.has(k) && n.leaf ? ';text-decoration:underline' : ''}">${k}</text>`;
+        });
+      });
+      $('bt-view').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="B+ tree with ${depth + 1} levels"><defs><marker id="bt-arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs><g fill="none">${edges}${links}</g>${nodes}</svg>`;
+      let leaves = 0, keys = 0;
+      pos.forEach((p, n) => { if (n.leaf) { leaves++; keys += n.keys.length; } });
+      $('bt-stat').textContent = `${depth + 1} level${depth ? 's' : ''} · ${keys} keys · ${leaves} leaves · at most ${MAXK} keys per node`;
+    }
+
+    const num = id => { const v = $(id).value.trim(); return v === '' ? NaN : Number(v); };
+    const say = s => { $('bt-note').textContent = s; };
+    $('bt-ins').onclick = () => {
+      const k = num('bt-key');
+      if (!Number.isInteger(k) || k < 0 || k > 999) { say('Enter a whole number from 0 to 999.'); return; }
+      const ev = insert(k); hops = []; hit = new Set([k]);
+      hl = new Set(path(k));
+      if (ev === null) say(`${k} is already in the index. This is a unique index, so each key appears once.`);
+      else say(`Inserted ${k}. ` + (ev.length ? 'Then ' + ev.join('; then ') + '.' : 'Its leaf had room, so nothing else changed.'));
+      draw();
+    };
+    $('bt-find').onclick = () => {
+      const k = num('bt-key');
+      if (!Number.isFinite(k)) { say('Enter a key to find.'); return; }
+      const p = path(k), found = p[p.length - 1].keys.includes(k);
+      hl = new Set(p); hops = []; hit = new Set(found ? [k] : []);
+      say(`Searched for ${k}: ${p.length} page read${p.length > 1 ? 's' : ''}, one per level, root to leaf. ` + (found ? `Found it; the leaf entry would give its record ID, so one more read fetches the row.` : `It isn't in that leaf, so it isn't anywhere in the tree.`));
+      draw();
+    };
+    $('bt-scan').onclick = () => {
+      const lo = num('bt-lo'), hi = num('bt-hi');
+      if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo > hi) { say('Enter a range with the start no bigger than the end.'); return; }
+      const p = path(lo); let leaf = p[p.length - 1]; const leaves = [], found = [];
+      while (leaf) {
+        leaves.push(leaf);
+        leaf.keys.forEach(k => { if (k >= lo && k <= hi) found.push(k); });
+        if (leaf.keys.length && leaf.keys[leaf.keys.length - 1] >= hi) break;
+        leaf = leaf.next;
+      }
+      hl = new Set([...p, ...leaves]); hops = leaves; hit = new Set(found);
+      say(`Range ${lo} to ${hi}: searched down to the leaf for ${lo} (${p.length} reads), then followed ${leaves.length - 1} leaf link${leaves.length === 2 ? '' : 's'}, ${p.length + leaves.length - 1} page reads in all. Found ${found.length ? found.join(', ') : 'nothing'}.`);
+      draw();
+    };
+    $('bt-reset').onclick = () => { reset(); say('Back to the starting tree: 10 keys, 2 levels, and the root is full.'); draw(); };
+    reset();
+    say('A 2-level tree with 10 keys. The root is full, so the next split that reaches it will add a level.');
+    draw();
+  })();
+</script>
+</body>
+</html>
