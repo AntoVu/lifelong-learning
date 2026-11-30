@@ -89,7 +89,7 @@ window.CURRICULUM = [
       { id: 'schema-design', title: 'Designing a schema', href: 'lessons/38-schema-design.html', minutes: 40 },
       { id: 'storage', title: 'How tables live on disk', href: 'lessons/39-storage.html', minutes: 40 },
       { id: 'indexes', title: 'Indexes and B+ trees', href: 'lessons/40-indexes.html', minutes: 45 },
-      { id: 'query-execution', title: 'Running a query: joins and the optimizer', minutes: 45 },
+      { id: 'query-execution', title: 'Running a query: joins and the optimizer', href: 'lessons/41-query-execution.html', minutes: 45 },
       { id: 'transactions', title: 'Transactions, isolation, and recovery', minutes: 45 },
     ],
   },

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running a query: joins and the optimizer | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .jc-in { display: grid; grid-template-columns: auto 1fr auto; gap: .5rem .9rem; align-items: center; font: .9rem var(--sans); margin: .6rem 0 .4rem; }
+  .jc-in label { font-weight: 600; color: var(--ink-2); }
+  .jc-in input[type=range] { width: 100%; accent-color: var(--ink); }
+  .jc-in output { font: 600 .9rem var(--mono); min-width: 6.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .jc-opts { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; margin: .5rem 0 .8rem; font: .9rem var(--sans); }
+  .jc-opts > span { font-weight: 600; color: var(--ink-2); }
+  .jc table { font: .85rem var(--sans); margin: .4rem 0 .6rem; }
+  .jc td.cost, .jc th.cost { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); white-space: nowrap; }
+  .jc td.f { font: .76rem var(--mono); color: var(--ink-2); }
+  .jc .bar { height: .55rem; background: var(--ink-2); border-radius: 2px; margin-top: .25rem; min-width: 2px; }
+  .jc tr.best td { background: color-mix(in srgb, var(--hl) 35%, transparent); }
+  .jc tr.best .bar { background: var(--ink); }
+  .jc tr.na td { color: var(--pencil); }
+  .jc-note { font: .95rem var(--sans); margin: 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  @media (max-width: 600px) { .jc td.f { display: none; } .jc th.fh { display: none; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 7: Databases, lesson 5 of 6</div>
+    <h1>Running a query: joins and the optimizer</h1>
+    <p class="lede">Lesson 1 said SQL describes the answer and the database works out the steps. This lesson is about those steps. The same join can be computed in several ways, and on big tables the gap between the best and the worst is the gap between half a second and days. Choosing among them is the job of the query optimizer, the part of the database that turns your declarative query into a concrete plan.</p>
+  </header>
+
+  <section class="panel jc" aria-labelledby="jc-title">
+    <h2 id="jc-title" style="margin-top:0;font-size:1.25rem">Race the join algorithms</h2>
+    <div class="try">Two tables, R and S, are joined on R.a = S.b. R holds 100 rows per page. Change the table sizes and the memory available, and see what each algorithm costs in page reads and writes. The highlighted row is what a cost-based optimizer would pick.</div>
+    <div class="jc-in">
+      <label for="jc-m">R (outer)</label><input type="range" id="jc-m" min="0" max="6" step="1" value="4"><output id="jc-mo"></output>
+      <label for="jc-n">S (inner)</label><input type="range" id="jc-n" min="0" max="6" step="1" value="3"><output id="jc-no"></output>
+      <label for="jc-b">Memory</label><input type="range" id="jc-b" min="0" max="9" step="1" value="6"><output id="jc-bo"></output>
+    </div>
+    <div class="jc-opts">
+      <label><input type="checkbox" id="jc-idx" checked> S has an index on b</label>
+      <span>Presets</span>
+      <div class="seg" id="jc-pre" role="group" aria-label="Presets"></div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Algorithm</th><th class="fh">Cost formula</th><th class="cost">Page I/Os</th><th class="cost">Time</th></tr></thead>
+        <tbody id="jc-body"></tbody>
+      </table>
+    </div>
+    <p class="jc-note" id="jc-note" aria-live="polite"></p>
+  </section>
+  <p>The defaults are the textbook example used in CMU's database course: 1,000 pages joined with 500 pages, 100 pages of memory, and an assumed 0.1 ms per page I/O. The naive algorithm takes over an hour; three of the others take under a second. Nothing about the query changed, only the plan. Keep the widget open; every section below explains one of its rows.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain how a plan runs as a tree of operators that pull rows from each other.</li>
+      <li>Describe nested loop, block nested loop, index nested loop, sort-merge, and hash joins.</li>
+      <li>Calculate their costs in page I/Os and say when each one wins.</li>
+      <li>Explain how an optimizer estimates row counts and chooses a join order.</li>
+      <li>Recognize when bad estimates lead to bad plans, and how to check a plan.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#plans">Plans are trees of operators</a></li>
+      <li><a href="#nlj">Nested loop joins</a></li>
+      <li><a href="#smhash">Sort-merge and hash joins</a></li>
+      <li><a href="#optimizer">The optimizer</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="plans">Plans are trees of operators</h2>
+  <p>A database runs a query as a <span class="hl">plan</span>: a tree of <em>operators</em>, each doing one job (scan a table, filter rows, join two inputs, sort, aggregate). Leaves read tables or indexes; rows flow up the tree; the root produces the result. These are the relational algebra steps from lesson 1, made concrete.</p>
+  <p>Most databases connect operators with the <span class="hl">iterator model</span>, also called the Volcano model after Goetz Graefe's 1990s system. Each operator has three methods: <code>open</code>, <code>next</code>, and <code>close</code>. The root calls <code>next()</code> on its child, which calls <code>next()</code> on its children, and so on down; each call returns one row. Rows are <em>pipelined</em>: a row can travel from a scan to the client before the scan has read the next page. One consequence: with <code>LIMIT 10</code>, the root stops calling <code>next()</code> after ten rows, and the scans beneath it simply stop. Some operators can't pipeline, though. A sort can't return its first row until it has seen every row, and neither can the build side of a hash join. Those are <em>pipeline breakers</em>.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 230" role="img" aria-labelledby="plan-t" style="max-width:640px">
+      <title id="plan-t">A plan tree for: names of students enrolled in CS186. At the top, a projection keeps the name. Below it, a hash join on student id. Its left input, the build side, is a scan of students. Its right input, the probe side, is a filter on course equals CS186 over a scan of enrollments. Each operator calls next on its children, and rows flow upward.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="215" y="10" width="170" height="30" rx="4"/>
+        <rect x="175" y="70" width="250" height="30" rx="4" fill="var(--hl)"/>
+        <rect x="60" y="135" width="170" height="30" rx="4"/>
+        <rect x="370" y="135" width="190" height="30" rx="4"/>
+        <rect x="380" y="190" width="170" height="30" rx="4"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:12px">
+        <text x="300" y="30">Project name</text>
+        <text x="300" y="90" fill="#1b2a41">Hash join s.id = e.student_id</text>
+        <text x="145" y="155">Scan students</text>
+        <text x="465" y="155">Filter course = 'CS186'</text>
+        <text x="465" y="210">Scan enrollments</text>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6">
+        <path d="M300,68 L300,42" marker-end="url(#arr)"/>
+        <path d="M160,133 L250,102" marker-end="url(#arr)"/>
+        <path d="M450,133 L360,102" marker-end="url(#arr)"/>
+        <path d="M465,188 L465,167" marker-end="url(#arr)"/>
+      </g>
+      <g class="gsmall">
+        <text x="70" y="120">build side: read all of it first</text>
+        <text x="430" y="120">probe side: streams</text>
+        <text x="20" y="200">Arrows show rows flowing up. Each</text>
+        <text x="20" y="215">parent pulls them with next().</text>
+      </g>
+    </svg>
+    <figcaption>A plan for <code>SELECT s.name FROM students s JOIN enrollments e ON s.id = e.student_id WHERE e.course_code = 'CS186'</code>. The filter sits below the join, so fewer rows reach it: pushing filters down is one of the optimizer's first moves.</figcaption>
+  </figure>
+
+  <div class="mcq" data-id="db5-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A query is <code>SELECT * FROM logs WHERE level = 'ERROR' LIMIT 10</code>, and the plan is a scan, a filter, and a limit. The table has a billion rows, and errors are common. Why does it return almost instantly?</p>
+    <div class="choices">
+      <button type="button" data-why="The plan has no index, just a scan. The speed comes from how the operators are connected.">It must be using an index</button>
+      <button type="button">Rows are pulled one at a time: after ten matches, the limit stops calling next(), so the scan stops after reading only the first few pages</button>
+      <button type="button" data-why="A cache could help on a second run, but even a first run is fast here.">The result was cached from an earlier run</button>
+      <button type="button" data-why="In the iterator model, nothing runs ahead of what the parent asks for, so the full scan never happens.">The scan reads the whole table quickly because it's sequential</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Pipelining.</strong> Add <code>ORDER BY time</code>, though, and the sort has to see every matching row before it can return the first one. The same query can then take minutes, unless an index on <code>time</code> already provides the rows in order.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="nlj">Nested loop joins</h2>
+  <p>Throughout, R has M pages with m rows per page, S has N pages, and the buffer pool gives the join B pages of memory. Costs count page I/Os, and like most textbooks we leave out the cost of writing the final result, which is the same for every algorithm.</p>
+  <p>The <strong>simple nested loop join</strong> is the definition from lesson 1 turned into code: for each row of R, scan all of S. Cost: M + m·M·N. With the defaults, that's 100,000 rows of R, each scanning 500 pages. It's the only algorithm that works for <em>any</em> join condition, but it's hopeless on big tables.</p>
+  <p>The <strong>block nested loop join</strong> fixes the obvious waste. Read R a block at a time, filling B − 2 pages of memory (one page is left for reading S and one for output), then scan S once per block and match every S row against every R row in memory. Cost: M + ⌈M / (B − 2)⌉·N. With 100 pages of memory, R is 11 blocks, so S is scanned 11 times instead of 100,000. And if the smaller table fits in memory entirely, S is scanned just once.</p>
+  <p>The <strong>index nested loop join</strong> uses an index on S's join column (lesson 4): for each R row, probe the index instead of scanning S. Cost: M + m·M·C, where C is the cost of one probe, about 4 page reads here: three index levels and one data page. That's great when R is small, like after a selective filter, and poor when R has many rows, since each one is a separate random lookup. In the widget, try R = 10 pages.</p>
+
+  <div class="problem" data-id="db5-p1" data-answer="50001000|50,001,000">
+    <span class="qtag">Practice 1</span>
+    <p class="q">R has 1,000 pages of 100 rows each; S has 500 pages. What does a simple nested loop join cost in page I/Os?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>M + m·M·N: read R once, then scan S once per row of R.</details>
+    <div class="solution" hidden><p>1,000 + 100 × 1,000 × 500 = <strong>50,001,000</strong>. At 0.1 ms each, about 83 minutes.</p></div>
+  </div>
+
+  <div class="problem" data-id="db5-p2" data-answer="10050|10,050">
+    <span class="qtag">Practice 2</span>
+    <p class="q">R has 50 pages, S has 10,000 pages, and the join has 100 pages of memory. What does a block nested loop join with R as the outer table cost?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>M + ⌈M / (B − 2)⌉·N. How many blocks does a 50-page table make with 98 pages per block?</details>
+    <div class="solution" hidden><p>All 50 pages of R fit in one block, so S is scanned once: 50 + 1 × 10,000 = <strong>10,050</strong>, which is just reading both tables once. No join that has to read both tables can do better. Only a plan that skips most of S, like an index nested loop over a few R rows, can beat it.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db5-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A join's condition is <code>ON ST_Intersects(r.region, s.region)</code>, a function that tests whether two map shapes overlap. Which algorithm can always compute it?</p>
+    <div class="choices">
+      <button type="button" data-why="Hashing only brings together rows with equal keys. Overlapping shapes don't hash to the same value.">Hash join</button>
+      <button type="button" data-why="Sort-merge needs an order where matching rows end up next to each other, which an arbitrary function doesn't give you.">Sort-merge join</button>
+      <button type="button" data-why="An ordinary B+ tree index on region can't answer 'which shapes overlap this one'. (Spatial databases add special index types for exactly this.)">Index nested loop join with a B+ tree</button>
+      <button type="button">A nested loop join: it tries every pair, so any condition works</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Nested loops.</strong> Hash and sort-merge joins are faster but need an equality condition (an <em>equi-join</em>). That's why the nested loop never disappears from real systems.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="smhash">Sort-merge and hash joins</h2>
+  <p>For equality joins, two smarter strategies bring matching rows together so each table is read only a few times.</p>
+  <p>A <strong>sort-merge join</strong> sorts both tables on the join key, then walks through them side by side like the merge step of merge sort (lesson 14), outputting pairs with equal keys. Tables bigger than memory are sorted with <em>external merge sort</em>: sort memory-sized chunks into sorted runs, write them out, then merge runs B − 1 at a time. Each pass reads and writes the whole table, and sorting M pages takes 1 + ⌈log<sub>B−1</sub>⌈M / B⌉⌉ passes. With the defaults, both tables sort in 2 passes, so the total is 2·2·1,000 + 2·2·500 + 1,000 + 500 = 7,500. Sort-merge is especially good when the inputs are already sorted, say by an index, or when the query wants its output sorted anyway.</p>
+  <p>A <strong>hash join</strong> works when the smaller table, the <em>build</em> side, fits in memory: hash all of it into an in-memory table keyed by the join column, then stream the other table, the <em>probe</em> side, past it, looking up each row's key. That costs M + N, the minimum. When it doesn't fit, the <span class="hl">Grace hash join</span> (named after a 1980s Japanese database machine) partitions first: hash both tables on the join key into B − 1 partitions each, writing them to disk. Matching rows hash to the same partition number, so partition 0 of R can only join with partition 0 of S. Then each pair of partitions is small enough to hash-join in memory. Every page is read, written, and read again: 3(M + N) = 4,500 with the defaults.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 200" role="img" aria-labelledby="gh-t" style="max-width:640px">
+      <title id="gh-t">Grace hash join. Table R is hashed on the join key into four partitions, R0 to R3, and table S into four partitions, S0 to S3, using the same hash function. Then R0 is joined only with S0, R1 with S1, and so on, each pair in memory.</title>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="20" y="40" width="70" height="120"/><rect x="510" y="40" width="70" height="120"/>
+      </g>
+      <g class="glabel" text-anchor="middle"><text x="55" y="105">R</text><text x="545" y="105">S</text></g>
+      <g fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2">
+        <rect x="170" y="30" width="80" height="28"/><rect x="170" y="66" width="80" height="28"/><rect x="170" y="102" width="80" height="28"/><rect x="170" y="138" width="80" height="28"/>
+        <rect x="350" y="30" width="80" height="28"/><rect x="350" y="66" width="80" height="28"/><rect x="350" y="102" width="80" height="28"/><rect x="350" y="138" width="80" height="28"/>
+      </g>
+      <rect x="170" y="66" width="80" height="28" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.2"/><rect x="350" y="66" width="80" height="28" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.2"/>
+      <g class="mono" text-anchor="middle" style="font-size:12px">
+        <text x="210" y="49">R0</text><text x="210" y="85" fill="#1b2a41">R1</text><text x="210" y="121">R2</text><text x="210" y="157">R3</text>
+        <text x="390" y="49">S0</text><text x="390" y="85" fill="#1b2a41">S1</text><text x="390" y="121">S2</text><text x="390" y="157">S3</text>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.4">
+        <path d="M92,100 L168,44" marker-end="url(#arr2)"/><path d="M92,100 L168,80" marker-end="url(#arr2)"/><path d="M92,100 L168,116" marker-end="url(#arr2)"/><path d="M92,100 L168,152" marker-end="url(#arr2)"/>
+        <path d="M508,100 L432,44" marker-end="url(#arr2)"/><path d="M508,100 L432,80" marker-end="url(#arr2)"/><path d="M508,100 L432,116" marker-end="url(#arr2)"/><path d="M508,100 L432,152" marker-end="url(#arr2)"/>
+      </g>
+      <g stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 3"><path d="M252,44 H348"/><path d="M252,80 H348" stroke-width="2.4" stroke-dasharray=""/><path d="M252,116 H348"/><path d="M252,152 H348"/></g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="130" y="185">1. hash R by key, write out</text><text x="470" y="185">1. hash S by key, write out</text>
+        <text x="300" y="22">2. join each pair in memory</text>
+      </g>
+    </svg>
+    <figcaption>Rows with equal keys hash to the same partition number, so R1 can only match S1. Each pair is small enough to hash-join in memory.</figcaption>
+  </figure>
+
+  <p>Which wins? Hash joins are usually cheapest for large unsorted equi-joins, and they're the default workhorse of analytic databases. Sort-merge wins when sorting is free or needed anyway. Index nested loops win when the outer side is small. Block nested loops win when one table fits in memory, and they handle any condition. Drag the memory slider to the far left in the widget: with only 3 pages of memory, everything gets worse, but not equally.</p>
+
+  <div class="problem" data-id="db5-p3" data-answer="4500|4,500">
+    <span class="qtag">Practice 3</span>
+    <p class="q">With R = 1,000 pages and S = 500 pages, and enough memory for one partitioning pass, what does a Grace hash join cost in page I/Os?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Partitioning reads and writes both tables; the join phase reads the partitions once more.</details>
+    <div class="solution" hidden><p>Read 1,500 and write 1,500 to partition, then read 1,500 to join: 3 × 1,500 = <strong>4,500</strong>, about 0.45 seconds at 0.1 ms each, against 83 minutes for the simple nested loop.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db5-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">In a Grace hash join, why is it enough to join partition R1 only with partition S1?</p>
+    <div class="choices">
+      <button type="button">Both tables were partitioned with the same hash function on the join key, so equal keys always land in the same partition number</button>
+      <button type="button" data-why="Partitions aren't sorted; hashing scatters keys. The guarantee comes from equal keys getting equal hashes.">The partitions are sorted, so R1 holds the smallest keys</button>
+      <button type="button" data-why="It's not about luck or approximation: no matching pair can be missed.">It's an approximation that misses a few matches</button>
+      <button type="button" data-why="Partition sizes can differ a lot; what matters is that equal keys hash identically.">R1 and S1 are the same size</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Same function, same key, same partition.</strong> If one key is extremely common, its partition can still be too big for memory; real systems detect that skew and partition it again with a different hash function.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="optimizer">The optimizer</h2>
+  <p>The widget shows one join with known sizes. A real query might join eight tables after filtering them, and the optimizer has to choose a plan without running it. The classic design comes from IBM's System R, described in a 1979 paper by Patricia Selinger and colleagues, and most databases still follow it:</p>
+  <ol>
+    <li><strong>Rewrite</strong> the query with rules that always help, like pushing filters below joins.</li>
+    <li><strong>Enumerate</strong> candidate plans: join orders, join algorithms, and access paths (scan or which index).</li>
+    <li><strong>Estimate</strong> each plan's cost from estimates of how many rows flow out of every operator, its <span class="hl">cardinality</span>.</li>
+    <li><strong>Pick</strong> the cheapest.</li>
+  </ol>
+  <p>Cardinality estimates come from <em>statistics</em> the database keeps about each column: row counts, the number of distinct values, the most common values, and histograms. PostgreSQL gathers them with <code>ANALYZE</code>, and runs it automatically. With no other information, the optimizer assumes values are spread <em>uniformly</em>: if <code>year</code> has 4 distinct values, <code>year = 3</code> matches a quarter of the rows. For several conditions, it assumes they're <em>independent</em> and multiplies their selectivities.</p>
+  <p>The number of possible plans explodes. Joining n tables in a chain, one table at a time (a <em>left-deep</em> plan), has n! orders: 24 for 4 tables, over 3.6 million for 10. System R's insight was dynamic programming (lesson 18): the best way to join a set of tables doesn't depend on what happens after, so compute the best plan for every pair, then every triple built from those, and so on, keeping only the cheapest for each set. For very large joins, optimizers fall back to heuristics or randomized search.</p>
+
+  <div class="problem" data-id="db5-p4" data-answer="250000|250,000">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A table has 1,000,000 rows, and its <code>year</code> column has 4 distinct values. Assuming uniformity, how many rows does the optimizer expect <code>WHERE year = 3</code> to return?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Selectivity of an equality test under uniformity is 1 ÷ (number of distinct values).</details>
+    <div class="solution" hidden><p>1,000,000 ÷ 4 = <strong>250,000</strong>. If most students were actually first-years, the real count could be far off, which is why databases also store the most common values and histograms.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db5-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">An addresses table has 200 countries and 10,000 cities, spread uniformly as far as the optimizer knows. It estimates <code>WHERE city = 'Paris' AND country = 'France'</code> by multiplying 1/10,000 by 1/200. What goes wrong?</p>
+    <div class="choices">
+      <button type="button" data-why="Multiplying selectivities makes the estimate smaller, not bigger.">The estimate is far too high</button>
+      <button type="button" data-why="The method is a real one and is used widely. Its flaw is an assumption that fails here.">Nothing; that's exactly right</button>
+      <button type="button">The two conditions aren't independent: nearly every Paris row is also a France row, so the true count is about 200 times the estimate</button>
+      <button type="button" data-why="String columns get statistics like any other.">Optimizers can't estimate conditions on text columns</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Correlated columns.</strong> Knowing the city tells you the country, so the second condition removes almost nothing. The optimizer thinks the result is tiny and may pick a plan, like an index nested loop, that is terrible for the real size. PostgreSQL's <code>CREATE STATISTICS</code> lets you tell it about such correlations.</p></div>
+  </div>
+
+  <div class="problem" data-id="db5-p5" data-answer="24|24 orders|4!">
+    <span class="qtag">Practice 5</span>
+    <p class="q">How many left-deep join orders are there for a query joining 4 tables, ignoring which algorithm each join uses?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A left-deep plan adds tables one at a time, so an order is just a permutation of the tables.</details>
+    <div class="solution" hidden><p>4! = 4 × 3 × 2 × 1 = <strong>24</strong>. Multiply by the algorithm choices at each of the 3 joins and the access path for each table, and even 4 tables give hundreds of plans. Dynamic programming avoids looking at most of them.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>How good are query optimizers, really?</h3>
+    <p>In 2015, Viktor Leis, Thomas Neumann, and colleagues at TU Munich and CWI asked exactly that. They built the Join Order Benchmark: 113 realistic multi-join queries over the real IMDB movie database, whose data is full of skew and correlations, unlike the synthetic data in standard benchmarks. Then they compared the optimizers' row estimates with the truth. Every system they tested, PostgreSQL and several commercial databases, routinely misestimated by a factor of 1,000 or more, and the errors grew exponentially with the number of joins. In PostgreSQL, 16% of estimates for a single join were off by at least 10 times; with three joins, 52% were.</p>
+    <p>Their most useful finding: getting the cardinalities right mattered much more than tuning the cost formulas. A perfect cost model fed bad estimates still picks bad plans. That's why, when a query is mysteriously slow, the first step is to run <code>EXPLAIN ANALYZE</code>, which prints the plan with both the estimated and the actual row count of every operator. Where the two differ by orders of magnitude is usually where the plan went wrong. Often the fix is fresh statistics (<code>ANALYZE</code>), extended statistics on correlated columns, or an index that changes the options.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A plan is a tree of operators. In the iterator model, each pulls rows from its children with <code>next()</code>, so rows pipeline, except through blocking operators like sort.</li>
+    <li>Nested loops work for any condition: simple M + m·M·N, block M + ⌈M/(B−2)⌉·N, index M + m·M·C.</li>
+    <li>For equality joins: sort-merge sorts both and merges (good if already sorted); Grace hash join partitions both, 3(M + N).</li>
+    <li>Optimizers enumerate plans, estimate row counts from statistics assuming uniformity and independence, and pick the cheapest. Dynamic programming tames the n! join orders.</li>
+    <li>Bad cardinality estimates cause most bad plans. <code>EXPLAIN ANALYZE</code> shows estimated against actual rows.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>The iterator model with Python generators: a scan, a filter, a hash join, and a limit, each pulling rows from the one below. Watch what gets read:</p>
+<pre><code>students = [{"id": 1, "name": "Ada"}, {"id": 2, "name": "Grace"}, {"id": 3, "name": "Alan"},
+            {"id": 4, "name": "Edsger"}, {"id": 5, "name": "Barbara"}]
+enrollments = [{"student_id": 1, "course": "CS186"}, {"student_id": 1, "course": "MA221"},
+               {"student_id": 2, "course": "CS101"}, {"student_id": 2, "course": "CS186"},
+               {"student_id": 3, "course": "CS186"}, {"student_id": 5, "course": "CS161"}]
+
+# Each operator is a generator: the parent pulls one row at a time with next().
+def scan(table, name):
+    for row in table:
+        print(f"  {name}: read {row}")
+        yield row
+
+def where(pred, child):
+    return (row for row in child if pred(row))
+
+def hash_join(build, probe, build_key, probe_key):
+    buckets = {}
+    for row in build:                   # build phase: hash the smaller input in memory
+        buckets.setdefault(row[build_key], []).append(row)
+    for row in probe:                   # probe phase: stream the other input past it
+        for match in buckets.get(row[probe_key], []):
+            yield {**match, **row}
+
+def limit(n, child):
+    for _ in range(n):
+        row = next(child, None)
+        if row is None:
+            return
+        yield row                       # after n rows, stop pulling: nothing below runs again
+
+plan = limit(2, hash_join(scan(students, "students"),
+                          where(lambda e: e["course"] == "CS186", scan(enrollments, "enrollments")),
+                          "id", "student_id"))
+for row in plan:
+    print(row["name"], row["course"])  # the build side is read in full; the probe side stops early</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="query-execution">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://15445.courses.cs.cmu.edu/" target="_blank" rel="noopener">CMU 15-445/645: Database Systems</a><span>Lectures on sorting, join algorithms, query execution, and query planning; the widget's example numbers come from there.</span></li>
+      <li><a href="https://cs186berkeley.net/notes/" target="_blank" rel="noopener">Berkeley CS186 course notes</a><span>Notes on iterators and joins, external sorting and hashing, and query optimization, with worked cost problems.</span></li>
+      <li><a href="https://courses.cs.duke.edu/compsci516/cps216/spring03/papers/selinger-etal-1979.pdf" target="_blank" rel="noopener">Access Path Selection in a Relational Database Management System (PDF)</a><span>Selinger and colleagues, 1979: the System R optimizer that most optimizers still resemble.</span></li>
+      <li><a href="https://www.vldb.org/pvldb/vol9/p204-leis.pdf" target="_blank" rel="noopener">How Good Are Query Optimizers, Really? (PDF)</a><span>Leis and colleagues, VLDB 2015, the study from the story.</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/using-explain.html" target="_blank" rel="noopener">PostgreSQL: Using EXPLAIN</a><span>How to read real plans, with nested loop, hash, and merge joins, and estimated against actual rows.</span></li>
+      <li><a href="https://www.sqlite.org/optoverview.html" target="_blank" rel="noopener">The SQLite Query Optimizer Overview</a><span>A readable tour of one real optimizer's rules and choices.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Join cost calculator: page I/O formulas from the textbook (CMU 15-445, CS186), 0.1 ms per I/O.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const SIZES = [10, 50, 100, 500, 1000, 5000, 10000], MEM = [3, 4, 6, 12, 25, 50, 100, 200, 500, 1000];
+    const ROWS = 100, PROBE = 4, MS = 0.1;
+    const PRESETS = [['Textbook', 4, 3, 6], ['Tiny memory', 4, 3, 0], ['Small outer', 0, 6, 6], ['Fits in memory', 1, 6, 6]];
+    const fmt = n => n.toLocaleString('en-US');
+    const logc = (x, b) => x <= 1 ? 0 : Math.ceil(Math.log(x) / Math.log(b) - 1e-12);   // ⌈log_b x⌉
+    const sortCost = (P, B) => 2 * P * (1 + logc(Math.ceil(P / B), B - 1));
+    function time(io) {
+      const s = io * MS / 1000;
+      if (s < 1) return `${Math.round(s * 1000)} ms`;
+      if (s < 120) return `${+s.toFixed(1)} s`;
+      if (s < 7200) return `${Math.round(s / 60)} min`;
+      if (s < 172800) return `${+(s / 3600).toFixed(1)} h`;
+      return `${Math.round(s / 86400)} days`;
+    }
+
+    function render() {
+      const M = SIZES[$('jc-m').value], N = SIZES[$('jc-n').value], B = MEM[$('jc-b').value], idx = $('jc-idx').checked;
+      $('jc-mo').textContent = `${fmt(M)} pages`; $('jc-no').textContent = `${fmt(N)} pages`; $('jc-bo').textContent = `${fmt(B)} pages`;
+      const blocks = Math.ceil(M / (B - 2));
+      let passes = 1; const small = Math.min(M, N);
+      while (small / Math.pow(B - 1, passes) > B - 2) passes++;
+      const rows = [
+        ['Simple nested loop', 'M + m·M·N', M + ROWS * M * N, `${fmt(M)} + ${ROWS}·${fmt(M)}·${fmt(N)}`],
+        ['Block nested loop', 'M + ⌈M/(B−2)⌉·N', M + blocks * N, `${fmt(M)} + ${fmt(blocks)}·${fmt(N)}`],
+        ['Index nested loop', 'M + m·M·C', idx ? M + ROWS * M * PROBE : null, idx ? `${fmt(M)} + ${ROWS}·${fmt(M)}·${PROBE}` : 'needs an index on S.b'],
+        ['Sort-merge', 'sort(R) + sort(S) + M + N', sortCost(M, B) + sortCost(N, B) + M + N, `${fmt(sortCost(M, B))} + ${fmt(sortCost(N, B))} + ${fmt(M + N)}`],
+        ['Grace hash', passes === 1 ? '3(M + N)' : `${2 * passes + 1}(M + N)`, (2 * passes + 1) * (M + N), passes === 1 ? `3·${fmt(M + N)}` : `${passes} partitioning passes: ${2 * passes + 1}·${fmt(M + N)}`],
+      ];
+      const live = rows.filter(r => r[2] !== null), best = Math.min(...live.map(r => r[2]));
+      const top = Math.log10(Math.max(...live.map(r => r[2])) + 1);
+      $('jc-body').innerHTML = rows.map(([name, f, io, filled]) => io === null
+        ? `<tr class="na"><td>${name}</td><td class="f">${filled}</td><td class="cost">n/a</td><td class="cost"></td></tr>`
+        : `<tr class="${io === best ? 'best' : ''}"><td>${name}<div class="bar" style="width:${Math.max(1, Math.log10(io + 1) / top * 100)}%"></div></td><td class="f">${f}<br>= ${filled}</td><td class="cost">${fmt(io)}</td><td class="cost">${time(io)}</td></tr>`).join('');
+      const winner = live.find(r => r[2] === best)[0], loser = live.reduce((a, b) => b[2] > a[2] ? b : a);
+      let note = `${winner} wins with ${fmt(best)} page I/Os, ${(loser[2] / best).toLocaleString('en-US', { maximumFractionDigits: 0 })} times fewer than ${loser[0].toLowerCase()}.`;
+      if (M <= B - 2) note += ' R fits in memory, so the block nested loop reads each table just once: M + N, the best any plan that reads both tables can do.';
+      else if (passes > 1) note += ` With so little memory, the hash join needs ${passes} partitioning passes, and sorting needs more passes too.`;
+      if (idx && M <= 10) note += ` With a small outer table, the index nested loop makes ${fmt(ROWS * M)} probes of about ${PROBE} pages each and never reads most of S.`;
+      note += ' Bars use a log scale.';
+      $('jc-note').textContent = note;
+      [...$('jc-pre').children].forEach((b, i) => b.setAttribute('aria-pressed', PRESETS[i].slice(1).every((v, j) => +[$('jc-m'), $('jc-n'), $('jc-b')][j].value === v)));
+    }
+    PRESETS.forEach(([name, m, n, b]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.textContent = name;
+      btn.onclick = () => { $('jc-m').value = m; $('jc-n').value = n; $('jc-b').value = b; render(); };
+      $('jc-pre').append(btn);
+    });
+    ['jc-m', 'jc-n', 'jc-b', 'jc-idx'].forEach(id => $(id).addEventListener('input', render));
+    render();
+  })();
+</script>
+</body>
+</html>
