@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions, isolation, and recovery | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tx-top { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; margin-bottom: .6rem; }
+  .tx-top > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 4.5rem; }
+  .tx-desc { font: .95rem var(--sans); margin: .4rem 0 .8rem; }
+  .tx-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; }
+  @media (max-width: 640px) { .tx-grid { grid-template-columns: 1fr; } }
+  .tx-sched table { font: .85rem var(--mono); margin: 0; }
+  .tx-sched th { font: 650 .8rem var(--sans); }
+  .tx-sched td { width: 50%; }
+  .tx-sched td.done::before { content: '✓ '; color: var(--good); }
+  .tx-sched td.last { background: var(--hl); color: var(--hl-ink); }
+  .tx-sched td.wait { font-style: italic; }
+  .tx-sched td.wait::after { content: '  waiting'; font: italic .75rem var(--sans); color: var(--bad); }
+  .tx-sched td.skipped { text-decoration: line-through; color: var(--pencil); }
+  .tx-cap { font: 600 .8rem var(--sans); color: var(--ink-2); margin: 0 0 .3rem; }
+  .tx-data { font: 600 1rem var(--mono); margin: 0 0 .6rem; }
+  .tx-log { font: .85rem/1.45 var(--sans); margin: 0; padding-left: 1.3rem; min-height: 3em; }
+  .tx-controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .9rem 0 .6rem; }
+  .tx-out { font: .95rem var(--sans); margin: 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+  .tx-out.bad { border-left-color: var(--bad); }
+  .tx-out.good { border-left-color: var(--good); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 7: Databases, lesson 6 of 6</div>
+    <h1>Transactions, isolation, and recovery</h1>
+    <p class="lede">A bank transfer is two updates: take money from one account, add it to another. Two things can ruin it. Another program can run at the same moment and see, or change, the money halfway through. Or the power can fail between the two updates. A transaction is the database's promise that neither matters. This lesson shows how databases keep that promise, and where, by default, they quietly keep less of it than you might think.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="tx-title">
+    <h2 id="tx-title" style="margin-top:0;font-size:1.25rem">Two transactions, one database</h2>
+    <div class="try">Pick a scenario, then step through it under each kind of concurrency control. The schedule is the order the operations arrive in. Watch what each transaction reads and what the data ends up as.</div>
+    <div class="tx-top"><span>Scenario</span><div class="seg" id="tx-scn" role="group" aria-label="Scenario"></div></div>
+    <div class="tx-top"><span>Control</span><div class="seg" id="tx-mode" role="group" aria-label="Concurrency control"></div></div>
+    <p class="tx-desc" id="tx-desc"></p>
+    <div class="tx-grid">
+      <div class="tx-sched table-scroll">
+        <p class="tx-cap">Schedule, in arrival order</p>
+        <table><thead><tr><th>T1</th><th>T2</th></tr></thead><tbody id="tx-body"></tbody></table>
+      </div>
+      <div>
+        <p class="tx-cap">Data in the database</p>
+        <p class="tx-data" id="tx-data"></p>
+        <p class="tx-cap">What happened</p>
+        <ol class="tx-log" id="tx-log" aria-live="polite"></ol>
+      </div>
+    </div>
+    <div class="tx-controls">
+      <button class="btn" type="button" id="tx-step">Step</button>
+      <button class="btn" type="button" id="tx-run">Run to the end</button>
+      <button class="btn" type="button" id="tx-reset">Reset</button>
+    </div>
+    <p class="tx-out" id="tx-out" aria-live="polite"></p>
+  </section>
+  <p>Run all four scenarios with no control and every one goes wrong. Two-phase locking gets all four right, sometimes by making a transaction wait and sometimes by aborting one. Snapshot isolation gets three right without anyone waiting, and quietly fails the fourth. Real databases offer all three behaviors, under names like the ones in section 4, and their defaults are rarely the safest.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain atomicity, consistency, isolation, and durability, and which part of the database provides each.</li>
+      <li>Recognize lost updates, dirty reads, inconsistent reads, and write skew, and define serializability.</li>
+      <li>Explain strict two-phase locking and how databases handle deadlock.</li>
+      <li>Compare isolation levels and snapshot isolation, and know your database's default.</li>
+      <li>Explain write-ahead logging and how a database recovers after a crash.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#acid">Transactions and ACID</a></li>
+      <li><a href="#anomalies">What concurrency breaks</a></li>
+      <li><a href="#locking">Two-phase locking</a></li>
+      <li><a href="#mvcc">Snapshots and isolation levels</a></li>
+      <li><a href="#recovery">Surviving a crash</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="acid">Transactions and ACID</h2>
+  <p>A <span class="hl">transaction</span> is a group of reads and writes that the database treats as one unit. In SQL you start one with <code>BEGIN</code> and end it with <code>COMMIT</code> to keep its changes, or <code>ROLLBACK</code> to throw them away. The guarantees are summed up as <span class="hl">ACID</span>:</p>
+  <ul>
+    <li><strong>Atomicity</strong>: all of the transaction's changes happen, or none do. A transfer never takes money out without putting it in. Provided by logging (section 5).</li>
+    <li><strong>Consistency</strong>: a transaction takes the data from one valid state to another, respecting the constraints from lesson 2. Partly the database's job (it checks constraints), partly yours (it can't know every business rule).</li>
+    <li><strong>Isolation</strong>: concurrent transactions don't see each other's partial work; ideally, each behaves as if it ran alone. Provided by concurrency control (sections 3 and 4).</li>
+    <li><strong>Durability</strong>: once <code>COMMIT</code> returns, the changes survive crashes and power cuts. Provided by logging and <code>fsync</code> (lesson 30).</li>
+  </ul>
+  <p>Jim Gray worked out much of this in the 1970s and 1980s, building on System R, and received the 1998 Turing Award largely for it. The idea is so useful that you've already met pieces of it: the journaling file system in lesson 30 is a transaction system for file system metadata.</p>
+
+  <div class="mcq" data-id="db6-q1" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A transfer commits, the app shows "Done", and one second later the server loses power. After the restart, the transfer is still there. Which ACID property is that?</p>
+    <div class="choices">
+      <button type="button" data-why="Atomicity is about all-or-nothing within the transaction. This is about surviving a crash after commit.">Atomicity</button>
+      <button type="button" data-why="Consistency is about valid states and constraints.">Consistency</button>
+      <button type="button" data-why="Isolation is about concurrent transactions not interfering.">Isolation</button>
+      <button type="button">Durability</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Durability.</strong> It's why <code>COMMIT</code> waits for the log to reach the disk before returning, and why commits are one of the slower things a database does.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="anomalies">What concurrency breaks</h2>
+  <p>A database serving a website runs many transactions at once; running them one at a time would waste the CPUs and leave everyone waiting on each other's disk reads. But interleaving their operations can produce results no one intended. The widget's four scenarios are the classic <em>anomalies</em>:</p>
+  <ul>
+    <li><strong>Lost update</strong>: two transactions read the same value, both compute from it, and the second write overwrites the first.</li>
+    <li><strong>Dirty read</strong>: a transaction reads a change that another hasn't committed yet, and that is later rolled back. It read data that never officially existed.</li>
+    <li><strong>Inconsistent read</strong>: a transaction reads some data before another transaction's change and some after, and sees a state that never existed, like money halfway between accounts. (Reading the same row twice and getting different values is the <em>non-repeatable read</em>, a close cousin.)</li>
+    <li><strong>Write skew</strong>: two transactions read the same data, each makes a decision that's valid on what it read, and they write to <em>different</em> rows, so neither overwrites the other. Together they break a rule that each one checked.</li>
+  </ul>
+  <p>The gold standard is <span class="hl">serializability</span>: running transactions concurrently must give a result that some one-at-a-time (serial) order could also have given. It doesn't matter which order, only that one exists. Serializability is what you'd intuitively expect, and it rules out every anomaly above.</p>
+
+  <div class="problem" data-id="db6-p1" data-answer="120|$120">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the "Lost update" scenario, A starts at 100, T1 deposits 50, and T2 withdraws 30. If both commit and the result is serializable, what must A end at?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Try both serial orders, T1 then T2 and T2 then T1. Do they agree?</details>
+    <div class="solution" hidden><p>Either order gives 100 + 50 − 30 = <strong>120</strong>. With no control, the widget ends at 70: T1's deposit was lost. Under locking or snapshots, T2 is aborted instead, and when the application retries it, A reaches 120.</p></div>
+  </div>
+
+  <div class="problem" data-id="db6-p2" data-answer="150|$150">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In "Inconsistent read", A and B start at 100 each, T1 moves 50 from A to B, and T2 adds up A + B. With no control, what total does T2 report?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Run it in the widget, or trace it: T2 reads A after T1's first write and B before T1's second.</details>
+    <div class="solution" hidden><p>T2 sees A = 50 (already taken out) and B = 100 (not yet added): <strong>150</strong>. No serial order could give that; it's always 200. $50 was "in flight" and the report missed it.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="locking">Two-phase locking</h2>
+  <p>The classic way to get serializability is locking. Before reading an item, a transaction takes a <em>shared</em> lock on it, which other readers can share. Before writing, it takes an <em>exclusive</em> lock, which nobody else can hold at the same time. A transaction that can't get a lock waits.</p>
+  <p>Locks alone aren't enough; the rule for releasing them matters. <span class="hl">Two-phase locking</span> (2PL) says a transaction acquires locks in a <em>growing</em> phase and releases them in a <em>shrinking</em> phase, and never acquires a lock after releasing one. That rule alone guarantees serializability, a result from a 1976 paper by Eswaran, Gray, Lorie, and Traiger at IBM. In practice, databases use <strong>strict 2PL</strong>: hold every lock until commit or abort. Otherwise another transaction could read a value written by a transaction that later aborts, which is a dirty read, and would then have to abort too.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="2pl-t" style="max-width:640px">
+      <title id="2pl-t">Number of locks held over time. In basic two-phase locking, the count rises during the growing phase, peaks, then falls gradually during the shrinking phase. In strict two-phase locking, the count rises the same way, then drops to zero all at once at commit.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.4">
+        <path d="M40,150 L40,20" marker-end="url(#arr)"/><path d="M40,150 L280,150" marker-end="url(#arr)"/>
+        <path d="M330,150 L330,20" marker-end="url(#arr)"/><path d="M330,150 L570,150" marker-end="url(#arr)"/>
+      </g>
+      <g fill="none" stroke-width="2.4">
+        <path d="M40,150 H70 V125 H100 V100 H130 V70 H150 V95 H180 V120 H210 V150 H260" stroke="var(--ink)"/>
+        <path d="M330,150 H360 V125 H390 V100 H420 V70 H500 V150 H550" stroke="var(--ink)"/>
+      </g>
+      <path d="M500,60 V158" stroke="var(--bad)" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <g class="glabel" text-anchor="middle"><text x="160" y="16">Two-phase locking</text><text x="450" y="16">Strict two-phase locking</text></g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="95" y="60">growing</text><text x="185" y="80">shrinking</text>
+        <text x="390" y="60">growing</text><text x="500" y="52" fill="var(--bad)">commit</text>
+        <text x="160" y="170">time</text><text x="450" y="170">time: all locks released at commit</text>
+      </g>
+      <text x="30" y="85" class="gsmall" text-anchor="middle" transform="rotate(-90 30 85)">locks held</text>
+    </svg>
+    <figcaption>2PL: no new locks once any lock is released. Strict 2PL: release everything only at the end, so no one ever sees uncommitted data.</figcaption>
+  </figure>
+
+  <p>Waiting creates a new risk: <span class="hl">deadlock</span>, the same circular wait as lesson 29. In the widget's "Lost update" under locking, both transactions hold a shared lock on A and each wants an exclusive lock, so each waits for the other forever. Databases detect this by keeping a <em>waits-for graph</em> and looking for a cycle, or simply by timing out, and then abort one transaction, the <em>victim</em>, which releases its locks and lets the other finish. The application sees an error such as PostgreSQL's "deadlock detected", and should retry the transaction.</p>
+
+  <div class="mcq" data-id="db6-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Why do databases hold write locks until commit (strict 2PL) instead of releasing each lock as soon as the transaction is done with that item?</p>
+    <div class="choices">
+      <button type="button">If the transaction later aborts, anyone who read its released, uncommitted value has made a dirty read and must be aborted too</button>
+      <button type="button" data-why="Releasing locks early would let more transactions run concurrently, so it would be faster, not slower. The problem is correctness.">Releasing locks early is slower</button>
+      <button type="button" data-why="Strict 2PL can still deadlock, as the widget's lost update shows.">Holding locks prevents deadlock</button>
+      <button type="button" data-why="The database tracks every lock either way; there's no limit being avoided here.">The database can only track one lock per transaction</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Cascading aborts.</strong> Under strict 2PL, no one can read your writes until you've committed, so an abort affects only you. Try "Dirty read" under locking: T2 waits until T1 has rolled back, then reads the real value.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db6-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Your app occasionally gets "deadlock detected" errors from the database. What is the right response in the application code?</p>
+    <div class="choices">
+      <button type="button" data-why="The victim was rolled back completely; its changes are gone, not half done. Nothing needs repairing by hand.">Repair the half-finished changes the victim left behind</button>
+      <button type="button" data-why="Turning off concurrency control would trade a visible error for silent data corruption.">Switch to no concurrency control</button>
+      <button type="button">Retry the whole transaction; the victim was rolled back cleanly, and the other transaction has finished</button>
+      <button type="button" data-why="The deadlock happens inside the database; a restart doesn't change the code that caused it, and it can happen again.">Restart the database server</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Retry.</strong> Atomicity means the victim left no trace. Accessing rows in a consistent order (say, by id) makes deadlocks rarer, the same lock-ordering fix as lesson 29.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="mvcc">Snapshots and isolation levels</h2>
+  <p>Locking makes readers and writers wait for each other, which hurts when a long report reads tables that are being updated constantly. Most databases today use <span class="hl">multiversion concurrency control</span> (MVCC) instead: a write creates a new version of a row and leaves the old one in place, each tagged with the transaction that made it. A reader sees the versions that were committed when its snapshot was taken, so readers never block writers and writers never block readers. Old versions are cleaned up once no one can still see them; that's what PostgreSQL's <code>VACUUM</code> does.</p>
+  <p>The usual MVCC rule is <span class="hl">snapshot isolation</span>: each transaction reads from a snapshot taken at its start, and if two concurrent transactions write the same row, the first to commit wins and the other is aborted. That fixes lost updates, dirty reads, and inconsistent reads, which is three of the widget's scenarios. It doesn't fix write skew: the two doctors' transactions write <em>different</em> rows, so nothing conflicts, and both commit. Snapshot isolation feels serializable, and usually is, but isn't.</p>
+  <p>The SQL standard defines four <span class="hl">isolation levels</span> by which anomalies each may allow, and every database maps them onto its own machinery:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Level</th><th>Dirty read</th><th>Non-repeatable read</th><th>What it usually is</th></tr></thead>
+      <tbody>
+        <tr><td>Read uncommitted</td><td>Allowed</td><td>Allowed</td><td>Rarely used. PostgreSQL treats it as read committed.</td></tr>
+        <tr><td>Read committed</td><td>No</td><td>Allowed</td><td>A fresh snapshot for each statement. <strong>PostgreSQL's default.</strong></td></tr>
+        <tr><td>Repeatable read</td><td>No</td><td>No</td><td>One snapshot for the whole transaction: snapshot isolation in PostgreSQL. <strong>MySQL InnoDB's default.</strong></td></tr>
+        <tr><td>Serializable</td><td>No</td><td>No</td><td>Truly serializable: PostgreSQL adds checks that detect write skew (serializable snapshot isolation, since version 9.1); others use locking.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Two warnings. First, the default is almost never serializable, so the anomalies in the widget are possible in a normal app unless you choose otherwise. In read committed, a classic "read the balance, check it, then update it" can lose updates unless you lock the row with <code>SELECT ... FOR UPDATE</code> or write the update as one statement, <code>UPDATE accounts SET balance = balance - 30 WHERE ...</code>. Second, names don't match behavior across products: Oracle's "serializable" level, for example, is snapshot isolation and allows write skew. Read your database's documentation for what its levels actually do.</p>
+
+  <div class="mcq" data-id="db6-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Under snapshot isolation, which of the widget's scenarios can still produce a wrong result?</p>
+    <div class="choices">
+      <button type="button" data-why="Both transactions write A, so first-committer-wins aborts one of them.">Lost update</button>
+      <button type="button">Write skew</button>
+      <button type="button" data-why="Snapshots only contain committed data, so uncommitted writes are never visible.">Dirty read</button>
+      <button type="button" data-why="T2's snapshot was taken before T1's changes, so it sees a consistent 200.">Inconsistent read</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Write skew.</strong> The transactions write different rows, so first-committer-wins never fires. Fixes: run at a truly serializable level, lock what you read with <code>SELECT ... FOR UPDATE</code>, or turn the rule into a constraint the database can check.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="recovery">Surviving a crash</h2>
+  <p>Now atomicity and durability. The buffer pool (lesson 3) makes them hard. For speed, databases want two freedoms. <strong>Steal</strong>: the buffer pool may write a dirty page to disk before its transaction commits, to free a frame. <strong>No-force</strong>: at commit, the transaction's pages don't have to be written to disk yet; they can go out later. Steal means a crash can leave uncommitted changes on disk, which must be <em>undone</em>. No-force means a crash can lose committed changes that were only in memory, which must be <em>redone</em>.</p>
+  <p>Both are solved with a <span class="hl">write-ahead log</span> (WAL): an append-only file recording every change, with the old and new values, plus a record for each commit and abort. Two rules make it work:</p>
+  <ol>
+    <li>A change's log record must reach the disk <em>before</em> the changed page does. Then any uncommitted change on disk can be undone from the log.</li>
+    <li>A transaction's log records, including its commit record, must reach the disk before <code>COMMIT</code> returns. Then every committed change can be redone from the log.</li>
+  </ol>
+  <p>So committing means one sequential append and one <code>fsync</code> of the log, not scattered writes of every changed page. Busy databases go further and flush many transactions' commits with one <code>fsync</code>, called <em>group commit</em>. The changed pages are written later, in the background.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 200" role="img" aria-labelledby="wal-t" style="max-width:640px">
+      <title id="wal-t">A write-ahead log over time. T1 begins, writes A, writes B, and commits. T2 begins and writes C, but the system crashes before T2 commits. After the restart, recovery redoes T1's changes because T1 committed, and undoes T2's change because it never committed.</title>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.3">
+        <rect x="20" y="40" width="70" height="30"/><rect x="92" y="40" width="70" height="30"/><rect x="164" y="40" width="70" height="30"/>
+        <rect x="236" y="40" width="70" height="30"/><rect x="308" y="40" width="70" height="30" fill="var(--hl)"/><rect x="380" y="40" width="70" height="30"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:11px">
+        <text x="55" y="59">T1 begin</text><text x="127" y="59">T1 A:5→9</text><text x="199" y="59">T2 begin</text>
+        <text x="271" y="59">T1 B:3→7</text><text x="343" y="59" fill="#1b2a41">T1 commit</text><text x="415" y="59">T2 C:8→1</text>
+      </g>
+      <path d="M470,25 L470,85" stroke="var(--bad)" stroke-width="2.5"/>
+      <text x="478" y="60" class="glabel" fill="var(--bad)">crash</text>
+      <path d="M20,90 L560,90" stroke="var(--ink)" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <text x="560" y="105" class="gsmall" text-anchor="end">log grows this way</text>
+      <text x="20" y="28" class="gsmall">The log on disk, one record per box</text>
+      <g class="gsmall">
+        <text x="20" y="135">Recovery reads the log after restart:</text>
+        <text x="20" y="155">• T1 has a commit record: redo A = 9 and B = 7, in case those pages never reached the disk.</text>
+        <text x="20" y="175">• T2 has none: undo C back to 8, in case its page was stolen and written.</text>
+        <text x="20" y="195">Either way, the database ends up exactly as if T1 finished and T2 never started.</text>
+      </g>
+    </svg>
+    <figcaption>Committed transactions are redone; uncommitted ones are undone. The log has everything needed for both.</figcaption>
+  </figure>
+
+  <p>The standard recovery algorithm is <span class="hl">ARIES</span>, published in 1992 by C. Mohan and colleagues at IBM. After a crash it makes three passes over the log. <strong>Analysis</strong> works out which transactions were still running and which pages might be dirty. <strong>Redo</strong> repeats history, reapplying every logged change, even those of transactions that will be undone, to bring every page back to its state at the moment of the crash. <strong>Undo</strong> then rolls back the transactions that never committed, logging each step so that a crash during recovery can't cause trouble. To keep recovery from reading the log from the beginning of time, the database periodically writes a <em>checkpoint</em> recording what was in progress, and starts there. PostgreSQL, SQL Server, and DB2 all use write-ahead logs along these lines; SQLite uses either a rollback journal, its default, or a WAL file.</p>
+
+  <div class="problem" data-id="db6-p3" data-answer="t2">
+    <span class="qtag">Practice 3</span>
+    <p class="q">After a crash, the log reads: T1 begin, T1 writes X, T2 begin, T2 writes Y, T1 commit, T3 begin, T3 writes Z, T3 commit, T2 writes W. Which transaction must be undone?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which transaction has no commit record?</details>
+    <div class="solution" hidden><p><strong>T2.</strong> T1 and T3 committed, so their changes are redone; T2 never did, so Y and W are rolled back. The order doesn't matter: T2 started before T3 and is still undone.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db6-q5" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Why must a change's log record reach the disk before the data page containing the change?</p>
+    <div class="choices">
+      <button type="button" data-why="The log is written sequentially and pages are written later in any order; ordering doesn't make the log faster.">It makes the log faster to write</button>
+      <button type="button" data-why="Committed changes are protected by the second rule: the commit record must be on disk before COMMIT returns.">So that committed transactions can be redone</button>
+      <button type="button" data-why="Pages don't need to be written in log order; the log is what makes that order irrelevant.">So pages are written in the same order as the log</button>
+      <button type="button">If the page is written (stolen) and the transaction never commits, the log must already hold the old value so the change can be undone</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Undo needs the old value.</strong> Without the rule, a crash could leave an uncommitted change on disk with no record of what was there before. The torn-page protection from lesson 3 rides on the same log.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Flexcoin, 2014</h3>
+    <p>On March 2, 2014, Flexcoin, a Bitcoin exchange, was attacked through its feature for transferring coins between users. As Flexcoin's own announcement put it, the attacker "successfully exploited a flaw in the code which allows transfers between Flexcoin users. By sending thousands of simultaneous requests, the attacker was able to 'move' coins from one user account to another until the sending account was overdrawn, before balances were updated." It's the widget's lost update, with money on the line: many requests each read the same balance, each passed the check, and each sent the coins. The exchange shut down.</p>
+    <p>In 2017, Todd Warszawski and Peter Bailis at Stanford went looking for the same kind of bug, which they called ACIDRain attacks, in 12 popular open-source e-commerce platforms deployed on over 2 million websites. They found and confirmed 22 critical vulnerabilities that let an attacker overspend gift cards, corrupt store inventory, or steal stock, simply by sending requests at the same time. Some came from code that didn't use transactions at all; others used transactions correctly but ran at the database's default isolation level, which wasn't serializable. The lesson for application code: any "read, check, then write" is a race unless the database is told to prevent it.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>ACID: atomicity and durability come from logging; isolation from concurrency control; consistency from constraints plus correct transactions.</li>
+    <li>Interleaving causes lost updates, dirty reads, inconsistent reads, and write skew. Serializable means equal to some serial order.</li>
+    <li>Strict 2PL: shared locks to read, exclusive to write, all held until commit. Deadlocks are detected and a victim is aborted; retry it.</li>
+    <li>MVCC keeps versions so readers don't block writers. Snapshot isolation stops most anomalies but allows write skew. Defaults (read committed, repeatable read) aren't serializable.</li>
+    <li>Write-ahead logging: log before page, log flushed before commit returns. ARIES recovery: analysis, redo everything, undo losers.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>Two connections to one SQLite file act as two clients. Watch what one can see of the other's transaction, and what a failed transaction leaves behind:</p>
+<pre><code>import os, sqlite3, tempfile
+
+path = os.path.join(tempfile.mkdtemp(), "bank.db")
+a = sqlite3.connect(path, isolation_level=None)   # we write BEGIN / COMMIT ourselves
+b = sqlite3.connect(path, isolation_level=None)   # a second, independent client
+a.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER NOT NULL CHECK (balance >= 0))")
+a.execute("INSERT INTO accounts VALUES ('A', 100), ('B', 100)")
+total = lambda: b.execute("SELECT SUM(balance) FROM accounts").fetchone()[0]
+
+a.execute("BEGIN")
+a.execute("UPDATE accounts SET balance = balance - 50 WHERE name = 'A'")
+print("b sees", total())                  # 200: a's change isn't committed, so b can't see it
+a.execute("ROLLBACK")                     # say the second half of the transfer failed
+print("after rollback", total())          # 200: as if nothing happened
+
+try:
+    a.execute("BEGIN")
+    a.execute("UPDATE accounts SET balance = balance + 500 WHERE name = 'B'")
+    a.execute("UPDATE accounts SET balance = balance - 500 WHERE name = 'A'")  # breaks the CHECK
+    a.execute("COMMIT")
+except sqlite3.IntegrityError as e:
+    a.execute("ROLLBACK")                 # all or nothing: B's +500 is undone too
+    print("rejected:", e)
+
+print(b.execute("SELECT name, balance FROM accounts ORDER BY name").fetchall())</code></pre>
+
+  <div class="callout">
+    <p style="margin:0">That's the end of stage 7. You've gone from tables and SQL down through pages, B+ trees, join algorithms, and logs, so a database is no longer a black box. Stage 8, <strong>The engineer's toolkit</strong>, turns to the tools you use every day to build and ship software: the shell, Git, testing, and debugging.</p>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="transactions">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://15445.courses.cs.cmu.edu/" target="_blank" rel="noopener">CMU 15-445/645: Database Systems</a><span>Lectures on concurrency control (2PL, timestamp ordering, MVCC) and on logging and ARIES recovery.</span></li>
+      <li><a href="https://cs186berkeley.net/notes/" target="_blank" rel="noopener">Berkeley CS186 course notes</a><span>Notes on transactions and concurrency, and on recovery, with practice on serializability and logs.</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" target="_blank" rel="noopener">PostgreSQL: Transaction Isolation</a><span>Exactly what each level does in PostgreSQL, including serialization failures and when to retry.</span></li>
+      <li><a href="https://www.sqlite.org/isolation.html" target="_blank" rel="noopener">SQLite: Isolation In SQLite</a><span>How one database file serves several connections, as in the Python snippet.</span></li>
+      <li><a href="https://cs.stanford.edu/people/chrismre/cs345/rl/aries.pdf" target="_blank" rel="noopener">ARIES (PDF)</a><span>Mohan and colleagues' 1992 paper: long and dense, but the introduction lays out the problems the algorithm solves.</span></li>
+      <li><a href="http://www.bailis.org/papers/acidrain-sigmod2017.pdf" target="_blank" rel="noopener">ACIDRain: Concurrency-Related Attacks on Database-Backed Web Applications (PDF)</a><span>Warszawski and Bailis, SIGMOD 2017, the study from the story, opening with Flexcoin.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Concurrency simulator: two transactions run under no control, strict 2PL, or snapshot isolation.
+  (function () {
+    const $ = id => document.getElementById(id);
+    // --- engine ---
+    // Runs a schedule of two transactions under one of three modes:
+    //   none: reads and writes go straight to the data, no locks (read uncommitted)
+    //   2pl:  strict two-phase locking: S locks to read, X to write, all released at commit or abort
+    //   si:   snapshot isolation: read a snapshot from the transaction's start; first committer wins
+    function makeRun(scn, mode) {
+      const db = {}; Object.entries(scn.init).forEach(([k, v]) => { db[k] = { val: v, ts: 0 }; });
+      const tx = {}; [1, 2].forEach(t => { tx[t] = { vals: {}, undo: [], buf: {}, start: null, state: 'active', S: new Set(), X: new Set() }; });
+      const ops = scn.ops.map((o, i) => ({ ...o, i, status: 'pending' }));
+      let clock = 0, last = null; const log = [];
+      const holdersOther = (t, x, kind) => [1, 2].filter(u => u !== t && tx[u].state === 'active' && (kind === 'X' ? tx[u].X.has(x) : tx[u].S.has(x) || tx[u].X.has(x)));
+      function release(t) { tx[t].S.clear(); tx[t].X.clear(); }
+      function abort(t, why) {
+        const T = tx[t];
+        if (mode !== 'si') for (const [x, old] of T.undo.reverse()) db[x].val = old;   // undo in-place writes
+        T.state = 'aborted'; release(t);
+        ops.forEach(o => { if (o.t === t && o.status === 'pending') o.status = 'skipped'; });
+        log.push({ t, text: `T${t} aborts: ${why}` });
+      }
+      // Try to run op o; returns false if it must wait for a lock.
+      function exec(o) {
+        const T = tx[o.t];
+        if (T.start === null) { T.start = clock; T.snap = Object.fromEntries(Object.entries(db).map(([k, v]) => [k, v.val])); }
+        if (o.op === 'r') {
+          if (mode === '2pl') { if (holdersOther(o.t, o.x, 'X').length) return false; T.S.add(o.x); }
+          const v = mode === 'si' ? (o.x in T.buf ? T.buf[o.x] : T.snap[o.x]) : db[o.x].val;
+          T.vals[o.x] = v; log.push({ t: o.t, text: `T${o.t} reads ${o.x} = ${v}` });
+        } else if (o.op === 'w') {
+          const nv = o.f(T.vals);
+          if (nv === null) { log.push({ t: o.t, text: `T${o.t} checks its condition and writes nothing` }); return true; }
+          if (mode === '2pl') { if (holdersOther(o.t, o.x, 'S').length) return false; T.X.add(o.x); }
+          if (mode === 'si') T.buf[o.x] = nv; else { T.undo.push([o.x, db[o.x].val]); db[o.x].val = nv; }
+          T.vals[o.x] = nv; log.push({ t: o.t, text: `T${o.t} writes ${o.x} = ${nv}` + (mode === 'si' ? ' (in its private copy)' : '') });
+        } else if (o.op === 'c') {
+          if (mode === 'si') {
+            const clash = Object.keys(T.buf).find(x => db[x].ts > T.start);
+            if (clash) { abort(o.t, `${clash} was changed by a transaction that committed after T${o.t} started (first committer wins)`); return true; }
+            clock++; Object.entries(T.buf).forEach(([x, v]) => { db[x] = { val: v, ts: clock }; });
+          } else clock++;
+          T.state = 'committed'; release(o.t); log.push({ t: o.t, text: `T${o.t} commits` });
+        } else if (o.op === 'a') { abort(o.t, 'the program rolled it back'); }
+        return true;
+      }
+      // One step: run the first pending op (in schedule order) whose transaction isn't stuck waiting for a lock.
+      // A transaction runs its own ops in order; if both are waiting, it's a deadlock and T2 is aborted.
+      function step() {
+        const pending = ops.filter(o => o.status === 'pending');
+        if (!pending.length) return false;
+        const tried = new Set();
+        for (const o of pending) {
+          if (tried.has(o.t)) continue;
+          tried.add(o.t);
+          if (exec(o)) { if (o.status === 'pending') o.status = 'done'; tx[o.t].waiting = false; last = o; return true; }
+          if (!tx[o.t].waiting) { tx[o.t].waiting = true; log.push({ t: o.t, text: `T${o.t} must wait: ${o.op === 'r' ? 'reading' : 'writing'} ${o.x} needs a lock the other transaction holds` }); }
+        }
+        abort(2, 'deadlock: each transaction is waiting for a lock the other holds, so the database picks a victim');
+        tx[1].waiting = false;
+        return true;
+      }
+      const value = x => db[x].val;
+      return { step, ops, tx, log, value, db, get last() { return last; } };
+    }
+    // --- end engine ---
+    const SCENARIOS = [
+      { name: 'Lost update', init: { A: 100 }, desc: 'Account A holds 100. T1 deposits 50 and T2 withdraws 30. Each reads the balance, then writes back a new one.',
+        ops: [{ t: 1, op: 'r', x: 'A' }, { t: 2, op: 'r', x: 'A' }, { t: 1, op: 'w', x: 'A', f: v => v.A + 50, label: 'A = A + 50' }, { t: 1, op: 'c' },
+          { t: 2, op: 'w', x: 'A', f: v => v.A - 30, label: 'A = A − 30' }, { t: 2, op: 'c' }],
+        verdict: r => r.tx[2].state === 'aborted' ? ['good', `A = ${r.value('A')}. T2 was aborted instead of overwriting T1's deposit. The application retries it, and A ends at 120, a serial result.`]
+          : r.value('A') === 120 ? ['good', 'A = 120: both changes counted.'] : ['bad', `A = ${r.value('A')}, but both transactions committed, so it should be 120. T2 computed from the balance it read before T1's deposit and overwrote it: a lost update.`] },
+      { name: 'Dirty read', init: { A: 100 }, desc: 'T1 withdraws 100 from A, then changes its mind and rolls back. Meanwhile, T2 reads A.',
+        ops: [{ t: 1, op: 'r', x: 'A' }, { t: 1, op: 'w', x: 'A', f: v => v.A - 100, label: 'A = A − 100' }, { t: 2, op: 'r', x: 'A' }, { t: 2, op: 'c' }, { t: 1, op: 'a' }],
+        verdict: r => r.tx[2].vals.A === 0 ? ['bad', 'T2 read A = 0, a value that was never committed: T1 rolled it back. Anything T2 decided from it is based on data that never existed. A dirty read.']
+          : ['good', `T2 read A = ${r.tx[2].vals.A}, the committed value. T1's uncommitted change was never visible.`] },
+      { name: 'Inconsistent read', init: { A: 100, B: 100 }, desc: 'T1 moves 50 from A to B. T2 adds up A + B for a report. The total should always be 200.',
+        ops: [{ t: 1, op: 'r', x: 'A' }, { t: 1, op: 'w', x: 'A', f: v => v.A - 50, label: 'A = A − 50' }, { t: 2, op: 'r', x: 'A' }, { t: 2, op: 'r', x: 'B' }, { t: 2, op: 'c' },
+          { t: 1, op: 'r', x: 'B' }, { t: 1, op: 'w', x: 'B', f: v => v.B + 50, label: 'B = B + 50' }, { t: 1, op: 'c' }],
+        verdict: r => { const s = r.tx[2].vals.A + r.tx[2].vals.B; return s === 200 ? ['good', `T2's report says ${s}: it saw the data entirely before or entirely after the transfer.`] : ['bad', `T2's report says ${s}. It saw A after the withdrawal and B before the deposit, a state that never existed: 50 was in flight.`]; } },
+      { name: 'Write skew', init: { A: 1, B: 1 }, desc: 'A and B are two doctors; 1 means on call. The rule: at least one must stay on call. Each transaction lets one doctor go off call if both are currently on.',
+        ops: [{ t: 1, op: 'r', x: 'A' }, { t: 1, op: 'r', x: 'B' }, { t: 2, op: 'r', x: 'A' }, { t: 2, op: 'r', x: 'B' },
+          { t: 1, op: 'w', x: 'A', f: v => v.A + v.B >= 2 ? 0 : null, label: 'if A + B ≥ 2: A = 0' }, { t: 2, op: 'w', x: 'B', f: v => v.A + v.B >= 2 ? 0 : null, label: 'if A + B ≥ 2: B = 0' },
+          { t: 1, op: 'c' }, { t: 2, op: 'c' }],
+        verdict: r => r.value('A') + r.value('B') === 0 ? ['bad', 'Both doctors are off call. Each transaction checked the rule against what it read and was right to; together they broke it. They wrote different rows, so nothing conflicted. That is write skew.']
+          : ['good', `${r.value('A') + r.value('B')} doctor still on call; the rule holds.`] },
+    ];
+    const MODES = [['none', 'No control'], ['2pl', 'Two-phase locking'], ['si', 'Snapshot isolation']];
+    const opText = o => o.op === 'r' ? `read ${o.x}` : o.op === 'w' ? o.label : o.op === 'c' ? 'commit' : 'rollback';
+    let scn = 0, mode = 0, run;
+
+    function reset() { run = makeRun(SCENARIOS[scn], MODES[mode][0]); }
+    function render() {
+      const S = SCENARIOS[scn];
+      [...$('tx-scn').children].forEach((b, i) => b.setAttribute('aria-pressed', i === scn));
+      [...$('tx-mode').children].forEach((b, i) => b.setAttribute('aria-pressed', i === mode));
+      $('tx-desc').textContent = S.desc;
+      const firstPending = t => run.ops.find(o => o.t === t && o.status === 'pending');
+      $('tx-body').innerHTML = run.ops.map(o => {
+        const cls = [o.status === 'done' ? 'done' : '', o.status === 'skipped' ? 'skipped' : '', run.last === o ? 'last' : '',
+          run.tx[o.t].waiting && firstPending(o.t) === o ? 'wait' : ''].join(' ');
+        const cell = `<td class="${cls}">${opText(o)}</td>`;
+        return o.t === 1 ? `<tr>${cell}<td></td></tr>` : `<tr><td></td>${cell}</tr>`;
+      }).join('');
+      $('tx-data').textContent = Object.keys(S.init).map(x => `${x} = ${run.value(x)}`).join('   ');
+      $('tx-log').innerHTML = run.log.map(l => `<li>${l.text}</li>`).join('');
+      const done = !run.ops.some(o => o.status === 'pending');
+      $('tx-step').disabled = $('tx-run').disabled = done;
+      if (done) { const [kind, text] = S.verdict(run); $('tx-out').className = 'tx-out ' + kind; $('tx-out').textContent = text; }
+      else { $('tx-out').className = 'tx-out'; $('tx-out').textContent = MODES[mode][0] === 'si' ? 'Each transaction reads from a snapshot taken when it starts and writes to a private copy until it commits.' : MODES[mode][0] === '2pl' ? 'Reads need a shared lock, writes an exclusive lock; all locks are held until commit or rollback.' : 'Every read and write goes straight to the data, with no locks at all.'; }
+    }
+    SCENARIOS.forEach((S, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = S.name; b.onclick = () => { scn = i; reset(); render(); }; $('tx-scn').append(b); });
+    MODES.forEach(([, label], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { mode = i; reset(); render(); }; $('tx-mode').append(b); });
+    $('tx-step').onclick = () => { run.step(); render(); };
+    $('tx-run').onclick = () => { let n = 0; while (run.step() && ++n < 100); render(); };
+    $('tx-reset').onclick = () => { reset(); render(); };
+    reset();
+    render();
+  })();
+</script>
+</body>
+</html>

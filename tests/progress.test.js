@@ -96,3 +96,11 @@ test('stage-6 achievement needs every stage 6 lesson finished', () => {
   P.completeLesson(s, 'url-to-page', false, '2026-11-28');
   assert.ok(P.checkAchievements(s, '2026-11-28').includes('stage-6'));
 });
+
+test('stage-7 achievement needs every stage 7 lesson finished', () => {
+  const s = P.fresh();
+  ['relational', 'schema-design', 'storage', 'indexes', 'query-execution'].forEach(id => P.completeLesson(s, id, false, '2026-11-30'));
+  assert.ok(!P.checkAchievements(s, '2026-11-30').includes('stage-7'));
+  P.completeLesson(s, 'transactions', false, '2026-11-30');
+  assert.ok(P.checkAchievements(s, '2026-11-30').includes('stage-7'));
+});

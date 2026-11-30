@@ -90,7 +90,7 @@ window.CURRICULUM = [
       { id: 'storage', title: 'How tables live on disk', href: 'lessons/39-storage.html', minutes: 40 },
       { id: 'indexes', title: 'Indexes and B+ trees', href: 'lessons/40-indexes.html', minutes: 45 },
       { id: 'query-execution', title: 'Running a query: joins and the optimizer', href: 'lessons/41-query-execution.html', minutes: 45 },
-      { id: 'transactions', title: 'Transactions, isolation, and recovery', minutes: 45 },
+      { id: 'transactions', title: 'Transactions, isolation, and recovery', href: 'lessons/42-transactions.html', minutes: 45 },
     ],
   },
   { title: 'The engineer\'s toolkit', summary: 'The shell, Git, debugging, testing, and the habits that make code maintainable.', sources: ['MIT Missing Semester', 'CMU 17-313', 'Stanford CS190'] },
