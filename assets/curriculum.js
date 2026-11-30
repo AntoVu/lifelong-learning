@@ -1,7 +1,18 @@
-// The course map. Each stage builds on the ones before it.
+// The course map. Each stage builds on the ones before it. Stage numbers are array positions, starting at 0.
 // `sources` names the university courses a stage draws its common ground from.
 // A lesson with an `href` is written; one without is planned.
 window.CURRICULUM = [
+  {
+    title: 'Getting set up',
+    summary: 'The command line, files and pipes, your development environment, and your first Git commits.',
+    sources: ['MIT Missing Semester', 'Software Carpentry', 'Pro Git'],
+    lessons: [
+      { id: 'shell', title: 'The shell', href: 'lessons/00a-the-shell.html', minutes: 40 },
+      { id: 'pipes', title: 'Files, pipes, and redirection', href: 'lessons/00b-pipes.html', minutes: 40 },
+      { id: 'environment', title: 'Your development environment', href: 'lessons/00c-environment.html', minutes: 35 },
+      { id: 'first-git', title: 'First steps with Git', href: 'lessons/00d-first-git.html', minutes: 45 },
+    ],
+  },
   {
     title: 'How computers work',
     summary: 'Bits, logic, the machine that runs your code, and your first programs.',

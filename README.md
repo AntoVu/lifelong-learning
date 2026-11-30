@@ -22,11 +22,12 @@ on your machine.
 
 ## What's in it
 
-The course is split into 17 stages, built from what top university programs have in common (Harvard CS50, MIT,
+The course is split into 18 stages, numbered from 0, built from what top university programs have in common (Harvard CS50, MIT,
 Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 
 | Stage | Topic | Status |
 |---|---|---|
+| 0 | Getting set up | 4 lessons |
 | 1 | How computers work | 5 lessons |
 | 2 | Programming with abstraction | 5 lessons |
 | 3 | Data structures and algorithms | 8 lessons |
@@ -52,6 +53,7 @@ A plain static site with no build step and no dependencies: HTML, CSS, and JavaS
 - `index.html`: the dashboard and course map.
 - `assets/curriculum.js`: the list of stages and lessons.
 - `assets/progress.js`: XP, streaks, and achievements.
+- `assets/shell.js`: the in-browser practice terminal (a simulated shell and Git) used by stages 0 and 8.
 - `lessons/`: one HTML file per lesson.
 - `tests/`: run with `node --test`.
 

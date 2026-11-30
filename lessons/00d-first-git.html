@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First steps with Git | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin: .9rem 0 0; }
+  @media (max-width: 640px) { .areas { grid-template-columns: 1fr; } }
+  .area { border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); padding: .6rem .7rem; min-height: 7rem; }
+  .area h3 { font: 650 .85rem var(--sans); margin: 0 0 .1rem; }
+  .area p.sub { font: .75rem var(--sans); color: var(--ink-2); margin: 0 0 .5rem; }
+  .area ul { list-style: none; padding: 0; margin: 0; font: .82rem/1.6 var(--mono); }
+  .area li { display: flex; justify-content: space-between; gap: .5rem; }
+  .area li span { font: .7rem var(--sans); border-radius: 3px; padding: 0 .3rem; align-self: center; white-space: nowrap; }
+  .tag-new { background: var(--hl); color: var(--hl-ink); }
+  .tag-mod { background: var(--bad-bg); color: var(--bad); }
+  .tag-ok { color: var(--ink-2); }
+  .tag-ign { color: var(--pencil); }
+  .area li.ign { color: var(--pencil); text-decoration: line-through; }
+  .area .empty { font: italic .8rem var(--sans); color: var(--pencil); }
+  .area li.commit { display: block; }
+  .area li.commit b { font-weight: 600; }
+  .areas-arrows { display: flex; justify-content: space-around; font: 600 .78rem var(--mono); color: var(--ink-2); margin-top: .4rem; flex-wrap: wrap; gap: .3rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 0: Getting set up, lesson 4 of 4</div>
+    <h1>First steps with Git</h1>
+    <p class="lede">You've probably seen a folder with <code>essay_final.docx</code>, <code>essay_final2.docx</code>, and <code>essay_final_REAL.docx</code>. Version control replaces that with a complete, searchable history of every change, who made it, and why, and lets a whole team change the same files at once. Git is the version control system nearly every software team uses. This lesson covers the everyday loop on your own; stage 8 adds branches, merging, and working with others.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="t-title">
+    <h2 id="t-title" style="margin-top:0;font-size:1.25rem">Make your first commits</h2>
+    <div class="try">The folder <code>project</code> holds a small app, and a <code>.env</code> file with a secret key in it. Follow the tasks. The three boxes under the terminal show where every file stands, updating after each command.</div>
+    <div id="term"></div>
+    <div class="areas" id="areas" aria-live="polite"></div>
+    <div class="areas-arrows" aria-hidden="true"><span>git add: working → staging</span><span>git commit: staging → repository</span><span>git restore: back the other way</span></div>
+  </section>
+  <p>The key idea is in those three boxes. Git doesn't save whatever is in your folder. It saves exactly what you put in the middle box, the staging area, when you commit. That extra step lets you choose what goes into each snapshot: three files out of seven, say, because the other four belong to a different change.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain what Git stores: snapshots, commits, and their IDs.</li>
+      <li>Use the working directory, staging area, and repository, and move changes between them.</li>
+      <li>Run the everyday loop: status, add, commit, diff, and log.</li>
+      <li>Undo changes you haven't committed, and unstage files.</li>
+      <li>Keep secrets and generated files out with <code>.gitignore</code>, and write a useful commit message.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#why">What Git keeps</a></li>
+      <li><a href="#areas-sec">Three areas</a></li>
+      <li><a href="#reading">Reading changes</a></li>
+      <li><a href="#undo">Undoing</a></li>
+      <li><a href="#habits">.gitignore and good commits</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="why">What Git keeps</h2>
+  <p>A <span class="hl">repository</span> is a project folder whose history Git tracks; the history lives in a hidden <code>.git</code> directory inside it (try <code>ls -a</code> after <code>git init</code>). The history is a chain of <span class="hl">commits</span>. Each commit is a snapshot of every tracked file at one moment, plus an author, a time, a message saying why, and a pointer to the commit before it, its <em>parent</em>.</p>
+  <p>Each commit is named by a hash of all of that: a 40-character hexadecimal ID like <code>e83c5163316f89bfbde7d9ab23ca2e25604af290</code>, usually shortened to its first 7 characters. Change anything in a commit, even one letter of its message, and its hash changes, and so does every later commit's, since each includes its parent's hash. That makes the history tamper-evident (hashes from stage 3's hash tables, used for identity instead of lookup). A <span class="hl">branch</span>, like <code>main</code>, is just a name pointing at the latest commit, and <code>HEAD</code> means "the commit you're on now".</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 140" role="img" aria-labelledby="chain-t" style="max-width:640px">
+      <title id="chain-t">Three commits in a chain, oldest on the left: a1f3c09 Add readme, then 7b2e441 Ignore .env, then c90d5e2 Greet by name. Each points back to its parent. The branch name main points at the newest commit, and HEAD points at main.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="20" y="60" width="140" height="50" rx="6"/><rect x="220" y="60" width="140" height="50" rx="6"/><rect x="420" y="60" width="140" height="50" rx="6" fill="var(--hl)"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:13px"><text x="90" y="81">a1f3c09</text><text x="290" y="81">7b2e441</text><text x="490" y="81" fill="#1b2a41">c90d5e2</text></g>
+      <g class="gsmall" text-anchor="middle"><text x="90" y="100">Add readme</text><text x="290" y="100">Ignore .env</text><text x="490" y="100" fill="#1b2a41">Greet by name</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M218,85 L162,85" marker-end="url(#arr)"/><path d="M418,85 L362,85" marker-end="url(#arr)"/><path d="M490,38 L490,58" marker-end="url(#arr)"/></g>
+      <g class="mono" style="font-size:12px"><text x="470" y="20">HEAD → main</text></g>
+      <text x="290" y="132" class="gsmall" text-anchor="middle">Each commit points to its parent. A branch is a movable name for the newest one.</text>
+    </svg>
+    <figcaption>History is a chain of snapshots. Committing adds a box on the right and moves <code>main</code> to it.</figcaption>
+  </figure>
+
+  <p>Git is also <em>distributed</em>: every copy of a repository, on every laptop, contains the full history. You can commit, browse history, and compare versions with no network at all, and sharing (stage 8) means exchanging commits between copies. Before your first commit on a real machine, tell Git who you are, once:</p>
+<pre><code>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"</code></pre>
+
+  <div class="problem" data-id="git0-p1" data-answer="7|7 characters|seven">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Make a commit in the terminal and look at <code>git log --oneline</code>. How many characters long is the short commit ID it shows?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Count the hexadecimal characters before the message.</details>
+    <div class="solution" hidden><p><strong>7</strong>, the default abbreviation of the full 40-character ID. Git lengthens it automatically in huge repositories where 7 characters would be ambiguous. Any unambiguous prefix works in commands.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="areas-sec">Three areas</h2>
+  <p>Every file you're working on is in one of three places, the three boxes in the widget:</p>
+  <ul>
+    <li>The <strong>working directory</strong>: the actual files in the folder, which you edit with any tool.</li>
+    <li>The <span class="hl">staging area</span> (also called the index): the snapshot you're preparing for the next commit. <code>git add file</code> copies a file's current contents here.</li>
+    <li>The <strong>repository</strong>: the commits. <code>git commit</code> turns the staging area into a new commit.</li>
+  </ul>
+  <p>So the everyday loop is: edit files, check <code>git status</code>, <code>git add</code> the ones that belong together, <code>git commit -m "why"</code>, repeat. <code>git add .</code> stages everything under the current folder, which is convenient, and also the classic way to commit something you didn't mean to.</p>
+
+  <div class="mcq" data-id="git0-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You edit <code>app.py</code>, run <code>git add app.py</code>, then edit <code>app.py</code> again, then run <code>git commit -m "Fix"</code>. What gets committed?</p>
+    <div class="choices">
+      <button type="button" data-why="The commit takes the staging area, and the second edit was never staged.">Both edits</button>
+      <button type="button">Only the first edit: <code>git add</code> staged the file as it was at that moment; the second edit stays in the working directory</button>
+      <button type="button" data-why="The first edit was staged, so it is committed.">Nothing</button>
+      <button type="button" data-why="Git doesn't need you to stop editing; it simply commits what's staged.">Git refuses because the file changed</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Only what was staged.</strong> <code>git status</code> would show <code>app.py</code> twice: under "Changes to be committed" and "Changes not staged". Try it in the terminal and watch it appear in two boxes.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="reading">Reading changes</h2>
+  <ul>
+    <li><code>git status</code>: which files are staged, modified, or untracked, and what to do next. Run it constantly; it's free.</li>
+    <li><code>git diff</code>: line-by-line changes in the working directory that aren't staged yet. Lines starting with <code>-</code> were removed, <code>+</code> were added; the <code>@@ -1,2 +1,3 @@</code> header says which lines of the old and new file are shown.</li>
+    <li><code>git diff --staged</code>: what's staged, which is exactly what the next commit will contain. Worth a look before every commit.</li>
+    <li><code>git log</code>: the history, newest first; <code>git log --oneline</code> for one line per commit.</li>
+  </ul>
+
+  <div class="problem" data-id="git0-p2" data-answer="git add app.py|git add ./app.py">
+    <span class="qtag">Practice 2</span>
+    <p class="q"><code>git status</code> shows <code>modified: app.py</code> under "Changes not staged for commit". What command puts that change into the next commit?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Moving a change from the working directory to the staging area.</details>
+    <div class="solution" hidden><p><strong>git add app.py</strong>. The name is a little misleading: <code>add</code> doesn't only add new files, it stages the current contents of any file. (<code>git commit -a</code> stages every modified tracked file and commits in one step, but it skips new files.)</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="undo">Undoing</h2>
+  <p>Before you commit, Git can put things back:</p>
+  <ul>
+    <li><code>git restore file</code>: throw away unstaged edits, returning the file to its staged (or last committed) version. Those edits are gone for good; Git never saw them.</li>
+    <li><code>git restore --staged file</code>: unstage a file, moving it out of the staging area but keeping your edits in the working directory.</li>
+    <li><code>git commit --amend</code>: replace the last commit, to fix its message or add a forgotten file. Only do this before sharing the commit, since it creates a new commit with a new ID.</li>
+  </ul>
+  <p>Once a change is committed, it's very hard to lose: Git keeps every commit, and stage 8 covers <code>git revert</code> (undo a commit with a new commit) and the safety net <code>git reflog</code>. That's the real comfort of version control: commit early and often, and nearly every mistake becomes recoverable.</p>
+
+  <div class="mcq" data-id="git0-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">You ran <code>git add .</code> and accidentally staged <code>debug.log</code>. You want it out of the next commit, but you don't want to delete the file. Which command?</p>
+    <div class="choices">
+      <button type="button" data-why="Without --staged, restore discards working directory changes; for a new untracked file, there's nothing to restore to.">git restore debug.log</button>
+      <button type="button" data-why="rm deletes the file itself, which you wanted to keep.">rm debug.log</button>
+      <button type="button" data-why="Committing would record it in history, the opposite of what you want.">git commit -m "remove log"</button>
+      <button type="button">git restore --staged debug.log</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Unstage it.</strong> The file stays on disk, untracked. Then add <code>*.log</code> to <code>.gitignore</code> so it doesn't happen again.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="habits">.gitignore and good commits</h2>
+  <p>Some files should never be committed: secrets (<code>.env</code> files, keys), files generated by tools (<code>build/</code>, <code>__pycache__/</code>, <code>node_modules/</code>), and personal clutter (<code>.DS_Store</code>, editor settings, logs). List them in a file named <span class="hl"><code>.gitignore</code></span> at the top of the repository, one pattern per line, and commit that file. Git then leaves matching files out of <code>git status</code> and <code>git add .</code>:</p>
+<pre><code># .gitignore
+.env              # secrets
+*.log             # any log file, anywhere
+build/            # a whole generated directory
+__pycache__/
+node_modules/</code></pre>
+  <p>GitHub keeps ready-made <code>.gitignore</code> files for most languages. One warning: <code>.gitignore</code> only affects untracked files. If a secret was already committed, ignoring it now doesn't remove it from history, and anyone with a copy of the repository can still find it. The only safe response to a committed secret is to treat it as leaked: revoke it and make a new one.</p>
+  <p>A commit message is a note to future readers, including you in six months, about <em>why</em> a change was made; the diff already shows what. The widely used convention: a short summary line of about 50 characters, written in the imperative ("Add login form", not "Added" or "Adds"), so it reads as "If applied, this commit will add login form". Add a blank line and a longer explanation when the why isn't obvious. Each commit should be one logical change, so it can be understood, reviewed, and undone on its own.</p>
+
+  <div class="mcq" data-id="git0-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these usually <em>should</em> be committed?</p>
+    <div class="choices">
+      <button type="button" data-why="Secrets in a repository are effectively public to everyone who ever gets a copy.">.env with your database password</button>
+      <button type="button" data-why="Anyone can regenerate it by running npm install; committing it bloats the repository.">node_modules/, with thousands of downloaded packages</button>
+      <button type="button">The <code>.gitignore</code> file itself</button>
+      <button type="button" data-why="Logs change constantly and differ for every person; they belong in .gitignore.">app.log from your last test run</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>.gitignore.</strong> Committing it means everyone on the team ignores the same files. (Lock files like <code>package-lock.json</code> should also be committed; stage 8 explains why.)</p></div>
+  </div>
+
+  <div class="mcq" data-id="git0-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Which is the best commit message for a change that stops the app crashing when the user's name is empty?</p>
+    <div class="choices">
+      <button type="button">Handle empty user names without crashing</button>
+      <button type="button" data-why="It says nothing about what changed or why; in a long history, it's useless.">fix</button>
+      <button type="button" data-why="Past tense and vague; the convention is imperative, and 'stuff' tells the reader nothing.">Fixed stuff in app.py</button>
+      <button type="button" data-why="It describes the edit, which the diff already shows, instead of the purpose.">Changed line 12 to add an if statement</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Imperative, specific, about the behavior.</strong> Someone scanning <code>git log --oneline</code> a year later knows exactly what this commit is for.</p></div>
+  </div>
+
+  <h2>Real-world stakes</h2>
+  <div class="story">
+    <h3>Git was written in a few days, 2005</h3>
+    <p>For three years, the Linux kernel's developers used BitKeeper, a commercial version control system whose owner let free software projects use it at no charge. In April 2005, after a dispute over another developer reverse-engineering BitKeeper's protocols, that free license was withdrawn. Linus Torvalds, Linux's creator, needed a replacement, and nothing free met his needs: he wanted applying a patch to take seconds, not the 30 seconds an existing system needed, when kernel maintainers might apply hundreds at once.</p>
+    <p>So he wrote his own. Development began on April 3, 2005; he announced it on April 6, and Git was tracking its own source code the next day. Its very first commit is still in Git's history, with the message <em>Initial revision of "git", the information manager from hell</em>. By June it was managing a kernel release, and in July 2005 Torvalds handed maintenance to Junio Hamano, who has maintained it ever since. A tool built in a hurry for one project became the way nearly all software is versioned, because its core design, cheap snapshots named by their hashes, turned out to be both fast and simple.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A repository's history is a chain of commits: snapshots with an author, message, parent, and a hash ID. A branch names the newest commit; <code>HEAD</code> is where you are.</li>
+    <li>Working directory → <code>git add</code> → staging area → <code>git commit</code> → repository. Only staged changes are committed.</li>
+    <li><code>status</code> often, <code>diff</code> and <code>diff --staged</code> before committing, <code>log --oneline</code> for history.</li>
+    <li><code>git restore file</code> discards edits; <code>git restore --staged file</code> unstages. Committed work is hard to lose.</li>
+    <li>Put secrets and generated files in <code>.gitignore</code>; a committed secret is a leaked secret. Write imperative, specific messages.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Install Git (<code>git --version</code> to check; on Windows, Git for Windows from git-scm.com also gives you Git Bash), then:</p>
+<pre><code>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main   # older Git versions name the first branch "master"
+mkdir hello-git && cd hello-git
+git init
+echo "# Hello" > README.md
+git status
+git add README.md
+git commit -m "Add readme"
+git log --oneline</code></pre>
+
+  <div class="callout">
+    <p style="margin:0">That's the end of stage 0. You can now move around a computer from the command line, combine tools, manage your environment, and keep a history of your work. Stage 1 starts at the bottom of the machine: bits, bytes, and how everything becomes a number. Stage 8 picks these tools up again in depth.</p>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="first-git">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://git-scm.com/book/en/v2" target="_blank" rel="noopener">Pro Git</a><span>The free official book. Chapters 1 and 2 cover this lesson in depth.</span></li>
+      <li><a href="https://missing.csail.mit.edu/2020/version-control/" target="_blank" rel="noopener">MIT Missing Semester: Version control (Git)</a><span>Explains Git from its data model up: snapshots, commits, and references.</span></li>
+      <li><a href="https://cbea.ms/git-commit/" target="_blank" rel="noopener">How to Write a Git Commit Message</a><span>Chris Beams's widely cited guide to the conventions in this lesson.</span></li>
+      <li><a href="https://github.com/github/gitignore" target="_blank" rel="noopener">github/gitignore</a><span>Ready-made .gitignore templates for most languages and tools.</span></li>
+      <li><a href="https://git-scm.com/downloads" target="_blank" rel="noopener">Download Git</a><span>Installers for every system.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/shell.js"></script>
+<script>
+  // First Git terminal, plus a live view of the working directory, staging area, and repository.
+  (function () {
+    const H = Shell.HOME, P = H + '/project';
+    const APP = 'name = input("Name? ")\nprint("Hello")\n';
+    const ran = (sh, re) => sh.history.some(l => re.test(l));
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function draw(sh) {
+      const t = sh.gitTrees(), el = document.getElementById('areas');
+      if (!t) { el.innerHTML = '<div class="area" style="grid-column:1/-1"><h3>Not a repository yet</h3><p class="sub">Git isn\'t tracking this folder. Go into <code>project</code> and run <code>git init</code>.</p></div>'; return; }
+      const names = Object.keys(t.work).sort();
+      const work = names.map(p => {
+        const ign = t.ignored.includes(p);
+        const tag = ign ? '<span class="tag-ign">ignored</span>' : t.index[p] === undefined ? '<span class="tag-new">untracked</span>' : t.work[p] !== t.index[p] ? '<span class="tag-mod">modified</span>' : '<span class="tag-ok">unchanged</span>';
+        return `<li class="${ign ? 'ign' : ''}">${esc(p)}${tag}</li>`;
+      });
+      Object.keys(t.index).filter(p => t.work[p] === undefined).forEach(p => work.push(`<li>${esc(p)}<span class="tag-mod">deleted</span></li>`));
+      const stage = [...new Set([...Object.keys(t.index), ...Object.keys(t.head)])].sort().map(p =>
+        t.index[p] === undefined ? `<li>${esc(p)}<span class="tag-mod">deletion staged</span></li>`
+          : t.head[p] === undefined ? `<li>${esc(p)}<span class="tag-new">new, staged</span></li>`
+          : t.head[p] !== t.index[p] ? `<li>${esc(p)}<span class="tag-new">change staged</span></li>` : `<li>${esc(p)}<span class="tag-ok">same as last commit</span></li>`);
+      const g = sh.graph();
+      const commits = g.commits.slice().reverse().map((c, i) => `<li class="commit"><b>${c.id}</b> ${i === 0 ? `<span class="tag-new">HEAD → ${g.head}</span> ` : ''}${esc(c.msg)}</li>`);
+      el.innerHTML =
+        `<div class="area"><h3>Working directory</h3><p class="sub">the files on disk</p><ul>${work.join('') || '<li class="empty">no files</li>'}</ul></div>` +
+        `<div class="area"><h3>Staging area</h3><p class="sub">what the next commit will hold</p><ul>${stage.join('') || '<li class="empty">nothing staged yet</li>'}</ul></div>` +
+        `<div class="area"><h3>Repository</h3><p class="sub">commits, newest first</p><ul>${commits.join('') || '<li class="empty">no commits yet</li>'}</ul></div>`;
+    }
+    const t = sh => sh.gitTrees();
+    Shell.mount(document.getElementById('term'), {
+      cwd: H,
+      intro: 'Start with: cd project, then ls -a',
+      files: {
+        [P + '/README.md']: '# Greeter\nA tiny app that says hello.\n',
+        [P + '/app.py']: APP,
+        [P + '/.env']: 'API_KEY=sk-live-do-not-share\n',
+      },
+      onRun: draw,
+      tasks: [
+        { text: 'Tell Git your name: <code>git config --global user.name "Your Name"</code>.', check: sh => ran(sh, /git config\s+(--global\s+)?user\.name\s+\S/) },
+        { text: 'Go into <code>project</code> and turn it into a repository.', check: sh => !!t(sh) },
+        { text: 'Check the status.', check: sh => !!t(sh) && ran(sh, /^git status\b/) },
+        { text: 'Stage <code>README.md</code> and <code>app.py</code> (but not <code>.env</code>).', check: sh => t(sh) && 'README.md' in t(sh).index && 'app.py' in t(sh).index },
+        { text: 'Make your first commit, with a message.', check: sh => t(sh) && sh.graph().commits.length >= 1 },
+        { text: 'Create a <code>.gitignore</code> containing <code>.env</code>, so the secret can\'t be committed.', check: sh => t(sh) && t(sh).ignored.includes('.env') },
+        { text: 'Commit the <code>.gitignore</code>.', check: sh => t(sh) && '.gitignore' in t(sh).head },
+        { text: 'Change <code>app.py</code> (for example, <code>echo \'print("Hello, " + name)\' &gt;&gt; app.py</code>) and look at the change with <code>git diff</code>.', check: sh => t(sh) && t(sh).work['app.py'] !== APP && ran(sh, /^git diff\b/) },
+        { text: 'Stage and commit that change.', check: sh => t(sh) && t(sh).head['app.py'] !== undefined && t(sh).head['app.py'] !== APP },
+        { text: 'Show the history, one line per commit.', check: sh => t(sh) && sh.graph().commits.length >= 3 && ran(sh, /^git log\s+--oneline/) },
+      ],
+    });
+    draw(Shell.create({ cwd: H }));
+  })();
+</script>
+</body>
+</html>

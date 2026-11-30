@@ -256,3 +256,21 @@ code, pre, kbd, .tr-code { font-variant-ligatures: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Practice terminal (assets/shell.js). Always dark, like a real terminal, in both color schemes. */
+.term-wrap { margin: 1rem 0 0; }
+.term { background: #121b27; color: #dfe7e5; border-radius: 8px; border: 1.5px solid var(--ink); font: .86rem/1.5 var(--mono); padding: .7rem .9rem; height: 22rem; overflow-y: auto; cursor: text; display: flex; flex-direction: column; }
+.term-out { flex: 1 0 auto; }
+.term-out pre { margin: 0 0 .15rem; padding: 0; background: none; font: inherit; white-space: pre-wrap; word-break: break-word; color: inherit; }
+.term-out pre.term-err { color: #ffb4a6; }
+.term-out div { white-space: pre-wrap; word-break: break-word; }
+.term-p, .term-prompt { color: #f6e15a; }
+.term-note { color: #9fb3c8; margin-bottom: .4rem; font-family: var(--sans); }
+.term-line { display: flex; gap: .5rem; align-items: baseline; }
+.term-prompt { white-space: nowrap; }
+.term-in { flex: 1; min-width: 4rem; background: transparent; border: 0; color: inherit; font: inherit; padding: 0; outline: none; caret-color: #f6e15a; }
+.term-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; font: .8rem var(--sans); color: var(--ink-2); margin: .35rem 0 0; }
+.term-tasks { font: .92rem/1.5 var(--sans); margin: .8rem 0 0; padding-left: 1.5rem; }
+.term-tasks li { margin: .2rem 0; }
+.term-tasks li.ok { color: var(--good); }
+.term-tasks li.ok::marker { content: '✓  '; font-weight: 700; }

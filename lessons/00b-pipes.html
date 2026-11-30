@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files, pipes, and redirection | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 0: Getting set up, lesson 2 of 4</div>
+    <h1>Files, pipes, and redirection</h1>
+    <p class="lede">The shell's real power isn't any single command. It's that small commands snap together: the output of one becomes the input of the next, so a one-line pipeline can answer questions no single tool was written for. In this lesson you'll investigate a web server's log the way engineers do every day, using nothing but text tools joined with pipes.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="t-title">
+    <h2 id="t-title" style="margin-top:0;font-size:1.25rem">Investigate a server log</h2>
+    <div class="try">Your website's log is in <code>logs/access.log</code>: one line per request, with the visitor's IP address, the time, the request, the status code (lesson 35), and the size. Something went wrong this morning. Use the tasks below to find out what. Look at the file first with <code>head logs/access.log</code>.</div>
+    <div id="term"></div>
+  </section>
+  <p>Each task is answered by a short line of commands, none of which knows anything about web logs. <code>grep</code> finds lines, <code>cut</code> picks columns, <code>sort</code> sorts, <code>uniq -c</code> counts repeats. Joined with <code>|</code>, they become a log analyzer that took seconds to write.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain standard input, standard output, and standard error.</li>
+      <li>View, search, and count text with <code>cat</code>, <code>head</code>, <code>tail</code>, <code>less</code>, <code>grep</code>, and <code>wc</code>.</li>
+      <li>Send output to files with <code>&gt;</code> and <code>&gt;&gt;</code>, and handle errors with <code>2&gt;</code>.</li>
+      <li>Build pipelines that filter, sort, and count data.</li>
+      <li>Use wildcards, and quote things when you don't want them expanded.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#streams">Three streams</a></li>
+      <li><a href="#viewing">Looking at files</a></li>
+      <li><a href="#redirect">Redirection</a></li>
+      <li><a href="#pipes">Pipes</a></li>
+      <li><a href="#globs">Wildcards and quoting</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="streams">Three streams</h2>
+  <p>Every process starts with three open streams, numbered as file descriptors (stage 5): <span class="hl">standard input</span> (0), where it reads; <span class="hl">standard output</span> (1), where it writes results; and <span class="hl">standard error</span> (2), where it writes complaints. By default, input comes from your keyboard and both outputs go to the terminal, which is why errors and results appear mixed together on screen. They're separate streams, though, and the shell can reconnect each one somewhere else before the program starts. The program usually can't tell the difference.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 170" role="img" aria-labelledby="st-t" style="max-width:640px">
+      <title id="st-t">A process in the middle with three streams. Standard input, number 0, comes in from the keyboard or a file or a pipe. Standard output, number 1, goes to the terminal, a file, or the next program. Standard error, number 2, goes to the terminal, even when output is redirected.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <rect x="230" y="50" width="140" height="60" rx="6" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="300" y="85" class="glabel" text-anchor="middle" fill="#1b2a41">a process</text>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.8">
+        <path d="M110,80 L228,80" marker-end="url(#arr)"/><path d="M372,68 L490,40" marker-end="url(#arr)"/><path d="M372,95 L490,125" marker-end="url(#arr)" stroke="var(--bad)"/>
+      </g>
+      <g class="gsmall">
+        <text x="20" y="66">0: stdin</text><text x="20" y="100">keyboard, file, or pipe</text>
+        <text x="495" y="34">1: stdout</text><text x="495" y="52">results</text>
+        <text x="495" y="124" fill="var(--bad)">2: stderr</text><text x="495" y="142">errors</text>
+      </g>
+      <text x="300" y="160" class="gsmall" text-anchor="middle">Redirection and pipes reconnect these before the program even starts.</text>
+    </svg>
+    <figcaption>Results and errors go out on different streams, so you can save one and still see the other.</figcaption>
+  </figure>
+
+  <!-- 2 -->
+  <h2 id="viewing">Looking at files</h2>
+  <ul>
+    <li><code>cat file</code> prints the whole file. Fine for short files; a flood for long ones.</li>
+    <li><code>less file</code> opens a scrollable viewer: arrow keys or space to move, <kbd>/</kbd> to search, <kbd>q</kbd> to quit. (Real terminals only; not in the simulator.) <code>man</code> uses it too.</li>
+    <li><code>head -n 5 file</code> and <code>tail -n 5 file</code> show the first or last 5 lines. <code>tail -f file</code> keeps the file open and prints new lines as they're written, the classic way to watch a live log.</li>
+    <li><code>wc file</code> counts lines, words, and bytes; <code>wc -l</code> just lines.</li>
+    <li><code>grep pattern file</code> prints lines containing the pattern. Useful options: <code>-i</code> ignore case, <code>-n</code> show line numbers, <code>-c</code> count matches, <code>-v</code> show lines that <em>don't</em> match, <code>-r</code> search every file in a directory (on a real machine).</li>
+    <li><code>find dir -name "*.py"</code> searches a directory tree for files by name.</li>
+  </ul>
+  <p>grep's pattern is a <em>regular expression</em>, a small language for text patterns: <code>^</code> means start of line, <code>$</code> end of line, <code>.</code> any character. So <code>grep '^203'</code> finds lines that start with 203. That's enough for now; regular expressions come back throughout your career.</p>
+
+  <div class="problem" data-id="pipe-p1" data-answer="24|24 lines">
+    <span class="qtag">Practice 1</span>
+    <p class="q">How many lines are in <code>logs/access.log</code>? Find out in the terminal.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>wc -l logs/access.log</code></details>
+    <div class="solution" hidden><p><strong>24.</strong> Real logs have millions of lines, which is exactly why you'd never open them in a text editor; these tools stream through them a line at a time.</p></div>
+  </div>
+
+  <div class="problem" data-id="pipe-p2" data-answer="5|5 requests|five">
+    <span class="qtag">Practice 2</span>
+    <p class="q">How many requests got a 404 (Not Found) response?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>grep -c " 404 " logs/access.log</code>. The spaces around 404 stop it from matching a 404 inside some other number.</details>
+    <div class="solution" hidden><p><strong>5.</strong> Look at which paths they asked for: <code>/wp-admin</code> and <code>/.env</code> aren't pages on this site. Bots probe every website for WordPress admin pages and leaked secret files; you'll see this in any real log.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="redirect">Redirection</h2>
+  <p><span class="hl">Redirection</span> connects a stream to a file instead of the terminal:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Syntax</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>cmd &gt; file</code></td><td>Send output to <code>file</code>, <strong>replacing</strong> whatever was in it (creating it if needed)</td></tr>
+        <tr><td><code>cmd &gt;&gt; file</code></td><td>Append output to the end of <code>file</code></td></tr>
+        <tr><td><code>cmd &lt; file</code></td><td>Read input from <code>file</code> instead of the keyboard</td></tr>
+        <tr><td><code>cmd 2&gt; file</code></td><td>Send errors to <code>file</code></td></tr>
+        <tr><td><code>cmd &gt; file 2&gt;&amp;1</code></td><td>Send output to <code>file</code>, and errors to the same place as output</td></tr>
+        <tr><td><code>cmd 2&gt; /dev/null</code></td><td>Throw errors away. <code>/dev/null</code> is a special file that discards everything written to it</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The shell sets up redirections <em>before</em> running the command, and <code>&gt;</code> empties the file first. That's why <code>sort notes.txt &gt; notes.txt</code> destroys the file: it's emptied before <code>sort</code> ever reads it. Write to a new file, then rename it.</p>
+
+  <div class="mcq" data-id="pipe-q1" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">You run <code>echo one &gt; list.txt</code>, then <code>echo two &gt;&gt; list.txt</code>, then <code>echo three &gt; list.txt</code>. What does <code>list.txt</code> contain?</p>
+    <div class="choices">
+      <button type="button">Just <code>three</code>: the last <code>&gt;</code> replaced the whole file</button>
+      <button type="button" data-why="That's what three appends (>>) would give. A single > replaces everything.">one, two, three</button>
+      <button type="button" data-why="The second command appended two, but the third replaced the file entirely.">one and two</button>
+      <button type="button" data-why="> creates the file if needed and writes to it; the shell doesn't refuse.">Nothing: the shell refuses to overwrite</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Just three.</strong> One character separates "add to my file" from "erase my file". bash can protect you with <code>set -o noclobber</code>, which makes <code>&gt;</code> refuse to overwrite an existing file.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pipe-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You run <code>ls missing-folder &gt; out.txt</code>, and <code>missing-folder</code> doesn't exist. Where does the error message appear?</p>
+    <div class="choices">
+      <button type="button" data-why="> only redirects standard output (stream 1); the error goes to standard error (stream 2).">In out.txt</button>
+      <button type="button" data-why="The error isn't lost; it's just not redirected.">Nowhere; it's discarded</button>
+      <button type="button">On the screen, because <code>&gt;</code> redirects standard output, and errors go to standard error</button>
+      <button type="button" data-why="The shell runs ls normally; the redirect doesn't change whether ls can find the folder.">The shell refuses to run the command</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>On the screen.</strong> That's the design: you can save results to a file and still see problems. Try it in the simulator, then try <code>ls missing-folder &gt; out.txt 2&gt;&amp;1</code> and look inside <code>out.txt</code>.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="pipes">Pipes</h2>
+  <p>A <span class="hl">pipe</span>, written <code>|</code>, connects one command's standard output to the next command's standard input. All the commands in a pipeline run at the same time, as separate processes, with the operating system passing data between them through a buffer (the pipes from stage 5's processes lesson). Data streams through; nothing is stored in between, so pipelines work on files far bigger than memory.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 150" role="img" aria-labelledby="pp-t" style="max-width:640px">
+      <title id="pp-t">A four-stage pipeline: cut takes the first field of each log line, giving IP addresses; sort groups identical addresses together; uniq -c collapses each group into one line with a count; sort -rn puts the biggest count first.</title>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="10" y="30" width="120" height="36" rx="4"/><rect x="160" y="30" width="110" height="36" rx="4"/><rect x="300" y="30" width="120" height="36" rx="4"/><rect x="450" y="30" width="140" height="36" rx="4" fill="var(--hl)"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:12px">
+        <text x="70" y="53">cut -d " " -f 1</text><text x="215" y="53">sort</text><text x="360" y="53">uniq -c</text><text x="520" y="53" fill="#1b2a41">sort -rn</text>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M130,48 L158,48" marker-end="url(#arr2)"/><path d="M270,48 L298,48" marker-end="url(#arr2)"/><path d="M420,48 L448,48" marker-end="url(#arr2)"/></g>
+      <g class="mono" style="font-size:11px" fill="var(--ink-2)">
+        <text x="14" y="88">203.0.113.5</text><text x="14" y="102">198.51.100.7</text><text x="14" y="116">203.0.113.5</text><text x="14" y="130">...</text>
+        <text x="164" y="88">192.0.2.44</text><text x="164" y="102">192.0.2.44</text><text x="164" y="116">...</text><text x="164" y="130">203.0.113.5</text>
+        <text x="304" y="88">6 192.0.2.44</text><text x="304" y="102">5 198.51.100.7</text><text x="304" y="116">8 203.0.113.5</text><text x="304" y="130">5 203.0.113.9</text>
+        <text x="454" y="88">8 203.0.113.5</text><text x="454" y="102">6 192.0.2.44</text><text x="454" y="116">5 ...</text>
+      </g>
+      <text x="300" y="20" class="gsmall" text-anchor="middle">"Who sends us the most requests?" in one line</text>
+    </svg>
+    <figcaption><code>cut -d " " -f 1 access.log | sort | uniq -c | sort -rn</code>. <code>uniq</code> only merges <em>neighboring</em> duplicates, which is why <code>sort</code> comes first.</figcaption>
+  </figure>
+
+  <p>Build pipelines one stage at a time: run the first command, look at its output, add <code>| next-command</code>, look again. When it's right, add <code>| head</code> to keep the top results, or <code>&gt; result.txt</code> to save them. The pattern <code>sort | uniq -c | sort -rn | head</code>, "what are the most common values?", is so useful that many engineers can type it without thinking.</p>
+  <p>Behind this is the Unix philosophy. Peter Salus, a historian of Unix, summed up the view of Doug McIlroy, the inventor of pipes, like this: write programs that do one thing and do it well; write programs to work together; and write programs to handle text streams, because that is a universal interface.</p>
+
+  <div class="problem" data-id="pipe-p3" data-answer="203.0.113.5">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Which IP address made the most requests in the log?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The diagram above is the whole answer. Run it in the terminal, ending with <code>| head -n 1</code>.</details>
+    <div class="solution" hidden><p><strong>203.0.113.5</strong>, with 8 of the 24 requests. (The addresses in this log come from ranges reserved for documentation, so they belong to nobody.)</p></div>
+  </div>
+
+  <div class="mcq" data-id="pipe-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A teammate runs <code>cut -d " " -f 1 access.log | uniq -c</code> without <code>sort</code>, and the same IP address shows up on many lines with small counts. Why?</p>
+    <div class="choices">
+      <button type="button" data-why="cut extracted the first field correctly; the IP addresses are right.">cut picked the wrong field</button>
+      <button type="button"><code>uniq</code> only merges duplicates that are next to each other, and the same address appears at scattered times in the log</button>
+      <button type="button" data-why="uniq counts fine; it just only compares each line with the one before it.">uniq can't count IP addresses</button>
+      <button type="button" data-why="Pipes keep every line in order; nothing is lost.">The pipe dropped some lines</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Adjacent only.</strong> Sorting first puts identical lines next to each other, so each address becomes one group. (<code>sort -u</code> removes duplicates without counting them.)</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="globs">Wildcards and quoting</h2>
+  <p>Before running a command, the shell expands <span class="hl">wildcards</span> (also called globs) into matching file names: <code>*</code> matches any characters, <code>?</code> matches exactly one, and <code>[abc]</code> matches one of a set. So <code>ls *.log</code> is really <code>ls access.log error.log</code>: <code>ls</code> never sees the star. If nothing matches, bash passes the pattern through unchanged.</p>
+  <p>Quoting turns this off, and changes how spaces are treated. Inside <code>'single quotes'</code>, everything is literal. Inside <code>"double quotes"</code>, wildcards and spaces are literal, but <code>$VARIABLES</code> are still expanded (lesson 3). Quote any argument that contains spaces or special characters: <code>cat "my notes.txt"</code> reads one file, while <code>cat my notes.txt</code> tries to read two files, <code>my</code> and <code>notes.txt</code>.</p>
+
+  <div class="problem" data-id="pipe-p4" data-answer="report?.csv">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A folder holds <code>report1.csv</code>, <code>report2.csv</code>, and <code>report10.csv</code>. Write a pattern that matches the first two but not <code>report10.csv</code>.</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which wildcard matches exactly one character?</details>
+    <div class="solution" hidden><p><strong>report?.csv</strong>. <code>report*.csv</code> would match all three; <code>?</code> matches exactly one character. (<code>report[12].csv</code> works too.)</p></div>
+  </div>
+
+  <div class="mcq" data-id="pipe-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">In a folder with <code>a.txt</code> and <code>b.txt</code>, what does <code>echo "*.txt"</code> print?</p>
+    <div class="choices">
+      <button type="button" data-why="That's what echo *.txt prints, without quotes. Quotes stop the expansion.">a.txt b.txt</button>
+      <button type="button" data-why="Double quotes keep the text, they don't remove it.">Nothing</button>
+      <button type="button" data-why="Quotes aren't printed; they only tell the shell how to group and expand.">"*.txt" including the quote marks</button>
+      <button type="button"><code>*.txt</code>, literally, because quotes stop wildcard expansion</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>*.txt.</strong> Try both forms in the simulator. That's also why <code>find . -name "*.py"</code> quotes its pattern: <code>find</code> should get the star, not the shell.</p></div>
+  </div>
+
+  <h2>Real-world stakes</h2>
+  <div class="story">
+    <h3>Ten pages against six lines, 1986</h3>
+    <p>In 1986, Jon Bentley's "Programming Pearls" column in <em>Communications of the ACM</em> posed a problem: read a text, then print the <em>k</em> most common words with their counts. Donald Knuth, one of the founders of computer science, answered with a carefully crafted program in his "literate programming" style: several pages of beautifully explained code, with a clever custom data structure. Bentley then invited Doug McIlroy to review it.</p>
+    <p>McIlroy praised the craft, then offered an alternative, a six-stage shell pipeline that, he wrote, "was written on the spot and worked on the first try." It took 30 seconds on a 10,000-word file:</p>
+<pre><code>tr -cs A-Za-z '\n' | tr A-Z a-z | sort | uniq -c | sort -rn | sed ${1}q</code></pre>
+    <p>Split everything that isn't a letter into newlines, so there's one word per line; lowercase it; sort; count repeats; sort by count; print the first <em>k</em> lines. His point wasn't that Knuth's program was bad. It was that for many problems, combining existing tools beats writing new code, and the result is easier to check and change. You can run it in the simulator: the tasks end with it.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Every process has stdin (0), stdout (1), and stderr (2). Errors go to stderr so they aren't mixed into results.</li>
+    <li><code>&gt;</code> replaces, <code>&gt;&gt;</code> appends, <code>&lt;</code> reads, <code>2&gt;</code> redirects errors, <code>2&gt;&amp;1</code> merges them into output.</li>
+    <li><code>|</code> pipes output to the next command's input. Build pipelines one stage at a time.</li>
+    <li><code>sort | uniq -c | sort -rn | head</code>: the most common values. <code>uniq</code> needs sorted input.</li>
+    <li>The shell expands <code>*</code>, <code>?</code>, and <code>[...]</code> before the command runs. Quote to stop it, and to keep spaces inside one argument.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Any text file works. On a Mac or Linux, try these on a log the system already keeps (some need <code>sudo</code>), or on any file of your own:</p>
+<pre><code>history | tail -n 20                      # your last 20 commands
+ls -l | sort -k5 -n | tail -n 3           # the 3 largest files here (5th column is size)
+grep -rn "TODO" .                         # every TODO in every file below this folder
+cat notes.txt | tr -cs A-Za-z '\n' | tr A-Z a-z | sort | uniq -c | sort -rn | head
+                                          # McIlroy's word count on your own notes</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="pipes">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://missing.csail.mit.edu/2020/data-wrangling/" target="_blank" rel="noopener">MIT Missing Semester: Data wrangling</a><span>A whole lecture on pipelines over real logs, with sed and awk, the next tools to learn.</span></li>
+      <li><a href="https://missing.csail.mit.edu/2020/shell-tools/" target="_blank" rel="noopener">MIT Missing Semester: Shell tools and scripting</a><span>Globs, quoting, finding files, and searching code.</span></li>
+      <li><a href="https://swcarpentry.github.io/shell-novice/" target="_blank" rel="noopener">Software Carpentry: The Unix Shell</a><span>Its "Pipes and Filters" episode builds pipelines step by step.</span></li>
+      <li><a href="https://www.cs.tufts.edu/~nr/cs257/archive/don-knuth/pearls-2.pdf" target="_blank" rel="noopener">Programming Pearls: A Literate Program (PDF)</a><span>Bentley, Knuth, and McIlroy, CACM 1986: the column from the story, including McIlroy's review.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/shell.js"></script>
+<script>
+  // Log investigation terminal: a real-looking access log plus a short text for McIlroy's word count.
+  (function () {
+    const H = Shell.HOME;
+    const LOG = "203.0.113.5 - - [30/Nov/2026:09:00:07 -0600] \"GET / HTTP/1.1\" 200 512\n198.51.100.7 - - [30/Nov/2026:09:00:20 -0600] \"GET /about HTTP/1.1\" 200 549\n203.0.113.5 - - [30/Nov/2026:09:00:33 -0600] \"GET /style.css HTTP/1.1\" 200 586\n192.0.2.44 - - [30/Nov/2026:09:00:46 -0600] \"GET /login HTTP/1.1\" 200 623\n192.0.2.44 - - [30/Nov/2026:09:00:59 -0600] \"POST /login HTTP/1.1\" 401 660\n203.0.113.5 - - [30/Nov/2026:09:01:12 -0600] \"GET /blog HTTP/1.1\" 200 697\n198.51.100.7 - - [30/Nov/2026:09:01:25 -0600] \"GET /old-page HTTP/1.1\" 404 734\n203.0.113.9 - - [30/Nov/2026:09:01:38 -0600] \"GET / HTTP/1.1\" 200 771\n192.0.2.44 - - [30/Nov/2026:09:01:51 -0600] \"POST /login HTTP/1.1\" 200 808\n203.0.113.5 - - [30/Nov/2026:09:02:04 -0600] \"GET /blog/shell-tips HTTP/1.1\" 200 845\n203.0.113.9 - - [30/Nov/2026:09:02:17 -0600] \"GET /favicon.ico HTTP/1.1\" 404 882\n198.51.100.7 - - [30/Nov/2026:09:02:30 -0600] \"GET /api/stats HTTP/1.1\" 500 919\n203.0.113.5 - - [30/Nov/2026:09:02:43 -0600] \"GET /contact HTTP/1.1\" 200 956\n192.0.2.44 - - [30/Nov/2026:09:02:56 -0600] \"GET /dashboard HTTP/1.1\" 200 993\n203.0.113.9 - - [30/Nov/2026:09:03:09 -0600] \"GET /wp-admin HTTP/1.1\" 404 1030\n198.51.100.7 - - [30/Nov/2026:09:03:22 -0600] \"GET /api/stats HTTP/1.1\" 500 1067\n203.0.113.5 - - [30/Nov/2026:09:03:35 -0600] \"GET /blog/git-basics HTTP/1.1\" 200 1104\n192.0.2.44 - - [30/Nov/2026:09:03:48 -0600] \"GET /api/stats HTTP/1.1\" 200 1141\n203.0.113.9 - - [30/Nov/2026:09:04:01 -0600] \"GET /.env HTTP/1.1\" 404 1178\n203.0.113.5 - - [30/Nov/2026:09:04:14 -0600] \"GET /about HTTP/1.1\" 200 1215\n198.51.100.7 - - [30/Nov/2026:09:04:27 -0600] \"GET /api/stats HTTP/1.1\" 200 1252\n192.0.2.44 - - [30/Nov/2026:09:04:40 -0600] \"GET /logout HTTP/1.1\" 302 1289\n203.0.113.5 - - [30/Nov/2026:09:04:53 -0600] \"GET /old-page HTTP/1.1\" 404 1326\n203.0.113.9 - - [30/Nov/2026:09:05:06 -0600] \"GET / HTTP/1.1\" 200 1363\n";
+    const SPEECH = 'The shell reads a line. The shell finds the program, and the program runs.\nWhen the program writes, the words go to the screen, unless you send them\nsomewhere else: to a file, or into another program. That is the whole trick.\n';
+    const ran = (sh, re) => sh.history.some(l => re.test(l));
+    const notFound = LOG.split('\n').filter(l => l.includes(' 404 ')).join('\n') + '\n';
+    const saved = sh => [H + '/logs/notfound.txt', H + '/notfound.txt'].map(p => sh.read(p)).find(c => c !== null);
+    Shell.mount(document.getElementById('term'), {
+      cwd: H,
+      intro: 'Start with: head logs/access.log',
+      files: { [H + '/logs/access.log']: LOG, [H + '/speech.txt']: SPEECH },
+      tasks: [
+        { text: 'Count the lines in <code>logs/access.log</code>.', check: sh => ran(sh, /\bwc\b.*-l/) },
+        { text: 'Show only the requests that got a 404.', check: sh => ran(sh, /grep\b.*404/) },
+        { text: 'Save just those 404 lines into a file called <code>notfound.txt</code>.', check: sh => saved(sh) && saved(sh).startsWith(notFound) },
+        { text: 'Count the 500 (server error) responses with a pipe into <code>wc -l</code>.', check: sh => ran(sh, /500.*\|\s*wc\s+-l/) },
+        { text: 'Find which IP address made the most requests.', check: sh => ran(sh, /cut\b.*\|\s*sort.*\|\s*uniq\s+-c/) },
+        { text: 'Append the line <code>reviewed</code> to the end of <code>notfound.txt</code> without erasing it.', check: sh => saved(sh) && saved(sh).startsWith(notFound) && saved(sh).endsWith('reviewed\n') },
+        { text: 'Run McIlroy\'s pipeline on <code>speech.txt</code> to find its three most common words (see the story below).', check: sh => ran(sh, /tr\b.*\|.*sort.*\|\s*uniq\s+-c.*\|\s*sort\s+-rn/) },
+      ],
+    });
+  })();
+</script>
+</body>
+</html>

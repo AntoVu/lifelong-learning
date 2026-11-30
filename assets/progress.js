@@ -6,6 +6,7 @@
   const LESSON_XP = 50;
   const DAILY_GOAL = 30;
 
+  const STAGE_0 = ['shell', 'pipes', 'environment', 'first-git'];
   const STAGE_1 = ['bits', 'gates', 'fetch', 'first-programs', 'functions'];
   const STAGE_2 = ['hof', 'recursion', 'data-abstraction', 'objects', 'interpreters'];
   const STAGE_3 = ['big-o', 'linear', 'hashing', 'sorting', 'trees', 'graphs', 'shortest-paths', 'dp'];
@@ -21,6 +22,7 @@
     { id: 'lesson-1', name: 'First lesson done', desc: 'Finish a lesson.', test: s => Object.keys(s.lessons).length > 0 },
     { id: 'perfect', name: 'Clean sheet', desc: 'Finish a lesson with every problem right on the first try.', test: s => Object.values(s.lessons).some(l => l.perfect) },
     { id: 'curious', name: 'Went to the source', desc: 'Open a reference link.', test: s => s.flags.openedReference },
+    { id: 'stage-0', name: 'Getting set up', desc: 'Finish every lesson in stage 0.', test: s => STAGE_0.every(id => s.lessons[id]) },
     { id: 'stage-1', name: 'How computers work', desc: 'Finish every lesson in stage 1.', test: s => STAGE_1.every(id => s.lessons[id]) },
     { id: 'stage-2', name: 'Programming with abstraction', desc: 'Finish every lesson in stage 2.', test: s => STAGE_2.every(id => s.lessons[id]) },
     { id: 'stage-3', name: 'Data structures and algorithms', desc: 'Finish every lesson in stage 3.', test: s => STAGE_3.every(id => s.lessons[id]) },

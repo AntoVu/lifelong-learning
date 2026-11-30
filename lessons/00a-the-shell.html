@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The shell | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 0: Getting set up, lesson 1 of 4</div>
+    <h1>The shell</h1>
+    <p class="lede">Every tool a software engineer uses, from compilers and Git to servers in the cloud, can be driven by typing commands. Graphical apps are built for doing one thing by hand; the command line is built for doing anything, repeatably, and for telling computers to do it for you. Servers usually have no screen at all, so the command line is often the only way in. This first stage gets you comfortable there. Nothing on this page can damage your computer: the terminal below is a simulation with its own pretend files.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="t-title">
+    <h2 id="t-title" style="margin-top:0;font-size:1.25rem">Your first terminal</h2>
+    <div class="try">Click in the dark box and type commands, pressing Enter after each. The tasks below check themselves as you go. Stuck? Type <code>help</code>, or <code>man</code> followed by a command's name.</div>
+    <div id="term"></div>
+  </section>
+  <p>Notice the line before each command: <code>you@laptop:~$</code>. That's the <em>prompt</em>: your user name, the computer's name, and where you are, with <code>~</code> standing for your home folder. It changes as you move around. When a command succeeds, it often prints nothing at all; in the Unix tradition, silence means success.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Tell the terminal, the shell, and the commands apart.</li>
+      <li>Read a command's parts: its name, options, and arguments, and get help on any of them.</li>
+      <li>Navigate the file system with absolute and relative paths.</li>
+      <li>Create, copy, move, rename, and delete files and folders from the command line.</li>
+      <li>Work faster with Tab completion and history, and stop a runaway command.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#what">Terminal, shell, and command line</a></li>
+      <li><a href="#anatomy">Anatomy of a command</a></li>
+      <li><a href="#paths">The file system and paths</a></li>
+      <li><a href="#files">Working with files</a></li>
+      <li><a href="#speed">Working fast</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="what">Terminal, shell, and command line</h2>
+  <p>Three words get used interchangeably, but they're different layers:</p>
+  <ul>
+    <li>The <strong>terminal</strong> (or terminal emulator) is the window: an app that shows text and sends your keystrokes along. Terminal on macOS, Windows Terminal, and the panel inside VS Code are all terminals. The name comes from the physical terminals, a keyboard and screen wired to a shared computer, that it imitates.</li>
+    <li>The <span class="hl">shell</span> is the program running inside it that reads what you type, works out what you meant, and starts other programs. Common shells are <strong>bash</strong> (the default on most Linux systems), <strong>zsh</strong> (the default on macOS since 2019), and <strong>PowerShell</strong> on Windows. This course uses bash-style commands, which also work in zsh.</li>
+    <li>The <strong>commands</strong> are mostly separate programs, files on disk like <code>/usr/bin/ls</code>, that the shell runs for you. A few, like <code>cd</code>, are built into the shell itself.</li>
+  </ul>
+  <p>You met the machinery in stage 5's lesson on processes: the shell reads a line, forks a child process, and the child execs the program you named. When the program exits, its <em>exit status</em> goes back to the shell, which shows a new prompt. The shell is just an ordinary program whose job is starting other programs.</p>
+
+  <div class="mcq" data-id="sh-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You open the Terminal app on a Mac, and it shows a prompt waiting for input. Which program is reading what you type and deciding what to run?</p>
+    <div class="choices">
+      <button type="button" data-why="The terminal app draws the window and passes keystrokes along; it doesn't interpret commands.">The Terminal app itself</button>
+      <button type="button">The shell, zsh by default on modern macOS</button>
+      <button type="button" data-why="The kernel runs processes, but it doesn't read your command lines; a user program does that.">The operating system kernel</button>
+      <button type="button" data-why="ls is one of the programs the shell can start. It doesn't run until you ask for it.">The ls program</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>The shell.</strong> You can even run a different shell inside the same terminal: type <code>bash</code> in a zsh session and you're talking to bash until you type <code>exit</code>.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="anatomy">Anatomy of a command</h2>
+  <p>A command line is a list of words separated by spaces. The first word is the program to run. The rest are handed to that program, which decides what they mean, but nearly all programs follow the same conventions:</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 150" role="img" aria-labelledby="cmd-t" style="max-width:640px">
+      <title id="cmd-t">The command ls -l -a ~/Documents broken into parts: ls is the command name, -l and -a are options (flags), and ~/Documents is an argument, the thing the command works on.</title>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="80" y="40" width="70" height="44" fill="var(--hl)"/><rect x="160" y="40" width="70" height="44"/><rect x="240" y="40" width="70" height="44"/><rect x="320" y="40" width="200" height="44"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:20px">
+        <text x="115" y="69" fill="#1b2a41">ls</text><text x="195" y="69">-l</text><text x="275" y="69">-a</text><text x="420" y="69">~/Documents</text>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.4"><path d="M85,92 V102 H145 V92"/><path d="M165,92 V102 H305 V92"/><path d="M325,92 V102 H515 V92"/></g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="115" y="122">command</text><text x="115" y="137">(program to run)</text>
+        <text x="235" y="122">options, or flags</text><text x="235" y="137">(how to do it)</text>
+        <text x="420" y="122">argument</text><text x="420" y="137">(what to do it to)</text>
+      </g>
+      <text x="300" y="22" class="gsmall" text-anchor="middle">Short options can be combined: ls -l -a is the same as ls -la.</text>
+    </svg>
+    <figcaption>Options start with a dash and change how a command behaves. Arguments, usually file names, say what it works on.</figcaption>
+  </figure>
+
+  <p>Short options are one letter after one dash, and can be bundled: <code>ls -la</code>. Long options are words after two dashes, like <code>ls --all</code>, which means the same as <code>-a</code>. Some options take a value: <code>head -n 5</code> shows the first 5 lines.</p>
+  <p>Nobody memorizes every option. Two built-in sources of help work almost everywhere: <code>man ls</code> opens the manual page for <code>ls</code> (press <kbd>q</kbd> to quit it), and <code>ls --help</code> prints a shorter summary. The simulator above has short manual pages for each command it knows. Outside it, explainshell.com breaks a pasted command into its parts, and a quick search usually finds an example.</p>
+
+  <div class="mcq" data-id="sh-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">In <code>grep -i -n error server.log</code>, what are <code>error</code> and <code>server.log</code>?</p>
+    <div class="choices">
+      <button type="button" data-why="Options start with a dash. These two don't.">Options</button>
+      <button type="button" data-why="grep is the command; there's only one per simple command line.">Two more command names</button>
+      <button type="button">Arguments: the pattern to search for, and the file to search in</button>
+      <button type="button" data-why="The shell passes them to grep without running them.">Separate commands the shell runs after grep</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Arguments.</strong> <code>-i</code> (ignore case) and <code>-n</code> (show line numbers) are options. The order of arguments matters to grep: the first is the pattern, the rest are files.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="paths">The file system and paths</h2>
+  <p>Unix-like systems (Linux, macOS) arrange every file in one tree. It starts at the <span class="hl">root</span>, written <code>/</code>. Your own files live under your <span class="hl">home directory</span>, such as <code>/home/you</code> on Linux or <code>/Users/you</code> on a Mac, written <code>~</code> for short. ("Directory" and "folder" mean the same thing.) At any moment, the shell has a <span class="hl">working directory</span>, the place you are; <code>pwd</code> (print working directory) shows it.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 250" role="img" aria-labelledby="tree-t" style="max-width:640px">
+      <title id="tree-t">A file tree. The root, slash, contains home, usr, and etc. home contains you. you contains Documents, projects, and Pictures. projects contains website and game. website contains index.html. The working directory, projects, is highlighted.</title>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.3">
+        <path d="M300,40 L140,80"/><path d="M300,40 L300,80"/><path d="M300,40 L460,80"/>
+        <path d="M140,100 L140,130"/>
+        <path d="M140,150 L50,185"/><path d="M140,150 L160,185"/><path d="M140,150 L260,185"/>
+        <path d="M160,205 L120,225"/><path d="M160,205 L210,225"/>
+      </g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.3">
+        <rect x="282" y="20" width="36" height="22" rx="3"/><rect x="112" y="80" width="56" height="22" rx="3"/><rect x="278" y="80" width="44" height="22" rx="3"/><rect x="438" y="80" width="44" height="22" rx="3"/>
+        <rect x="118" y="130" width="44" height="22" rx="3"/>
+        <rect x="10" y="185" width="80" height="22" rx="3"/><rect x="122" y="185" width="76" height="22" rx="3" fill="var(--hl)"/><rect x="225" y="185" width="70" height="22" rx="3"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:12px">
+        <text x="300" y="36">/</text><text x="140" y="96">home</text><text x="300" y="96">usr</text><text x="460" y="96">etc</text>
+        <text x="140" y="146">you</text>
+        <text x="50" y="201">Documents</text><text x="160" y="201" fill="#1b2a41">projects</text><text x="260" y="201">Pictures</text>
+        <text x="110" y="240">website</text><text x="220" y="240">game</text>
+      </g>
+      <g class="gsmall">
+        <text x="330" y="140">You are here: /home/you/projects</text>
+        <text x="330" y="160">Absolute: /home/you/projects/website</text>
+        <text x="330" y="180">Relative: website, or ./website</text>
+        <text x="330" y="200">Up one level: ..  (that's /home/you)</text>
+        <text x="330" y="220">Pictures from here: ../Pictures</text>
+      </g>
+    </svg>
+    <figcaption>One tree, rooted at <code>/</code>. An absolute path starts from the root; a relative path starts from where you are.</figcaption>
+  </figure>
+
+  <p>A <strong>path</strong> names a place in the tree, with <code>/</code> between levels. An <strong>absolute path</strong> starts with <code>/</code> and works from anywhere. A <strong>relative path</strong> doesn't, and is taken from the working directory. Two special names help: <code>.</code> means "this directory" and <code>..</code> means "the one above". So from <code>/home/you/projects</code>, the path <code>../Pictures</code> means <code>/home/you/Pictures</code>.</p>
+  <p>Windows differs on the surface: drives have letters (<code>C:\</code>) and paths use backslashes, like <code>C:\Users\you\Documents</code>. PowerShell accepts forward slashes too, and the Windows Subsystem for Linux (WSL) gives you a real Linux environment with exactly the paths in this lesson. Names are also <em>case-sensitive</em> on Linux (<code>Notes.txt</code> and <code>notes.txt</code> are different files) but usually not on macOS or Windows, a classic source of "works on my machine" bugs.</p>
+
+  <div class="problem" data-id="sh-p1" data-answer="/home/you/documents/resume.md">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Your working directory is <code>/home/you/projects</code>. What is the absolute path of <code>../Documents/resume.md</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>..</code> takes you up from <code>projects</code> to its parent. Then go down into <code>Documents</code>.</details>
+    <div class="solution" hidden><p><code>..</code> from <code>/home/you/projects</code> is <code>/home/you</code>; then <code>Documents/resume.md</code>: <strong>/home/you/Documents/resume.md</strong>. You can check it in the simulator: <code>cd projects</code>, then <code>cat ../Documents/resume.md</code>.</p></div>
+  </div>
+
+  <div class="problem" data-id="sh-p2" data-answer="/home/you/pictures">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You're in <code>/home/you/projects/website</code> and run <code>cd ../../Pictures</code>. What does <code>pwd</code> print now?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each <code>..</code> climbs one level: first to <code>projects</code>, then to <code>you</code>.</details>
+    <div class="solution" hidden><p>Up to <code>/home/you/projects</code>, up to <code>/home/you</code>, then into <code>Pictures</code>: <strong>/home/you/Pictures</strong>.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="files">Working with files</h2>
+  <p>A small set of commands covers most everyday work. Try each one in the terminal above:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Command</th><th>What it does</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>pwd</code></td><td>Print the working directory</td><td><code>pwd</code></td></tr>
+        <tr><td><code>ls</code></td><td>List a directory; <code>-l</code> for details, <code>-a</code> to include hidden files</td><td><code>ls -la projects</code></td></tr>
+        <tr><td><code>cd</code></td><td>Change directory; alone it goes home, <code>cd -</code> goes back</td><td><code>cd projects/website</code></td></tr>
+        <tr><td><code>mkdir</code></td><td>Make a directory; <code>-p</code> makes parents as needed</td><td><code>mkdir -p notes/2026</code></td></tr>
+        <tr><td><code>touch</code></td><td>Create an empty file</td><td><code>touch ideas.txt</code></td></tr>
+        <tr><td><code>cat</code></td><td>Print a file's contents</td><td><code>cat Documents/resume.md</code></td></tr>
+        <tr><td><code>cp</code></td><td>Copy; <code>-r</code> for directories</td><td><code>cp resume.md backup.md</code></td></tr>
+        <tr><td><code>mv</code></td><td>Move or rename</td><td><code>mv draft.txt final.txt</code></td></tr>
+        <tr><td><code>rm</code></td><td>Remove; <code>-r</code> for directories</td><td><code>rm old.txt</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Files whose names start with a dot, like <code>.bashrc</code>, are <em>hidden</em>: <code>ls</code> skips them unless you add <code>-a</code>. They're usually configuration files, which is why they're called "dotfiles". In <code>ls -l</code> output, the first character says what each entry is (<code>d</code> for a directory, <code>-</code> for a regular file), followed by its permissions, owner, size in bytes, and date.</p>
+  <div class="callout">
+    <p><strong><code>rm</code> has no undo.</strong> Deleting from the command line skips the trash: the file is gone. <code>rm -r</code> deletes a directory and everything inside it, without asking, and <code>rm -rf</code> also suppresses every warning. Before running <code>rm</code> with a wildcard or <code>-r</code>, run <code>ls</code> with the same arguments first to see exactly what will go.</p>
+  </div>
+
+  <div class="problem" data-id="sh-p3" data-answer="-a|-la|-al|--all">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Which option makes <code>ls</code> show hidden files such as <code>.bashrc</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Run <code>man ls</code> in the simulator.</details>
+    <div class="solution" hidden><p><strong>-a</strong> (or <code>--all</code>). It also lists <code>.</code> and <code>..</code>, the current and parent directories.</p></div>
+  </div>
+
+  <div class="mcq" data-id="sh-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">You run <code>rm -r old-project</code> and immediately realize it was the wrong folder. Where can you get it back from?</p>
+    <div class="choices">
+      <button type="button" data-why="rm doesn't use the desktop's trash or recycle bin; that's a feature of graphical file managers.">The trash or recycle bin</button>
+      <button type="button" data-why="The shell has no undo command.">Run undo in the shell</button>
+      <button type="button" data-why="A new terminal is a new shell process; it doesn't bring back deleted files.">Close and reopen the terminal</button>
+      <button type="button">Only from a backup or a copy elsewhere, like a Git remote; rm deleted it directly</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Only from a copy.</strong> That's one reason to keep projects in Git and pushed to a remote (lesson 4 and stage 8): deleting your folder then only loses work since your last push.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="speed">Working fast</h2>
+  <p>Three habits make the command line faster than clicking:</p>
+  <ul>
+    <li><span class="hl">Tab completion</span>: type the start of a name and press <kbd>Tab</kbd>; the shell fills in the rest, or lists the choices if there are several. It also prevents typos. Try <code>cd pro</code> then <kbd>Tab</kbd> in the simulator.</li>
+    <li><span class="hl">History</span>: <kbd>↑</kbd> brings back your previous commands, so you can fix a typo and rerun. <code>history</code> lists them, and in a real shell <kbd>Ctrl</kbd>+<kbd>R</kbd> searches them as you type.</li>
+    <li><strong>Stopping things</strong>: <kbd>Ctrl</kbd>+<kbd>C</kbd> interrupts the running program. It sends the SIGINT signal from stage 5, and most programs stop when they get it. <kbd>Ctrl</kbd>+<kbd>D</kbd> means "end of input" and closes a shell. <kbd>Ctrl</kbd>+<kbd>L</kbd> or <code>clear</code> clears the screen.</li>
+  </ul>
+  <p>Notice that <kbd>Ctrl</kbd>+<kbd>C</kbd> is not "copy" in most terminals. Copy and paste use <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> and <kbd>V</kbd> on Linux, <kbd>⌘</kbd>+<kbd>C</kbd> and <kbd>V</kbd> on a Mac, and right-click or <kbd>Ctrl</kbd>+<kbd>C</kbd> with text selected in Windows Terminal.</p>
+
+  <div class="mcq" data-id="sh-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">You started a program that's printing endlessly and won't stop. What do you press?</p>
+    <div class="choices">
+      <button type="button"><kbd>Ctrl</kbd>+<kbd>C</kbd>, which sends an interrupt signal to the running program</button>
+      <button type="button" data-why="Tab completes names while you type a command; it doesn't affect a running program.">Tab</button>
+      <button type="button" data-why="Typing exit only works at the prompt; while a program is running, the shell is waiting for it, not reading commands.">Type exit and press Enter</button>
+      <button type="button" data-why="The up arrow recalls history at the prompt; it doesn't stop programs.">The up arrow</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Ctrl+C.</strong> A program can choose to catch the signal, which is how editors avoid quitting on it, but most stop immediately.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The day Toy Story 2 was deleted</h3>
+    <p>During the making of <em>Toy Story 2</em> (released in 1999), someone at Pixar ran a command that recursively deleted files on the machine holding the film. Oren Jacob, an associate technical director, noticed first: character models were vanishing from scenes as he watched. The team shut down the file servers, but by then about 90% of the last two years' work was gone. Then came the second shock: the backups had not been working for about a month.</p>
+    <p>The film was saved by luck. Galyn Susman, a technical director, had been working from home to care for her newborn child and had a copy of the film on her home computer. The team carefully brought that machine in and recovered nearly everything except a few days of work. Two lessons engineers still repeat: a recursive delete runs at full speed and never asks, and a backup you've never tested restoring isn't a backup.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>The terminal is the window; the shell (bash, zsh, PowerShell) reads commands and starts programs; most commands are separate programs.</li>
+    <li>A command is a name, options (<code>-l</code>, <code>--all</code>), and arguments. Use <code>man</code> and <code>--help</code>.</li>
+    <li>One tree from <code>/</code>; <code>~</code> is home. Absolute paths start with <code>/</code>; relative paths start from the working directory; <code>.</code> is here and <code>..</code> is up.</li>
+    <li><code>pwd</code>, <code>ls</code>, <code>cd</code>, <code>mkdir</code>, <code>touch</code>, <code>cat</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>. <code>rm</code> is permanent.</li>
+    <li>Tab completes, ↑ recalls, Ctrl+C stops.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>On macOS, open Terminal. On Linux, open your terminal app. On Windows, install WSL from an administrator PowerShell with <code>wsl --install</code> to get a real Linux shell; Git Bash, which comes with Git for Windows, also works for this stage. Then:</p>
+<pre><code>pwd                      # where am I?
+ls -la                   # what's here, including hidden files?
+mkdir -p ~/practice/notes
+cd ~/practice
+touch notes/today.txt
+ls notes                 # today.txt
+cd ..                    # back up to home
+rm -r ~/practice         # clean up: no trash, so check the path first</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="shell">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://missing.csail.mit.edu/2020/course-shell/" target="_blank" rel="noopener">MIT Missing Semester: Course overview + the shell</a><span>MIT's course on the tools CS classes assume you already know. Lecture 1 covers this lesson.</span></li>
+      <li><a href="https://swcarpentry.github.io/shell-novice/" target="_blank" rel="noopener">Software Carpentry: The Unix Shell</a><span>A free, gentle, hands-on lesson used in workshops worldwide, with exercises.</span></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows/wsl/install" target="_blank" rel="noopener">Install WSL</a><span>Microsoft's guide to getting a Linux shell on Windows.</span></li>
+      <li><a href="https://explainshell.com/" target="_blank" rel="noopener">explainshell.com</a><span>Paste any command and see each part explained from the manual pages.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/shell.js"></script>
+<script>
+  // Practice terminal with a small home directory and self-checking tasks.
+  (function () {
+    const H = Shell.HOME;
+    const ran = (sh, re) => sh.history.some(l => re.test(l));
+    Shell.mount(document.getElementById('term'), {
+      cwd: H,
+      intro: 'A simulated Linux home directory. Try pwd, then ls.',
+      files: {
+        [H + '/.bashrc']: '# Shell settings run at startup\nexport EDITOR=nano\n',
+        [H + '/Documents/resume.md']: '# Ada Lovelace\nAnalyst, programmer, writer.\n',
+        [H + '/Documents/notes/todo.txt']: 'learn the shell\nlearn git\n',
+        [H + '/Pictures/cat.jpg']: '(pretend image data)\n',
+        [H + '/projects/website/index.html']: '<h1>Hello</h1>\n',
+        [H + '/projects/website/style.css']: 'h1 { color: navy; }\n',
+        [H + '/projects/game/main.py']: 'print("Welcome to the game")\n',
+      },
+      tasks: [
+        { text: 'Print your working directory (<code>pwd</code>).', check: sh => ran(sh, /^pwd\b/) },
+        { text: 'List your home directory, including hidden files.', check: sh => ran(sh, /^ls\b.*\s-\w*a/) },
+        { text: 'Move into <code>projects/website</code>.', check: sh => sh.cwd === H + '/projects/website' },
+        { text: 'Make a directory called <code>drafts</code> inside <code>projects</code>.', check: sh => sh.isDir(H + '/projects/drafts') },
+        { text: 'Create an empty file <code>ideas.txt</code> inside <code>projects/drafts</code>.', check: sh => sh.exists(H + '/projects/drafts/ideas.txt') },
+        { text: 'Copy <code>Documents/resume.md</code> into <code>projects/drafts</code>.', check: sh => sh.read(H + '/projects/drafts/resume.md') !== null },
+        { text: 'Rename <code>drafts/ideas.txt</code> to <code>drafts/plan.txt</code>.', check: sh => sh.exists(H + '/projects/drafts/plan.txt') && !sh.exists(H + '/projects/drafts/ideas.txt') },
+        { text: 'Go back to your home directory with <code>cd</code> and no arguments.', check: sh => sh.cwd === H && sh.history.some(l => l === 'cd') },
+      ],
+    });
+  })();
+</script>
+</body>
+</html>

@@ -104,3 +104,11 @@ test('stage-7 achievement needs every stage 7 lesson finished', () => {
   P.completeLesson(s, 'transactions', false, '2026-11-30');
   assert.ok(P.checkAchievements(s, '2026-11-30').includes('stage-7'));
 });
+
+test('stage-0 achievement needs every stage 0 lesson finished', () => {
+  const s = P.fresh();
+  ['shell', 'pipes', 'environment'].forEach(id => P.completeLesson(s, id, false, '2026-11-30'));
+  assert.ok(!P.checkAchievements(s, '2026-11-30').includes('stage-0'));
+  P.completeLesson(s, 'first-git', false, '2026-11-30');
+  assert.ok(P.checkAchievements(s, '2026-11-30').includes('stage-0'));
+});

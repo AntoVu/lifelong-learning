@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your development environment | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .px-dirs { list-style: none; padding: 0; margin: .6rem 0; display: grid; gap: .45rem; }
+  .px-dirs li { display: grid; grid-template-columns: auto 1fr auto; gap: .3rem .8rem; align-items: center; border: 1.5px solid var(--ink); border-radius: 6px; padding: .45rem .7rem; background: var(--paper); }
+  .px-dirs li.off { border-style: dashed; opacity: .65; }
+  .px-dirs li.hit { background: var(--hl); color: var(--hl-ink); }
+  .px-dirs li.miss { box-shadow: inset 4px 0 0 var(--pencil); }
+  .px-dir { font: 600 .9rem var(--mono); }
+  .px-files { grid-column: 2; font: .8rem var(--mono); color: inherit; opacity: .85; }
+  .px-btns { grid-row: span 2; display: flex; gap: .3rem; }
+  .px-btns button { font: 600 .8rem var(--sans); border: 1.5px solid var(--ink); background: var(--panel); color: var(--ink); border-radius: 5px; padding: .2rem .5rem; cursor: pointer; }
+  .px-btns button:disabled { opacity: .35; cursor: default; }
+  .px-n { grid-row: span 2; font: 700 .9rem var(--sans); color: var(--pencil); min-width: 1.4rem; }
+  .px-path { font: .85rem var(--mono); background: var(--code-bg); border-radius: 6px; padding: .5rem .7rem; overflow-x: auto; white-space: nowrap; margin: .3rem 0 .8rem; }
+  .px-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0; }
+  .px-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); }
+  .px-out { font: .95rem var(--sans); margin: .6rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 0: Getting set up, lesson 3 of 4</div>
+    <h1>Your development environment</h1>
+    <p class="lede">"It works on my machine" is the oldest excuse in software, and it's usually true: the code really does work there, because that machine has the right versions, settings, and paths. This lesson is about the invisible setup around your code: the editor you write in, the environment variables every program inherits, the PATH that decides which program a command runs, and the package managers that install your tools. When something "can't be found", it's almost always one of these.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="px-title">
+    <h2 id="px-title" style="margin-top:0;font-size:1.25rem">Which program runs?</h2>
+    <div class="try">When you type a command, the shell searches the directories listed in <code>PATH</code>, in order, and runs the first match. Pick a command, then turn directories on and off and reorder them to change the answer.</div>
+    <div class="px-row"><span>Command</span><div class="seg" id="px-cmd" role="group" aria-label="Command to run"></div></div>
+    <ol class="px-dirs" id="px-dirs"></ol>
+    <p class="tr-cap" style="margin:0">The PATH this setup produces</p>
+    <div class="px-path" id="px-path"></div>
+    <p class="px-out" id="px-out" aria-live="polite"></p>
+  </section>
+  <p>Three things to notice. Several directories can hold a program with the same name, and only the first one in PATH ever runs: that's how a newer Python you installed can "hide" the one that came with the system, or fail to. A program in a directory that isn't on PATH can't be run by name at all, which is why installing a tool sometimes ends in <code>command not found</code>. And the order is just a string, <code>dir1:dir2:dir3</code>, that you can change.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Choose an editor, and get out of vim and nano when a tool drops you into one.</li>
+      <li>Explain environment variables, how programs inherit them, and set your own.</li>
+      <li>Explain how PATH finds commands and fix "command not found".</li>
+      <li>Use startup files (dotfiles) to keep your settings.</li>
+      <li>Install tools with a package manager and check what's installed.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#editors">Editors and IDEs</a></li>
+      <li><a href="#env">Environment variables</a></li>
+      <li><a href="#path">PATH</a></li>
+      <li><a href="#dotfiles">Startup files</a></li>
+      <li><a href="#install">Installing tools</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="editors">Editors and IDEs</h2>
+  <p>Code is plain text, so any text editor works, but a programmer's editor understands the code. <strong>Visual Studio Code</strong> is the most common choice by far: 73.6% of developers in Stack Overflow's 2024 survey used it, more than twice the next tool. Other popular choices are JetBrains' IDEs (IntelliJ IDEA, PyCharm), which are heavier but very thorough, and terminal editors like <strong>vim</strong>, <strong>Neovim</strong>, and <strong>nano</strong>. An <em>IDE</em> (integrated development environment) bundles the editor with a debugger, test runner, terminal, and Git; VS Code becomes one through extensions.</p>
+  <p>What makes a modern editor smart is usually a separate program, a <span class="hl">language server</span>, that understands one language and answers the editor's questions: what can come next here, where is this function defined, what's wrong with this line? Microsoft published the Language Server Protocol in 2016 so that any editor could talk to any language server. That's why autocomplete for Python, Rust, or TypeScript works about the same in VS Code, Neovim, and many others. The other two essentials are a <em>formatter</em>, which rewrites your code into a standard layout on save, and a <em>linter</em>, which flags likely bugs and style problems as you type.</p>
+  <p>Even if you live in VS Code, learn to survive two terminal editors, because tools open them for you. Git, for example, opens an editor for commit messages, and on servers it may be the only editor there is:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Editor</th><th>Type text</th><th>Save</th><th>Quit</th></tr></thead>
+      <tbody>
+        <tr><td><strong>nano</strong></td><td>Just type</td><td><kbd>Ctrl</kbd>+<kbd>O</kbd>, then Enter</td><td><kbd>Ctrl</kbd>+<kbd>X</kbd> (the bottom bar lists keys; <code>^</code> means Ctrl)</td></tr>
+        <tr><td><strong>vim</strong></td><td>Press <kbd>i</kbd> to enter insert mode; <kbd>Esc</kbd> to leave it</td><td><kbd>Esc</kbd>, then <code>:w</code> Enter</td><td><code>:wq</code> save and quit; <code>:q!</code> quit and throw changes away</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Vim is <em>modal</em>: in normal mode, keys are commands (<kbd>d</kbd><kbd>d</kbd> deletes a line, <kbd>u</kbd> undoes), and you only type text in insert mode. That's why people get stuck: they type, and their keystrokes do strange things. Many engineers grow to love it, since editing by commands is fast once learned. Either way, you can tell Git to use the editor you like: <code>git config --global core.editor "code --wait"</code> makes it open VS Code and wait for you to close the tab.</p>
+
+  <div class="problem" data-id="env-p1" data-answer=":q!">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Git dropped you into vim, you typed some junk by accident, and you just want out without saving anything. After pressing <kbd>Esc</kbd>, what do you type?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Colon, the command for quit, and the character that means "I'm sure".</details>
+    <div class="solution" hidden><p><strong>:q!</strong> then Enter. <code>:q</code> alone refuses when there are unsaved changes; the <code>!</code> forces it. If Git opened vim for a commit message, quitting without saving a message cancels the commit.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="env">Environment variables</h2>
+  <p>Every process carries a set of <span class="hl">environment variables</span>: named strings like <code>HOME=/home/you</code> or <code>LANG=en_US.UTF-8</code>. When a process starts another one, the child gets a copy of the parent's environment (that's part of the fork and exec from stage 5). So variables set in your shell flow down to every program you run from it, but never back up: a child can't change its parent's environment.</p>
+  <ul>
+    <li><code>echo $HOME</code> prints one variable; <code>env</code> prints them all.</li>
+    <li><code>export NAME=value</code> sets a variable and marks it for children to inherit. Without <code>export</code>, <code>NAME=value</code> makes a shell variable that only the shell itself sees.</li>
+    <li><code>NAME=value command</code> sets a variable for that one command only, as in <code>DEBUG=1 python app.py</code>.</li>
+  </ul>
+  <p>Programs use environment variables for settings that differ between machines: which editor to open (<code>EDITOR</code>), which language to speak (<code>LANG</code>), where to find things (<code>PATH</code>), and, in deployed services, configuration like database addresses and API keys. Keeping configuration out of the code means the same code runs on your laptop and in production. Secrets are often kept in a <code>.env</code> file that tools load into the environment, and that file must never be committed to Git (next lesson).</p>
+
+  <h3>Practice in the terminal</h3>
+  <div id="term"></div>
+
+  <div class="mcq" data-id="env-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">In your shell you run <code>GREETING=hi</code> (no <code>export</code>), then <code>python3 -c 'import os; print(os.environ.get("GREETING"))'</code>. What does it print?</p>
+    <div class="choices">
+      <button type="button" data-why="The shell knows GREETING, but it isn't exported, so it's not copied into the child's environment.">hi</button>
+      <button type="button" data-why="Python reads its environment without error; the variable simply isn't there.">An error</button>
+      <button type="button"><code>None</code>: without <code>export</code>, the variable isn't passed to child processes</button>
+      <button type="button" data-why="Shell variables aren't shared with children unless exported.">GREETING</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>None.</strong> <code>export GREETING=hi</code> would make it print <code>hi</code>, and so would <code>GREETING=hi python3 -c ...</code> on one line.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="path">PATH</h2>
+  <p><span class="hl"><code>PATH</code></span> is the environment variable that lists, separated by colons, the directories the shell searches for commands. The widget at the top is exactly what happens: the shell tries each directory in order and runs the first file with that name that's marked executable. If none matches, you get <code>command not found</code>. Commands with a slash in them, like <code>./build.sh</code> or <code>/usr/bin/python3</code>, skip the search and run that exact file. That's why you run a script in the current folder as <code>./script.sh</code>: the current folder is (wisely) not on PATH.</p>
+  <p>To see which file a command will run, use <code>which python3</code> (or <code>type python3</code>, which also reports aliases and builtins). On Windows, <code>where.exe python</code> in PowerShell or <code>where python</code> in cmd does the same.</p>
+  <p>"I installed it, but it says command not found" almost always has one of two causes:</p>
+  <ol>
+    <li>The tool's directory isn't on PATH. The installer usually prints which directory it used, such as <code>~/.local/bin</code>; add it to PATH.</li>
+    <li>It is on PATH now, but your terminal started before that, and it inherited the old environment. Open a new terminal (or restart your editor, whose built-in terminal inherited the editor's environment), or reload your startup file.</li>
+  </ol>
+
+  <div class="problem" data-id="env-p2" data-answer="/home/you/.local/bin/python3">
+    <span class="qtag">Practice 2</span>
+    <p class="q"><code>PATH</code> is <code>/home/you/.local/bin:/usr/local/bin:/usr/bin</code>, and all three directories contain an executable <code>python3</code>. What does <code>which python3</code> print?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Directories are searched left to right; the first match wins.</details>
+    <div class="solution" hidden><p><strong>/home/you/.local/bin/python3</strong>. The other two are never used by name. Set the widget up this way and check.</p></div>
+  </div>
+
+  <div class="mcq" data-id="env-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You install a tool, the installer adds its folder to PATH in your settings, but typing its name in your already-open VS Code terminal still says <code>command not found</code>. What's the likeliest fix?</p>
+    <div class="choices">
+      <button type="button" data-why="The install likely worked; the running terminal just has an old copy of PATH.">Reinstall the tool</button>
+      <button type="button">Restart VS Code (or open a fresh terminal), so it starts with the updated environment</button>
+      <button type="button" data-why="Copying it to the current folder would only work with ./name, and you'd have to repeat it everywhere.">Copy the tool into your project folder</button>
+      <button type="button" data-why="The tool's name doesn't need to change; the shell just can't see its folder yet.">Rename the tool</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Restart so the environment is inherited again.</strong> A running process keeps the environment it started with; changes in settings only affect processes started afterward. The editor's built-in terminal is a child of the editor, so the editor itself has to restart.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="dotfiles">Startup files</h2>
+  <p>Variables you <code>export</code> by hand vanish when the terminal closes. To keep them, put the commands in your shell's startup file, which runs every time a new shell starts: <code>~/.bashrc</code> for bash, <code>~/.zshrc</code> for zsh. (Login shells also read <code>~/.profile</code> or <code>~/.bash_profile</code>; which file runs when is a famous tangle, and <code>~/.bashrc</code> or <code>~/.zshrc</code> is the usual answer.) A typical addition:</p>
+<pre><code># ~/.zshrc or ~/.bashrc
+export PATH="$HOME/.local/bin:$PATH"     # my tools first, then everything that was already there
+export EDITOR=nano
+alias ll='ls -la'                         # a shortcut: ll now means ls -la</code></pre>
+  <p>Note the pattern <code>PATH="new:$PATH"</code>: it adds to the existing PATH rather than replacing it. Writing <code>export PATH="$HOME/.local/bin"</code> would wipe out <code>/usr/bin</code>, and suddenly <code>ls</code> and everything else is "not found". After editing, run <code>source ~/.zshrc</code> to apply it to the current shell. Many engineers keep their startup files, their <em>dotfiles</em>, in a Git repository so a new laptop is set up in minutes.</p>
+  <p>On Windows, environment variables are set under Settings, then "Edit the system environment variables", or for PowerShell in <code>$PROFILE</code>, its startup script. Inside PowerShell, <code>$env:Path</code> shows PATH, with semicolons between entries instead of colons.</p>
+
+  <div class="mcq" data-id="env-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A teammate adds <code>export PATH="$HOME/tools"</code> to their <code>~/.bashrc</code>. In every new terminal, <code>ls</code> and <code>git</code> now say <code>command not found</code>. What went wrong?</p>
+    <div class="choices">
+      <button type="button" data-why="Startup files are the right place for this; the problem is what the line says.">~/.bashrc is the wrong file</button>
+      <button type="button" data-why="Quotes are fine around a path; they keep it as one word.">The quotes broke it</button>
+      <button type="button" data-why="ls and git are still installed in /usr/bin; the shell just stopped looking there.">ls and git got uninstalled</button>
+      <button type="button">They replaced PATH instead of adding to it; it should be <code>export PATH="$HOME/tools:$PATH"</code></button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Replaced instead of prepended.</strong> To fix it from the broken shell, run commands by full path: <code>/usr/bin/nano ~/.bashrc</code>, correct the line, then open a new terminal.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="install">Installing tools</h2>
+  <p>Engineers rarely download installers by hand. A <span class="hl">package manager</span> installs, updates, and removes software from a trusted catalog with one command, and handles each tool's dependencies:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>System</th><th>Package manager</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>macOS</td><td>Homebrew</td><td><code>brew install git</code></td></tr>
+        <tr><td>Ubuntu, Debian</td><td>apt</td><td><code>sudo apt install git</code></td></tr>
+        <tr><td>Fedora</td><td>dnf</td><td><code>sudo dnf install git</code></td></tr>
+        <tr><td>Windows</td><td>winget (built in), or Scoop</td><td><code>winget install Git.Git</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Programming languages have their own package managers for libraries, like pip and uv for Python and npm for JavaScript; stage 8 covers them, along with <em>version managers</em> (nvm, pyenv) that let different projects use different versions of the same language without fighting over PATH. After installing anything, check it with <code>tool --version</code> and <code>which tool</code>, so you know which copy you got.</p>
+  <p><code>sudo</code> ("superuser do") runs one command with administrator rights, needed when installing into system directories. It's powerful and deserves respect: never paste a <code>sudo</code> command from the internet that you don't understand, and never use <code>sudo pip install</code>, which mixes your libraries into the operating system's own Python.</p>
+
+  <div class="mcq" data-id="env-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Your project needs an API key. Where should it live?</p>
+    <div class="choices">
+      <button type="button">In an environment variable, perhaps loaded from a <code>.env</code> file that's excluded from Git</button>
+      <button type="button" data-why="Anyone who can read the code, including everyone with access to the repository forever, gets the key.">Typed directly into the source code</button>
+      <button type="button" data-why="Committing it is the same problem as hard-coding it: Git keeps every version forever.">In a config file committed to Git</button>
+      <button type="button" data-why="Shell history is saved to a file and easy to leak; and it doesn't give the program the key anyway.">In your shell history, so you can find it again</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>The environment.</strong> The code reads <code>os.environ["API_KEY"]</code>, and each machine supplies its own value. Lesson 4 shows how to keep <code>.env</code> out of Git with <code>.gitignore</code>.</p></div>
+  </div>
+
+  <h2>Real-world stakes</h2>
+  <div class="story">
+    <h3>One million developers who couldn't exit vim</h3>
+    <p>In 2012, a Stack Overflow user asked a simple question: how do you exit the vim editor? By May 2017, Stack Overflow's own blog announced that the question had passed one million views: "In the five years since this question was asked, there have been over a million other developers who got stuck in Vim and couldn't escape without a bit of help." The blog offered a reason that matches this lesson: developers are often "dropped into Vim from a git command or another situation where they didn't expect to be", and it happens rarely enough that they forget the answer each time. It's a small story about a big point: much of a developer's day is spent inside tools they didn't choose, and knowing your environment, from editors to PATH, is what turns those moments from panic into a shrug.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Pick an editor with a language server, formatter, and linter. To leave vim: <kbd>Esc</kbd>, then <code>:wq</code> or <code>:q!</code>. nano: <kbd>Ctrl</kbd>+<kbd>X</kbd>.</li>
+    <li>Environment variables are inherited by child processes, never passed back up. <code>export</code> to share; <code>NAME=value cmd</code> for one command.</li>
+    <li>PATH is searched left to right; the first executable match runs. <code>which</code> shows which. Add with <code>PATH="new:$PATH"</code>, never replace.</li>
+    <li>"Command not found" after installing: the folder isn't on PATH, or the terminal started before PATH changed.</li>
+    <li>Settings that should last go in <code>~/.bashrc</code> or <code>~/.zshrc</code>. Install tools with a package manager; check with <code>--version</code> and <code>which</code>.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+<pre><code>echo $SHELL                          # which shell you're using
+echo $PATH | tr ':' '\n'             # PATH, one directory per line
+which git python3 node               # which copy of each you'd run
+git --version
+env | sort | head -n 20              # some of your environment
+cat ~/.zshrc 2>/dev/null || cat ~/.bashrc   # your startup file, whichever exists</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="environment">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://missing.csail.mit.edu/2020/editors/" target="_blank" rel="noopener">MIT Missing Semester: Editors (Vim)</a><span>Why modal editing is fast, and a guided start with vim.</span></li>
+      <li><a href="https://code.visualstudio.com/docs" target="_blank" rel="noopener">VS Code documentation</a><span>Setup, the integrated terminal, extensions, and debugging.</span></li>
+      <li><a href="https://microsoft.github.io/language-server-protocol/" target="_blank" rel="noopener">Language Server Protocol</a><span>The standard that lets any editor understand any language.</span></li>
+      <li><a href="https://brew.sh/" target="_blank" rel="noopener">Homebrew</a><span>The package manager most Mac developers use.</span></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows/package-manager/winget/" target="_blank" rel="noopener">winget documentation</a><span>Windows' built-in package manager.</span></li>
+      <li><a href="https://stackoverflow.blog/2017/05/23/stack-overflow-helping-one-million-developers-exit-vim/" target="_blank" rel="noopener">Stack Overflow: Helping One Million Developers Exit Vim</a><span>The 2017 post from the story.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/shell.js"></script>
+<script>
+  // PATH explorer: an ordered list of directories, each holding some programs; the first match wins.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const DIRS = [
+      { path: '/home/you/.local/bin', files: { python3: 'Python 3.13, which you installed yourself', mytool: 'a tool you installed with pip' }, on: false },
+      { path: '/usr/local/bin', files: { python3: 'Python 3.12, installed with a package manager', node: 'Node.js 22' }, on: true },
+      { path: '/usr/bin', files: { python3: 'Python 3.10, the one the operating system needs', ls: 'the standard ls', git: 'Git' }, on: true },
+      { path: '/opt/deploy/bin', files: { deploy: "your team's deploy tool" }, on: false },
+    ];
+    const CMDS = ['python3', 'ls', 'node', 'mytool', 'deploy', 'cargo'];
+    let cmd = 'python3';
+    function render() {
+      const on = DIRS.filter(d => d.on);
+      const hit = on.find(d => d.files[cmd]);
+      [...$('px-cmd').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === cmd));
+      $('px-dirs').innerHTML = DIRS.map((d, i) => {
+        const pos = on.indexOf(d), cls = !d.on ? 'off' : d === hit ? 'hit' : hit && pos < on.indexOf(hit) ? 'miss' : !hit ? 'miss' : '';
+        return `<li class="${cls}"><span class="px-n">${d.on ? pos + 1 : ''}</span><span class="px-dir">${d.path}</span>
+          <span class="px-btns"><button type="button" data-i="${i}" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="Move ${d.path} up">↑</button><button type="button" data-i="${i}" data-act="down" ${i === DIRS.length - 1 ? 'disabled' : ''} aria-label="Move ${d.path} down">↓</button><button type="button" data-i="${i}" data-act="toggle" aria-pressed="${d.on}">${d.on ? 'On PATH' : 'Not on PATH'}</button></span>
+          <span class="px-files">${Object.keys(d.files).join('  ')}</span></li>`;
+      }).join('');
+      $('px-path').textContent = 'PATH=' + (on.map(d => d.path).join(':') || '(empty)');
+      const checked = hit ? on.slice(0, on.indexOf(hit)) : on;
+      const steps = checked.map(d => `${d.path}: no ${cmd} here.`).join(' ');
+      const hidden = DIRS.filter(d => d.files[cmd] && d !== hit);
+      $('px-out').textContent = hit
+        ? `${steps ? steps + ' ' : ''}Found ${hit.path}/${cmd}: ${hit.files[cmd]}. That's what runs.` + (hidden.length ? ` Also present but never used by name: ${hidden.map(d => d.path + '/' + cmd + (d.on ? '' : ' (not on PATH)')).join(', ')}.` : '')
+        : `${steps ? steps + ' ' : ''}bash: ${cmd}: command not found.` + (hidden.length ? ` It exists in ${hidden.map(d => d.path).join(', ')}, which isn't on PATH. Turn it on.` : ' It isn\'t installed anywhere on this machine.');
+      $('px-dirs').querySelectorAll('button').forEach(b => b.onclick = () => {
+        const i = +b.dataset.i;
+        if (b.dataset.act === 'toggle') DIRS[i].on = !DIRS[i].on;
+        else { const j = b.dataset.act === 'up' ? i - 1 : i + 1; [DIRS[i], DIRS[j]] = [DIRS[j], DIRS[i]]; }
+        render();
+      });
+    }
+    CMDS.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = () => { cmd = c; render(); }; $('px-cmd').append(b); });
+    render();
+  })();
+
+  // Environment-variable practice terminal.
+  (function () {
+    const H = Shell.HOME;
+    const ran = (sh, re) => sh.history.some(l => re.test(l));
+    Shell.mount(document.getElementById('term'), {
+      cwd: H,
+      intro: 'Try: echo $HOME',
+      files: {
+        [H + '/bin/hello.sh']: '#!/bin/bash\necho "Hello, $USER! GREETING is: $GREETING"\n',
+        [H + '/.bashrc']: '# Runs at the start of every interactive bash shell\nexport EDITOR=nano\n',
+      },
+      tasks: [
+        { text: 'Print your home directory using the <code>HOME</code> variable.', check: sh => ran(sh, /echo\s+.*\$\{?HOME\}?/) },
+        { text: 'List every environment variable.', check: sh => ran(sh, /^env\b/) },
+        { text: 'Set and export <code>GREETING=hi</code>.', check: sh => sh.env.GREETING === 'hi' && ran(sh, /export\s+GREETING=/) },
+        { text: 'Find which file <code>ls</code> runs from.', check: sh => ran(sh, /^(which|type)\s+ls\b/) },
+        { text: 'Make <code>bin/hello.sh</code> executable.', check: sh => ran(sh, /chmod\s+\+x\s+\S*hello\.sh/) },
+        { text: 'Add <code>$HOME/bin</code> to the front of PATH (keeping the rest).', check: sh => /^\/home\/you\/bin:.*\/usr\/bin/.test(sh.env.PATH || '') },
+        { text: 'Run <code>hello.sh</code> by name, with no path in front of it.', check: sh => sh.history.some(l => /^hello\.sh\b/.test(l)) && /^\/home\/you\/bin:/.test(sh.env.PATH || '') && ran(sh, /chmod\s+\+x/) },
+      ],
+    });
+  })();
+</script>
+</body>
+</html>
