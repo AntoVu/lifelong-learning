@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .mt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+  @media (max-width: 680px) { .mt { grid-template-columns: 1fr; } }
+  .mt-code { margin: 0; padding: .5rem 0; background: var(--code-bg); border-radius: 8px; font: .84rem/1.65 var(--mono); overflow-x: auto; }
+  .mt-code div { padding: 0 .8rem; white-space: pre; }
+  .mt-code div.hit { background: color-mix(in srgb, var(--good) 22%, transparent); }
+  .mt-code div.mut { background: var(--bad-bg); color: var(--bad); }
+  .mt-cap { font: 600 .8rem var(--sans); color: var(--ink-2); margin: .2rem 0 .3rem; }
+  .mt-tests { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; font: .82rem var(--mono); }
+  .mt-tests label { display: flex; gap: .5rem; align-items: center; cursor: pointer; }
+  .mt-table table { font: .8rem var(--sans); margin: .3rem 0; }
+  .mt-table th, .mt-table td { padding: .3rem .45rem; text-align: center; }
+  .mt-table td:first-child, .mt-table th:first-child { text-align: left; }
+  .mt-table td.k { color: var(--good); font-weight: 700; }
+  .mt-table tr.alive td { background: var(--bad-bg); }
+  .mt-table tr { cursor: pointer; }
+  .mt-score { display: flex; flex-wrap: wrap; gap: 1.2rem; font: .95rem var(--sans); margin: .7rem 0 0; }
+  .mt-score b { font-size: 1.2rem; }
+  .mt-out { font: .95rem var(--sans); margin: .6rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 8: The engineer's toolkit, lesson 5 of 8</div>
+    <h1>Testing</h1>
+    <p class="lede">Every program is tested. The question is whether you test it, in seconds, before shipping, or your users test it in production. Automated tests are code that checks code: they let you change a program next month without being afraid of it, they document how it's supposed to behave, and they catch the same bug from coming back twice. This lesson covers what to test, how to write tests that actually catch bugs, and why "all my tests pass" can still mean very little.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="mt-title">
+    <h2 id="mt-title" style="margin-top:0;font-size:1.25rem">Do your tests catch bugs?</h2>
+    <div class="try">Here's a small function and eight possible tests. Choose a test suite with the checkboxes. The table shows six buggy versions of the function ("mutants"), each a realistic one-character mistake, and which of your tests would catch each one. Click a mutant to see its bug. Can you catch all six with only four tests?</div>
+    <div class="mt">
+      <div>
+        <p class="mt-cap">shipping.py</p>
+        <div class="mt-code" id="mt-code"></div>
+        <p class="mt-cap" style="margin-top:.8rem">Your tests</p>
+        <ul class="mt-tests" id="mt-tests"></ul>
+      </div>
+      <div>
+        <p class="mt-cap">Mutants (click one to see its bug)</p>
+        <div class="mt-table table-scroll" id="mt-table"></div>
+      </div>
+    </div>
+    <div class="mt-score" id="mt-score"></div>
+    <p class="mt-out" id="mt-out" aria-live="polite"></p>
+  </section>
+  <p>Try picking T1, T7, and T8. Together they run every line of the function, 100% line coverage, yet catch only two of the six bugs. The tests that catch the rest all sit on a <em>boundary</em>: exactly $50, exactly $20, just below $20, a member. Bugs cluster at edges, so good tests go there.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain what tests are for, and tell unit, integration, and end-to-end tests apart.</li>
+      <li>Write clear unit tests with pytest, using boundary values and equivalence classes.</li>
+      <li>Explain what code coverage measures and what it misses, and what mutation testing adds.</li>
+      <li>Use test doubles (stubs, fakes, mocks) without overdoing it.</li>
+      <li>Work test-first, and deal with flaky tests.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#why">What tests are for</a></li>
+      <li><a href="#kinds">Kinds of test</a></li>
+      <li><a href="#good">Writing tests that catch bugs</a></li>
+      <li><a href="#coverage">Coverage and its limits</a></li>
+      <li><a href="#doubles">Test doubles, TDD, and flakiness</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="why">What tests are for</h2>
+  <p>A test runs a piece of code with known input and checks the output against what it should be. Run automatically, a <span class="hl">test suite</span> gives you three things. <strong>Confidence to change code</strong>: refactor, upgrade a dependency, or add a feature, and in seconds you know whether anything broke. <strong>Regression protection</strong>: when you fix a bug, a test that reproduces it keeps it fixed forever. And <strong>documentation</strong> that can't go stale: tests show exactly how code is meant to be called and what it returns.</p>
+  <p>Bugs get more expensive the later they're found: a failing test on your laptop costs a minute; the same bug found in review costs an hour; in production it can cost users, data, or money. Tests are how you move discovery as early as possible.</p>
+
+  <!-- 2 -->
+  <h2 id="kinds">Kinds of test</h2>
+  <ul>
+    <li><span class="hl">Unit tests</span> check one small piece, usually a function or class, in isolation. They run in milliseconds, so you can have thousands and run them on every save.</li>
+    <li><strong>Integration tests</strong> check that pieces work together: your code with a real database, two services talking over HTTP. Slower, but they catch the mistakes that live between units.</li>
+    <li><strong>End-to-end tests</strong> drive the whole system the way a user would, for example a browser clicking through checkout (tools like Playwright). The most realistic and the slowest and most fragile.</li>
+  </ul>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 200" role="img" aria-labelledby="pyr-t" style="max-width:640px">
+      <title id="pyr-t">The test pyramid: a wide base of many fast unit tests, a middle layer of fewer integration tests, and a small top of a few end-to-end tests. Going up, tests are slower, more realistic, and more expensive to maintain.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g stroke="var(--ink)" stroke-width="1.5">
+        <path d="M180,180 L420,180 L380,125 L220,125 Z" fill="var(--hl)"/>
+        <path d="M220,125 L380,125 L340,70 L260,70 Z" fill="var(--panel)"/>
+        <path d="M260,70 L340,70 L300,15 Z" fill="var(--paper)"/>
+      </g>
+      <g class="glabel" text-anchor="middle"><text x="300" y="158" fill="#1b2a41">Unit: many, milliseconds</text><text x="300" y="102">Integration</text><text x="300" y="58" style="font-size:11px">E2E</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.4"><path d="M460,180 L460,25" marker-end="url(#arr)"/></g>
+      <g class="gsmall"><text x="470" y="40">slower</text><text x="470" y="56">more realistic</text><text x="470" y="72">costlier to keep</text><text x="470" y="172">faster, cheaper</text><text x="40" y="100">How many of each:</text><text x="40" y="116">lots at the bottom,</text><text x="40" y="132">a few at the top</text></g>
+    </svg>
+    <figcaption>The test pyramid, popularized by Mike Cohn: most tests should be fast unit tests, with fewer, slower tests above them.</figcaption>
+  </figure>
+
+  <div class="mcq" data-id="test-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Your unit tests for the cart and the payment module both pass, but checkout fails because the cart sends prices in cents and the payment module expects dollars. Which kind of test would have caught it?</p>
+    <div class="choices">
+      <button type="button" data-why="Each unit really does work on its own; the bug is in how they connect.">More unit tests</button>
+      <button type="button">An integration test that runs the cart and payment module together</button>
+      <button type="button" data-why="Linters check style and simple mistakes, not whether two modules agree on units.">A linter</button>
+      <button type="button" data-why="Code coverage only says which lines ran, not whether pieces agree with each other.">A higher coverage target</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Integration.</strong> Mismatched assumptions between components are exactly what unit tests can't see. (Units also deserve better types: a <code>Money</code> type that knows its currency and scale makes this bug impossible.)</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="good">Writing tests that catch bugs</h2>
+  <p>In Python, <span class="hl">pytest</span> is the standard tool: any function whose name starts with <code>test_</code>, in a file whose name starts with <code>test_</code>, is a test, and a plain <code>assert</code> checks the result. A good test has three parts, often called <em>arrange, act, assert</em>: set up the input, call the code, check the outcome. One behavior per test, with a name that says which.</p>
+<pre><code># test_shipping.py
+import pytest
+from shipping import shipping_cost
+
+# Boundary values: test right at each edge and just below it.
+@pytest.mark.parametrize("subtotal, member, expected", [
+    (50, False, 0),       # exactly at the free-shipping threshold
+    (49.99, False, 5),    # just below it
+    (20, False, 5),       # exactly at the $5 tier
+    (19.99, False, 8),    # just below it
+    (10, True, 0),        # members always ship free
+])
+def test_shipping_cost(subtotal, member, expected):
+    assert shipping_cost(subtotal, member) == expected
+
+def test_negative_subtotal_is_rejected():
+    with pytest.raises(ValueError):
+        shipping_cost(-5, False)</code></pre>
+  <p>Which inputs to choose? Two classic techniques. <strong>Equivalence classes</strong>: split the inputs into groups the code should treat the same (under $20, $20 to $49.99, $50 and up, members), and test one from each. <strong>Boundary values</strong>: test at the edges between groups and just beside them, because that's where off-by-one mistakes like <code>&gt;</code> versus <code>&gt;=</code> live. Add the odd cases: zero, empty, negative, huge, missing. Then make tests <em>deterministic</em>: no dependence on the clock, random numbers, network, or the order tests run in.</p>
+
+  <div class="problem" data-id="test-p1" data-answer="20">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Mutant M3 changes <code>subtotal &gt;= 20</code> to <code>subtotal &gt; 20</code>. Which single subtotal (for a non-member) catches it?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where do <code>&gt;=</code> and <code>&gt;</code> disagree?</details>
+    <div class="solution" hidden><p><strong>20</strong>. That's the only value where <code>&gt;=</code> and <code>&gt;</code> give different answers. 19.99 and 30 behave the same under both, which is why boundary tests matter.</p></div>
+  </div>
+
+  <div class="mcq" data-id="test-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Which is the best name for a test?</p>
+    <div class="choices">
+      <button type="button" data-why="A number tells the reader nothing about what's checked or why it failed.">test_1</button>
+      <button type="button" data-why="It names the function, not the behavior; you can't tell what failed from the name.">test_shipping</button>
+      <button type="button" data-why="'works' says nothing about what it should do.">test_shipping_works</button>
+      <button type="button">test_members_ship_free_even_on_small_orders</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Name the behavior.</strong> When it fails in CI, the name alone tells you which rule broke.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="coverage">Coverage and its limits</h2>
+  <p><span class="hl">Code coverage</span> tools (<code>coverage.py</code>, or <code>pytest --cov</code> with a plugin) record which lines, or which branches, your tests executed. Low coverage is a useful warning: code no test runs is code no test checks. But high coverage proves little. A test can run a line and assert nothing about it, and as the widget shows, a suite can run every line and still miss most bugs, because it never tried the inputs where the bugs show.</p>
+  <p><span class="hl">Mutation testing</span> measures what coverage can't. A tool makes many small changes to your code, flipping <code>&gt;=</code> to <code>&gt;</code>, <code>and</code> to <code>or</code>, a constant to another, and runs your tests against each mutant. If a mutant still passes every test, your tests can't tell that bug from correct code. The fraction of mutants killed, the <em>mutation score</em>, is a far stricter measure of test quality. Tools exist for most languages (mutmut for Python, Stryker for JavaScript), though they're slow, since they run the suite once per mutant.</p>
+  <p>A related idea, <strong>property-based testing</strong> (Hypothesis for Python), flips the approach: instead of writing examples, you state a property that must always hold, like "the cost is never negative", and the tool generates hundreds of inputs looking for one that breaks it, then shrinks it to the simplest failing case.</p>
+
+  <div class="problem" data-id="test-p2" data-answer="2|two|2/6|2 of 6">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In the widget, select only T1, T7, and T8. Line coverage is 100%. How many of the six mutants does that suite kill?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Tick exactly those three and read the score.</details>
+    <div class="solution" hidden><p><strong>2</strong> (M2 and M4). Every line ran, but the suite never touched $50, $20, $19.99, or a member, where the other four bugs hide.</p></div>
+  </div>
+
+  <div class="mcq" data-id="test-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Your manager wants "100% coverage" as a hard rule. What's the main risk?</p>
+    <div class="choices">
+      <button type="button">People write tests that run code without checking it carefully, so coverage rises while the ability to catch bugs doesn't</button>
+      <button type="button" data-why="Coverage tools are accurate about which lines ran; the issue is what that number means.">Coverage tools report wrong numbers</button>
+      <button type="button" data-why="Tests usually make code safer to change, not slower to run in production.">100% coverage makes the program slower</button>
+      <button type="button" data-why="It's certainly possible to reach 100%; the question is whether it's a good goal.">100% coverage is impossible</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Goodhart's law</strong>: when a measure becomes a target, it stops being a good measure. Use coverage to find untested code, not to grade tests.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="doubles">Test doubles, TDD, and flakiness</h2>
+  <p>Unit tests should be fast and isolated, but real code calls databases, APIs, and clocks. A <span class="hl">test double</span> stands in for those: a <strong>stub</strong> returns canned answers ("the exchange rate is 1.10"), a <strong>fake</strong> is a working lightweight version (an in-memory database), and a <strong>mock</strong> also records how it was called so the test can check ("the email service was called once, with this address"). Python's <code>unittest.mock</code> and pytest's <code>monkeypatch</code> provide them. Use them at the edges of your system; mocking everything produces tests that check your mocks rather than your code, and that break whenever the implementation changes.</p>
+  <p><span class="hl">Test-driven development</span> (TDD), popularized by Kent Beck, reverses the usual order in a tight loop: write a small failing test (red), write just enough code to pass it (green), then clean up with the test as a safety net (refactor). The pytest example above was built that way: the negative-subtotal test was written first, failed, and then the check was added. Even if you don't work test-first all the time, writing the test before fixing a bug, so you see it fail, proves the test actually detects that bug.</p>
+  <p>A <strong>flaky test</strong> passes and fails on the same code: usually timing (<code>sleep</code> instead of waiting for a condition), shared state between tests, test order, or the network. Flaky tests are worse than no tests, because people learn to ignore red, so fix or quarantine them quickly.</p>
+
+  <div class="mcq" data-id="test-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A function charges a credit card through a payment company's API, then emails a receipt. For a fast, reliable unit test, what should you do with the API and the email service?</p>
+    <div class="choices">
+      <button type="button" data-why="That costs money, depends on the network, and sends real emails on every run.">Call the real services with a test card</button>
+      <button type="button" data-why="Then the most important behavior goes untested.">Skip testing this function</button>
+      <button type="button">Replace them with test doubles, and assert the charge and the email were requested with the right arguments</button>
+      <button type="button" data-why="Mocking your own logic too means the test checks nothing real.">Mock the function itself</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Doubles at the edges.</strong> A separate integration test, run less often, can use the payment company's test environment to check the real connection.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Ariane 5's first flight, 1996</h3>
+    <p>On June 4, 1996, the first Ariane 5 rocket veered off course 37 seconds after launch and broke up, destroying four scientific satellites. The cause was in software reused from the smaller Ariane 4. Its inertial reference system converted a 64-bit floating-point value related to the rocket's horizontal velocity into a 16-bit signed integer. On Ariane 4's trajectory the value always fit, so the programmers had protected only some of the conversions against overflow. Ariane 5 was faster sideways; the number overflowed, the software raised an exception, and both the main and backup systems, running the same code, shut down. The function at fault wasn't even needed after liftoff.</p>
+    <p>The inquiry board's findings read like a testing lesson. The specification and "the tests performed at equipment level did not specifically include the Ariane 5 trajectory data. Consequently, the realignment function was not tested under simulated Ariane 5 flight conditions, and the design error was not discovered." After the crash, simulations fed with the actual flight's trajectory "faithfully reproduced the chain of events leading to the failure." The test that would have caught it was possible all along; the inputs it needed, the real ones the system would face, were never used. Tests encode assumptions, and reused code carries its old assumptions into new places.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Tests give you confidence to change code, keep fixed bugs fixed, and document behavior. Find bugs early.</li>
+    <li>Pyramid: many fast unit tests, fewer integration tests, a few end-to-end tests.</li>
+    <li>Arrange, act, assert; one behavior per test; descriptive names; deterministic. Choose inputs by equivalence classes and boundaries.</li>
+    <li>Coverage shows what never runs, not what's checked. Mutation testing measures whether tests catch bugs.</li>
+    <li>Doubles at the edges, not everywhere. Red, green, refactor. Fix flaky tests fast.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save the function as <code>shipping.py</code> and the tests above as <code>test_shipping.py</code> in one folder, then:</p>
+<pre><code># shipping.py
+def shipping_cost(subtotal, is_member):
+    """Members and orders of $50 or more ship free; $20 to $49.99 costs $5; under $20 costs $8."""
+    if subtotal &lt; 0:
+        raise ValueError("subtotal cannot be negative")
+    if is_member or subtotal &gt;= 50:
+        return 0
+    if subtotal &gt;= 20:
+        return 5
+    return 8
+
+# in a terminal, in that folder:
+#   uv run --with pytest pytest -q        (or: pip install pytest, then pytest -q)
+#   6 passed
+# Now change &gt;= 50 to &gt; 50 and run it again: one test fails, as it should.</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="testing">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://docs.pytest.org/en/stable/getting-started.html" target="_blank" rel="noopener">pytest: Get Started</a><span>Installing pytest and writing your first tests.</span></li>
+      <li><a href="https://martinfowler.com/articles/practical-test-pyramid.html" target="_blank" rel="noopener">The Practical Test Pyramid</a><span>Ham Vocke's detailed guide to the pyramid in real projects.</span></li>
+      <li><a href="https://martinfowler.com/bliki/TestDouble.html" target="_blank" rel="noopener">Martin Fowler: Test Double</a><span>The vocabulary of stubs, fakes, and mocks.</span></li>
+      <li><a href="https://hypothesis.readthedocs.io/" target="_blank" rel="noopener">Hypothesis</a><span>Property-based testing for Python.</span></li>
+      <li><a href="https://mutmut.readthedocs.io/" target="_blank" rel="noopener">mutmut</a><span>A mutation testing tool for Python, like the widget but on your own code.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Ariane_flight_V88" target="_blank" rel="noopener">Ariane flight V88</a><span>The failure and the inquiry board's findings, with sources.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Mutation testing: each mutant is a one-character bug; a test kills a mutant if the mutant's answer differs.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const CODE = ['def shipping_cost(subtotal, is_member):', '    if is_member or subtotal >= 50:', '        return 0', '    if subtotal >= 20:', '        return 5', '    return 8'];
+    const orig = (s, m) => { if (m || s >= 50) return 0; if (s >= 20) return 5; return 8; };
+    // Which lines run for an input (for line coverage).
+    const linesRun = (s, m) => (m || s >= 50) ? [0, 1, 2] : s >= 20 ? [0, 1, 3, 4] : [0, 1, 3, 5];
+    const MUTANTS = [
+      { id: 'M1', line: 1, text: '    if is_member or subtotal > 50:', why: '>= became >: an order of exactly $50 is charged', f: (s, m) => { if (m || s > 50) return 0; if (s >= 20) return 5; return 8; } },
+      { id: 'M2', line: 1, text: '    if is_member and subtotal >= 50:', why: 'or became and: free shipping needs both', f: (s, m) => { if (m && s >= 50) return 0; if (s >= 20) return 5; return 8; } },
+      { id: 'M3', line: 3, text: '    if subtotal > 20:', why: '>= became >: exactly $20 is charged $8', f: (s, m) => { if (m || s >= 50) return 0; if (s > 20) return 5; return 8; } },
+      { id: 'M4', line: 4, text: '        return 8   # and the last line returns 5', why: 'the two prices are swapped', f: (s, m) => { if (m || s >= 50) return 0; if (s >= 20) return 8; return 5; } },
+      { id: 'M5', line: 1, text: '    if subtotal >= 50:', why: 'members forgotten entirely', f: (s, m) => { if (s >= 50) return 0; if (s >= 20) return 5; return 8; } },
+      { id: 'M6', line: 3, text: '    if subtotal >= 2:', why: 'a typo: 20 became 2', f: (s, m) => { if (m || s >= 50) return 0; if (s >= 2) return 5; return 8; } },
+    ];
+    const TESTS = [[100, false], [50, false], [49.99, false], [20, false], [19.99, false], [10, true], [30, false], [0, false]];
+    let chosen = new Set(), shown = null;
+    const py = v => typeof v === 'boolean' ? (v ? 'True' : 'False') : v;
+    function render() {
+      const sel = TESTS.filter((_, i) => chosen.has(i));
+      const covered = new Set(sel.flatMap(([s, m]) => linesRun(s, m)));
+      const mut = MUTANTS.find(x => x.id === shown);
+      $('mt-code').innerHTML = CODE.map((l, i) => `<div class="${mut && mut.line === i ? 'mut' : covered.has(i) && sel.length ? 'hit' : ''}">${(mut && mut.line === i ? mut.text : l).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`).join('');
+      const kills = MUTANTS.map(x => TESTS.map(([s, m], i) => chosen.has(i) && x.f(s, m) !== orig(s, m)));
+      const cols = [...chosen].sort((a, b) => a - b);
+      $('mt-table').innerHTML = '<table><thead><tr><th>Mutant</th>' + (cols.length ? cols.map(i => `<th>T${i + 1}</th>`).join('') : '<th>no tests yet</th>') + '<th>Caught?</th></tr></thead><tbody>' +
+        MUTANTS.map((x, k) => { const dead = kills[k].some(Boolean); return `<tr class="${dead ? '' : 'alive'}" data-m="${x.id}" title="${x.why}"><td><b>${x.id}</b></td>${cols.length ? cols.map(i => `<td class="${kills[k][i] ? 'k' : ''}">${kills[k][i] ? '✓' : '·'}</td>`).join('') : '<td></td>'}<td>${dead ? 'yes' : '<b style="color:var(--bad)">survives</b>'}</td></tr>`; }).join('') + '</tbody></table>';
+      const killed = kills.filter(r => r.some(Boolean)).length, cov = sel.length ? Math.round(covered.size / CODE.length * 100) : 0;
+      $('mt-score').innerHTML = `<span>Tests: <b>${sel.length}</b></span><span>Line coverage: <b>${cov}%</b></span><span>Mutants caught: <b>${killed} / ${MUTANTS.length}</b></span>`;
+      $('mt-out').textContent = mut ? `${mut.id}: ${mut.why}. ` + (kills[MUTANTS.indexOf(mut)].some(Boolean) ? 'Your suite catches it.' : 'Your suite lets it through.') + ' Click it again to show the original.'
+        : killed === MUTANTS.length ? (sel.length <= 4 ? `All six caught with ${sel.length} tests. Notice they're all boundary or special cases.` : `All six caught. Can you do it with four?`)
+        : cov === 100 && killed < MUTANTS.length ? `Every line runs, but ${MUTANTS.length - killed} bug${MUTANTS.length - killed > 1 ? 's' : ''} would ship anyway. Coverage measures what ran, not what was checked.`
+        : sel.length ? `${MUTANTS.length - killed} mutant${MUTANTS.length - killed > 1 ? 's' : ''} survive. Click a red row to see the bug, then add a test that would expose it.` : 'Pick some tests.';
+      $('mt-table').querySelectorAll('tr[data-m]').forEach(r => r.onclick = () => { shown = shown === r.dataset.m ? null : r.dataset.m; render(); });
+    }
+    $('mt-tests').innerHTML = TESTS.map(([s, m], i) => `<li><label><input type="checkbox" data-i="${i}"> T${i + 1}: shipping_cost(${py(s)}, ${py(m)}) == ${orig(s, m)}</label></li>`).join('');
+    $('mt-tests').querySelectorAll('input').forEach(b => b.onchange = () => { b.checked ? chosen.add(+b.dataset.i) : chosen.delete(+b.dataset.i); render(); });
+    render();
+  })();
+</script>
+</body>
+</html>

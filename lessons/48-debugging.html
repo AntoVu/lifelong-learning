@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .bs-strip { display: flex; gap: 1px; height: 2.2rem; margin: .8rem 0 .3rem; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--rule); }
+  .bs-strip span { flex: 1; background: var(--panel); }
+  .bs-strip span.good { background: color-mix(in srgb, var(--good) 45%, var(--panel)); }
+  .bs-strip span.bad { background: color-mix(in srgb, var(--bad) 45%, var(--panel)); }
+  .bs-strip span.cur { background: var(--hl); }
+  .bs-strip span.out { opacity: .35; }
+  .bs-scale { display: flex; justify-content: space-between; font: .75rem var(--mono); color: var(--ink-2); }
+  .bs-now { border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); padding: .7rem .9rem; margin: .7rem 0; font: .92rem var(--sans); }
+  .bs-now code { font-size: .85rem; }
+  .bs-test { font: .82rem/1.5 var(--mono); background: #121b27; color: #dfe7e5; border-radius: 6px; padding: .5rem .7rem; margin: .5rem 0 0; white-space: pre-wrap; min-height: 1.5em; }
+  .bs-test .f { color: #ffb4a6; } .bs-test .p { color: #9fe0bd; }
+  .bs-ctrl { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
+  .bs-stats { display: flex; flex-wrap: wrap; gap: 1.2rem; font: .9rem var(--sans); color: var(--ink-2); }
+  .bs-stats b { color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 8: The engineer's toolkit, lesson 6 of 8</div>
+    <h1>Debugging</h1>
+    <p class="lede">Writing code is the easy half. The other half is figuring out why it doesn't do what you meant, and good engineers aren't the ones who never write bugs; they're the ones who find them quickly, without guessing. Debugging is a skill with a method: reproduce the problem, form a hypothesis, test it, and narrow down until the cause has nowhere left to hide. This lesson teaches that method, the tools that speed it up, and the most powerful trick of all, binary search.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bs-title">
+    <h2 id="bs-title" style="margin-top:0;font-size:1.25rem">Find the commit that broke it</h2>
+    <div class="try">The checkout tests passed at release v2.3, 100 commits ago. Today they fail. Somewhere in between, one commit broke them. Instead of checking all 100, let <code>git bisect</code> pick a commit halfway, run the test there, and tell it whether that commit is good or bad. Each answer throws away half of what's left.</div>
+    <div class="bs-strip" id="bs-strip" aria-hidden="true"></div>
+    <div class="bs-scale"><span>v2.3 (good)</span><span>today (bad)</span></div>
+    <div class="bs-now" id="bs-now" aria-live="polite"></div>
+    <div class="bs-ctrl">
+      <button class="btn" type="button" id="bs-run">Run the test here</button>
+      <button class="btn" type="button" id="bs-good">git bisect good</button>
+      <button class="btn" type="button" id="bs-bad">git bisect bad</button>
+      <button class="linkish" type="button" id="bs-reset">New mystery</button>
+    </div>
+    <div class="bs-test" id="bs-test"></div>
+    <div class="bs-stats" id="bs-stats" style="margin-top:.6rem"></div>
+  </section>
+  <p>Each answer halves the suspects: 100, then 50, then 25, and after 7 answers just one. Checking commits one by one from the start could take 100 tries. That gap, log₂ n versus n, is the same one you saw with binary search in stage 3, and it's why "split the problem in half" is the most useful debugging move there is, in history, in code, and in data.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Debug methodically: reproduce, hypothesize, test, narrow down.</li>
+      <li>Read a stack trace and go straight to the useful line.</li>
+      <li>Use logging and a debugger with breakpoints and stepping.</li>
+      <li>Find a bad commit with <code>git bisect</code> and shrink a failing case to a minimal one.</li>
+      <li>Recognize common bug families, and finish a fix properly.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#method">Debugging is an experiment</a></li>
+      <li><a href="#traces">Reading the evidence</a></li>
+      <li><a href="#tools">Logging and debuggers</a></li>
+      <li><a href="#halving">Divide and conquer</a></li>
+      <li><a href="#after">Usual suspects, and finishing well</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="method">Debugging is an experiment</h2>
+  <p>The worst way to debug is to change things until the symptom goes away. You might hide the bug instead of fixing it, or fix it by accident and never know why. The reliable way is the <span class="hl">scientific method</span>:</p>
+  <ol>
+    <li><strong>Reproduce</strong> it. Find steps that make the bug happen every time. A bug you can't reproduce, you can't confirm you fixed.</li>
+    <li><strong>Observe</strong>. Read the actual error, the logs, and the inputs. Note what's expected versus what happened, exactly.</li>
+    <li><strong>Hypothesize</strong>: "I think the total is wrong because the discount is applied twice."</li>
+    <li><strong>Test the hypothesis</strong> with an experiment whose result you can predict: print the total before and after the discount. If the prediction fails, the hypothesis was wrong, which is progress too.</li>
+    <li><strong>Narrow down</strong> until the cause is one line, one value, one assumption. Then fix it, and confirm the reproduction no longer fails.</li>
+  </ol>
+  <p>Write down what you've ruled out. Most long debugging sessions are long because people re-check the same things, or skip a check because they're "sure" it's fine. Your certainty is exactly what the bug is exploiting.</p>
+
+  <div class="mcq" data-id="dbg-q1" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A user reports that the app "sometimes shows the wrong price". What should you do first?</p>
+    <div class="choices">
+      <button type="button">Find a way to reproduce it reliably: which product, which account, which steps</button>
+      <button type="button" data-why="Changing code before you understand the bug is guessing; you can't tell if a change helped.">Rewrite the pricing function to be cleaner</button>
+      <button type="button" data-why="Logging may help, but without knowing when it happens, you won't know what to look for.">Add logging everywhere and wait</button>
+      <button type="button" data-why="'Sometimes' bugs are real; closing it just lets it hurt more users.">Close the report as not reproducible</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Reproduce first.</strong> "Sometimes" usually means "under some condition you haven't found yet". Finding that condition is often most of the work.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="traces">Reading the evidence</h2>
+  <p>When a program crashes, it usually tells you where. Here's a real Python 3.14 crash:</p>
+<pre><code>Databases: 89.3
+Traceback (most recent call last):
+  File "grades.py", line 8, in &lt;module&gt;
+    report({"Databases": [92, 81, 95], "Security": []})
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "grades.py", line 6, in report
+    print(f"{name}: {average(scores):.1f}")
+                     ~~~~~~~^^^^^^^^
+  File "grades.py", line 2, in average
+    return sum(scores) / len(scores)
+           ~~~~~~~~~~~~^~~~~~~~~~~~~
+ZeroDivisionError: division by zero</code></pre>
+  <p>A <span class="hl">stack trace</span> (Python calls it a traceback) is the call stack from stage 1 at the moment of the crash. Read it from the bottom: the <strong>last line</strong> is the error type and message, and the frame just above it is where it happened, here line 2 of <code>average</code>, with carets pointing at the exact expression. Going up shows who called whom: <code>average</code> was called by <code>report</code>, which was called from line 8. ("Most recent call last" means the innermost call is at the bottom.) Java and JavaScript print the innermost frame at the top instead, so check which way a language reads.</p>
+  <p>The trace tells you <em>where</em> it crashed, not <em>why</em>. Here the crash is in <code>average</code>, but the real question is whether a class with no scores should ever reach it. Often the bug is upstream of the crash. And when there's no crash, only wrong output, the evidence is in logs and in comparing what each step produced with what you expected.</p>
+
+  <div class="problem" data-id="dbg-p1" data-answer="zerodivisionerror">
+    <span class="qtag">Practice 1</span>
+    <p class="q">What type of error ended the program above?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The last line, before the colon.</details>
+    <div class="solution" hidden><p><strong>ZeroDivisionError</strong>. Searching for the exact error type and message is often the fastest first step, because someone has hit it before.</p></div>
+  </div>
+
+  <div class="mcq" data-id="dbg-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">In the traceback above, which line of code actually performed the failing operation?</p>
+    <div class="choices">
+      <button type="button" data-why="Line 8 started the chain, but it didn't divide anything.">Line 8, the call to report</button>
+      <button type="button" data-why="Line 6 called average; the division happened inside it.">Line 6, in report</button>
+      <button type="button">Line 2, in average: the bottom frame, right above the error message</button>
+      <button type="button" data-why="Python reports the exact line; carets even point at the operator.">It can't be determined</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>The bottom frame.</strong> But the fix might belong elsewhere: should <code>report</code> skip empty classes, or should <code>average</code> return something for an empty list? That's a design decision, not just a crash.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="tools">Logging and debuggers</h2>
+  <p><strong>Print debugging</strong>, adding <code>print()</code> calls to show values, is quick and genuinely useful; experienced engineers do it all the time. Its grown-up form is <span class="hl">logging</span>: messages with a level (<code>DEBUG</code>, <code>INFO</code>, <code>WARNING</code>, <code>ERROR</code>), a timestamp, and the module they came from, that you can leave in the code and turn up or down without editing it. In production, logs are often the only evidence you'll have, so log the facts you'd want when something goes wrong: inputs, IDs, decisions, and every error with its stack trace.</p>
+<pre><code>import logging
+logging.basicConfig(level=logging.DEBUG, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("grades")
+log.debug("averaging %d scores for %s", len(scores), name)</code></pre>
+  <p>A <span class="hl">debugger</span> lets you pause a running program and look around. Set a <em>breakpoint</em> on a line; when execution reaches it, the program stops, and you can see every variable and the whole call stack, then move one step at a time. In VS Code, click left of a line number and press F5. In Python you can also write <code>breakpoint()</code> anywhere to open pdb, the built-in text debugger:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>pdb command</th><th>Does</th><th>IDE equivalent</th></tr></thead>
+      <tbody>
+        <tr><td><code>n</code> (next)</td><td>Run the current line, stepping <em>over</em> any calls in it</td><td>Step Over</td></tr>
+        <tr><td><code>s</code> (step)</td><td>Step <em>into</em> the function called on this line</td><td>Step Into</td></tr>
+        <tr><td><code>c</code> (continue)</td><td>Run until the next breakpoint</td><td>Continue</td></tr>
+        <tr><td><code>p expr</code></td><td>Print a value, like <code>p scores</code></td><td>Hover, or the Variables panel</td></tr>
+        <tr><td><code>w</code> (where)</td><td>Show the call stack</td><td>Call Stack panel</td></tr>
+        <tr><td><code>q</code></td><td>Quit</td><td>Stop</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><em>Conditional breakpoints</em> ("stop only when <code>len(scores) == 0</code>") save stepping through a loop a thousand times. Debuggers shine when you don't yet know where to look; logs shine when the bug happens on a machine you can't pause, or only now and then.</p>
+
+  <div class="problem" data-id="dbg-p2" data-answer="s|step">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You're paused in pdb on the line <code>print(f"{name}: {average(scores):.1f}")</code> and want to go <em>inside</em> <code>average</code> to watch it run. Which pdb command?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>n</code> would run the whole line, including the call, and stop at the next line.</details>
+    <div class="solution" hidden><p><strong>s</strong> (step). Then <code>p scores</code> shows the empty list, and you've found the cause.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="halving">Divide and conquer</h2>
+  <p>When you can't see the cause, cut the search space in half, again and again:</p>
+  <ul>
+    <li><strong>In history</strong>: if it worked before, <span class="hl"><code>git bisect</code></span> finds the commit that broke it. <code>git bisect start</code>, <code>git bisect bad</code> (now), <code>git bisect good v2.3</code>, then test each commit Git checks out and answer <code>good</code> or <code>bad</code>. If you have a script that exits 0 for good and non-zero for bad (lesson 1), <code>git bisect run ./test.sh</code> does the whole search automatically. Finish with <code>git bisect reset</code>.</li>
+    <li><strong>In code</strong>: check values in the middle of the computation. Right there? The bug is later. Wrong? Earlier.</li>
+    <li><strong>In input</strong>: a 10,000-line file crashes the parser. Does the first half? The second? Keep halving until a few lines trigger it. That's a <em>minimal reproducible example</em>, the single most useful thing in a bug report, and the act of making one often reveals the cause.</li>
+  </ul>
+
+  <div class="problem" data-id="dbg-p3" data-answer="10|ten">
+    <span class="qtag">Practice 3</span>
+    <p class="q">About how many test runs does <code>git bisect</code> need to find the bad commit among 1,000 commits, at most?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many times can you halve 1,000 before reaching 1? 2<sup>10</sup> = 1,024.</details>
+    <div class="solution" hidden><p><strong>10</strong>: ⌈log₂ 1,000⌉. A million commits would take only 20. If a test run takes 5 minutes, that's under an hour instead of days.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="after">Usual suspects, and finishing well</h2>
+  <p>Most bugs belong to a few families, and knowing them tells you where to look first:</p>
+  <ul>
+    <li><strong>Off-by-one and boundaries</strong>: <code>&lt;</code> versus <code>&lt;=</code>, the last element, the empty list (lesson 5).</li>
+    <li><strong>Missing values</strong>: <code>None</code>, <code>null</code>, an empty string, a key that isn't in the dictionary.</li>
+    <li><strong>Shared state and aliasing</strong>: two names for one list, changed through one and surprising the other (stage 1).</li>
+    <li><strong>Concurrency</strong>: race conditions that depend on timing (stage 5). Adding a print can change the timing and make them vanish, a so-called Heisenbug.</li>
+    <li><strong>Environment</strong>: a different version, setting, PATH, or time zone (stage 0, lesson 4 of this stage). "Works on my machine" is a clue, not an excuse.</li>
+    <li><strong>Stale data</strong>: a cache, an old build, a server still running yesterday's code.</li>
+  </ul>
+  <p>When you're stuck, explain the problem out loud, line by line, to a colleague or to an object on your desk. This is <em>rubber duck debugging</em>, named for a story in <em>The Pragmatic Programmer</em>, and it works because explaining forces you to state the assumptions you've been skipping. Taking a break works for a similar reason.</p>
+  <p>Once it's fixed, finish properly: add a test that fails without the fix (a <em>regression test</em>), ask whether the same mistake exists elsewhere, and for serious incidents write a short, <em>blameless</em> postmortem about what happened and what will prevent it, focused on systems, not on who typed what.</p>
+
+  <div class="mcq" data-id="dbg-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A bug in a multi-threaded program disappears whenever you add <code>print</code> statements to look at it. What's the likeliest explanation?</p>
+    <div class="choices">
+      <button type="button" data-why="print doesn't repair logic; the bug is still there.">The prints fixed the bug</button>
+      <button type="button">It's a timing-dependent race condition, and the prints change the timing</button>
+      <button type="button" data-why="Compilers and interpreters don't remove prints; the program really does run differently.">The prints were optimized away</button>
+      <button type="button" data-why="Hardware faults that come and go with prints are vanishingly rare compared to races.">The CPU is faulty</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>A race.</strong> Printing takes time and often takes a lock, which reorders the threads. Look for shared state without proper locking (stage 5), and use tools like thread sanitizers rather than prints.</p></div>
+  </div>
+
+  <div class="mcq" data-id="dbg-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">You've fixed the empty-class crash. What else should go into the same pull request?</p>
+    <div class="choices">
+      <button type="button" data-why="Leftover prints clutter the code and the logs; remove them or turn them into proper logging.">The print statements you added while debugging</button>
+      <button type="button" data-why="Comments about how hard the bug was don't help future readers.">A comment saying the bug was hard to find</button>
+      <button type="button" data-why="Wrapping the code in a broad try/except hides the next bug instead of preventing it.">A try/except around the whole program, just in case</button>
+      <button type="button">A regression test with an empty class that failed before the fix and passes after</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>A regression test.</strong> It proves the fix works and makes sure the bug can't quietly come back.</p></div>
+  </div>
+
+  <h2>Real-world stakes</h2>
+  <div class="story">
+    <h3>The first actual case of bug being found, 1947</h3>
+    <p>In 1947, Grace Hopper and her colleagues were working on the Harvard Mark II, a room-sized electromechanical computer. When it misbehaved, the team traced the problem to a relay and found a moth stuck in it. They removed the moth and taped it into the machine's logbook with the note "First actual case of bug being found." The page, moth included, is now at the Smithsonian's National Museum of American History.</p>
+    <p>Notice the word "actual". Engineers already called mysterious faults "bugs"; Thomas Edison used the word in the 1870s. The joke in the logbook is that, for once, the bug was a literal insect. The lesson that survives is in what they did: they didn't guess, they traced the fault physically, relay by relay, until they found its cause, then recorded it. Debugging has changed tools many times since, but never method.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Reproduce, observe, hypothesize, test, narrow down. Don't change things at random; write down what you've ruled out.</li>
+    <li>Read stack traces from the error line; the crash site isn't always the cause.</li>
+    <li>Log facts with levels; use a debugger with breakpoints, step over (<code>n</code>), step into (<code>s</code>), and conditional breakpoints.</li>
+    <li>Halve the search space: <code>git bisect</code> in history, midpoints in code, halves of the input. Make a minimal reproducible example.</li>
+    <li>Check the usual suspects. Finish with a regression test, and blameless postmortems for big incidents.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+<pre><code># grades.py: run it, read the traceback, then uncomment breakpoint() and try n, s, p scores, c
+def average(scores):
+    # breakpoint()
+    return sum(scores) / len(scores)
+
+def report(classes):
+    for name, scores in classes.items():
+        print(f"{name}: {average(scores):.1f}")
+
+report({"Databases": [92, 81, 95], "Security": []})</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="debugging">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://missing.csail.mit.edu/2020/debugging-profiling/" target="_blank" rel="noopener">MIT Missing Semester: Debugging and profiling</a><span>Logging, debuggers, and profilers, with exercises.</span></li>
+      <li><a href="https://docs.python.org/3/library/pdb.html" target="_blank" rel="noopener">Python: pdb</a><span>The built-in debugger's full command list.</span></li>
+      <li><a href="https://git-scm.com/docs/git-bisect" target="_blank" rel="noopener">git bisect documentation</a><span>Including <code>git bisect run</code> for fully automatic searches.</span></li>
+      <li><a href="https://code.visualstudio.com/docs/editor/debugging" target="_blank" rel="noopener">VS Code: Debugging</a><span>Breakpoints, conditional breakpoints, and the debug panels.</span></li>
+      <li><a href="https://stackoverflow.com/help/minimal-reproducible-example" target="_blank" rel="noopener">How to create a Minimal, Reproducible Example</a><span>Stack Overflow's guide to the most useful thing in any bug report.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // git bisect simulator: commits 0..100 (0 = v2.3, known good; 100 = today, known bad); one commit introduced the bug.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const N = 100;
+    const MSGS = ['Refactor cart totals', 'Update dependencies', 'Fix typo in footer', 'Add coupon field', 'Rename currency helper', 'Speed up product page', 'Change tax rounding', 'Add gift wrap option', 'Tweak button colors', 'Move shipping rules to config', 'Log checkout errors', 'Cache exchange rates'];
+    let bad, lo, hi, cur, tested, steps, done;
+    const msg = i => i === 0 ? 'Release v2.3' : MSGS[(i * 7) % MSGS.length];
+    const hash = i => ((i * 2654435761) >>> 0).toString(16).padStart(8, '0').slice(0, 7);
+    function reset() { bad = 1 + Math.floor(Math.random() * N); lo = 0; hi = N; steps = 0; done = false; pick(); }
+    function pick() { cur = Math.floor((lo + hi) / 2); tested = null; if (hi - lo === 1) { done = true; } }
+    function render() {
+      $('bs-strip').innerHTML = Array.from({ length: N + 1 }, (_, i) => `<span class="${i === cur && !done ? 'cur' : i <= lo ? 'good' : i >= hi ? 'bad' : ''} ${i < lo || i > hi ? 'out' : ''}"></span>`).join('');
+      const left = hi - lo - 1;
+      $('bs-now').innerHTML = done
+        ? `<b>Found it.</b> <code>${hash(hi)}</code> "${msg(hi)}" (commit ${hi}) is the first bad commit: everything before it passes, and it fails. ${steps} test runs. Checking one by one from v2.3 would have taken ${hi}.`
+        : `Bisecting: ${left} commit${left === 1 ? '' : 's'} left to test, roughly ${Math.ceil(Math.log2(left + 1))} more step${Math.ceil(Math.log2(left + 1)) === 1 ? '' : 's'}.<br>Checked out commit ${cur}: <code>${hash(cur)}</code> "${msg(cur)}"`;
+      $('bs-run').disabled = done || tested !== null;
+      $('bs-good').disabled = $('bs-bad').disabled = done;
+      $('bs-stats').innerHTML = `<span>Test runs: <b>${steps}</b></span><span>Suspects left: <b>${done ? 1 : hi - lo}</b></span><span>Maximum needed for ${N} commits: <b>${Math.ceil(Math.log2(N))}</b></span>`;
+    }
+    function say(html) { $('bs-test').innerHTML = html; }
+    $('bs-run').onclick = () => {
+      tested = cur >= bad ? 'bad' : 'good'; steps++;
+      say(tested === 'bad'
+        ? '$ pytest tests/test_checkout.py\n<span class="f">F</span>.....\n<span class="f">FAILED tests/test_checkout.py::test_total_with_tax - assert 107.99 == 108.0</span>\n1 failed, 5 passed'
+        : '$ pytest tests/test_checkout.py\n<span class="p">......</span>\n<span class="p">6 passed</span>');
+      render();
+    };
+    function mark(kind) {
+      if (tested === null) { say('Run the test first, so you know whether this commit is good or bad.'); return; }
+      if (kind !== tested) { say(`The test ${tested === 'bad' ? 'failed' : 'passed'} here, so this commit is <b>${tested}</b>. Marking it ${kind} would send the search the wrong way.`); return; }
+      if (kind === 'good') lo = cur; else hi = cur;
+      pick(); say(`$ git bisect ${kind}`); render();
+    }
+    $('bs-good').onclick = () => mark('good');
+    $('bs-bad').onclick = () => mark('bad');
+    $('bs-reset').onclick = () => { reset(); say(''); render(); };
+    reset(); render();
+  })();
+</script>
+</body>
+</html>

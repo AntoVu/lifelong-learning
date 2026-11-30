@@ -174,6 +174,40 @@ test('commands are found by searching PATH in order', () => {
   assert.strictEqual(sh.run('echo still here').out, 'still here\n');
 });
 
+test('command substitution and arithmetic', () => {
+  const sh = make();
+  assert.strictEqual(sh.run('echo "There are $(wc -l < notes.txt) notes"').out, 'There are 3 notes\n');
+  sh.run('n=$(grep -c buy notes.txt)');
+  assert.strictEqual(sh.run('echo $((n * 10 + 1))').out, '21\n');
+  assert.strictEqual(sh.run('echo $(( (2 + 3) * 4 ))').out, '20\n');
+  sh.run('i=0; i=$((i + 1)); i=$((i + 1))');
+  assert.strictEqual(sh.run('echo $i').out, '2\n');
+});
+
+test('scripts run in a child shell: their cd and variables do not leak out', () => {
+  const sh = make();
+  sh.run(`printf 'cd project\\nexport LEAK=yes\\npwd\\n' > s.sh`);
+  assert.strictEqual(sh.run('bash s.sh').out, '/home/you/project\n');
+  assert.strictEqual(sh.cwd, '/home/you');
+  assert.strictEqual(sh.run('echo "[$LEAK]"').out, '[]\n');
+});
+
+test('set -e stops a script at the first failure; set -u rejects unset variables', () => {
+  const sh = make();
+  sh.run(`printf 'cat missing.txt\\necho after\\n' > loose.sh`);
+  assert.match(sh.run('bash loose.sh').out, /after/);
+  sh.run(`printf 'set -e\\ncat missing.txt\\necho after\\n' > strict.sh`);
+  const r = sh.run('bash strict.sh');
+  assert.doesNotMatch(r.out, /after/);
+  assert.strictEqual(r.code, 1);
+  sh.run(`printf 'set -u\\necho "removing $DIRR/files"\\necho after\\n' > typo.sh`);
+  const u = sh.run('bash typo.sh');
+  assert.match(u.out, /DIRR: unbound variable/);
+  assert.doesNotMatch(u.out, /removing|after/);
+  sh.run(`printf 'set -euo pipefail\\necho ok\\n' > all.sh`);
+  assert.strictEqual(sh.run('bash all.sh').out, 'ok\n');
+});
+
 test('history and help', () => {
   const sh = make();
   sh.run('pwd'); sh.run('ls');
@@ -399,4 +433,17 @@ test('graph() exposes commits, branches, and HEAD for drawing', () => {
   assert.strictEqual(g.commits.length, 1);
   assert.strictEqual(g.commits[0].msg, 'first');
   assert.deepStrictEqual(g.commits[0].parents, []);
+});
+
+test('write() saves a file from outside the shell, as an editor would', () => {
+  const sh = make();
+  sh.write('/home/you/scripts/hi.sh', 'echo hi\n');
+  assert.strictEqual(sh.run('bash scripts/hi.sh').out, 'hi\n');
+});
+
+test('setup commands run at creation without appearing in history', () => {
+  const sh = Shell.create({ files: { '/home/you/p/a.txt': 'a\n' }, setup: ['cd p', 'git init', 'git add .', 'git commit -m start'] });
+  assert.strictEqual(sh.cwd, '/home/you/p');
+  assert.strictEqual(sh.history.length, 0);
+  assert.strictEqual(sh.graph().commits.length, 1);
 });

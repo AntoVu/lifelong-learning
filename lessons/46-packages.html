@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages and environments | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sv-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .5rem 0; }
+  .sv-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); }
+  .sv-in { font: 1rem var(--mono); padding: .45rem .6rem; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); width: 14rem; }
+  .sv-list { list-style: none; padding: 0; margin: .8rem 0; display: grid; gap: .3rem; }
+  .sv-list li { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: .8rem; align-items: center; border: 1.5px solid var(--rule); border-radius: 6px; padding: .35rem .6rem; background: var(--paper); font: .88rem var(--sans); }
+  .sv-list li .v { font: 600 .9rem var(--mono); }
+  .sv-list li .c { color: var(--ink-2); font-size: .82rem; }
+  .sv-list li.yes { border-color: var(--ink); }
+  .sv-list li.pick { background: var(--hl); color: var(--hl-ink); border-color: var(--ink); }
+  .sv-list li.pick .c { color: var(--hl-ink); }
+  .sv-list li.no { opacity: .55; }
+  .sv-badge { font: 600 .72rem var(--sans); white-space: nowrap; }
+  .sv-out { font: .95rem var(--sans); margin: 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 8: The engineer's toolkit, lesson 4 of 8</div>
+    <h1>Packages and environments</h1>
+    <p class="lede">Almost no program is written from scratch. A typical web app uses a few dozen libraries directly, and those use others, until the code you didn't write outweighs the code you did by a wide margin. Package managers make this easy: one command downloads a library and everything it needs. This lesson is about using that power without chaos: how versions are numbered and chosen, why projects need their own isolated environments, what lock files guarantee, and why every dependency is also a decision to trust a stranger.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sv-title">
+    <h2 id="sv-title" style="margin-top:0;font-size:1.25rem">Which version will you get?</h2>
+    <div class="try">Your <code>package.json</code> says you depend on <code>chartkit</code>, a charting library, with a version range. Pick a range, or type your own, and see which published versions it allows and which one <code>npm install</code> would choose.</div>
+    <div class="sv-row"><span>Range</span><input class="sv-in" id="sv-in" value="^1.1.3" aria-label="Version range" spellcheck="false" autocomplete="off"></div>
+    <div class="sv-row"><span>Presets</span><div class="seg" id="sv-pre" role="group" aria-label="Preset ranges"></div></div>
+    <ul class="sv-list" id="sv-list"></ul>
+    <p class="sv-out" id="sv-out" aria-live="polite"></p>
+  </section>
+  <p>The caret range <code>^1.1.3</code>, npm's default when you install something, accepts every 1.x release from 1.1.3 up, including 1.10.0, but stops before 2.0.0. That's because of a promise the version number makes: a change in the first number means something may break. The next section unpacks that promise, and the rest of the lesson explains how to make "it worked on my machine" mean "it works everywhere".</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Read semantic version numbers and predict what caret, tilde, and other ranges allow.</li>
+      <li>Install and manage dependencies with npm and with Python's pip and uv.</li>
+      <li>Explain why each project gets its own virtual environment.</li>
+      <li>Explain what a lock file guarantees, and what to commit.</li>
+      <li>Weigh the risks of a dependency and defend against supply-chain attacks.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#semver">Version numbers that mean something</a></li>
+      <li><a href="#managers">Package managers and dependency trees</a></li>
+      <li><a href="#venv">Isolated environments</a></li>
+      <li><a href="#lock">Lock files</a></li>
+      <li><a href="#trust">Every dependency is trust</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="semver">Version numbers that mean something</h2>
+  <p><span class="hl">Semantic versioning</span> (semver) gives a version number three parts, MAJOR.MINOR.PATCH, and attaches a promise to each:</p>
+  <ul>
+    <li><strong>PATCH</strong> (1.1.3 → 1.1.4): bug fixes only; nothing that worked should break.</li>
+    <li><strong>MINOR</strong> (1.1.4 → 1.2.0): new features, added in a backward-compatible way.</li>
+    <li><strong>MAJOR</strong> (1.2.0 → 2.0.0): incompatible changes. Code that used the old version may need updating.</li>
+  </ul>
+  <p>Version 0.y.z is special: it means "initial development, anything may change at any time", so tools treat each 0.MINOR as if it were a major version. Pre-release versions like <code>2.0.0-beta.1</code> come before <code>2.0.0</code> and are skipped by ranges unless you ask for them. Note that the numbers compare as numbers, part by part: 1.10.0 is newer than 1.9.0.</p>
+  <p>Ranges let you accept compatible updates automatically:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Range</th><th>Means</th><th>Accepts</th></tr></thead>
+      <tbody>
+        <tr><td><code>1.2.4</code></td><td>Exactly this version</td><td>1.2.4 only</td></tr>
+        <tr><td><code>^1.2.4</code></td><td>Compatible with 1.2.4: same major version</td><td>≥1.2.4 and &lt;2.0.0</td></tr>
+        <tr><td><code>^0.2.3</code></td><td>For 0.x, the minor version is treated as major</td><td>≥0.2.3 and &lt;0.3.0</td></tr>
+        <tr><td><code>~1.2.4</code></td><td>Patch updates only</td><td>≥1.2.4 and &lt;1.3.0</td></tr>
+        <tr><td><code>1.2.x</code></td><td>Any 1.2 release</td><td>≥1.2.0 and &lt;1.3.0</td></tr>
+        <tr><td><code>&gt;=1.0.0 &lt;2.0.0</code></td><td>Comparators joined by a space mean "and"; <code>||</code> means "or"</td><td>Any 1.x</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Python's packaging uses different syntax for the same ideas: <code>requests==2.32.3</code> pins exactly, <code>requests&gt;=2.31,&lt;3</code> is a range, and <code>requests~=2.31.0</code> (the "compatible release" operator) means ≥2.31.0 and &lt;2.32.0.</p>
+  <p>Semver is a promise made by humans, and humans make mistakes: sometimes a "patch" release breaks things. That's why ranges alone aren't enough, and why lock files exist (section 4).</p>
+
+  <div class="mcq" data-id="pkg-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A library renames its main function from <code>draw()</code> to <code>render()</code> and removes the old name. Its current version is 1.10.0. What should the next version be?</p>
+    <div class="choices">
+      <button type="button" data-why="Patch releases are for bug fixes that don't change how the library is used.">1.10.1</button>
+      <button type="button" data-why="Minor releases may only add things compatibly; removing draw() breaks every caller.">1.11.0</button>
+      <button type="button">2.0.0: removing a function breaks existing code, so the major number goes up</button>
+      <button type="button" data-why="Version numbers compare part by part; the next major after 1.x is 2.0.0.">1.100.0</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>2.0.0.</strong> A kinder path is to add <code>render()</code> in 1.11.0, keep <code>draw()</code> working with a deprecation warning, and remove it only in 2.0.0.</p></div>
+  </div>
+
+  <div class="problem" data-id="pkg-p1" data-answer="1.10.0">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Using the widget's list of <code>chartkit</code> versions, which version does <code>npm install</code> choose for the range <code>^1.1.3</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The highest version that satisfies the range. Remember that 10 is bigger than 2.</details>
+    <div class="solution" hidden><p><strong>1.10.0</strong>: the highest version below 2.0.0. If you compared versions as text, "1.2.4" would wrongly look bigger than "1.10.0".</p></div>
+  </div>
+
+  <div class="problem" data-id="pkg-p2" data-answer="0.2.9">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A package has published 0.2.3, 0.2.9, 0.3.0, and 1.0.0. Which is the highest version that <code>^0.2.3</code> allows?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Below 1.0.0, the caret treats the minor version as the "major" one.</details>
+    <div class="solution" hidden><p><strong>0.2.9</strong>. <code>^0.2.3</code> means ≥0.2.3 and &lt;0.3.0, because in 0.x a minor bump is allowed to break things.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="managers">Package managers and dependency trees</h2>
+  <p>A <span class="hl">package manager</span> for a language downloads libraries from a central <em>registry</em>, along with the libraries those need, and records what your project depends on. The two you'll meet most:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th></th><th>JavaScript</th><th>Python</th></tr></thead>
+      <tbody>
+        <tr><td>Registry</td><td>npm registry (npmjs.com)</td><td>PyPI (pypi.org)</td></tr>
+        <tr><td>Tool</td><td><code>npm</code> (also pnpm, Yarn)</td><td><code>pip</code>, or the much faster <code>uv</code> (also Poetry)</td></tr>
+        <tr><td>Your dependency list</td><td><code>package.json</code></td><td><code>pyproject.toml</code> (older: <code>requirements.txt</code>)</td></tr>
+        <tr><td>Lock file</td><td><code>package-lock.json</code></td><td><code>uv.lock</code> (or <code>poetry.lock</code>)</td></tr>
+        <tr><td>Add a library</td><td><code>npm install chartkit</code></td><td><code>uv add requests</code> or <code>pip install requests</code></td></tr>
+        <tr><td>Where it goes</td><td><code>node_modules/</code> in the project</td><td>The active environment (section 3)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The libraries you list are your <em>direct</em> dependencies. Each has its own dependencies, and so on: the full set is your <span class="hl">dependency tree</span>, and the indirect ones are <em>transitive</em> dependencies. It's common for a project with 20 direct dependencies to install hundreds of packages. When two libraries need different versions of the same package, the package manager has to find versions that satisfy every range at once, called <em>dependency resolution</em>, and sometimes no such set exists. Then you get an error, a "dependency conflict", and have to loosen a range or upgrade something.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 200" role="img" aria-labelledby="tree-t" style="max-width:640px">
+      <title id="tree-t">A dependency tree. Your app depends directly on chartkit and httpclient. chartkit depends on colorlib and mathutils. httpclient depends on mathutils too, and on tlswrap. mathutils is shared, so the package manager must pick one version that satisfies both chartkit's range and httpclient's range.</title>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.4"><path d="M300,40 L170,85"/><path d="M300,40 L430,85"/><path d="M170,105 L90,150"/><path d="M170,105 L300,150"/><path d="M430,105 L300,150"/><path d="M430,105 L510,150"/></g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="245" y="18" width="110" height="26" rx="4" fill="var(--hl)"/><rect x="115" y="84" width="110" height="24" rx="4"/><rect x="375" y="84" width="110" height="24" rx="4"/>
+        <rect x="40" y="150" width="100" height="24" rx="4"/><rect x="250" y="150" width="100" height="24" rx="4"/><rect x="460" y="150" width="100" height="24" rx="4"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:12px"><text x="300" y="36" fill="#1b2a41">your app</text><text x="170" y="101">chartkit</text><text x="430" y="101">httpclient</text><text x="90" y="167">colorlib</text><text x="300" y="167">mathutils</text><text x="510" y="167">tlswrap</text></g>
+      <g class="gsmall" text-anchor="middle"><text x="215" y="130">^2.1</text><text x="385" y="130">~2.3</text><text x="300" y="194">one version must satisfy both ^2.1 and ~2.3: any 2.3.x</text><text x="75" y="76">direct</text><text x="40" y="140" text-anchor="start">transitive</text></g>
+    </svg>
+    <figcaption>You chose two packages; you got five. Shared transitive dependencies must satisfy every range that mentions them.</figcaption>
+  </figure>
+
+  <!-- 3 -->
+  <h2 id="venv">Isolated environments</h2>
+  <p>Suppose project A needs version 1 of a library and project B needs version 2. If both install into one shared place, one of them breaks. The fix is to give every project its own installation. Node.js does this naturally: each project has its own <code>node_modules</code>. Python installs into a shared location by default, so Python projects use a <span class="hl">virtual environment</span>: a folder, usually <code>.venv</code> in the project, holding its own copy of the interpreter's launcher and its own <code>site-packages</code> for libraries.</p>
+<pre><code>python3 -m venv .venv            # create it (once per project)
+source .venv/bin/activate        # use it (Windows PowerShell: .venv\Scripts\Activate.ps1)
+pip install requests             # installs into .venv, not the system
+deactivate                       # back to normal
+
+# or with uv, which creates and uses .venv for you:
+uv init                          # new project with a pyproject.toml
+uv add requests                  # install and record the dependency
+uv run python app.py             # run inside the project's environment</code></pre>
+  <p>"Activating" is just environment-variable work from stage 0: the script puts <code>.venv/bin</code> at the front of PATH, so <code>python</code> and <code>pip</code> now mean the environment's copies. Never install project libraries into the operating system's own Python (and never with <code>sudo pip</code>), because system tools depend on it. The same need, one version per project, applies to the language itself: version managers like nvm (Node) and pyenv or uv (Python) let each project choose its own.</p>
+
+  <div class="mcq" data-id="pkg-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Why does each Python project get its own virtual environment?</p>
+    <div class="choices">
+      <button type="button">So each project can install the exact versions it needs without breaking other projects or the system's Python</button>
+      <button type="button" data-why="A virtual environment doesn't make code run faster; it's about which libraries are installed.">To make Python run faster</button>
+      <button type="button" data-why="Virtual environments aren't a security sandbox; code in them can still do anything your user can.">To sandbox untrusted code</button>
+      <button type="button" data-why="It's about installed libraries, not about where your source files live.">So the project's files are hidden from Git</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Isolation of dependencies.</strong> Add <code>.venv/</code> to <code>.gitignore</code>; anyone can recreate it from the project's dependency list.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="lock">Lock files</h2>
+  <p>A range like <code>^1.1.3</code> means the version you get depends on <em>when</em> you install. Install today, get 1.10.0; a teammate installs next month after 1.11.0 is out and gets that, along with new versions of dozens of transitive dependencies. Now your machines differ, and a bug might appear on one and not the other.</p>
+  <p>A <span class="hl">lock file</span> records the exact version (and a checksum of the contents) of every package in the resolved tree, direct and transitive. Commit it. Installing from it reproduces the same tree on every machine and in CI: <code>npm ci</code> installs exactly what <code>package-lock.json</code> says (and fails if it doesn't match <code>package.json</code>), and <code>uv sync</code> does the same from <code>uv.lock</code>. You still get updates, but deliberately: run <code>npm update</code> or <code>uv lock --upgrade</code>, test, and commit the new lock file, so every change in your dependencies shows up in review. Tools like GitHub's Dependabot open those update pull requests automatically.</p>
+  <p>The rule of thumb for Git: commit <code>package.json</code>, <code>pyproject.toml</code>, and the lock file; never commit <code>node_modules/</code> or <code>.venv/</code>, which are generated from them.</p>
+
+  <div class="mcq" data-id="pkg-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A test passes on your laptop but fails in CI with the same code. Both ran <code>npm install</code> on a project with no committed lock file. What's a likely cause?</p>
+    <div class="choices">
+      <button type="button" data-why="Without a lock file, installs at different times can genuinely produce different trees; that's a real difference, not CI being unreliable.">CI computers are unreliable</button>
+      <button type="button" data-why="npm installs the same thing for the same versions; the problem is that the versions themselves differed.">npm installs randomly</button>
+      <button type="button" data-why="The code was the same; what differed was the code it depends on.">Your code has a typo only CI sees</button>
+      <button type="button">The two installs resolved the ranges at different times and got different versions of some dependency</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Different resolved versions.</strong> Commit a lock file and use <code>npm ci</code> in CI, and both machines run the same dependency tree.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="trust">Every dependency is trust</h2>
+  <p>Installing a package runs someone else's code with your permissions, on your laptop and in production, and npm packages can even run scripts at install time. So does every transitive dependency, written by people you've never heard of. Most are maintained carefully, often by unpaid volunteers. But a <span class="hl">supply-chain attack</span> targets exactly this trust: publishing a malicious package with a name one typo away from a popular one, taking over a maintainer's account, or patiently becoming a trusted maintainer and then slipping in a backdoor.</p>
+  <p>Reasonable defenses: prefer well-known, actively maintained packages, and fewer of them (a few lines you write yourself can beat a dependency); check names carefully when installing; commit lock files with checksums so nothing changes silently; read what changes before accepting updates; run <code>npm audit</code> or <code>pip-audit</code>, or let Dependabot warn you about known vulnerabilities; and in CI, install with the lock file only.</p>
+
+  <div class="mcq" data-id="pkg-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A tutorial says to run <code>npm install reqeusts-lib</code>. Nothing like that appears in the library's official docs, which say <code>requests-lib</code>. What should you do?</p>
+    <div class="choices">
+      <button type="button" data-why="One transposed letter is a classic typosquatting trick: someone registers the misspelled name and fills it with malware.">Install it as written; tutorials are usually tested</button>
+      <button type="button">Use the name from the official docs, and check the package page (author, downloads, repository) before installing</button>
+      <button type="button" data-why="Running it with more privileges makes a malicious package more dangerous, not less.">Install it with sudo so it works</button>
+      <button type="button" data-why="Both names exist; the misspelled one may be the malicious copy.">Either name is fine; npm fixes typos</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Verify the name.</strong> Typosquatting depends on exactly this kind of slip. The real package page links to its source repository and shows its maintainers and download history.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The half-second that caught a backdoor, 2024</h3>
+    <p>XZ Utils is a small compression library that almost every Linux system includes. For about two years, a contributor using the name "Jia Tan" built a reputation in the project, submitting helpful patches until they became a co-maintainer of the overworked, volunteer-run project. In February 2024, versions 5.6.0 and 5.6.1 shipped with a carefully hidden backdoor that, on some Linux distributions, would let whoever held a particular private key run code on any affected server through SSH. Part of it existed only in the release tarballs people downloaded, not in the Git repository people read.</p>
+    <p>It was caught before reaching most stable Linux releases, by luck and curiosity. Andres Freund, an engineer at Microsoft, was investigating a small performance oddity on Debian's unstable branch. In his March 29, 2024 report: "After observing a few odd symptoms around liblzma (part of the xz package) on Debian sid installations over the last weeks (logins with ssh taking a lot of CPU, valgrind errors) I figured out the answer: The upstream xz repository and the xz tarballs have been backdoored." A failed SSH login that took 0.299 seconds now took 0.807. The issue became CVE-2024-3094, rated 10.0, the maximum. It's a lesson about the whole chain: critical software maintained by one or two volunteers, attackers playing a years-long game of trust, and how much depends on someone noticing half a second.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Semver: MAJOR breaks, MINOR adds, PATCH fixes. 0.x may change anything.</li>
+    <li><code>^1.2.4</code> means &lt;2.0.0; <code>^0.2.3</code> means &lt;0.3.0; <code>~1.2.4</code> means &lt;1.3.0. Versions compare numerically.</li>
+    <li>Package managers resolve a whole tree of transitive dependencies. npm: <code>package.json</code>, <code>node_modules</code>. Python: <code>pyproject.toml</code>, a <code>.venv</code> per project, pip or uv.</li>
+    <li>Commit the lock file; install from it in CI (<code>npm ci</code>, <code>uv sync</code>). Don't commit <code>node_modules</code> or <code>.venv</code>.</li>
+    <li>Dependencies are trusted code. Fewer, well-known, locked, audited, and updated on purpose.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+<pre><code>mkdir demo-env && cd demo-env
+python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+which python                         # points into .venv now
+pip install requests
+pip list                             # requests, plus the packages it pulled in
+pip freeze &gt; requirements.txt         # exact versions, a simple lock file
+deactivate</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="packages">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://semver.org/" target="_blank" rel="noopener">Semantic Versioning 2.0.0</a><span>The specification, short and readable.</span></li>
+      <li><a href="https://docs.npmjs.com/about-semantic-versioning" target="_blank" rel="noopener">npm: About semantic versioning</a><span>How npm applies ranges when you install.</span></li>
+      <li><a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener">Python: venv</a><span>How virtual environments work and how to use them.</span></li>
+      <li><a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv documentation</a><span>The fast Python package and project manager used in the examples.</span></li>
+      <li><a href="https://peps.python.org/pep-0440/" target="_blank" rel="noopener">PEP 440: Version Identification and Dependency Specification</a><span>Python's version rules, including <code>~=</code>.</span></li>
+      <li><a href="https://www.openwall.com/lists/oss-security/2024/03/29/4" target="_blank" rel="noopener">Andres Freund: backdoor in upstream xz/liblzma</a><span>The original 2024 report from the story.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Semver range checker. The range logic is checked against node-semver's documented rules (ai_resources/check-semver.js).
+  (function () {
+    const $ = id => document.getElementById(id);
+    // --- semver ---
+    // npm-style version ranges: ^ ~ x-ranges, comparators, spaces (AND), || (OR). Pre-releases never match (npm's default).
+    function parseV(s) { const m = String(s).trim().match(/^v?(\d+)\.(\d+)\.(\d+)(?:-([\w.]+))?$/); return m ? { v: [+m[1], +m[2], +m[3]], pre: m[4] || null } : null; }
+    function cmpV(a, b) { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; }
+    // The numeric parts given before any x, X, or * wildcard: "1.2.x" gives [1, 2].
+    function partial(s) { const nums = []; for (const x of s.replace(/^[=v]+/, '').split('.')) { if (/^[xX*]$/.test(x) || x === '') break; nums.push(+x); } return nums; }
+    // One range token as [low, high) bounds; each bound is { v, incl } or null for "no limit".
+    function bounds(tok) {
+      const m = tok.match(/^(\^|~|>=|<=|>|<|=)?(.*)$/), op = m[1] || '', n = partial(m[2]);
+      const full = () => [n[0] || 0, n[1] || 0, n[2] || 0];
+      const bump = k => { const v = full(); v[k]++; for (let i = k + 1; i < 3; i++) v[i] = 0; return v; };
+      if (!n.length) return op === '<' ? [{ v: [0, 0, 0], incl: false }, { v: [0, 0, 0], incl: false }] : [null, null];
+      if (op === '^') { const k = n[0] > 0 || n.length === 1 ? 0 : n[1] > 0 || n.length === 2 ? 1 : 2; return [{ v: full(), incl: true }, { v: bump(k), incl: false }]; }
+      if (op === '~') return [{ v: full(), incl: true }, { v: bump(n.length >= 2 ? 1 : 0), incl: false }];
+      if (op === '' || op === '=') return n.length === 3 ? [{ v: n, incl: true }, { v: n, incl: true }] : [{ v: full(), incl: true }, { v: bump(n.length - 1), incl: false }];
+      if (op === '>=') return [{ v: full(), incl: true }, null];
+      if (op === '<') return [null, { v: full(), incl: false }];
+      if (op === '>') return n.length === 3 ? [{ v: n, incl: false }, null] : [{ v: bump(n.length - 1), incl: true }, null];
+      return n.length === 3 ? [null, { v: n, incl: true }] : [null, { v: bump(n.length - 1), incl: false }];   // <=
+    }
+    function satisfies(ver, range) {
+      const p = parseV(ver); if (!p || p.pre) return false;
+      return range.split('||').some(alt => alt.trim().replace(/(>=|<=|[<>=~^])\s+/g, '$1').split(/\s+/).filter(Boolean).every(tok => {
+        const [lo, hi] = bounds(tok);
+        if (lo) { const c = cmpV(p.v, lo.v); if (c < 0 || (c === 0 && !lo.incl)) return false; }
+        if (hi) { const c = cmpV(p.v, hi.v); if (c > 0 || (c === 0 && !hi.incl)) return false; }
+        return true;
+      }));
+    }
+    // --- end semver ---
+    const VERSIONS = [
+      ['0.9.0', 'Early preview; the API was still changing'], ['1.0.0', 'First stable release'], ['1.1.0', 'Adds pie charts'], ['1.1.3', 'Fixes a crash with empty data'],
+      ['1.2.0', 'Adds dark theme'], ['1.2.4', 'Fixes label overlap'], ['1.10.0', 'Adds animations (yes, 1.10 comes after 1.2)'],
+      ['2.0.0-beta.1', 'Pre-release of 2.0'], ['2.0.0', 'Breaking: draw() renamed to render()'], ['2.1.0', 'Adds export to PNG'],
+    ];
+    const PRESETS = ['^1.1.3', '~1.1.3', '1.2.x', '1.1.3', '>=1.0.0 <2.0.0', '^2.0.0', '^0.9.0', '*'];
+    const newer = (a, b) => { const x = parseV(a), y = parseV(b); return cmpV(x.v, y.v); };
+    function render() {
+      const r = $('sv-in').value.trim();
+      [...$('sv-pre').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === r));
+      const ok = r ? VERSIONS.filter(([v]) => satisfies(v, r)).map(([v]) => v) : [];
+      const pick = ok.slice().sort(newer).pop();
+      $('sv-list').innerHTML = VERSIONS.slice().reverse().map(([v, c]) => {
+        const pre = !!parseV(v).pre, yes = ok.includes(v);
+        return `<li class="${v === pick ? 'pick' : yes ? 'yes' : 'no'}"><span class="v">${v}</span><span class="c">${c}</span><span class="sv-badge">${v === pick ? 'npm picks this' : yes ? 'allowed' : pre ? 'pre-release: skipped' : 'not allowed'}</span></li>`;
+      }).join('');
+      const breaking = ok.some(v => v.startsWith('2.')) && ok.some(v => v.startsWith('1.'));
+      $('sv-out').textContent = !r ? 'Type a range.' : !ok.length ? `No published version satisfies ${r}. npm install would fail with "No matching version found".`
+        : `${ok.length} version${ok.length > 1 ? 's' : ''} allowed. npm install picks the highest: ${pick}.` + (breaking ? ' This range crosses from 1.x to 2.x, so an install could silently pull in the breaking rename.' : r.startsWith('^') ? ' Caret ranges never cross into a new major version.' : '');
+    }
+    PRESETS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p; b.onclick = () => { $('sv-in').value = p; render(); }; $('sv-pre').append(b); });
+    $('sv-in').addEventListener('input', render);
+    render();
+  })();
+</script>
+</body>
+</html>

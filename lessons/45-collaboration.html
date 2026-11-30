@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub and collaboration | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+  @media (max-width: 640px) { .rs { grid-template-columns: 1fr; } }
+  .rs-col { border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); padding: .6rem .7rem; }
+  .rs-col.origin { background: var(--panel); }
+  .rs-col h3 { font: 650 .9rem var(--sans); margin: 0 0 .4rem; }
+  .rs-col ol { list-style: none; padding: 0; margin: 0 0 .6rem; font: .8rem/1.7 var(--mono); min-height: 6.5rem; }
+  .rs-col li { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+  .rs-col li .m { font: .78rem var(--sans); color: var(--ink-2); }
+  .rs-tag { font: 600 .68rem var(--sans); border-radius: 3px; padding: 0 .3rem; background: var(--hl); color: var(--hl-ink); }
+  .rs-tag.remote { background: var(--code-bg); color: var(--ink-2); }
+  .rs-tag.lost { background: var(--bad-bg); color: var(--bad); }
+  .rs-btns { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .rs-btns button { font: 600 .8rem var(--sans); border: 1.5px solid var(--ink); background: var(--panel); color: var(--ink); border-radius: 5px; padding: .25rem .55rem; cursor: pointer; }
+  .rs-btns button.danger { border-color: var(--bad); color: var(--bad); }
+  .rs-out { margin: .8rem 0 0; min-height: 4.5em; font: .8rem/1.5 var(--mono); background: #121b27; color: #dfe7e5; border-radius: 8px; padding: .6rem .8rem; white-space: pre-wrap; }
+  .rs-out .err { color: #ffb4a6; }
+  .rs-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; font: .85rem var(--sans); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 8: The engineer's toolkit, lesson 3 of 8</div>
+    <h1>GitHub and collaboration</h1>
+    <p class="lede">Git on one laptop is a time machine. Git across a team is how software actually gets built: every engineer has a full copy of the repository, they exchange commits through a shared one, usually on GitHub or GitLab, and changes reach the main branch through pull requests that teammates review. This lesson covers remotes, what happens when two people push at once, and the pull request and code review workflow that you'll use every day at work.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="rs-title">
+    <h2 id="rs-title" style="margin-top:0;font-size:1.25rem">Three copies of one repository</h2>
+    <div class="try">You and a teammate both cloned the team's repository from GitHub. Make commits on each laptop, push and pull, and watch what each copy knows. Try this: your teammate commits and pushes, then you commit and try to push. Then fix it.</div>
+    <div class="rs" id="rs"></div>
+    <div class="rs-out" id="rs-out" aria-live="polite"></div>
+    <div class="rs-bar"><span id="rs-sum"></span><button type="button" class="linkish" id="rs-reset">Start over</button></div>
+  </section>
+  <p>Two things to see. First, <code>origin/main</code> on each laptop is that laptop's <em>memory</em> of where GitHub's <code>main</code> was at the last fetch, and it goes stale the moment someone else pushes. Second, Git refuses a push that would throw away commits the server has and you don't. You have to bring them in first. The "force push" button skips that check, and shows exactly why teams forbid it on shared branches.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain remotes, <code>origin</code>, and remote-tracking branches like <code>origin/main</code>.</li>
+      <li>Use clone, fetch, pull, and push, and recover from a rejected push.</li>
+      <li>Explain why force pushing shared branches is dangerous, and the safer alternative.</li>
+      <li>Open, review, and merge a pull request, choosing a merge style.</li>
+      <li>Give and receive useful code review.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#remotes">Remotes</a></li>
+      <li><a href="#sync">Fetch, pull, and push</a></li>
+      <li><a href="#prs">Pull requests</a></li>
+      <li><a href="#review">Code review</a></li>
+      <li><a href="#oss">Working in the open</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="remotes">Remotes</h2>
+  <p>A <span class="hl">remote</span> is another copy of the repository that yours knows how to reach, by URL. <code>git clone https://github.com/team/site.git</code> copies the whole history and sets up a remote named <code>origin</code> pointing back where it came from. <code>git remote -v</code> lists remotes; you can have several, such as <code>origin</code> for your fork and <code>upstream</code> for the original project.</p>
+  <p>For each branch on the remote, your repository keeps a <span class="hl">remote-tracking branch</span> such as <code>origin/main</code>: a read-only bookmark of where that branch was the last time you talked to the server. Your own <code>main</code> and <code>origin/main</code> are separate pointers, and <code>git status</code> compares them: "Your branch is ahead of 'origin/main' by 2 commits" means you have commits to push.</p>
+  <p>To push to GitHub you need to prove who you are. GitHub doesn't accept account passwords for Git; use an SSH key (lesson 1 of this stage, added under Settings, then "SSH and GPG keys", with an <code>git@github.com:team/site.git</code> URL) or a personal access token, often handled for you by GitHub's <code>gh</code> command-line tool or your editor.</p>
+
+  <div class="problem" data-id="gh-p1" data-answer="origin">
+    <span class="qtag">Practice 1</span>
+    <p class="q">After <code>git clone</code>, what is the default name of the remote pointing back to the repository you cloned from?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>It appears in <code>origin/main</code>.</details>
+    <div class="solution" hidden><p><strong>origin</strong>. It's only a name; nothing about it is special except the convention.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="sync">Fetch, pull, and push</h2>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 200" role="img" aria-labelledby="sync-t" style="max-width:640px">
+      <title id="sync-t">GitHub's repository in the middle top. Your laptop below left, your teammate's below right. Arrows: git push sends your commits up to GitHub; git fetch brings GitHub's commits down and updates origin/main; git pull is fetch followed by merge into your branch.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="220" y="15" width="160" height="50" rx="6" fill="var(--hl)"/><rect x="30" y="135" width="170" height="50" rx="6"/><rect x="400" y="135" width="170" height="50" rx="6"/></g>
+      <g class="glabel" text-anchor="middle"><text x="300" y="38" fill="#1b2a41">GitHub (origin)</text><text x="115" y="158">Your laptop</text><text x="485" y="158">Teammate's laptop</text></g>
+      <g class="gsmall" text-anchor="middle"><text x="300" y="55" fill="#1b2a41">the shared copy</text><text x="115" y="175">main, origin/main</text><text x="485" y="175">main, origin/main</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6">
+        <path d="M100,133 L235,68" marker-end="url(#arr)"/><path d="M255,68 L140,133" marker-end="url(#arr)"/>
+        <path d="M500,133 L365,68" marker-end="url(#arr)"/><path d="M345,68 L460,133" marker-end="url(#arr)"/>
+      </g>
+      <g class="mono" style="font-size:11px"><text x="70" y="98">push</text><text x="200" y="118">fetch / pull</text><text x="500" y="98">push</text><text x="345" y="118">fetch / pull</text></g>
+    </svg>
+    <figcaption>Laptops never talk to each other directly; everything goes through the shared repository.</figcaption>
+  </figure>
+
+  <ul>
+    <li><code>git fetch</code> downloads new commits from the remote and updates <code>origin/main</code>. It never touches your branches or files, so it's always safe.</li>
+    <li><code>git pull</code> is <code>git fetch</code> followed by merging <code>origin/main</code> into your current branch. If you have no new commits, that's a fast-forward; if you do, it makes a merge commit (or, with <code>git pull --rebase</code>, replays your commits on top instead).</li>
+    <li><code>git push</code> uploads your commits and moves the remote's branch, but <em>only</em> if that's a fast-forward for the remote. If someone pushed first, your push is <strong>rejected</strong> with "Updates were rejected because the remote contains work that you do not have locally". The fix is always the same: pull (and resolve any conflicts), then push again.</li>
+  </ul>
+  <p>A <span class="hl">force push</span> (<code>git push --force</code>) overrides that check and makes the remote branch point at your commit, whatever it pointed at before. Any commits only the server had are dropped from the branch, which is how people "lose" teammates' work. It has legitimate uses on your own branches, for example after rebasing a pull request. Prefer <code>git push --force-with-lease</code>, which refuses if the remote moved since you last fetched, and protect shared branches so nobody can force push to them at all.</p>
+
+  <div class="mcq" data-id="gh-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">What's the difference between <code>git fetch</code> and <code>git pull</code>?</p>
+    <div class="choices">
+      <button type="button" data-why="Both download from the remote; neither uploads anything. Uploading is push.">fetch uploads, pull downloads</button>
+      <button type="button"><code>fetch</code> only downloads and updates <code>origin/main</code>; <code>pull</code> also merges those changes into your current branch</button>
+      <button type="button" data-why="pull runs fetch first, so they download the same things.">pull downloads more history than fetch</button>
+      <button type="button" data-why="They're quite different: one changes your branch and files, the other doesn't.">They're the same command</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Fetch looks; pull looks and integrates.</strong> Many engineers fetch first and inspect with <code>git log main..origin/main</code> before deciding how to integrate.</p></div>
+  </div>
+
+  <div class="mcq" data-id="gh-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Your push is rejected: "the remote contains work that you do not have locally". What should you do?</p>
+    <div class="choices">
+      <button type="button" data-why="That throws away whatever your teammate pushed.">git push --force</button>
+      <button type="button" data-why="Your commits are fine; deleting them loses your work.">Delete your local commits and start over</button>
+      <button type="button" data-why="Waiting doesn't help; the remote won't change back.">Wait and try the same push again later</button>
+      <button type="button"><code>git pull</code> to bring in their commits, resolve any conflicts, then <code>git push</code></button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Integrate, then push.</strong> Try it in the widget: after "Pull", your laptop has both commits joined by a merge commit, and the push is a fast-forward for GitHub.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="prs">Pull requests</h2>
+  <p>On most teams nobody pushes straight to <code>main</code>. Instead, changes arrive through a <span class="hl">pull request</span> (PR; GitLab calls it a merge request): a proposal to merge one branch into another, with a page for the description, the diff, automated checks, and discussion. The flow:</p>
+  <ol>
+    <li>Create a branch, commit, and <code>git push -u origin my-branch</code> (<code>-u</code> remembers the remote branch so later pushes are just <code>git push</code>).</li>
+    <li>Open the PR on GitHub (or with <code>gh pr create</code>). Write what changed, why, and how you tested it; link the issue it fixes.</li>
+    <li>Automated checks run: tests, linters, builds (lesson 7). Reviewers comment on lines, ask questions, and approve or request changes.</li>
+    <li>You push more commits to the same branch to address feedback; the PR updates itself.</li>
+    <li>Once approved and green, it's merged and the branch is deleted.</li>
+  </ol>
+  <p>GitHub offers three ways to merge: a <strong>merge commit</strong> (keeps every commit plus a merge commit), <strong>squash and merge</strong> (combines the whole PR into one commit on <code>main</code>, so history reads one line per change), and <strong>rebase and merge</strong> (replays each commit onto <code>main</code> with no merge commit). Teams pick one and stick to it. <span class="hl">Branch protection</span> rules enforce the process: require a PR, require approvals and passing checks, and forbid force pushes to <code>main</code>.</p>
+  <p>Open source projects add one step: you can't push branches to someone else's repository, so you first <strong>fork</strong> it (make your own copy on GitHub), push to your fork, and open a PR from your fork's branch to the original.</p>
+
+  <div class="mcq" data-id="gh-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A PR has 9 small commits like "wip", "fix typo", and "address review". The team uses "squash and merge". What lands on <code>main</code>?</p>
+    <div class="choices">
+      <button type="button" data-why="That's a regular merge commit; squash combines them.">All 9 commits plus a merge commit</button>
+      <button type="button" data-why="That's rebase and merge: each commit replayed individually.">All 9 commits, replayed in a line</button>
+      <button type="button">One commit containing all the PR's changes, usually titled after the PR</button>
+      <button type="button" data-why="Squashing keeps all the changes; it only combines the commits.">Only the last commit's changes</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>One commit.</strong> <code>main</code>'s history stays one line per change, and reverting the whole change is a single <code>git revert</code>.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="review">Code review</h2>
+  <p>In review, a teammate reads your change before it merges. They look at correctness and edge cases, design (does this belong here? is there a simpler way?), tests, readability, and consistency with the code base. Google's public engineering guide states the standard well: reviewers "should favor approving a CL once it is in a state where it definitely improves the overall code health of the system being worked on, even if the CL isn't perfect." The goal is better code, not perfect code.</p>
+  <p>As an author: keep PRs small and focused (a 200-line change gets a careful read; a 2,000-line one gets a skim), explain the why in the description, review your own diff first, and treat comments as questions about the code, not about you. As a reviewer: be specific and kind, explain your reasoning, separate must-fix issues from preferences (many teams prefix optional comments with "nit:"), and ask questions when you don't understand, since that often reveals what needs a comment or a rename.</p>
+
+  <div class="mcq" data-id="gh-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Which review comment is most useful?</p>
+    <div class="choices">
+      <button type="button">"If <code>items</code> is empty this divides by zero on line 42. Could we return 0 early? A test for the empty case would catch it."</button>
+      <button type="button" data-why="It flags a feeling, not a problem; the author can't act on it.">"I don't like this."</button>
+      <button type="button" data-why="Demanding a rewrite without saying why gives the author nothing to work with.">"Rewrite this function."</button>
+      <button type="button" data-why="Approving without reading defeats the purpose; the bug ships.">"LGTM" (looks good to me), after a two-second glance</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Specific, explained, and actionable</strong>: what's wrong, where, why, and a concrete suggestion, including a test that would prevent it coming back.</p></div>
+  </div>
+
+  <div class="mcq" data-id="gh-q5" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You finished a feature that touched 40 files and added 2,500 lines. What's the most reviewable way to submit it?</p>
+    <div class="choices">
+      <button type="button" data-why="Huge PRs get skimmed, not reviewed; bugs slip through and feedback arrives late.">One PR with everything, so reviewers see the whole picture</button>
+      <button type="button">Several smaller PRs, each a coherent step that can be understood and merged on its own</button>
+      <button type="button" data-why="Skipping review on big changes is exactly backwards.">Push directly to main, since it's too big to review</button>
+      <button type="button" data-why="Splitting commits within one huge PR helps a little, but the reviewer still faces 2,500 lines at once.">One PR, with the description saying "big change, sorry"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Small, coherent PRs.</strong> Each gets a real review, merges sooner, and conflicts less. Feature flags (lesson 7) let unfinished features merge safely while hidden.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="oss">Working in the open</h2>
+  <p>GitHub is also where most open source lives. A healthy repository has a <code>README</code> (what it is, how to install and use it), a <code>LICENSE</code> (without one, nobody has the right to reuse the code), and often a <code>CONTRIBUTING</code> guide. <strong>Issues</strong> track bugs and feature requests; a good bug report says what you did, what you expected, what happened, and the exact versions. Before contributing to a project, read its contributing guide, look for issues labeled "good first issue", and ask on the issue before starting large work. Your public GitHub profile also becomes part of your résumé: real contributions and well-documented personal projects say more than a list of skills.</p>
+
+  <div class="mcq" data-id="gh-q6" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">You want to fix a bug in an open source library you don't have write access to. What's the usual first step after reading its contributing guide?</p>
+    <div class="choices">
+      <button type="button" data-why="You don't have permission to push to someone else's repository.">Push a branch to the library's repository</button>
+      <button type="button" data-why="Emailing a zip skips review tools and history; projects use PRs.">Email the maintainer a zip of your changes</button>
+      <button type="button" data-why="A fork alone isn't enough to get the fix upstream, and copying the code into your project means maintaining it forever.">Copy the library's code into your project and fix it there</button>
+      <button type="button">Fork it, push your fix to a branch on your fork, and open a pull request to the original</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Fork, branch, PR.</strong> If the fix is large or the cause is unclear, open or comment on an issue first so maintainers can agree on the approach.</p></div>
+  </div>
+
+  <h2>Real-world stakes</h2>
+  <div class="story">
+    <h3>What code review is really for</h3>
+    <p>In 2013, Alberto Bacchelli and Christian Bird studied code review at Microsoft. They observed and interviewed developers, surveyed hundreds more, and classified hundreds of real review comments. Developers said the main reason they review code is to find defects. But the comments told a different story: in the authors' words, "reviews are less about defects than expected and instead provide additional benefits such as knowledge transfer, increased team awareness, and creation of alternative solutions to problems." The biggest challenge reviewers reported wasn't spotting bugs, but understanding the change in the first place.</p>
+    <p>That reshapes how to treat review. It's how a team learns its own code base, how newcomers absorb conventions, and how no part of the system ends up understood by only one person. It also explains the practical advice above: small PRs, clear descriptions, and good names make changes understandable, and understanding is what review runs on.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li><code>clone</code> sets up <code>origin</code>. <code>origin/main</code> is your last-known copy of the remote's <code>main</code>.</li>
+    <li><code>fetch</code> downloads; <code>pull</code> = fetch + merge; <code>push</code> uploads, but only as a fast-forward. Rejected? Pull, resolve, push.</li>
+    <li>Never force push shared branches. Use <code>--force-with-lease</code> on your own, and protect <code>main</code>.</li>
+    <li>Changes reach <code>main</code> through pull requests: description, checks, review, then merge, squash, or rebase.</li>
+    <li>Review for correctness, design, tests, and clarity; be specific and kind; keep PRs small. Review mostly spreads knowledge.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+<pre><code>gh auth login                         # GitHub's CLI: sign in once (or set up an SSH key)
+gh repo create hello-git --public --source=. --push   # publish the repo from stage 0
+git switch -c better-readme
+echo "More detail." &gt;&gt; README.md
+git commit -am "Expand readme"
+git push -u origin better-readme
+gh pr create --fill                   # open a pull request from the branch
+gh pr view --web                      # see it on GitHub</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="collaboration">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes" target="_blank" rel="noopener">Pro Git: Working with Remotes</a><span>Remotes, fetching, pulling, and pushing in detail.</span></li>
+      <li><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests" target="_blank" rel="noopener">GitHub Docs: About pull requests</a><span>The whole PR lifecycle, reviews, and merge methods.</span></li>
+      <li><a href="https://google.github.io/eng-practices/review/" target="_blank" rel="noopener">Google Engineering Practices: Code Review</a><span>Google's public guides for reviewers and authors, quoted above.</span></li>
+      <li><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" target="_blank" rel="noopener">GitHub Docs: About protected branches</a><span>Requiring reviews and checks, and blocking force pushes.</span></li>
+      <li><a href="https://opensource.guide/how-to-contribute/" target="_blank" rel="noopener">Open Source Guides: How to Contribute</a><span>Finding a project, reading its norms, and making your first contribution.</span></li>
+      <li><a href="https://sback.it/publications/icse2013.pdf" target="_blank" rel="noopener">Expectations, Outcomes, and Challenges of Modern Code Review (PDF)</a><span>Bacchelli and Bird, ICSE 2013, the study from the story.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Remote sync simulator: one shared commit graph; each copy has a main pointer, laptops also remember origin/main.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const URL = 'github.com:team/site.git';
+    let commits, repos, next, lost, log;
+    const MSGS = { you: ['Add search box', 'Fix footer link', 'Style buttons', 'Add contact form'], mate: ['Update logo', 'Fix typo in about', 'Add dark mode', 'Speed up images'] };
+    let used;
+    function reset() {
+      commits = { A: { id: 'A', parents: [], msg: 'Create site', by: 'origin', n: 0 } };
+      repos = { you: { main: 'A', origin: 'A' }, origin: { main: 'A' }, mate: { main: 'A', origin: 'A' } };
+      next = 66; lost = new Set(); used = { you: 0, mate: 0 }; log = [];
+      say('Both laptops cloned the repository when it had one commit, A.');
+    }
+    const anc = id => { const s = new Set(), st = [id]; while (st.length) { const c = st.pop(); if (c && !s.has(c)) { s.add(c); st.push(...commits[c].parents); } } return s; };
+    const isAnc = (a, b) => anc(b).has(a);   // is a an ancestor of (or equal to) b?
+    const newId = () => { const k = next++ - 65; return String.fromCharCode(65 + k % 26) + (k >= 26 ? Math.floor(k / 26) : ''); };
+    const byAge = (a, b) => commits[b].n - commits[a].n;
+    function say(text, err) { log = [{ text, err }]; }
+    function commit(who) {
+      const id = newId();
+      commits[id] = { id, parents: [repos[who].main], msg: MSGS[who][used[who]++ % 4], by: who, n: next };
+      repos[who].main = id;
+      say(`[main ${id}] ${commits[id].msg}`);
+    }
+    function push(who, force) {
+      const r = repos[who], o = repos.origin;
+      if (r.main === o.main) { say('Everything up-to-date'); return; }
+      if (!force && !isAnc(o.main, r.main)) {
+        say(`To ${URL}\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '${URL}'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.`, true);
+        return;
+      }
+      const dropped = [...anc(o.main)].filter(c => !anc(r.main).has(c));
+      dropped.forEach(c => lost.add(c));
+      say(`To ${URL}\n${force && dropped.length ? ` + ${o.main}...${r.main} main -> main (forced update)` : `   ${o.main}..${r.main}  main -> main`}` + (dropped.length ? `\n\nGitHub's main no longer includes commit${dropped.length > 1 ? 's' : ''} ${dropped.join(', ')}. ${dropped.some(c => commits[c].by !== who) ? (who === 'you' ? 'Your teammate\'s' : 'Your') + ' work just disappeared from the shared branch.' : ''}` : ''), force && dropped.length);
+      o.main = r.main; r.origin = r.main;
+    }
+    function fetch(who) {
+      const r = repos[who], o = repos.origin;
+      if (r.origin === o.main) { say('(fetch: nothing new)'); return false; }
+      say(`From ${URL}\n   ${r.origin}..${o.main}  main       -> origin/main`);
+      r.origin = o.main; return true;
+    }
+    function pull(who) {
+      const r = repos[who];
+      fetch(who);
+      const head = log[0].text;
+      if (isAnc(r.origin, r.main)) { say(head + '\nAlready up to date.'); return; }
+      if (isAnc(r.main, r.origin)) { say(head + `\nUpdating ${r.main}..${r.origin}\nFast-forward`); r.main = r.origin; return; }
+      const id = newId();
+      commits[id] = { id, parents: [r.main, r.origin], msg: "Merge branch 'main' of " + URL, by: who, n: next };
+      r.main = id;
+      say(head + "\nMerge made by the 'ort' strategy.");
+    }
+    function history(start) { return [...anc(start)].sort(byAge); }
+    function col(who, title) {
+      const r = repos[who], ids = new Set([...anc(r.main), ...(r.origin ? anc(r.origin) : [])]);
+      const list = [...ids].sort(byAge).map(id => {
+        const tags = [id === r.main ? '<span class="rs-tag">main</span>' : '', r.origin && id === r.origin ? '<span class="rs-tag remote">origin/main</span>' : '', lost.has(id) && who === 'origin' ? '' : ''].join('');
+        const off = !anc(r.main).has(id);
+        return `<li${off ? ' style="opacity:.55"' : ''}><b>${id}</b> <span class="m">${commits[id].msg}</span>${tags}</li>`;
+      }).join('');
+      const btns = who === 'origin'
+        ? (lost.size ? `<p class="gsmall" style="margin:0;color:var(--bad)">Dropped from main: ${[...lost].join(', ')}</p>` : '<p class="gsmall" style="margin:0">Only changes when someone pushes.</p>')
+        : `<div class="rs-btns"><button type="button" data-a="commit" data-w="${who}">Commit</button><button type="button" data-a="push" data-w="${who}">Push</button><button type="button" data-a="fetch" data-w="${who}">Fetch</button><button type="button" data-a="pull" data-w="${who}">Pull</button><button type="button" class="danger" data-a="force" data-w="${who}">Force push</button></div>`;
+      const ahead = r.origin ? [...anc(r.main)].filter(c => !anc(r.origin).has(c)).length : 0, behind = r.origin ? [...anc(r.origin)].filter(c => !anc(r.main).has(c)).length : 0;
+      const st = who === 'origin' ? '' : `<p class="gsmall" style="margin:.1rem 0 .4rem">${ahead || behind ? `ahead ${ahead}, behind ${behind} (as of last fetch)` : 'up to date with origin/main (as of last fetch)'}</p>`;
+      return `<div class="rs-col ${who === 'origin' ? 'origin' : ''}"><h3>${title}</h3>${st}<ol>${list}</ol>${btns}</div>`;
+    }
+    function render() {
+      $('rs').innerHTML = col('you', 'Your laptop') + col('origin', 'GitHub') + col('mate', "Teammate's laptop");
+      $('rs-out').innerHTML = log.map(l => `<span class="${l.err ? 'err' : ''}">${l.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('\n');
+      $('rs-sum').textContent = `GitHub's main has ${history(repos.origin.main).length} commits.`;
+      $('rs').querySelectorAll('button').forEach(b => b.onclick = () => {
+        const w = b.dataset.w;
+        ({ commit, push: x => push(x, false), fetch, pull, force: x => push(x, true) })[b.dataset.a](w);
+        render();
+      });
+    }
+    $('rs-reset').onclick = () => { reset(); render(); };
+    reset(); render();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branching and merging | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .graph { border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); margin: .8rem 0 0; padding: .4rem; overflow-x: auto; min-height: 6rem; }
+  .graph svg { display: block; }
+  .graph-cap { font: 600 .8rem var(--sans); color: var(--ink-2); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 8: The engineer's toolkit, lesson 2 of 8</div>
+    <h1>Branching and merging</h1>
+    <p class="lede">On a real team, a dozen people change the same code base every day. Branches are how they avoid stepping on each other: each change grows on its own line of history until it's ready, then merges back. Stage 0 left you committing in a straight line. This lesson adds branches, the two kinds of merge, conflicts and how to resolve them, rebasing, and the commands that rescue you when something goes wrong.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="t-title">
+    <h2 id="t-title" style="margin-top:0;font-size:1.25rem">Branch, merge, and resolve a conflict</h2>
+    <div class="try">The repository <code>site</code> already has two commits on <code>main</code>. Work through the tasks; the graph below redraws after every command, with each branch name pointing at its commit and the highlighted dot showing where <code>HEAD</code> is.</div>
+    <div id="term"></div>
+    <p class="graph-cap">Commit graph (oldest on the left)</p>
+    <div class="graph" id="graph" aria-live="polite"></div>
+  </section>
+  <p>Watch what <code>git switch -c</code> actually does in the graph: nothing moves except a new label. A branch is just a name pointing at a commit, so making one is instant and costs almost nothing, even in a repository with millions of commits. Committing on a branch moves only that branch's label forward.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain branches and <code>HEAD</code> as pointers, and create and switch between branches.</li>
+      <li>Predict whether a merge will fast-forward or create a merge commit.</li>
+      <li>Resolve a merge conflict.</li>
+      <li>Explain what rebasing does and when not to do it.</li>
+      <li>Undo safely with revert, reset, stash, and reflog.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#branches">Branches are pointers</a></li>
+      <li><a href="#merging">Two kinds of merge</a></li>
+      <li><a href="#conflicts">Conflicts</a></li>
+      <li><a href="#rebase">Rebasing</a></li>
+      <li><a href="#undo">Undoing and rescuing</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="branches">Branches are pointers</h2>
+  <p>Stage 0 showed that each commit points to its parent. A <span class="hl">branch</span> is a movable name for one commit, stored as a tiny file holding that commit's ID. <code>HEAD</code> names the branch you're on. When you commit, Git creates the new commit with the current commit as its parent, then moves the current branch's name to it. Nothing else changes.</p>
+  <ul>
+    <li><code>git branch</code> lists branches, with <code>*</code> on the current one; <code>git branch name</code> creates one where you are.</li>
+    <li><code>git switch name</code> moves to a branch, updating your files to its snapshot; <code>git switch -c name</code> creates and switches in one step. (Older tutorials use <code>git checkout name</code> and <code>git checkout -b name</code>, which still work.)</li>
+    <li>Git won't switch if it would overwrite changes you haven't committed. Commit them, or stash them (section 5).</li>
+  </ul>
+  <p>Teams branch for every change: a feature, a bug fix, an experiment. The work stays isolated until it's reviewed and merged, and <code>main</code> stays working. That's the workflow behind every pull request (next lesson).</p>
+
+  <div class="mcq" data-id="git-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">In a repository with 50,000 files, how much does <code>git branch experiment</code> copy?</p>
+    <div class="choices">
+      <button type="button" data-why="Branches don't copy files; your working directory stays exactly as it is.">All 50,000 files</button>
+      <button type="button" data-why="No commits are copied either; the new branch points at an existing one.">Every commit in the history</button>
+      <button type="button">Essentially nothing: it writes a new name pointing at the current commit</button>
+      <button type="button" data-why="It doesn't even copy the changed files; there's nothing to copy.">Only the files changed since the last commit</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Just a pointer</strong>, a 41-byte file in <code>.git/refs/heads/</code>. That's why Git users branch freely, while some older version control systems made branching a heavyweight, copy-everything operation.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="merging">Two kinds of merge</h2>
+  <p><code>git merge other</code> brings another branch's commits into the current one. What happens depends on the shape of the history:</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 210" role="img" aria-labelledby="mg-t" style="max-width:640px">
+      <title id="mg-t">Two merges. Left, fast-forward: main points at commit B, and feature has C and D after B. Merging just moves main's label forward to D. Right, three-way merge: main has moved on to E while feature has D, both after B. Git combines B, D, and E into a new merge commit M with two parents.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <text x="150" y="18" class="glabel" text-anchor="middle">Fast-forward</text><text x="450" y="18" class="glabel" text-anchor="middle">Three-way merge</text>
+      <g stroke="var(--ink)" stroke-width="2" fill="none">
+        <path d="M40,80 H250"/>
+        <path d="M330,110 H410"/><path d="M410,110 Q430,70 460,70 H510"/><path d="M410,110 Q430,150 460,150 H510"/><path d="M510,70 Q540,70 560,110"/><path d="M510,150 Q540,150 560,110"/>
+      </g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="2">
+        <circle cx="40" cy="80" r="10"/><circle cx="110" cy="80" r="10"/><circle cx="180" cy="80" r="10"/><circle cx="250" cy="80" r="10" fill="var(--hl)"/>
+        <circle cx="340" cy="110" r="10"/><circle cx="410" cy="110" r="10"/><circle cx="480" cy="70" r="10"/><circle cx="480" cy="150" r="10"/><circle cx="560" cy="110" r="10" fill="var(--hl)"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:11px">
+        <text x="40" y="84">A</text><text x="110" y="84">B</text><text x="180" y="84">C</text><text x="250" y="84" fill="#1b2a41">D</text>
+        <text x="340" y="114">A</text><text x="410" y="114">B</text><text x="480" y="74">D</text><text x="480" y="154">E</text><text x="560" y="114" fill="#1b2a41">M</text>
+      </g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="110" y="112">main was here</text><text x="250" y="112">main moves here</text><text x="215" y="56">feature</text>
+        <text x="480" y="50">feature</text><text x="480" y="180">main had moved on</text><text x="560" y="140">merge commit</text><text x="410" y="140">merge base</text>
+      </g>
+      <text x="150" y="160" class="gsmall" text-anchor="middle">No new commit: just move the label.</text>
+      <text x="450" y="200" class="gsmall" text-anchor="middle">New commit M with two parents, combining both sides' changes since B.</text>
+    </svg>
+    <figcaption>If the current branch hasn't moved since the other branched off, Git simply slides the label forward. Otherwise it makes a merge commit.</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>Fast-forward</strong>: if the current branch is an ancestor of the other, there's nothing to combine. Git moves the label forward and reports <code>Fast-forward</code>.</li>
+    <li><strong>Three-way merge</strong>: if both branches have new commits, Git finds their <em>merge base</em>, the most recent commit they share, and compares each side with it. Changes made on only one side are taken; changes made on both sides to the same lines conflict. The result is a new <em>merge commit</em> with two parents.</li>
+  </ul>
+  <p>Three-way is the key word. Comparing only the two branch tips, Git couldn't tell "you deleted this line" from "they added it". Comparing each side with the common ancestor tells it who changed what.</p>
+
+  <div class="mcq" data-id="git-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You create <code>fix-typo</code> from <code>main</code>, make one commit on it, and nobody touches <code>main</code>. What does <code>git merge fix-typo</code> on <code>main</code> do?</p>
+    <div class="choices">
+      <button type="button" data-why="A merge commit is only needed when both sides have new commits.">Creates a merge commit with two parents</button>
+      <button type="button">Fast-forwards: <code>main</code> moves to the <code>fix-typo</code> commit, and no new commit is made</button>
+      <button type="button" data-why="Conflicts need changes on both sides; main didn't change.">Reports a conflict</button>
+      <button type="button" data-why="It does something: main now includes the fix.">Nothing, because the branches are identical</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Fast-forward.</strong> Some teams prefer a merge commit anyway, to record that a branch existed, and use <code>git merge --no-ff</code>.</p></div>
+  </div>
+
+  <div class="problem" data-id="git-p1" data-answer="1|one|1 commit">
+    <span class="qtag">Practice 1</span>
+    <p class="q"><code>main</code> has commits A, B, C. <code>feature</code> branched from B and has D and E. Merging <code>feature</code> into <code>main</code> without conflicts creates how many new commits?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Both branches have commits the other lacks, so this isn't a fast-forward. D and E already exist.</details>
+    <div class="solution" hidden><p><strong>1</strong>: the merge commit, with parents C and E. D and E aren't copied; they become part of <code>main</code>'s history because the merge commit points to E.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="conflicts">Conflicts</h2>
+  <p>A <span class="hl">merge conflict</span> means both sides changed the same lines since the merge base, and Git won't guess which is right. It stops halfway, writes both versions into the file between markers, and waits for you:</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Welcome to our new site
+=======
+Welcome, friends
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; new-title</code></pre>
+  <p>The part between <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> and <code>=======</code> is your current branch's version; the part after it, up to <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, is the incoming branch's. To resolve: edit the file into what it <em>should</em> be (one side, the other, or a combination), delete every marker, then <code>git add</code> the file to mark it resolved and <code>git commit</code> to finish the merge. <code>git status</code> lists the files still unmerged, and <code>git merge --abort</code> backs out entirely. Editors like VS Code show conflicts with buttons for "accept current", "accept incoming", or "accept both".</p>
+  <p>Conflicts aren't errors; they're Git asking a question only a person can answer. They do grow with time, though: the longer two branches live apart, the more they diverge. Small branches merged often conflict rarely.</p>
+
+  <div class="mcq" data-id="git-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">You're on <code>main</code> and ran <code>git merge new-title</code>. In the conflict above, which line came from <code>main</code>?</p>
+    <div class="choices">
+      <button type="button">"Welcome to our new site", the part after <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code></button>
+      <button type="button" data-why="That's the incoming side: it's labeled with the branch being merged in, new-title.">"Welcome, friends"</button>
+      <button type="button" data-why="The markers clearly separate the two sides.">There's no way to tell</button>
+      <button type="button" data-why="Both lines are shown because both sides changed it; each side contributed one.">Both lines came from main</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>HEAD's side.</strong> <code>HEAD</code> is where you are: the branch you're merging <em>into</em>.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="rebase">Rebasing</h2>
+  <p>Merging keeps history exactly as it happened, forks and all. <span class="hl">Rebasing</span> rewrites it to look simpler. <code>git rebase main</code>, run on a feature branch, takes the branch's commits, sets them aside, moves the branch to the tip of <code>main</code>, and replays each commit there one at a time. The result is a straight line, as if you'd started the work after everyone else's. A fast-forward merge then brings it into <code>main</code> with no merge commit.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 160" role="img" aria-labelledby="rb-t" style="max-width:640px">
+      <title id="rb-t">Rebasing. Before: main has A, B, E; feature branched at B with C and D. After rebasing feature onto main: feature has new commits C prime and D prime after E, with the same changes but new IDs. The old C and D are left behind.</title>
+      <text x="150" y="18" class="glabel" text-anchor="middle">Before</text><text x="450" y="18" class="glabel" text-anchor="middle">After git rebase main</text>
+      <g stroke="var(--ink)" stroke-width="2" fill="none">
+        <path d="M30,110 H170"/><path d="M100,110 Q120,60 150,60 H230"/>
+        <path d="M330,110 H570"/><path d="M400,110 Q420,60 450,60 H500" stroke="var(--pencil)" stroke-dasharray="4 4"/>
+      </g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="2">
+        <circle cx="30" cy="110" r="10"/><circle cx="100" cy="110" r="10"/><circle cx="170" cy="110" r="10"/><circle cx="160" cy="60" r="10"/><circle cx="230" cy="60" r="10"/>
+        <circle cx="330" cy="110" r="10"/><circle cx="400" cy="110" r="10"/><circle cx="470" cy="110" r="10"/><circle cx="520" cy="110" r="10" fill="var(--hl)"/><circle cx="570" cy="110" r="10" fill="var(--hl)"/>
+      </g>
+      <g fill="var(--paper)" stroke="var(--pencil)" stroke-width="1.5" stroke-dasharray="3 3"><circle cx="460" cy="60" r="10"/><circle cx="500" cy="60" r="10"/></g>
+      <g class="mono" text-anchor="middle" style="font-size:11px">
+        <text x="30" y="114">A</text><text x="100" y="114">B</text><text x="170" y="114">E</text><text x="160" y="64">C</text><text x="230" y="64">D</text>
+        <text x="330" y="114">A</text><text x="400" y="114">B</text><text x="470" y="114">E</text><text x="520" y="114" fill="#1b2a41">C′</text><text x="570" y="114" fill="#1b2a41">D′</text>
+        <text x="460" y="64" fill="var(--pencil)">C</text><text x="500" y="64" fill="var(--pencil)">D</text>
+      </g>
+      <g class="gsmall" text-anchor="middle"><text x="170" y="138">main</text><text x="230" y="40">feature</text><text x="470" y="138">main</text><text x="570" y="138">feature</text><text x="480" y="40">old commits, left behind</text></g>
+    </svg>
+    <figcaption>Rebased commits are new commits (C′, D′) with the same changes but new parents, and so new IDs.</figcaption>
+  </figure>
+
+  <p>Because rebasing creates new commits, it comes with one rule: <span class="hl">don't rebase commits other people already have</span>. If teammates built on your old C and D, their history and yours now disagree, and pushing the rewritten branch requires a force push (next lesson) that can throw away their work. Rebase your own unshared branch freely, for example to update it with the latest <code>main</code> before opening a pull request. <code>git rebase -i</code> (interactive) goes further, letting you reorder, squash, or reword commits to tidy a branch before others see it.</p>
+
+  <div class="mcq" data-id="git-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Which situation is the safe one for <code>git rebase main</code>?</p>
+    <div class="choices">
+      <button type="button" data-why="Rewriting main's shared history breaks everyone else's copy.">On main itself, which the whole team pulls from</button>
+      <button type="button" data-why="Others have built on those commits; rewriting them forces everyone to untangle their history.">On a branch two teammates are also committing to</button>
+      <button type="button" data-why="Released history is the most shared history of all.">On a release branch that's already been deployed and tagged</button>
+      <button type="button">On your own feature branch, before anyone else has pulled it</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Your own unshared work.</strong> If only you have the commits, nobody can be confused by their replacement.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="undo">Undoing and rescuing</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Command</th><th>What it does</th><th>Rewrites history?</th></tr></thead>
+      <tbody>
+        <tr><td><code>git revert &lt;commit&gt;</code></td><td>Makes a new commit that undoes an old one's changes</td><td>No: safe on shared branches</td></tr>
+        <tr><td><code>git reset --soft HEAD~1</code></td><td>Moves the branch back one commit, keeping its changes staged</td><td>Yes</td></tr>
+        <tr><td><code>git reset HEAD~1</code></td><td>Same, but leaves the changes unstaged (the default, <code>--mixed</code>)</td><td>Yes</td></tr>
+        <tr><td><code>git reset --hard HEAD~1</code></td><td>Moves back and throws away the changes in your files too</td><td>Yes, and discards uncommitted work</td></tr>
+        <tr><td><code>git stash</code> / <code>git stash pop</code></td><td>Shelve uncommitted changes, so you can switch branches, then bring them back</td><td>No</td></tr>
+        <tr><td><code>git reflog</code></td><td>Lists every position <code>HEAD</code> has been at recently, even commits no branch points to anymore</td><td>No: it's the rescue tool</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>HEAD~1</code> means "one commit before HEAD". The reflog is why committed work is so hard to lose: after a bad reset or rebase, <code>git reflog</code> shows the commit you were on, and <code>git reset --hard &lt;that id&gt;</code> or <code>git branch rescue &lt;that id&gt;</code> brings it back. Git only deletes unreachable commits after they've been unreferenced for weeks.</p>
+
+  <div class="mcq" data-id="git-q5" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A commit that broke the site was merged into <code>main</code> yesterday, and the whole team has pulled since. How do you undo it?</p>
+    <div class="choices">
+      <button type="button"><code>git revert</code> the commit, which adds a new commit undoing it, then push normally</button>
+      <button type="button" data-why="Resetting main rewrites history everyone has pulled; you'd have to force push and break their copies.">git reset --hard to before it, then force push</button>
+      <button type="button" data-why="Deleting a branch doesn't remove commits that are already in main.">Delete the branch the commit came from</button>
+      <button type="button" data-why="Rebasing shared history has the same problem as resetting it.">Rebase main to drop the commit</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Revert.</strong> History only moves forward on shared branches; the record shows the mistake and its undoing, and nobody's copy breaks.</p></div>
+  </div>
+
+  <div class="problem" data-id="git-p2" data-answer="git reflog|reflog">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You ran <code>git reset --hard HEAD~3</code> by mistake and three commits vanished from <code>git log</code>. Which command lists where <code>HEAD</code> has been, so you can find them again?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>It's the "reference log".</details>
+    <div class="solution" hidden><p><strong>git reflog</strong>. The line just before the reset shows the old commit's ID; <code>git reset --hard</code> to that ID undoes the mistake.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>186 repositories rewound overnight, 2013</h3>
+    <p>On November 10, 2013, one of the Jenkins project's roughly 680 developers started a code review tool, Gerrit, on his own machine. Its replication plugin was partly misconfigured and pointed at a folder holding 186 of the project's repositories, cloned about two months earlier and never updated. The plugin dutifully "replicated" those stale copies to GitHub using the equivalent of <code>git push --force</code>, which was the plugin's default, and because replication ran automatically, it hit all 186 repositories in a short time. Their branches were rewound two months.</p>
+    <p>The project's write-up explains why this was a scare rather than a catastrophe, in exactly this lesson's terms. The newer commits weren't destroyed; they were "misplaced". Commits are never overwritten, and "what was gone was the pointer that associates a human-readable branch name... to the latest commit on the branch." Developers with up-to-date clones simply pushed their branches back, restoring the most popular plugins within 24 hours, and GitHub helped reset the rest. The project's conclusions: protect shared branches from forced updates, and keep a record of where every branch pointed.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A branch is a name pointing at a commit; <code>HEAD</code> is the branch you're on. Branching is instant. <code>git switch -c name</code>.</li>
+    <li>Merge fast-forwards when the current branch hasn't moved; otherwise it makes a merge commit using the merge base (three-way).</li>
+    <li>Conflicts: edit the file to its final form, remove the markers, <code>git add</code>, <code>git commit</code>. Or <code>git merge --abort</code>.</li>
+    <li>Rebase replays commits as new ones for a linear history. Never rebase commits others have.</li>
+    <li>Shared branches: <code>revert</code>. Your own: <code>reset</code>. Shelve: <code>stash</code>. Lost something: <code>reflog</code>.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+<pre><code>git switch -c try-branch
+echo "experiment" &gt;&gt; README.md
+git commit -am "Try something"
+git switch main
+git merge try-branch                # fast-forward
+git log --oneline --graph --all     # the real graph, drawn in text
+git branch -d try-branch</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="branching">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell" target="_blank" rel="noopener">Pro Git: Branches in a Nutshell</a><span>Chapter 3 covers branching, merging, conflicts, and rebasing with diagrams.</span></li>
+      <li><a href="https://learngitbranching.js.org/" target="_blank" rel="noopener">Learn Git Branching</a><span>An interactive visual game for branching, rebasing, and remotes.</span></li>
+      <li><a href="https://missing.csail.mit.edu/2020/version-control/" target="_blank" rel="noopener">MIT Missing Semester: Version control (Git)</a><span>Git's data model, from which branches and merges follow naturally.</span></li>
+      <li><a href="https://www.jenkins.io/blog/2013/11/25/summary-report-git-repository-disruption-incident-of-nov-10th/" target="_blank" rel="noopener">Jenkins: Git Repository Disruption Incident of Nov 10th</a><span>Kohsuke Kawaguchi's 2013 write-up from the story.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/shell.js"></script>
+<script>
+  // Branching terminal with a live commit graph drawn from sh.graph().
+  (function () {
+    const H = Shell.HOME, S = H + '/site';
+    const ran = (sh, re) => sh.history.some(l => re.test(l));
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function draw(sh) {
+      const el = document.getElementById('graph'), g = sh.graph();
+      if (!g || !g.commits.length) return;   // outside the repository: keep the last drawing
+      const byId = Object.fromEntries(g.commits.map(c => [c.id, c]));
+      // Lanes: walk each branch's first-parent chain (main first), then anything left over.
+      const lane = {}; let next = 0;
+      const names = Object.keys(g.branches).sort((a, b) => a === 'main' ? -1 : b === 'main' ? 1 : a.localeCompare(b));
+      const walk = id => { let any = false; while (id && lane[id] === undefined) { lane[id] = next; any = true; id = byId[id].parents[0]; } if (any) next++; };
+      names.forEach(b => walk(g.branches[b]));
+      g.commits.slice().reverse().forEach(c => walk(c.id));
+      const X = c => 40 + g.commits.indexOf(c) * 70, Y = c => 40 + lane[c.id] * 60;
+      const W = 80 + g.commits.length * 70, Hh = 70 + next * 60;
+      let edges = '', nodes = '', labels = '';
+      g.commits.forEach(c => c.parents.forEach(pid => {
+        const p = byId[pid]; const x1 = X(p), y1 = Y(p), x2 = X(c), y2 = Y(c);
+        edges += y1 === y2 ? `<path d="M${x1},${y1} L${x2},${y2}"/>` : `<path d="M${x1},${y1} C${x1 + 35},${y1} ${x2 - 35},${y2} ${x2},${y2}"/>`;
+      }));
+      const headId = g.branches[g.head];
+      g.commits.forEach(c => {
+        const on = c.id === headId;
+        nodes += `<g><title>${esc(c.id + ' ' + c.msg)}</title><circle cx="${X(c)}" cy="${Y(c)}" r="11" fill="${on ? 'var(--hl)' : 'var(--panel)'}" stroke="var(--ink)" stroke-width="2"/></g>` +
+          `<text x="${X(c)}" y="${Y(c) + 26}" text-anchor="middle" class="mono" style="font-size:10px" fill="var(--ink-2)">${c.id.slice(0, 7)}</text>`;
+      });
+      const tips = {};
+      Object.entries(g.branches).forEach(([b, id]) => (tips[id] = tips[id] || []).push(b === g.head ? 'HEAD → ' + b : b));
+      Object.entries(tips).forEach(([id, bs]) => { const c = byId[id]; labels += `<text x="${X(c)}" y="${Y(c) - 18}" text-anchor="middle" class="gsmall" style="font-weight:600" fill="var(--ink)">${esc(bs.join(', '))}</text>`; });
+      el.innerHTML = `<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Commit graph with ${g.commits.length} commits"><g fill="none" stroke="var(--ink)" stroke-width="2">${edges}</g>${nodes}${labels}</svg>` +
+        (g.merging ? '<p class="gsmall" style="margin:.3rem .5rem;color:var(--bad)">Merge in progress: resolve the conflict, git add the file, then git commit.</p>' : '');
+    }
+    const t = sh => sh.gitTrees(), gr = sh => sh.graph();
+    Shell.mount(document.getElementById('term'), {
+      cwd: H,
+      intro: 'Start with: cd site, then git log --oneline',
+      files: {
+        [S + '/index.html']: '<h1>Our site</h1>\n<p>Hello!</p>\n',
+        [S + '/title.txt']: 'Welcome\n',
+        [S + '/style.css']: 'body { font-family: sans-serif; }\n',
+      },
+      setup: ['cd site', 'git init', 'git add .', 'git commit -m "Create homepage"', 'echo "h1 { color: navy; }" >> style.css', 'git commit -am "Add styles"', 'cd'],
+      onRun: draw,
+      tasks: [
+        { text: 'Go into <code>site</code> and look at the history with <code>git log --oneline</code>.', check: sh => ran(sh, /^git log\b/) && !!t(sh) },
+        { text: 'Create and switch to a branch called <code>add-footer</code>.', check: sh => t(sh) && 'add-footer' in gr(sh).branches || ran(sh, /git (switch -c|checkout -b) add-footer/) },
+        { text: 'On it, create <code>footer.html</code> and commit it.', check: sh => t(sh) && gr(sh).commits.some(c => c.msg && sh.repo().commits[c.id].tree['footer.html'] !== undefined) },
+        { text: 'Switch back to <code>main</code> and notice <code>footer.html</code> is gone from the folder.', check: sh => t(sh) && ran(sh, /git (switch|checkout) main/) && ran(sh, /git (switch -c|checkout -b) add-footer/) },
+        { text: 'Merge <code>add-footer</code> into <code>main</code> (it should fast-forward), then delete the branch with <code>git branch -d</code>.', check: sh => t(sh) && t(sh).head['footer.html'] !== undefined && !('add-footer' in gr(sh).branches) && ran(sh, /git merge add-footer/) },
+        { text: 'Make a branch <code>new-title</code>, change <code>title.txt</code> there and commit. Then on <code>main</code>, change <code>title.txt</code> differently and commit.', check: sh => t(sh) && gr(sh).branches['new-title'] && gr(sh).branches.main && (() => { const r = sh.repo(); const a = r.commits[r.branches.main].tree['title.txt'], b = r.commits[r.branches['new-title']].tree['title.txt']; return a !== b && a !== 'Welcome\n' && b !== 'Welcome\n'; })() },
+        { text: 'Merge <code>new-title</code> into <code>main</code> and get a conflict.', check: sh => ran(sh, /git merge new-title/) && (gr(sh).merging || gr(sh).commits.some(c => c.parents.length === 2)) },
+        { text: 'Resolve it: write the final title into <code>title.txt</code>, <code>git add</code> it, and <code>git commit</code> to finish the merge.', check: sh => t(sh) && !gr(sh).merging && gr(sh).commits.some(c => c.parents.length === 2) && !/<<<<<<<|>>>>>>>/.test(t(sh).head['title.txt'] || '') },
+      ],
+    });
+    draw(Shell.create({ cwd: H, files: { [S + '/index.html']: '<h1>Our site</h1>\n<p>Hello!</p>\n', [S + '/title.txt']: 'Welcome\n', [S + '/style.css']: 'body { font-family: sans-serif; }\n' }, setup: ['cd site', 'git init', 'git add .', 'git commit -m "Create homepage"', 'echo "h1 { color: navy; }" >> style.css', 'git commit -am "Add styles"'] }));
+  })();
+</script>
+</body>
+</html>

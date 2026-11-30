@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Containers, CI/CD, and the cloud | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pl-opts { display: grid; gap: .3rem; font: .9rem var(--sans); margin: .4rem 0 .8rem; }
+  .pl-opts label { display: flex; gap: .5rem; align-items: baseline; cursor: pointer; }
+  .pl-row { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; margin: .4rem 0; }
+  .pl-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); }
+  .pl { list-style: none; padding: 0; margin: .8rem 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; }
+  @media (max-width: 680px) { .pl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pl li { border: 1.5px solid var(--ink); border-radius: 6px; padding: .45rem .5rem; background: var(--paper); font: .78rem/1.35 var(--sans); min-height: 4.6rem; }
+  .pl li b { display: block; font: 650 .8rem var(--sans); margin-bottom: .15rem; }
+  .pl li.ok { background: color-mix(in srgb, var(--good) 18%, var(--paper)); border-color: var(--good); }
+  .pl li.fail { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .pl li.run { background: var(--hl); color: var(--hl-ink); }
+  .pl li.skip { opacity: .45; border-style: dashed; }
+  .pl-meters { display: flex; flex-wrap: wrap; gap: 1.4rem; font: .9rem var(--sans); color: var(--ink-2); }
+  .pl-meters b { color: var(--ink); font-size: 1.1rem; }
+  .pl-out { font: .95rem var(--sans); margin: .6rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 8: The engineer's toolkit, lesson 7 of 8</div>
+    <h1>Containers, CI/CD, and the cloud</h1>
+    <p class="lede">Code on your laptop helps nobody. Getting it to users, safely, many times a day, is a discipline of its own. This lesson follows a change from a pull request to production: packaging the app with everything it needs into a container, letting a CI system build and test every change automatically, deploying gradually so a bad change hurts few people, and running it all on rented computers in the cloud. These are the tools behind every "deploy" button.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pl-title">
+    <h2 id="pl-title" style="margin-top:0;font-size:1.25rem">Ship a change</h2>
+    <div class="try">Your pull request is merged, and the pipeline takes over. Choose what's wrong with the change, if anything, and how it gets deployed, then run the pipeline. Each stage is a gate: a failure stops everything after it. Watch how many users each mistake reaches.</div>
+    <div class="pl-row"><span>The change has</span></div>
+    <div class="pl-opts" id="pl-bugs" role="radiogroup" aria-label="What is wrong with the change"></div>
+    <div class="pl-row"><span>Deploy</span><div class="seg" id="pl-strat" role="group" aria-label="Deployment strategy"></div></div>
+    <div class="pl-row"><button class="btn" type="button" id="pl-run">Run pipeline</button><button class="btn" type="button" id="pl-step">Next stage</button></div>
+    <ol class="pl" id="pl"></ol>
+    <div class="pl-meters" id="pl-meters"></div>
+    <p class="pl-out" id="pl-out" aria-live="polite"></p>
+  </section>
+  <p>The order matters. Cheap, fast checks come first, so most mistakes are caught in a minute without touching anything real. The most expensive check, real users, comes last and starts small. Some bugs only appear in production, under real traffic and real data, so the last line of defense isn't a test at all: it's deploying in a way that limits the damage and rolling back quickly.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain what containers are, how they differ from virtual machines, and read a Dockerfile.</li>
+      <li>Describe continuous integration and write a basic GitHub Actions workflow.</li>
+      <li>Compare deployment strategies: all at once, rolling, blue-green, canary, and feature flags.</li>
+      <li>Map the main kinds of cloud services and the models (IaaS, PaaS, serverless) they come in.</li>
+      <li>Explain why monitoring and fast rollback matter as much as testing.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#containers">Containers</a></li>
+      <li><a href="#ci">Continuous integration</a></li>
+      <li><a href="#cd">Continuous delivery and deployment strategies</a></li>
+      <li><a href="#cloud">The cloud</a></li>
+      <li><a href="#observe">Watching production</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="containers">Containers</h2>
+  <p>Stage 0's "works on my machine" problem gets worse with every server you deploy to: each needs the right language version, libraries, system packages, and settings. A <span class="hl">container image</span> packages your app <em>with</em> all of that into one immutable bundle; a <em>container</em> is a running instance of an image. The same image runs identically on your laptop, in CI, and in production. Docker, released in 2013, made containers mainstream; its image format is now an open standard.</p>
+  <p>A container isn't a virtual machine. A VM emulates a whole computer and runs its own operating system kernel, which takes gigabytes and seconds to boot. Containers share the host's kernel and use its isolation features from stage 5, <em>namespaces</em> (each container sees its own processes, files, and network) and <em>cgroups</em> (limits on CPU and memory), so they're megabytes and start in about a second. The trade-off is weaker isolation than a VM: containers on one host share one kernel.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 200" role="img" aria-labelledby="vm-t" style="max-width:640px">
+      <title id="vm-t">Virtual machines versus containers. Left: hardware, a hypervisor, then two virtual machines, each with its own guest operating system, libraries, and app. Right: hardware, one host operating system and kernel, a container runtime, then two containers holding only libraries and an app, sharing the host kernel.</title>
+      <g stroke="var(--ink)" stroke-width="1.4">
+        <rect x="20" y="165" width="260" height="24" fill="var(--paper)"/><rect x="20" y="138" width="260" height="24" fill="var(--panel)"/>
+        <rect x="20" y="30" width="125" height="104" fill="var(--panel)"/><rect x="155" y="30" width="125" height="104" fill="var(--panel)"/>
+        <rect x="30" y="98" width="105" height="28" fill="var(--paper)"/><rect x="165" y="98" width="105" height="28" fill="var(--paper)"/>
+        <rect x="30" y="68" width="105" height="26" fill="var(--paper)"/><rect x="165" y="68" width="105" height="26" fill="var(--paper)"/>
+        <rect x="30" y="38" width="105" height="26" fill="var(--hl)"/><rect x="165" y="38" width="105" height="26" fill="var(--hl)"/>
+        <rect x="320" y="165" width="260" height="24" fill="var(--paper)"/><rect x="320" y="138" width="260" height="24" fill="var(--panel)"/><rect x="320" y="111" width="260" height="24" fill="var(--panel)"/>
+        <rect x="320" y="45" width="125" height="62" fill="var(--panel)"/><rect x="455" y="45" width="125" height="62" fill="var(--panel)"/>
+        <rect x="330" y="77" width="105" height="24" fill="var(--paper)"/><rect x="465" y="77" width="105" height="24" fill="var(--paper)"/>
+        <rect x="330" y="50" width="105" height="24" fill="var(--hl)"/><rect x="465" y="50" width="105" height="24" fill="var(--hl)"/>
+      </g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="150" y="181">hardware</text><text x="150" y="154">hypervisor</text>
+        <text x="82" y="116">guest OS + kernel</text><text x="217" y="116">guest OS + kernel</text><text x="82" y="85">libraries</text><text x="217" y="85">libraries</text>
+        <text x="82" y="55" fill="#1b2a41">app A</text><text x="217" y="55" fill="#1b2a41">app B</text>
+        <text x="450" y="181">hardware</text><text x="450" y="154">host OS and its one kernel</text><text x="450" y="127">container runtime</text>
+        <text x="382" y="93">libraries</text><text x="517" y="93">libraries</text><text x="382" y="66" fill="#1b2a41">app A</text><text x="517" y="66" fill="#1b2a41">app B</text>
+      </g>
+      <g class="glabel" text-anchor="middle"><text x="150" y="20">Virtual machines</text><text x="450" y="35">Containers</text></g>
+    </svg>
+    <figcaption>Each VM carries a whole operating system. Containers carry only the app and its libraries and share the host's kernel.</figcaption>
+  </figure>
+
+  <p>An image is built from a <code>Dockerfile</code>, a recipe of steps. Each step produces a cached <em>layer</em>, so rebuilding after a code change reuses the slow layers (like installing dependencies) if they didn't change. That's why the dependency list is copied before the code:</p>
+<pre><code># Dockerfile
+FROM python:3.13-slim                  # start from an official image with Python installed
+WORKDIR /app
+COPY requirements.txt .                # dependencies first: this layer stays cached...
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .                               # ...when only your code changes
+EXPOSE 8000
+CMD ["python", "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+
+# docker build -t shop:1.4 .           build an image and tag it
+# docker run -p 8000:8000 shop:1.4     run it; the container's port 8000 is now your localhost:8000</code></pre>
+  <p>When you run many containers across many machines, something has to decide where each runs, restart them when they crash, and route traffic to them. That's an <em>orchestrator</em>; <strong>Kubernetes</strong>, open-sourced by Google in 2014, is the most widely used. For local development with a few services, Docker Compose describes them in one file.</p>
+
+  <div class="mcq" data-id="ci-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Why do containers start much faster and use far less memory than virtual machines?</p>
+    <div class="choices">
+      <button type="button" data-why="Both run real code at full speed on real CPUs; it's not about interpretation.">Containers run interpreted code instead of machine code</button>
+      <button type="button" data-why="Containers can run large apps; the saving comes from what they don't include.">Containers can only run small apps</button>
+      <button type="button">They don't boot their own operating system: they're isolated processes sharing the host's kernel</button>
+      <button type="button" data-why="Images are cached, but that's not why a container itself is light.">Containers are always cached in memory</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>No kernel of their own.</strong> Starting a container is roughly starting a process with namespaces and cgroups applied, which is also why a Linux container needs a Linux kernel (Docker Desktop on Mac and Windows quietly runs a small Linux VM for this).</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="ci">Continuous integration</h2>
+  <p><span class="hl">Continuous integration</span> (CI) means everyone merges small changes into the main branch often, and every change is automatically built and tested on a clean machine before it merges. CI runs the same checks every time, so nobody can forget them, and catches "works on my machine" problems because it isn't your machine. It's what turns the green checkmark on a pull request (lesson 3) into a real signal.</p>
+  <p>On GitHub, CI is usually <strong>GitHub Actions</strong>: a YAML file in <code>.github/workflows/</code> says when to run and what to do. Each <em>job</em> runs on a fresh virtual machine; its <em>steps</em> are shell commands (lesson 1) or reusable <em>actions</em>. If any step exits with a non-zero code, the job fails and the PR shows a red X.</p>
+<pre><code># .github/workflows/ci.yml
+name: CI
+on:
+  pull_request:          # on every PR...
+  push:
+    branches: [main]     # ...and every push to main
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4        # get the code
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: ruff check .                 # lint: fast, so it goes first
+      - run: pytest -q                    # tests: any failure fails the job</code></pre>
+
+  <div class="mcq" data-id="ci-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">How does a CI job know that a step failed?</p>
+    <div class="choices">
+      <button type="button">The step's command exits with a non-zero exit code</button>
+      <button type="button" data-why="Output is just text for humans; CI doesn't parse it for words like 'error'.">It searches the output for the word "error"</button>
+      <button type="button" data-why="CI has no way to see your intent; it relies on the program's exit status.">A person watches the run</button>
+      <button type="button" data-why="Slow steps time out eventually, but success and failure are reported by exit codes.">The step takes longer than expected</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Exit codes</strong>, exactly as in lesson 1. pytest exits non-zero when any test fails, which is all CI needs to know.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="cd">Continuous delivery and deployment strategies</h2>
+  <p><strong>Continuous delivery</strong> means every change that passes CI is automatically packaged and could be released with one click; <strong>continuous deployment</strong> goes further and releases it automatically. Either way, deploying becomes routine and small, which makes each release less risky, easier to understand, and easier to undo. How you replace the old version matters:</p>
+  <ul>
+    <li><strong>All at once</strong>: stop the old version, start the new one everywhere. Simple, with a moment of downtime, and a bad release hits everyone.</li>
+    <li><strong>Rolling</strong>: replace servers a few at a time, so the service stays up.</li>
+    <li><strong>Blue-green</strong>: run the new version (green) beside the old (blue), then switch all traffic at once. Rolling back is switching back.</li>
+    <li><span class="hl">Canary</span>: send a small slice of traffic, say 5%, to the new version, watch its error rates and latency, and only then expand. Named after the canaries miners carried as early warnings.</li>
+    <li><strong>Feature flags</strong>: deploy code with the new behavior switched off, then turn it on for chosen users from a dashboard, separating deploying from releasing. A bad feature is switched off in seconds, without a deploy.</li>
+  </ul>
+
+  <div class="problem" data-id="ci-p1" data-answer="5%|5|5 percent|five percent">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget, give the change "a bug that only shows up under real traffic" and deploy it as a canary. What share of users sees the bug before the rollback?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Run it, then read the "Users affected" meter.</details>
+    <div class="solution" hidden><p><strong>5%</strong>, and only for the minutes before the error rate tripped the alarm. The same bug deployed all at once reaches 100%. No test stage caught it; the deployment strategy contained it.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ci-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A new checkout page is finished, but marketing wants it live only next Monday, and only for 10% of users at first. What fits best?</p>
+    <div class="choices">
+      <button type="button" data-why="A long-lived branch drifts from main and makes Monday's merge risky.">Keep it on a branch until Monday, then merge</button>
+      <button type="button" data-why="Deploying it switched on means everyone sees it today.">Deploy it now, switched on</button>
+      <button type="button" data-why="Blue-green switches all traffic at once, not 10%.">A blue-green deployment on Monday</button>
+      <button type="button">Merge and deploy it now behind a feature flag, then switch it on for 10% of users on Monday</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>A feature flag.</strong> The code ships with everything else, stays small to review, and releasing becomes a setting, not a deploy. Remove old flags once a feature is fully on, or they pile up as complexity.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="cloud">The cloud</h2>
+  <p>"The cloud" means renting computing from a provider, Amazon Web Services (AWS), Microsoft Azure, or Google Cloud being the largest, instead of buying and running your own machines. You pay for what you use and can add capacity in minutes. The main building blocks look similar on every provider:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Need</th><th>Service type</th><th>AWS example</th></tr></thead>
+      <tbody>
+        <tr><td>Run code</td><td>Virtual machines; managed containers; serverless functions that run per request</td><td>EC2; ECS and EKS (Kubernetes); Lambda</td></tr>
+        <tr><td>Store files</td><td>Object storage: files by key over HTTP, effectively unlimited</td><td>S3</td></tr>
+        <tr><td>Store data</td><td>Managed databases (stage 7) with backups and replicas handled for you</td><td>RDS (PostgreSQL, MySQL), DynamoDB</td></tr>
+        <tr><td>Reach users</td><td>Load balancers, DNS (stage 6), and CDNs that cache near users</td><td>Elastic Load Balancing, Route 53, CloudFront</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Services also differ in how much they manage for you. With <strong>IaaS</strong> (infrastructure as a service) you rent virtual machines and manage everything on them. With <strong>PaaS</strong> (platform as a service) you hand over code or a container and the platform runs it. With <strong>serverless</strong>, you supply functions and pay per call, with no servers to think about at all, until you hit their limits on run time or cold-start delays. More management means less control and often more cost per unit, in exchange for much less work.</p>
+  <p>Clicking through a console doesn't scale or leave a record, so teams describe their infrastructure in code: <strong>infrastructure as code</strong> tools like Terraform or AWS CloudFormation keep servers, databases, and networks in version-controlled files that are reviewed like any other change.</p>
+
+  <div class="mcq" data-id="ci-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A small team wants to run a web API without managing operating system updates, and gets steady traffic all day. Which is usually the best fit?</p>
+    <div class="choices">
+      <button type="button" data-why="Then they manage the operating system, patches, and scaling themselves, which is what they wanted to avoid.">Raw virtual machines (IaaS)</button>
+      <button type="button">A PaaS or managed container service that runs their container for them</button>
+      <button type="button" data-why="Owning hardware means buying, racking, and replacing machines: the most work of all.">Buying their own servers</button>
+      <button type="button" data-why="Object storage holds files; it doesn't run an API.">Object storage</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Managed platform.</strong> Serverless functions would also work; with steady all-day traffic, a running container is often cheaper, while spiky or rare traffic favors serverless.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="observe">Watching production</h2>
+  <p>Once software is live, you need to know how it's doing before users tell you. <span class="hl">Observability</span> rests on three kinds of data: <strong>metrics</strong> (numbers over time: requests per second, error rate, latency), <strong>logs</strong> (lesson 6), and <strong>traces</strong> (the path of one request through every service it touched). Teams define what "healthy" means with service level objectives, such as "99.9% of requests succeed within 300 ms", and alert a person when it's at risk. The automatic rollback in the widget's canary is exactly this: a metric crossed a threshold, so the release undid itself. Fast detection plus fast rollback limits damage better than any amount of testing, because some failures only exist in production.</p>
+
+  <div class="mcq" data-id="ci-q5" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which is the most useful alert to page an engineer at night?</p>
+    <div class="choices">
+      <button type="button" data-why="High CPU often causes no user-visible problem; paging on it wakes people for nothing.">CPU usage on one server is above 80%</button>
+      <button type="button" data-why="Single errors happen constantly in any big system; this would page all night.">Any single error appeared in the logs</button>
+      <button type="button">Over 2% of checkout requests have failed for the last 5 minutes</button>
+      <button type="button" data-why="Disk usage climbing slowly can wait for business hours with a warning, not a page.">Disk is 50% full</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Alert on symptoms users feel</strong>, sustained long enough to be real. Causes like CPU and disk belong on dashboards and daytime warnings.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Two deployments that went everywhere at once</h3>
+    <p>On August 1, 2012, Knight Capital, a major U.S. stock trading firm, deployed new trading code to its eight order-routing servers. A technician missed one. The new code reused a flag that, on the old eighth server, still activated "Power Peg", an obsolete function that was never supposed to run again. That server began sending orders without stopping. In about 45 minutes it made over 4 million trades in 154 stocks, and Knight took a $440 million loss. The deployment was manual, unverified, and there was no fast way to stop it.</p>
+    <p>On July 19, 2024, CrowdStrike, a security company, pushed a routine configuration update, "Channel File 291", to its Falcon software on Windows machines worldwide. A mismatch in the update made the software read memory out of bounds inside the Windows kernel, and machines crashed on boot. Microsoft estimated 8.5 million Windows devices were affected, under 1% of all Windows machines, yet airlines, hospitals, banks, and broadcasters stopped. Many machines needed someone to fix them by hand. In its review, CrowdStrike committed to "a staggered deployment strategy... in which updates are gradually deployed to larger portions of the sensor base, starting with a canary deployment." Both stories teach the same thing as the widget: automate deployments so they're consistent, and release gradually so a mistake meets a few machines first.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Images bundle an app with its dependencies; containers are isolated processes sharing the host kernel. Dockerfile layers cache: dependencies before code.</li>
+    <li>CI builds and tests every change on a clean machine; failures are non-zero exit codes. GitHub Actions: YAML in <code>.github/workflows</code>.</li>
+    <li>Deploy small and often. Rolling, blue-green, canary, and feature flags limit blast radius; rollback must be fast.</li>
+    <li>Cloud: compute, object storage, managed databases, networking; IaaS, PaaS, serverless trade control for convenience. Infrastructure as code.</li>
+    <li>Metrics, logs, traces, and alerts on user-visible symptoms. Some failures only exist in production.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Add the workflow above to a repository of yours, as <code>.github/workflows/ci.yml</code>, push it, and open a pull request: GitHub runs it and shows the result on the PR. To try containers, install Docker Desktop (or Docker Engine on Linux), then:</p>
+<pre><code>docker run --rm hello-world                  # pulls a tiny image and runs it
+docker run --rm -it python:3.13-slim python  # a Python shell inside a container
+docker ps -a                                 # containers on this machine
+docker images                                # images you've downloaded</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 7</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="shipping">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener">Docker: Get started</a><span>Images, containers, Dockerfiles, and Compose, hands-on.</span></li>
+      <li><a href="https://docs.github.com/en/actions/writing-workflows/quickstart" target="_blank" rel="noopener">GitHub Actions quickstart</a><span>Your first workflow in a few minutes.</span></li>
+      <li><a href="https://kubernetes.io/docs/concepts/overview/" target="_blank" rel="noopener">Kubernetes overview</a><span>What an orchestrator does and why.</span></li>
+      <li><a href="https://martinfowler.com/bliki/CanaryRelease.html" target="_blank" rel="noopener">Martin Fowler: Canary Release</a><span>The canary strategy explained, with its trade-offs.</span></li>
+      <li><a href="https://12factor.net/" target="_blank" rel="noopener">The Twelve-Factor App</a><span>Principles for building deployable services, including config in the environment.</span></li>
+      <li><a href="https://sre.google/sre-book/table-of-contents/" target="_blank" rel="noopener">Google: Site Reliability Engineering</a><span>The free book on running production systems, monitoring, and incidents.</span></li>
+      <li><a href="https://www.crowdstrike.com/falcon-content-update-remediation-and-guidance-hub/" target="_blank" rel="noopener">CrowdStrike: Channel File 291 incident</a><span>CrowdStrike's own review and the changes it committed to.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // CI/CD pipeline: each stage is a gate. Bugs are caught at the first stage able to see them; production bugs depend on the strategy.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const STAGES = [
+      ['Lint', 'ruff, formatting'], ['Unit tests', 'pytest, seconds'], ['Build image', 'docker build'],
+      ['Integration', 'real database'], ['Staging', 'copy of production'], ['Deploy', ''], ['Monitor', 'error rate, latency'],
+    ];
+    const BUGS = [
+      ['none', 'Nothing wrong: a clean change', -1],
+      ['lint', 'An unused import and a typo in a variable name', 0],
+      ['unit', 'A rounding bug that a unit test checks for', 1],
+      ['build', 'A dependency name misspelled in requirements.txt', 2],
+      ['integration', 'A query using a column the real database doesn\'t have', 3],
+      ['traffic', 'A bug that only shows up under real traffic and real data', 6],
+    ];
+    const STRATS = [['all', 'All at once'], ['canary', 'Canary (5%, then everyone)'], ['flag', 'Behind a feature flag']];
+    let bug = 'traffic', strat = 'all', step = -1, state;
+    function plan() {
+      const caught = BUGS.find(b => b[0] === bug)[2];
+      return { caught, done: false, affected: 0, out: '' };
+    }
+    function reset() { step = -1; state = plan(); }
+    function advance() {
+      if (state.done) return;
+      step++;
+      const c = state.caught;
+      if (c >= 0 && c < 5 && step === c) {
+        state.done = true;
+        state.out = `Stopped at "${STAGES[c][0]}". The pipeline failed in ${['under a minute', 'about two minutes', 'a few minutes', 'about ten minutes', 'about twenty minutes'][c]}, the pull request shows a red X, and no user ever saw it.`;
+        return;
+      }
+      if (step === 5) {
+        state.affected = bug === 'traffic' ? (strat === 'all' ? 100 : strat === 'canary' ? 5 : 1) : 0;
+        if (bug !== 'traffic') { state.out = strat === 'flag' ? 'Deployed with the feature switched off; you can now turn it on for chosen users.' : strat === 'canary' ? '5% of traffic on the new version looks healthy, so the rollout continues to everyone.' : 'Deployed to every server.'; }
+      }
+      if (step === 6) {
+        state.done = true;
+        if (bug === 'traffic') {
+          state.out = strat === 'all'
+            ? 'Errors jump to 8% across the whole site. Every user is on the new version, so everyone is affected until someone notices, decides, and redeploys the old version.'
+            : strat === 'canary'
+              ? 'The canary\'s error rate rose to 8% while the old version stayed at 0.1%. The alarm tripped and traffic moved back automatically. 5% of users saw errors for a few minutes; nobody else did.'
+              : 'The feature was switched on for 1% of users (staff first). Errors appeared there, so it was switched off from the dashboard in seconds, with no redeploy.';
+        } else if (bug === 'none') state.out = 'Healthy. Error rate and latency match the old version. Shipped.';
+      }
+    }
+    function render() {
+      [...$('pl-strat').children].forEach((b, i) => b.setAttribute('aria-pressed', STRATS[i][0] === strat));
+      $('pl').innerHTML = STAGES.map(([name, sub], i) => {
+        let cls = '', note = i === 5 ? STRATS.find(s => s[0] === strat)[1] : sub;
+        if (i < step || (i === step && !(state.done && state.caught === i))) cls = 'ok';
+        if (state.done && state.caught === i && i < 5) cls = 'fail';
+        if (i === 6 && step >= 6 && bug === 'traffic') cls = 'fail';
+        if (i === step && !state.done) cls = 'run';
+        if (state.done && i > step) cls = 'skip';
+        return `<li class="${cls}"><b>${name}</b>${note}</li>`;
+      }).join('');
+      $('pl-meters').innerHTML = `<span>Stages passed: <b>${Math.max(0, state.done && state.caught === step ? step : step + 1)}</b> of 7</span><span>Users affected: <b>${state.affected}%</b></span>`;
+      $('pl-out').textContent = step < 0 ? 'Press "Run pipeline" to run every stage, or "Next stage" to step.' : state.out || `Passed "${STAGES[step][0]}".`;
+      $('pl-step').disabled = $('pl-run').disabled = state.done;
+    }
+    $('pl-bugs').innerHTML = BUGS.map(([k, label]) => `<label><input type="radio" name="pl-bug" value="${k}" ${k === bug ? 'checked' : ''}> ${label}</label>`).join('');
+    $('pl-bugs').querySelectorAll('input').forEach(r => r.onchange = () => { bug = r.value; reset(); render(); });
+    STRATS.forEach(([k, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { strat = k; reset(); render(); }; $('pl-strat').append(b); });
+    $('pl-step').onclick = () => { advance(); render(); };
+    $('pl-run').onclick = () => { while (!state.done) advance(); render(); };
+    reset(); render();
+  })();
+</script>
+</body>
+</html>

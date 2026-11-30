@@ -4,8 +4,8 @@
 (function (root) {
   const HOME = '/home/you';
   const BIN = ['cat', 'cd', 'chmod', 'clear', 'cp', 'cut', 'echo', 'env', 'exit', 'export', 'find', 'git', 'grep', 'head', 'help',
-    'history', 'ls', 'man', 'mkdir', 'mv', 'printf', 'pwd', 'rm', 'sort', 'tail', 'test', 'touch', 'tr', 'uniq', 'wc', 'which', 'bash', 'sh', '['];
-  const BUILTINS = new Set(['cd', 'echo', 'exit', 'export', 'help', 'history', 'printf', 'pwd', 'test', '[']);
+    'history', 'ls', 'man', 'mkdir', 'mv', 'printf', 'pwd', 'rm', 'set', 'sort', 'tail', 'test', 'touch', 'tr', 'uniq', 'wc', 'which', 'bash', 'sh', '['];
+  const BUILTINS = new Set(['cd', 'echo', 'exit', 'export', 'help', 'history', 'printf', 'pwd', 'set', 'test', '[']);
   const MAN = {
     ls: 'ls [-a] [-l] [path...]\n  List a directory. -a also shows hidden names (starting with .); -l shows type, size, and name.',
     cd: 'cd [dir]\n  Change the working directory. No argument or ~ goes home; .. goes up one level; - goes back to the previous one.',
@@ -44,6 +44,7 @@
     const hist = [];
     let cwd = HOME, oldpwd = HOME, status = 0, gitClock = 0;
     const gitConfig = { 'user.name': 'You', 'user.email': 'you@example.com' };
+    const shopt = { e: false, u: false };   // set -e and set -u
 
     // ---------- paths and the file system ----------
     function norm(p, base = cwd) {
@@ -126,21 +127,56 @@
           word.push({ t: s, q: 'd' }); i = j + 1; continue;
         }
         if (ch === '\\' && i + 1 < line.length) { word.push({ t: line[i + 1], q: 's' }); i += 2; continue; }
-        let j = i; while (j < line.length && !/[\s'"\\|;&>]/.test(line[j]) && !(line[j] === '2' && line[j + 1] === '>' && j === i && !word.length)) j++;
+        if (ch === '$' && line[i + 1] === '(') {   // $(...) or $((...)): keep the whole thing as one piece
+          let d = 0, j = i + 1;
+          for (; j < line.length; j++) { if (line[j] === '(') d++; else if (line[j] === ')' && --d === 0) break; }
+          if (j >= line.length) return { error: "unexpected EOF while looking for matching `)'" };
+          word.push({ t: line.slice(i, j + 1), q: 'n' }); i = j + 1; continue;
+        }
+        let j = i; while (j < line.length && !/[\s'"\\|;&>]/.test(line[j]) && !(line[j] === '$' && line[j + 1] === '(' && j > i) && !(line[j] === '2' && line[j + 1] === '>' && j === i && !word.length)) j++;
         if (j === i) j++;
         word.push({ t: line.slice(i, j), q: 'n' }); i = j;
       }
       push();
       return { toks };
     }
-    const expandVars = (s, args) => s.replace(/\$(\{(\w+)\}|\?|#|@|\d|\w+)/g, (m, a, b) => {
-      const k = b || a;
-      if (k === '?') return String(status);
-      if (k === '#') return String(Math.max(0, args.length - 1));
-      if (k === '@') return args.slice(1).join(' ');
-      if (/^\d$/.test(k)) return args[+k] || '';
-      return env[k] !== undefined ? env[k] : '';
-    });
+    // Expand $VAR, ${VAR}, $?, $#, $@, $1, command substitution $(...), and arithmetic $((...)).
+    function expandVars(s, args) {
+      let out = '', i = 0;
+      const close = (from) => { let d = 0, j = from; for (; j < s.length; j++) { if (s[j] === '(') d++; else if (s[j] === ')' && --d === 0) return j; } return -1; };
+      while (i < s.length) {
+        if (s[i] !== '$') { out += s[i++]; continue; }
+        if (s.startsWith('$((', i)) {
+          const j = close(i + 1);
+          if (j > 0 && s[j - 1] === ')') { out += String(arith(s.slice(i + 3, j - 1), args)); i = j + 1; continue; }
+        }
+        if (s[i + 1] === '(') {
+          const j = close(i + 1);
+          if (j > 0) { out += runLine(s.slice(i + 2, j), args, 1).out.replace(/\n+$/, ''); i = j + 1; continue; }
+        }
+        const m = s.slice(i).match(/^\$(\{(\w+)\}|\?|#|@|\d|[A-Za-z_]\w*)/);
+        if (!m) { out += s[i++]; continue; }
+        const k = m[2] || m[1];
+        if (k === '?') out += String(status);
+        else if (k === '#') out += String(Math.max(0, args.length - 1));
+        else if (k === '@') out += args.slice(1).join(' ');
+        else if (/^\d$/.test(k)) { if (shopt.u && args[+k] === undefined) throw new Unbound(k); out += args[+k] || ''; }
+        else { if (env[k] === undefined && shopt.u) throw new Unbound(k); out += env[k] !== undefined ? env[k] : ''; }
+        i += m[0].length;
+      }
+      return out;
+    }
+    function Unbound(name) { this.message = `bash: ${name}: unbound variable`; }
+    // Integer arithmetic for $((...)): + - * / % and parentheses; bare names are variables. Division truncates, as in bash.
+    function arith(expr, args) {
+      const toks = expandVars(expr, args).match(/\d+|[A-Za-z_]\w*|[-+*/%()]/g) || [];
+      let p = 0;
+      const val = t => /^\d+$/.test(t) ? +t : +(env[t] || 0) || 0;
+      const atom = () => { const t = toks[p++]; if (t === '(') { const v = sum(); p++; return v; } if (t === '-') return -atom(); if (t === '+') return atom(); return t === undefined ? 0 : val(t); };
+      const prod = () => { let v = atom(); while (['*', '/', '%'].includes(toks[p])) { const op = toks[p++], r = atom(); v = op === '*' ? v * r : op === '/' ? Math.trunc(v / r) : v % r; } return v; };
+      const sum = () => { let v = prod(); while (toks[p] === '+' || toks[p] === '-') { const op = toks[p++], r = prod(); v = op === '+' ? v + r : v - r; } return v; };
+      return sum();
+    }
     // Expand one word: variables (not in single quotes), then globs (only if unquoted * or ?).
     function expandWord(parts, args) {
       const text = parts.map(p => p.q === 's' ? p.t : expandVars(p.t, args)).join('');
@@ -152,6 +188,10 @@
     // ---------- running ----------
     // Run one line: statements separated by ; then chains of && and ||, each a pipeline of commands.
     function runLine(line, args = ['bash'], depth = 0) {
+      try { return runLine1(line, args, depth); }
+      catch (e) { if (!(e instanceof Unbound)) throw e; status = 1; return { out: e.message + '\n', code: 1, exit: depth > 0 }; }
+    }
+    function runLine1(line, args, depth) {
       const m = line.match(/^\s*for\s+(\w+)\s+in\s+(.*?)\s*;\s*do\s+(.*?)\s*;?\s*done\s*$/);
       if (m) {
         const t = tokenize(m[2]); if (t.error) return fail('bash: ' + t.error, 2);
@@ -269,11 +309,16 @@
         if (opens && !closes) { buf = l; open = 1; continue; }
         lines.push(l);
       }
+      // The script runs in a child shell: its variables, options, and directory changes don't leak back.
+      const keep = { env: { ...env }, cwd, oldpwd, opts: { ...shopt } };
+      shopt.e = shopt.u = false;
       for (const l of lines) {
         const r = runLine(l, args, ctx.depth + 1);
         out += r.out; code = r.code;
-        if (r.exit) break;
+        if (r.exit || (shopt.e && code !== 0)) break;
       }
+      for (const k of Object.keys(env)) delete env[k];
+      Object.assign(env, keep.env); cwd = keep.cwd; oldpwd = keep.oldpwd; Object.assign(shopt, keep.opts);
       status = saved;
       return { out, code };
     }
@@ -460,6 +505,7 @@
       exit: a => ({ exit: true, code: a[0] !== undefined ? (+a[0] || 0) : status }),
       bash: (a, input, ctx) => a.length ? runScript(norm(a[0]), a, ctx, false) : fail('bash: an interactive nested shell is not supported here; run a script: bash file.sh'),
       test: a => ({ code: testExpr(a) ? 0 : 1 }),
+      set: a => { for (let i = 0; i < a.length; i++) { const x = a[i]; if (/^[-+][a-z]+$/.test(x)) for (const c of x.slice(1)) { if (c === 'e' || c === 'u') shopt[c] = x[0] === '-'; else if (c === 'o') i++; } } return { code: 0 }; },
       '[': a => a[a.length - 1] !== ']' ? fail("bash: [: missing `]'", 2) : { code: testExpr(a.slice(0, -1)) ? 0 : 1 },
       git: (a, input, ctx) => git(a, ctx),
     };
@@ -759,6 +805,8 @@
       return fail(`git: '${sub}' is not a git command in this simulator. See 'git --help'.`);
     }
 
+    for (const l of opts.setup || []) runLine(l);   // prepare a scenario without filling history
+
     // ---------- public API ----------
     return {
       get cwd() { return cwd; },
@@ -770,6 +818,7 @@
         status = r.code;
         return { out: r.out, code: r.code, clear: !!r.clear };
       },
+      write: (p, content) => { const abs = norm(p); mkdirp(parentOf(abs)); return writeFile(abs, content); },
       exists: p => !!node(norm(p)),
       read: p => { const n = node(norm(p)); return n && n.type === 'file' ? n.content : null; },
       isDir: p => { const n = node(norm(p)); return !!n && n.type === 'dir'; },

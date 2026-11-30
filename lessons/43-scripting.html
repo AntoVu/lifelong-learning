@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shell scripting and remote machines | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ed-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .2rem 0 .4rem; }
+  .ed-head span { font: 600 .85rem var(--mono); }
+  .ed { width: 100%; min-height: 15rem; font: .86rem/1.55 var(--mono); background: var(--panel); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px; padding: .6rem .8rem; resize: vertical; tab-size: 2; box-sizing: border-box; }
+  .ed-note { font: .85rem var(--sans); color: var(--ink-2); min-height: 1.3em; margin: .3rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 8: The engineer's toolkit, lesson 1 of 8</div>
+    <h1>Shell scripting and remote machines</h1>
+    <p class="lede">Stage 0 taught you to type commands. The next step is to stop typing them: anything you do twice in a terminal can be saved in a script and run with one word, by you, by a teammate, by a scheduler at 2 a.m., or on a server across the world. This lesson covers writing shell scripts that are safe to trust, scheduling them, and reaching other machines with SSH, the tool that connects you to nearly every server you'll ever work on.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="t-title">
+    <h2 id="t-title" style="margin-top:0;font-size:1.25rem">Write a backup script</h2>
+    <div class="try">Edit <code>backup.sh</code> below, press <strong>Save</strong>, then run it in the terminal with <code>bash backup.sh notes</code>. The tasks build it up step by step. The sections below explain every piece you'll need, so read on and come back.</div>
+    <div class="ed-head"><span>~/backup.sh</span><span><button class="btn" type="button" id="ed-save">Save</button> <button class="linkish" type="button" id="ed-solution">Show a finished version</button></span></div>
+    <textarea class="ed" id="ed" spellcheck="false" aria-label="Editor for backup.sh"></textarea>
+    <p class="ed-note" id="ed-note" aria-live="polite"></p>
+    <div id="term"></div>
+  </section>
+  <p>A shell script is just the commands you'd type, saved in a file, plus a few features for decisions and repetition. That's both its strength and its trap: it's the fastest way to automate a task, and the shell's habits (silently continuing after errors, splitting text on spaces, treating a missing variable as empty) are fine for typing and dangerous in a script nobody is watching.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Write, make executable, and run a script that takes arguments.</li>
+      <li>Use variables, quoting, command substitution, arithmetic, conditions, and loops.</li>
+      <li>Check exit codes, and make scripts stop safely with <code>set -euo pipefail</code>.</li>
+      <li>Schedule a script with cron.</li>
+      <li>Log in to remote machines with SSH keys and copy files to them.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#scripts">Scripts and arguments</a></li>
+      <li><a href="#vars">Variables, quoting, and substitution</a></li>
+      <li><a href="#flow">Exit codes, conditions, and loops</a></li>
+      <li><a href="#safe">Writing scripts you can trust</a></li>
+      <li><a href="#ssh">Remote machines with SSH</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="scripts">Scripts and arguments</h2>
+  <p>A script's first line is usually a <span class="hl">shebang</span>: <code>#!/bin/bash</code>. When you run the file directly, the kernel reads those two characters, <code>#!</code>, and runs the program named after them with the file as input. <code>#!/usr/bin/env python3</code> works the same way for Python, finding <code>python3</code> through PATH. Every other line starting with <code>#</code> is a comment.</p>
+  <p>Two ways to run it: <code>bash backup.sh</code> runs it explicitly with bash. To run it as <code>./backup.sh</code>, the file needs the executable permission: <code>chmod +x backup.sh</code>. Put it in a directory on your PATH (lesson 3 of stage 0) and it becomes a command like any other. A script runs in a <em>child</em> process, so a <code>cd</code> or <code>export</code> inside it doesn't affect the shell you ran it from.</p>
+  <p>Arguments arrive in numbered variables: <code>$1</code> is the first, <code>$2</code> the second, <code>$#</code> is how many there are, and <code>"$@"</code> is all of them, each kept separate. <code>$0</code> is the script's own name.</p>
+
+  <div class="problem" data-id="script-p1" data-answer="2|two">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You run <code>./deploy.sh staging v2.1</code>. What is <code>$#</code> inside the script?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>$#</code> counts the arguments after the script's name.</details>
+    <div class="solution" hidden><p><strong>2</strong>: <code>$1</code> is <code>staging</code> and <code>$2</code> is <code>v2.1</code>. The script's name, <code>$0</code>, isn't counted.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="vars">Variables, quoting, and substitution</h2>
+  <p>Assign with no spaces around the equals sign: <code>dest=backups</code>. (<code>dest = backups</code> runs a command called <code>dest</code>.) Read it with <code>$dest</code> or <code>${dest}</code>; the braces help when text follows, as in <code>${dest}_old</code>.</p>
+  <p>The most important habit in shell scripting is to <span class="hl">quote your variables</span>: write <code>"$file"</code>, not <code>$file</code>. Unquoted, the shell splits a variable's value on spaces and expands any wildcards in it, so a file called <code>my notes.txt</code> becomes two arguments, <code>my</code> and <code>notes.txt</code>. Double quotes keep it as one argument and still expand variables inside.</p>
+  <p>Two more expansions make scripts useful:</p>
+  <ul>
+    <li><strong>Command substitution</strong>, <code>$(command)</code>, runs a command and puts its output in place: <code>today=$(date +%F)</code>, or <code>count=$(ls notes | wc -l)</code>.</li>
+    <li><strong>Arithmetic</strong>, <code>$((expression))</code>, does integer math: <code>$((count + 1))</code>. Inside the parentheses, variable names don't need a <code>$</code>. Division rounds toward zero, so <code>$((7 / 2))</code> is 3; for decimals, reach for another tool.</li>
+  </ul>
+
+  <div class="problem" data-id="script-p2" data-answer="11">
+    <span class="qtag">Practice 2</span>
+    <p class="q">What does <code>x=5; echo $((x * 2 + 1))</code> print?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Normal precedence: multiplication first. You can check it in the terminal.</details>
+    <div class="solution" hidden><p>5 × 2 + 1 = <strong>11</strong>.</p></div>
+  </div>
+
+  <div class="mcq" data-id="script-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A script runs <code>rm $file</code>, and <code>file</code> holds <code>old report.txt</code>. What happens?</p>
+    <div class="choices">
+      <button type="button" data-why="Without quotes, the shell splits the value at the space before rm sees it.">It removes old report.txt</button>
+      <button type="button">The shell splits the value into two arguments, so <code>rm</code> tries to remove <code>old</code> and <code>report.txt</code>, which may be other files entirely</button>
+      <button type="button" data-why="Variables expand fine without quotes; the problem is what happens to the spaces.">It's a syntax error</button>
+      <button type="button" data-why="rm receives two separate names and acts on each.">rm asks which one you meant</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Word splitting.</strong> <code>rm "$file"</code> passes exactly one argument. If an unrelated <code>report.txt</code> exists, the unquoted version silently deletes it.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="flow">Exit codes, conditions, and loops</h2>
+  <p>Every command finishes with an <span class="hl">exit code</span>: 0 means success, anything else means failure, and different numbers can mean different failures (127 means "command not found"). <code>$?</code> holds the last one. A script's own exit code is that of its last command, or whatever you give <code>exit</code>. This is how programs report back to scripts, and how CI systems (lesson 7) decide whether your build passed.</p>
+  <p><code>a &amp;&amp; b</code> runs <code>b</code> only if <code>a</code> succeeded; <code>a || b</code> runs <code>b</code> only if <code>a</code> failed. <code>if</code> works the same way, testing a command's exit code. Its most common command is <code>[ ... ]</code>, also called <code>test</code>:</p>
+<pre><code>if [ -d "$1" ]; then              # -d: is it a directory?  -f: a file?  -z: an empty string?
+  echo "backing up $1"
+else
+  echo "no such folder: $1" >&2   # >&2 sends the message to standard error
+  exit 1
+fi
+
+for f in "$1"/*.txt; do           # loop over every .txt file in the folder
+  cp "$f" backups/
+done
+
+count=0
+for f in backups/*.txt; do count=$((count + 1)); done
+echo "copied $count files"</code></pre>
+  <p>The spaces inside <code>[ ]</code> are required: <code>[</code> is a command, and <code>-d</code>, <code>"$1"</code>, and <code>]</code> are its arguments. Numbers are compared with <code>-eq</code>, <code>-lt</code>, <code>-gt</code>, and strings with <code>=</code> and <code>!=</code>.</p>
+
+  <div class="problem" data-id="script-p3" data-answer="1|one">
+    <span class="qtag">Practice 3</span>
+    <p class="q"><code>grep</code> exits with 0 when it finds a match and 1 when it doesn't. You run <code>grep -c zebra notes.txt</code> on a file with no zebras, then <code>echo $?</code>. What prints?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>"No match" isn't a crash, but it is reported as a non-zero exit code.</details>
+    <div class="solution" hidden><p><strong>1</strong>. That's what lets you write <code>if grep -q ERROR app.log; then ...</code>. It also means a script with <code>set -e</code> stops when a grep finds nothing, unless you write <code>grep ... || true</code>.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="safe">Writing scripts you can trust</h2>
+  <p>By default, bash keeps going after a command fails, treats an unset variable as an empty string, and reports only the last command's status in a pipeline. All three hide bugs. Start serious scripts with the "strict mode" line:</p>
+<pre><code>#!/bin/bash
+set -euo pipefail   # -e: stop at the first failing command
+                    # -u: an unset variable is an error, not ""
+                    # -o pipefail: a pipeline fails if any part of it fails</code></pre>
+  <p>Other habits: quote every variable; check arguments before using them; never let a variable that might be empty decide what <code>rm -rf</code> deletes (bash's <code>${dir:?}</code> stops the script if <code>dir</code> is empty or unset); and run <strong>ShellCheck</strong>, a free linter that catches most of these mistakes automatically. When a script grows past a page, needs real data structures, or does careful error handling, rewrite it in Python: shell is glue, not a general-purpose language.</p>
+  <p>To run a script on a schedule, Unix systems have <span class="hl">cron</span>. Each line of your <em>crontab</em> (edit it with <code>crontab -e</code>) gives five time fields, minute, hour, day of month, month, and day of week, then a command. <code>*</code> means "every":</p>
+<pre><code># m  h  dom mon dow  command
+  0  2  *   *   *    /home/you/bin/backup.sh /home/you/notes     # every day at 2:00
+ */15 *  *   *   1-5  /home/you/bin/check-site.sh                # every 15 minutes, Monday to Friday</code></pre>
+
+  <div class="mcq" data-id="script-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A script without <code>set -e</code> runs <code>cd /var/app/releases</code>, which fails because the folder doesn't exist, and then <code>rm -rf *</code>. What happens?</p>
+    <div class="choices">
+      <button type="button" data-why="Without set -e, bash doesn't stop at the failed cd.">The script stops after the failed cd</button>
+      <button type="button" data-why="rm -rf * runs in whatever directory the script is in, which is not empty.">Nothing, because the folder doesn't exist</button>
+      <button type="button">The script keeps going and deletes everything in whatever directory it was already in</button>
+      <button type="button" data-why="rm -rf never asks; -f means don't ask.">rm asks for confirmation</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>It deletes the wrong directory.</strong> With <code>set -e</code>, the failed <code>cd</code> stops the script. Better still, chain them: <code>cd /var/app/releases &amp;&amp; rm -rf ./*</code>.</p></div>
+  </div>
+
+  <div class="problem" data-id="script-p4" data-answer="2:30|02:30|2:30am|2:30 am|2.30">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A crontab line starts <code>30 2 * * *</code>. At what time of day does it run? (Write it like 14:05.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The first field is the minute, the second the hour.</details>
+    <div class="solution" hidden><p>Minute 30 of hour 2: <strong>2:30</strong> a.m., every day. Cron uses the server's time zone, a classic source of jobs running at surprising hours.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="ssh">Remote machines with SSH</h2>
+  <p>Servers, cloud machines, and lab computers are usually reached with <span class="hl">SSH</span> (Secure Shell), which gives you a shell on another computer over an encrypted connection. <code>ssh you@server.example.com</code> logs you in, and everything you've learned so far works there. <code>scp file.txt you@server:/tmp/</code> copies files over SSH, and <code>rsync</code> copies whole folders efficiently, sending only what changed.</p>
+  <p>Passwords work, but keys are safer and more convenient. <code>ssh-keygen -t ed25519</code> creates a <span class="hl">key pair</span>: a <strong>private key</strong> (<code>~/.ssh/id_ed25519</code>) that never leaves your machine, and a <strong>public key</strong> (<code>id_ed25519.pub</code>) that you can share freely. You add the public key to the server's <code>~/.ssh/authorized_keys</code> (<code>ssh-copy-id</code> does it for you, and GitHub has a page for it). When you connect, the server sends a challenge that only the matching private key can sign, so the private key itself is never sent. Stage 11 explains the cryptography.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="ssh-t" style="max-width:640px">
+      <title id="ssh-t">SSH key login. Your laptop holds the private key. The server holds your public key in authorized_keys. The server sends a random challenge; the laptop signs it with the private key; the server checks the signature with the public key and lets you in. The private key never crosses the network.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="20" y="30" width="170" height="120" rx="8"/><rect x="410" y="30" width="170" height="120" rx="8"/></g>
+      <g class="glabel" text-anchor="middle"><text x="105" y="52">Your laptop</text><text x="495" y="52">Server</text></g>
+      <g fill="var(--hl)" stroke="var(--ink)" stroke-width="1.2"><rect x="40" y="70" width="130" height="26" rx="4"/></g>
+      <g fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"><rect x="430" y="70" width="130" height="26" rx="4"/></g>
+      <g class="gsmall" text-anchor="middle"><text x="105" y="88" fill="#1b2a41">private key (secret)</text><text x="495" y="88">your public key</text><text x="495" y="118">in authorized_keys</text><text x="105" y="118">never leaves here</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6">
+        <path d="M408,70 L192,70" marker-end="url(#arr)"/><path d="M192,100 L408,100" marker-end="url(#arr)"/><path d="M408,130 L192,130" marker-end="url(#arr)"/>
+      </g>
+      <g class="gsmall" text-anchor="middle"><text x="300" y="64">1. random challenge</text><text x="300" y="94">2. challenge signed with private key</text><text x="300" y="124">3. signature checks out: welcome</text></g>
+      <text x="300" y="178" class="gsmall" text-anchor="middle">Losing the public key is harmless. Losing the private key is like losing your house key.</text>
+    </svg>
+    <figcaption>Key-based login proves you hold the private key without ever sending it.</figcaption>
+  </figure>
+
+  <p>The first time you connect to a server, SSH shows its <em>host key fingerprint</em> and asks whether to trust it, then records it in <code>~/.ssh/known_hosts</code>. If that fingerprint ever changes, SSH refuses loudly, because someone may be impersonating the server. A <code>~/.ssh/config</code> file saves typing:</p>
+<pre><code>Host lab
+    HostName lab.cs.example.edu
+    User ada
+    IdentityFile ~/.ssh/id_ed25519
+# now "ssh lab" is enough</code></pre>
+
+  <div class="mcq" data-id="script-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">To log in to a server with an SSH key, which file do you copy to the server?</p>
+    <div class="choices">
+      <button type="button">The public key, <code>id_ed25519.pub</code>, into the server's <code>authorized_keys</code></button>
+      <button type="button" data-why="The private key must stay on your machine; anyone who has it can log in as you.">The private key, <code>id_ed25519</code></button>
+      <button type="button" data-why="Both aren't needed, and copying the private key anywhere is the one thing to avoid.">Both keys</button>
+      <button type="button" data-why="known_hosts lists servers you trust; it doesn't let you log in.">Your <code>known_hosts</code> file</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>The public key.</strong> It's safe to post anywhere: it can only check signatures, not make them. Protect the private key with a passphrase, and never commit it to Git.</p></div>
+  </div>
+
+  <div class="mcq" data-id="script-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Which task is a poor fit for a bash script?</p>
+    <div class="choices">
+      <button type="button" data-why="Running a few commands in order is exactly what scripts are for.">Running the build, tests, and linter in order before you push</button>
+      <button type="button" data-why="Copying and compressing files nightly is a classic cron job.">A nightly backup of a folder</button>
+      <button type="button" data-why="Shell loops over files are short and clear.">Renaming every .jpeg file to .jpg</button>
+      <button type="button">Parsing JSON from an API, retrying on errors, and producing a monthly report with averages</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>That's a program, not glue.</strong> Data structures, error handling, and decimal math are painful in bash and natural in Python.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Steam deletes a user's files, 2015</h3>
+    <p>On January 14, 2015, a Linux user filed a bug against Valve's Steam client with the title "Moved ~/.local/share/steam. Ran steam. It deleted everything on system owned by user." They had moved Steam's folder to another drive and left a link behind. When they launched Steam, it deleted every file their account was allowed to delete. Another user soon reported losing their whole home directory the same way.</p>
+    <p>Commenters found the cause in Steam's launch script. One line set a variable to the folder the script lived in, using <code>STEAMROOT="$(cd "${0%/*}" &amp;&amp; echo $PWD)"</code>. Because of the moved folder, the <code>cd</code> could fail, leaving <code>STEAMROOT</code> empty. Later, the script ran <code>rm -rf "$STEAMROOT/"*</code>, which, with an empty variable, becomes <code>rm -rf "/"*</code>: delete everything in the root of the file system. Nothing stopped it, because bash treats an unset or empty variable as an empty string and carries on. <code>set -u</code> wouldn't have caught this one (the variable was set, just empty), but a guard like <code>${STEAMROOT:?}</code>, a check with <code>[ -n "$STEAMROOT" ]</code>, or simply never deleting with a path built from a variable that hasn't been checked would have.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Start with <code>#!/bin/bash</code>, <code>chmod +x</code>, and <code>set -euo pipefail</code>. Arguments: <code>$1</code>, <code>$#</code>, <code>"$@"</code>.</li>
+    <li>No spaces around <code>=</code>. Always write <code>"$var"</code>. <code>$(cmd)</code> captures output; <code>$((...))</code> does integer math.</li>
+    <li>0 is success. <code>&amp;&amp;</code>, <code>||</code>, and <code>if</code> act on exit codes; <code>[ -f file ]</code> and friends test things.</li>
+    <li>Guard anything destructive. Use ShellCheck. Switch to Python when a script becomes a program.</li>
+    <li>cron schedules scripts: minute, hour, day, month, weekday. SSH reaches servers; copy the public key, never the private one.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+<pre><code>#!/bin/bash
+# count-lines.sh: report how many lines each text file in a folder has
+set -euo pipefail
+dir="${1:?usage: count-lines.sh DIRECTORY}"     # stop with a message if no argument
+for f in "$dir"/*.txt; do
+  [ -e "$f" ] || { echo "no .txt files in $dir" >&2; exit 1; }
+  echo "$(wc -l &lt; "$f") lines in $f"
+done</code></pre>
+  <p>Save it, run <code>chmod +x count-lines.sh</code>, then <code>./count-lines.sh ~/Documents</code>. Paste it into shellcheck.net to see what it would have flagged without the quotes.</p>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="scripting">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://missing.csail.mit.edu/2020/shell-tools/" target="_blank" rel="noopener">MIT Missing Semester: Shell tools and scripting</a><span>Scripts, arguments, exit codes, and finding files, with exercises.</span></li>
+      <li><a href="https://missing.csail.mit.edu/2020/command-line/" target="_blank" rel="noopener">MIT Missing Semester: Command-line environment</a><span>Job control, dotfiles, and remote machines over SSH.</span></li>
+      <li><a href="https://www.shellcheck.net/" target="_blank" rel="noopener">ShellCheck</a><span>Paste a script and get warnings about quoting, unset variables, and other traps.</span></li>
+      <li><a href="https://github.com/ValveSoftware/steam-for-linux/issues/3671" target="_blank" rel="noopener">Steam for Linux issue #3671</a><span>The 2015 bug report from the story, with the investigation in the comments.</span></li>
+      <li><a href="https://crontab.guru/" target="_blank" rel="noopener">crontab.guru</a><span>Type a cron schedule and see it in plain English.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/shell.js"></script>
+<script>
+  // Script editor + terminal. Save writes the editor's text into the simulated ~/backup.sh.
+  (function () {
+    const H = Shell.HOME, FILE = H + '/backup.sh';
+    const START = '#!/bin/bash\n# backup.sh: copy a folder\'s .txt files into ~/backups\n\necho "Backing up..."\n';
+    const DONE = '#!/bin/bash\n# backup.sh: copy a folder\'s .txt files into ~/backups\nset -euo pipefail\n\nif [ -d "$1" ]; then\n  echo "Backing up $1"\nelse\n  echo "No such folder: $1"\n  exit 1\nfi\n\nmkdir -p ~/backups\ncount=0\nfor f in "$1"/*.txt; do\n  cp "$f" ~/backups/\n  count=$((count + 1))\ndone\necho "Copied $count files"\n';
+    const ed = document.getElementById('ed'), note = document.getElementById('ed-note');
+    const ran = (sh, re) => sh.history.some(l => re.test(l));
+    const script = sh => sh.read(FILE) || '';
+    const backed = sh => ['a.txt', 'b.txt', 'ideas.txt'].every(f => sh.read(H + '/backups/' + f) !== null);
+    const term = Shell.mount(document.getElementById('term'), {
+      cwd: H,
+      intro: 'Try: bash backup.sh notes',
+      files: { [FILE]: START, [H + '/notes/a.txt']: 'first note\n', [H + '/notes/b.txt']: 'second note\n', [H + '/notes/ideas.txt']: 'automate everything\n', [H + '/notes/todo.md']: '- not a .txt file\n' },
+      onRun: sh => { if (sh.read(FILE) !== null && sh.read(FILE) !== ed.value && document.activeElement !== ed) ed.value = sh.read(FILE); },
+      tasks: [
+        { text: 'Run the starter script with <code>bash backup.sh notes</code>.', check: sh => ran(sh, /^bash\s+(\.\/)?backup\.sh\b/) },
+        { text: 'Make it executable and run it as <code>./backup.sh notes</code>.', check: sh => ran(sh, /chmod\s+\+x\s+\S*backup\.sh/) && ran(sh, /^\.\/backup\.sh\b/) },
+        { text: 'Add <code>set -euo pipefail</code> near the top, save, and run it again.', check: sh => /^\s*set -[a-z]*e[a-z]*u[a-z]*o pipefail|^\s*set -euo pipefail/m.test(script(sh)) },
+        { text: 'Make it print a clear message and <code>exit 1</code> when <code>$1</code> isn\'t a directory. Try <code>./backup.sh nowhere</code>.', check: sh => /\[\s+-d\s+"?\$\{?1\}?"?\s+\]/.test(script(sh)) && /exit\s+1/.test(script(sh)) && ran(sh, /backup\.sh\s+nowhere/) },
+        { text: 'Make it copy every <code>.txt</code> file from <code>$1</code> into <code>~/backups</code> with a <code>for</code> loop, and run it on <code>notes</code>.', check: sh => backed(sh) && /for\s+\w+\s+in/.test(script(sh)) && sh.read(H + '/backups/todo.md') === null },
+        { text: 'Make it count the files it copied with <code>$((...))</code> and print the total.', check: sh => /\$\(\(/.test(script(sh)) && backed(sh) },
+      ],
+    });
+    ed.value = START;
+    document.getElementById('ed-save').onclick = () => {
+      const msg = term.sh.write(FILE, ed.value);
+      note.textContent = msg ? msg : `Saved ${ed.value.split('\n').length - 1} lines to ~/backup.sh. Run it in the terminal.`;
+    };
+    document.getElementById('ed-solution').onclick = () => { ed.value = DONE; note.textContent = 'A finished version is in the editor. Read it line by line, then Save and run it.'; };
+    ed.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); document.getElementById('ed-save').click(); } });
+  })();
+</script>
+</body>
+</html>
