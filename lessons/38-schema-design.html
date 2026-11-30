@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing a schema | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .an-top { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; margin-bottom: .7rem; }
+  .an-top > span { font: 600 .85rem var(--sans); color: var(--ink-2); }
+  .an-sql { margin: .6rem 0; padding: .5rem .9rem; background: var(--code-bg); border-radius: 8px; font: .85rem/1.6 var(--mono); white-space: pre-wrap; min-height: 1.6em; }
+  .an-note { font: .95rem var(--sans); margin: 0 0 .6rem; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+  .an-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 1rem; }
+  .an-tables.wide { grid-template-columns: 1fr; }
+  .an-tables h3 { font: 600 .85rem var(--mono); margin: .6rem 0 0; }
+  .an-tables table { font: .82rem var(--mono); margin: .3rem 0 .8rem; }
+  .an-tables th { font: 650 .78rem var(--mono); }
+  .an-tables tr.changed td, .an-tables tr.new td { background: var(--hl); color: var(--hl-ink); }
+  .an-tables tr.bad td { background: var(--bad-bg); color: var(--bad); }
+  .an-tables tr.drop td { text-decoration: line-through; color: var(--pencil); }
+  .an-tables td.null { font-style: italic; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 7: Databases, lesson 2 of 6</div>
+    <h1>Designing a schema</h1>
+    <p class="lede">Lesson 1 handed you three tidy tables. Real data rarely arrives that way: it starts as one big spreadsheet where every row repeats what the row above already said. This lesson is about deciding which tables to make, and why. Get the schema wrong and the database will faithfully store contradictions; get it right and whole classes of bugs can't happen.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="an-title">
+    <h2 id="an-title" style="margin-top:0;font-size:1.25rem">Break the spreadsheet</h2>
+    <div class="try">Here is the course data as one big table, the way it might be exported from a spreadsheet. Try each change, then switch to the split design and try it again.</div>
+    <div class="an-top">
+      <span>Design</span><div class="seg" id="an-mode" role="group" aria-label="Schema design"></div>
+    </div>
+    <div class="an-top">
+      <span>Change</span><div class="seg" id="an-act" role="group" aria-label="Change to make"></div>
+    </div>
+    <div class="an-sql" id="an-sql" aria-live="polite"></div>
+    <p class="an-note" id="an-note" aria-live="polite"></p>
+    <div class="an-tables" id="an-tables"></div>
+  </section>
+  <p>Every one of those failures has the same cause: the big table stores facts about different things (students, courses, instructors, enrollments) in the same rows, so a fact gets repeated, or can only exist when an unrelated fact does. The split design gives each kind of thing its own table and stores each fact once.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Recognize update, deletion, and insertion anomalies in a table.</li>
+      <li>Write down the functional dependencies of a table and find its key.</li>
+      <li>Explain first, second, third, and Boyce-Codd normal form, and fix a table that breaks them.</li>
+      <li>Turn one-to-many and many-to-many relationships into tables and foreign keys.</li>
+      <li>Use constraints to make bad data impossible, and know when to denormalize on purpose.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#anomalies">Anomalies</a></li>
+      <li><a href="#fds">Functional dependencies</a></li>
+      <li><a href="#nf">Normal forms</a></li>
+      <li><a href="#modeling">Modeling from scratch</a></li>
+      <li><a href="#tradeoffs">Constraints and trade-offs</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="anomalies">Anomalies</h2>
+  <p>The widget shows the three classic problems with a table that holds too much. Each is called an <span class="hl">anomaly</span>, a change that should be simple but isn't:</p>
+  <ul>
+    <li><strong>Update anomaly.</strong> A fact is stored in many rows, so changing it means changing all of them. Miss one and the table disagrees with itself: Rivera is in two offices at once.</li>
+    <li><strong>Deletion anomaly.</strong> Deleting one fact destroys another. Barbara drops CS161, and the only record that CS161 exists, and where Patel sits, goes with her.</li>
+    <li><strong>Insertion anomaly.</strong> You can't record one fact without another. A course with no students yet has nowhere to go, and neither does a student with no courses.</li>
+  </ul>
+  <p>The root problem is <em>redundancy</em>: the same fact stored more than once. Redundancy also wastes space, but that's the small cost. The big one is that every program that writes to the table has to keep the copies in sync, forever, and the database can't help.</p>
+
+  <div class="problem" data-id="db2-p1" data-answer="3|3 rows|three">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the big table, Rivera moves to office B301. How many rows must change for the table to stay consistent?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Rivera teaches CS186. How many students take CS186?</details>
+    <div class="solution" hidden><p>Rivera's office appears once per CS186 enrollment: Ada, Grace, and Alan. <strong>3 rows.</strong> In the split design it's 1 row, however many students the course has.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db2-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A store keeps one table of orders, where each row also holds the product's name and price. The last order for a discontinued product is deleted, and now nobody can look up what that product cost. Which anomaly is this?</p>
+    <div class="choices">
+      <button type="button" data-why="An update anomaly is about copies disagreeing after a change. Here the fact disappeared entirely.">Update anomaly</button>
+      <button type="button">Deletion anomaly</button>
+      <button type="button" data-why="An insertion anomaly is when you can't add a fact. Here a fact was lost on delete.">Insertion anomaly</button>
+      <button type="button" data-why="Nothing here is NULL. The product's data was removed along with the order.">A NULL error</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Deletion anomaly.</strong> Product facts lived only inside order rows. A separate <code>products</code> table would keep them whether or not anyone has ordered.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="fds">Functional dependencies</h2>
+  <p>To fix a table systematically, you need to say precisely which facts depend on what. A <span class="hl">functional dependency</span>, written <code>X → Y</code> and read "X determines Y", means that any two rows that agree on X must agree on Y. In the big table:</p>
+  <ul>
+    <li><code>student_id → student</code>: a student id always comes with the same name.</li>
+    <li><code>course → title, instructor</code>: each course has one title and one instructor.</li>
+    <li><code>instructor → office</code>: each instructor has one office.</li>
+    <li><code>(student_id, course) → grade</code>: a grade belongs to one student in one course.</li>
+  </ul>
+  <p>Dependencies come from the rules of the world you're modeling, not from the data you happen to have. If today every instructor teaches one course, that doesn't make <code>instructor → course</code> true; it only takes one instructor with a second course to break it. You learn the dependencies by asking the people who know the domain.</p>
+  <p>A <span class="hl">key</span> is a minimal set of columns that determines every other column. Here no single column does it, but <code>(student_id, course)</code> does: it gives the grade directly, the name through <code>student_id</code>, the title and instructor through <code>course</code>, and the office through the instructor.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="fd-t" style="max-width:640px">
+      <title id="fd-t">The columns of the big table with arrows for their dependencies. course determines title and instructor. instructor determines office, drawn dashed. student_id determines student. course and student_id together, the key, determine grade.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="6" y="80" width="78" height="30" fill="var(--hl)"/><rect x="90" y="80" width="78" height="30"/><rect x="174" y="80" width="78" height="30"/>
+        <rect x="258" y="80" width="78" height="30"/><rect x="342" y="80" width="78" height="30" fill="var(--hl)"/><rect x="426" y="80" width="78" height="30"/>
+        <rect x="510" y="80" width="78" height="30"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:12px">
+        <text x="45" y="100" style="fill:#1b2a41">course</text><text x="129" y="100">title</text><text x="213" y="100">instructor</text>
+        <text x="297" y="100">office</text><text x="381" y="100" style="fill:#1b2a41">student_id</text><text x="465" y="100">student</text><text x="549" y="100">grade</text>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6">
+        <path d="M45,78 C45,48 129,48 129,77" marker-end="url(#arr)"/>
+        <path d="M40,78 C40,18 213,18 213,77" marker-end="url(#arr)"/>
+        <path d="M213,78 C213,48 297,48 297,77" marker-end="url(#arr)" stroke-dasharray="5 4"/>
+        <path d="M381,78 C381,48 465,48 465,77" marker-end="url(#arr)"/>
+        <path d="M45,112 V132 H381 V112"/>
+        <path d="M381,132 C470,132 549,140 549,114" marker-end="url(#arr)"/>
+      </g>
+      <text x="213" y="150" class="gsmall" text-anchor="middle">the key: (student_id, course)</text>
+      <text x="300" y="176" class="gsmall" text-anchor="middle">Only grade needs the whole key. Dashed: office depends on a column that isn't a key.</text>
+    </svg>
+    <figcaption>Dependencies of the big table. Every arrow that doesn't start from the whole key is a source of redundancy.</figcaption>
+  </figure>
+
+  <div class="mcq" data-id="db2-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">In the widget's data, each instructor teaches exactly one course. Can you conclude that <code>instructor → course</code> is a functional dependency?</p>
+    <div class="choices">
+      <button type="button" data-why="The data is consistent with it, but data can't prove a rule. Next term's schedule might break it.">Yes, the data shows it</button>
+      <button type="button" data-why="It's the reverse of course → instructor, but dependencies don't automatically run both ways. It could still be a rule.">No, because course → instructor already holds</button>
+      <button type="button" data-why="Text columns can take part in dependencies like any others.">No, text columns can't determine other columns</button>
+      <button type="button">Not from the data: only if the school's rules say an instructor can teach just one course</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>It's a question about the rules.</strong> Data can disprove a dependency (two rows with the same instructor and different courses), but never prove one. Design from what must always be true, not from what happens to be true today.</p></div>
+  </div>
+
+  <div class="problem" data-id="db2-p2" data-answer="student_id, course|course, student_id|(student_id, course)|(course, student_id)|student_id and course|course and student_id">
+    <span class="qtag">Practice 2</span>
+    <p class="q">The big table's columns are <code>student_id, student, course, title, instructor, office, grade</code>. Which columns form its key? Separate them with a comma.</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which columns appear only on the left of the arrows, never on the right?</details>
+    <div class="solution" hidden><p><strong>student_id, course.</strong> Nothing determines either one, so both must be in the key, and together they determine everything else. A column that never appears on the right of an arrow always has to be in the key.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="nf">Normal forms</h2>
+  <p><span class="hl">Normalization</span> means splitting a table along its dependencies until each one has a proper home. The normal forms are a ladder of conditions, each stricter than the last. William Kent summed up the middle rungs in a 1983 paper: every non-key column must provide a fact about "the key, the whole key, and nothing but the key."</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Form</th><th>Rule</th><th>In the big table</th></tr></thead>
+      <tbody>
+        <tr><td>1NF</td><td>Every value is a single, atomic value: no lists, no repeating columns like <code>course1, course2, course3</code>.</td><td>Holds: one course per row.</td></tr>
+        <tr><td>2NF</td><td>1NF, and no non-key column depends on just <em>part</em> of a key. ("The whole key.")</td><td>Broken: <code>title</code> depends on <code>course</code> alone; <code>student</code> on <code>student_id</code> alone.</td></tr>
+        <tr><td>3NF</td><td>2NF, and no non-key column depends on another non-key column. ("Nothing but the key.")</td><td>Broken: <code>office</code> depends on <code>instructor</code>, which isn't a key.</td></tr>
+        <tr><td>BCNF</td><td>For every dependency <code>X → Y</code>, X is a key or contains one.</td><td>Broken, for the same reasons.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The fix for each violation is the same move: take the dependency out into its own table, keyed by its left side, and leave the left side behind as a foreign key. <code>course → title, instructor</code> becomes a <code>courses</code> table. <code>instructor → office</code> becomes <code>instructors</code>. <code>student_id → student</code> becomes <code>students</code>. What's left, <code>(student_id, course) → grade</code>, is <code>enrollments</code>. That's the split design in the widget, and it's in BCNF.</p>
+  <p>Splitting this way is <em>lossless</em>: joining the pieces back on their keys gives exactly the original table, no rows lost and none invented. (BCNF and 3NF differ only in rare cases with overlapping keys; 3NF can always keep every dependency checkable inside one table, while BCNF sometimes can't. In practice, aim for 3NF or BCNF and you'll be fine.)</p>
+
+  <div class="mcq" data-id="db2-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Which normal form does the <code>title</code> column break, and why?</p>
+    <div class="choices">
+      <button type="button">2NF: it depends on <code>course</code>, which is only part of the key <code>(student_id, course)</code></button>
+      <button type="button" data-why="Each title is a single value, so 1NF is fine.">1NF: titles are text</button>
+      <button type="button" data-why="3NF is about depending on a non-key column. course is part of the key, which makes this a partial dependency.">3NF: it depends on a non-key column</button>
+      <button type="button" data-why="It does break the rules: the dependency course → title doesn't start from the whole key.">None; it's fine where it is</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>2NF, a partial dependency.</strong> The title has nothing to do with which student is enrolled, so it gets repeated for every student in the course.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db2-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">After moving titles and names out, a <code>courses(code, title, instructor, office)</code> table remains. Is it in 3NF?</p>
+    <div class="choices">
+      <button type="button" data-why="The key code is a single column, so there's no partial dependency, but 3NF asks for more than that.">Yes: its key is a single column, so it's automatically in 3NF</button>
+      <button type="button" data-why="Each value is atomic, so 1NF holds. The problem is a dependency between non-key columns.">No, it breaks 1NF</button>
+      <button type="button">No: <code>office</code> depends on <code>instructor</code>, a non-key column, so an instructor teaching two courses has their office stored twice</button>
+      <button type="button" data-why="Each column depends on the key here, but office depends on it only through instructor. That's what 3NF forbids.">Yes, every column depends on the key</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>No, a transitive dependency:</strong> <code>code → instructor → office</code>. A single-column key rules out 2NF problems, not 3NF ones. Split off <code>instructors(name, office)</code>.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="modeling">Modeling from scratch</h2>
+  <p>Normalization repairs a bad table. When you design from nothing, it's easier to start from the things themselves. List the <em>entities</em> (students, courses, instructors), their attributes, and the <em>relationships</em> between them. Then ask of each relationship: how many on each side? That's its <span class="hl">cardinality</span>, and it tells you where the foreign key goes.</p>
+  <ul>
+    <li><strong>One-to-many</strong>: an instructor teaches many courses; a course has one instructor. Put the foreign key on the "many" side: <code>courses.instructor</code>.</li>
+    <li><strong>Many-to-many</strong>: a student takes many courses; a course has many students. Neither side can hold the foreign key, since a single column can't hold a list (1NF). Add a <em>junction table</em> with a foreign key to each side. <code>enrollments</code> is exactly that, and it's also where facts about the pairing live, like the grade.</li>
+    <li><strong>One-to-one</strong>: a student has one transcript. Usually just more columns in the same table; split it out only for a reason, such as rarely used or sensitive data.</li>
+  </ul>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 140" role="img" aria-labelledby="er-t" style="max-width:640px">
+      <title id="er-t">An entity-relationship diagram with four boxes in a row: students, enrollments, courses, instructors. A student has many enrollments; each enrollment is for one course; a course has many enrollments; each course has one instructor, who can teach many courses.</title>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="10" y="50" width="110" height="40"/><rect x="163" y="50" width="110" height="40" fill="var(--hl)"/>
+        <rect x="316" y="50" width="110" height="40"/><rect x="469" y="50" width="110" height="40"/>
+      </g>
+      <g class="glabel" text-anchor="middle"><text x="65" y="75">students</text><text x="218" y="75" style="fill:#1b2a41">enrollments</text><text x="371" y="75">courses</text><text x="524" y="75">instructors</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6">
+        <path d="M120,70 H163"/><path d="M128,62 V78"/><path d="M151,70 L163,62"/><path d="M151,70 L163,78"/>
+        <path d="M273,70 H316"/><path d="M308,62 V78"/><path d="M285,70 L273,62"/><path d="M285,70 L273,78"/>
+        <path d="M426,70 H469"/><path d="M461,62 V78"/><path d="M438,70 L426,62"/><path d="M438,70 L426,78"/>
+      </g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="141" y="45">1 to many</text><text x="294" y="45">many to 1</text><text x="447" y="45">many to 1</text>
+        <text x="218" y="112">junction table: one row per</text><text x="218" y="127">(student, course) pair</text>
+      </g>
+    </svg>
+    <figcaption>Crow's-foot notation: the three-pronged end means "many", the bar means "one". The many-to-many between students and courses becomes two one-to-many relationships through <code>enrollments</code>.</figcaption>
+  </figure>
+
+  <p>One more choice: what to use as a primary key. A <em>natural key</em> is a real-world value, like a course code or an email address. A <em>surrogate key</em> is an id the database invents, like <code>students.id</code>. Natural keys read well, but real-world values change (people change emails; course codes get renumbered), and every foreign key pointing at the old value must change too. Most production schemas use surrogate keys and add a <code>UNIQUE</code> constraint on the natural value.</p>
+
+  <div class="problem" data-id="db2-p3" data-answer="orders|order|the orders table|orders table">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A shop has <code>customers</code> and <code>orders</code>. Each order belongs to exactly one customer, and a customer can place many orders. Which table gets the foreign key?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The foreign key goes on the "many" side. Which side can hold a single value per row?</details>
+    <div class="solution" hidden><p><strong>orders</strong>, as <code>orders.customer_id</code>. Each order has one customer, so one value fits. Putting order ids in <code>customers</code> would need a list, which breaks 1NF.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db2-q5" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A recipe app: a recipe uses many ingredients, an ingredient appears in many recipes, and each use has a quantity ("200 g flour"). How should you store it?</p>
+    <div class="choices">
+      <button type="button" data-why="A comma-separated list in one column breaks 1NF: you can't join on it, index it, or enforce foreign keys inside it.">An <code>ingredients</code> text column in <code>recipes</code>, like "flour, sugar, eggs"</button>
+      <button type="button">A junction table <code>recipe_ingredients(recipe_id, ingredient_id, quantity)</code></button>
+      <button type="button" data-why="That allows only one recipe per ingredient, which is wrong: flour is in many recipes.">A <code>recipe_id</code> foreign key in <code>ingredients</code></button>
+      <button type="button" data-why="Repeating columns are a 1NF violation too, and the 11th ingredient has nowhere to go.">Columns <code>ingredient1</code> through <code>ingredient10</code> in <code>recipes</code></button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>A junction table.</strong> Its key is <code>(recipe_id, ingredient_id)</code>, and <code>quantity</code> depends on that whole pair, just like <code>grade</code> in <code>enrollments</code>.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="tradeoffs">Constraints and trade-offs</h2>
+  <p>A schema is more than tables. <span class="hl">Constraints</span> let the database reject bad data at the door, for every program that ever writes to it:</p>
+  <ul>
+    <li><code>NOT NULL</code>: the column must have a value.</li>
+    <li><code>UNIQUE</code>: no two rows share this value (an email, a username).</li>
+    <li><code>CHECK (grade BETWEEN 0 AND 100)</code>: a condition each row must satisfy.</li>
+    <li><code>REFERENCES</code> (foreign keys), with a rule for deletes: <code>ON DELETE CASCADE</code> removes the dependent rows too, while the default refuses to delete a row that's still referenced.</li>
+  </ul>
+  <p>Application code can check these things too, and should, for friendly error messages. But only the database sees every write, from every service, script, and late-night fix someone runs by hand.</p>
+  <p>Normalization has a cost: answering a question means joining tables back together, and joins take work (lesson 5). So systems sometimes <em>denormalize</em> on purpose, storing a copy to make reads fast: a <code>comment_count</code> on each post, or a reporting database where one big table of events (sales, clicks) links to deliberately unnormalized lookup tables, a design called a <em>star schema</em>. That's a reasonable trade when the data is read far more than it's written. The rule is to start normalized and denormalize knowingly, with a plan for keeping the copy correct, rather than to start with a spreadsheet by accident.</p>
+
+  <div class="problem" data-id="db2-p4" data-answer="2|2 rows|two">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A column is declared <code>grade INTEGER CHECK (grade BETWEEN 0 AND 100)</code>, without <code>NOT NULL</code>. You insert four rows with grades 100, 101, -1, and <code>NULL</code>. How many inserts succeed?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Lesson 1: comparing <code>NULL</code> gives unknown. A <code>CHECK</code> only rejects a row when its condition is false.</details>
+    <div class="solution" hidden><p><strong>2</strong>: 100 and <code>NULL</code>. A <code>WHERE</code> clause keeps only rows where the condition is true, but a <code>CHECK</code> rejects only rows where it's false, and unknown isn't false. If a grade is required, add <code>NOT NULL</code> as well.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db2-q6" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A social site shows each post's like count on every page view, and counting the <code>likes</code> table each time is too slow. The team adds a <code>like_count</code> column to <code>posts</code>. What did they take on?</p>
+    <div class="choices">
+      <button type="button" data-why="Denormalizing doesn't break 1NF; like_count is a single number. It's a redundant one.">A 1NF violation that the database will reject</button>
+      <button type="button" data-why="The likes table is still the source of truth; it's the count that's redundant.">Nothing: the <code>likes</code> table can now be dropped</button>
+      <button type="button">Redundancy: every like and unlike must also update the count, or the two will drift apart</button>
+      <button type="button" data-why="Reads get faster, which was the point. The cost is on writes and correctness.">Slower reads</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>A copy to keep in sync.</strong> It's a fair trade for a read-heavy page. Do the like insert and the count update in one transaction (lesson 6) so a crash can't leave them disagreeing.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Falsehoods programmers believe about names</h3>
+    <p>In 2010, Patrick McKenzie, a programmer living in Japan, wrote a blog post after another programmer, John Graham-Cumming, complained that a computer system had rejected his last name for containing invalid characters. McKenzie said he had "broken many systems by the simple expedient of being introduced into them": he answers to six different full names, and many systems accept none of them. So he listed 40 assumptions that systems make about names, all of them wrong. Among them: people have exactly one full name; names fit in a fixed amount of space; names don't change; names are written in ASCII; everyone has a last name.</p>
+    <p>Many of those assumptions live in schemas. <code>first_name VARCHAR(20) NOT NULL, last_name VARCHAR(20) NOT NULL</code> looks like careful design, with constraints and everything, but it's a set of beliefs about the world written as rules, and it rejects real people who don't fit. That's the flip side of this lesson: constraints and dependencies make the database enforce what you believe, so you'd better be right. Often the honest design is a single <code>full_name</code> column with a generous length, plus whatever the application actually needs, such as what to call the person.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Redundancy causes update, deletion, and insertion anomalies. Store each fact once.</li>
+    <li><code>X → Y</code> means rows that agree on X agree on Y. Dependencies come from the domain's rules, not the current data.</li>
+    <li>"The key, the whole key, and nothing but the key": 2NF forbids partial dependencies, 3NF forbids transitive ones. Fix violations by moving the dependency into its own table.</li>
+    <li>One-to-many: foreign key on the "many" side. Many-to-many: a junction table, which also holds facts about the pair.</li>
+    <li>Constraints (<code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code>, foreign keys) guard every write. Denormalize only on purpose, with a plan to keep copies in sync.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>The split design in SQLite, with constraints, plus a <em>view</em>: a saved query that rebuilds the big table on demand, so you can read the spreadsheet without storing it.</p>
+<pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("PRAGMA foreign_keys = ON")
+db.executescript("""
+CREATE TABLE instructors (name TEXT PRIMARY KEY, office TEXT NOT NULL);
+CREATE TABLE courses (code TEXT PRIMARY KEY, title TEXT NOT NULL,
+                      instructor TEXT NOT NULL REFERENCES instructors(name));
+CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE enrollments (
+  student_id INTEGER REFERENCES students(id),
+  course_code TEXT REFERENCES courses(code),
+  grade INTEGER CHECK (grade BETWEEN 0 AND 100),
+  PRIMARY KEY (student_id, course_code));
+INSERT INTO instructors VALUES ('Rivera','B214'), ('Okafor','A110');
+INSERT INTO courses VALUES ('CS186','Databases','Rivera'), ('CS101','Intro to programming','Okafor');
+INSERT INTO students VALUES (1,'Ada'), (2,'Grace'), (3,'Alan');
+INSERT INTO enrollments VALUES (1,'CS186',92), (2,'CS186',81), (3,'CS186',95), (3,'CS101',90);
+
+CREATE VIEW sheet AS
+  SELECT s.id AS student_id, s.name AS student, c.code AS course, c.title, i.name AS instructor, i.office, e.grade
+  FROM enrollments e JOIN students s ON s.id = e.student_id
+  JOIN courses c ON c.code = e.course_code JOIN instructors i ON i.name = c.instructor;
+""")
+db.execute("UPDATE instructors SET office = 'B301' WHERE name = 'Rivera'")  # one row
+for row in db.execute("SELECT student, course, office FROM sheet ORDER BY course, student"):
+    print(row)                          # every CS186 row now says B301
+
+try:
+    db.execute("INSERT INTO enrollments VALUES (1, 'CS101', 101)")
+except sqlite3.IntegrityError as e:
+    print("rejected:", e)               # CHECK constraint failed</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="schema-design">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs186berkeley.net/notes/" target="_blank" rel="noopener">Berkeley CS186 course notes</a><span>The notes on entity-relationship modeling and functional dependencies cover this lesson in more depth, including how to compute keys from dependencies.</span></li>
+      <li><a href="https://15445.courses.cs.cmu.edu/" target="_blank" rel="noopener">CMU 15-445/645: Database Systems</a><span>Lecture materials and videos; the course assumes this lesson and goes deep on what's underneath.</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html" target="_blank" rel="noopener">PostgreSQL: Constraints</a><span>Every kind of constraint, with examples, including the <code>CHECK</code> and <code>NULL</code> behavior from Practice 4.</span></li>
+      <li><a href="https://www.kalzumeus.com/2010/06/17/falsehoods-programmers-believe-about-names/" target="_blank" rel="noopener">Falsehoods Programmers Believe About Names</a><span>Patrick McKenzie's 2010 post from the story. Worth reading before you design your next users table.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Anomaly lab: apply one change to the big table or to the split design and show what happens.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const STUDENTS = [[1, 'Ada'], [2, 'Grace'], [3, 'Alan'], [4, 'Edsger'], [5, 'Barbara']];
+    const COURSES = [['CS101', 'Intro to programming', 'Okafor'], ['CS161', 'Security', 'Patel'], ['CS186', 'Databases', 'Rivera'], ['MA221', 'Linear algebra', 'Lindqvist']];
+    const INSTRUCTORS = [['Lindqvist', 'C305'], ['Okafor', 'A110'], ['Patel', 'B118'], ['Rivera', 'B214']];
+    const ENR = [[1, 'CS186', 92], [1, 'MA221', 88], [2, 'CS101', 75], [2, 'CS186', 81], [2, 'MA221', 70], [3, 'CS101', 90], [3, 'CS186', 95], [5, 'MA221', 67], [5, 'CS161', 84]];
+    const name = id => STUDENTS.find(s => s[0] === id)[1];
+    const course = c => COURSES.find(x => x[0] === c);
+    const office = i => INSTRUCTORS.find(x => x[0] === i)[1];
+    const WIDE = ENR.map(([id, c, g]) => [id, name(id), c, course(c)[1], course(c)[2], office(course(c)[2]), g]);
+
+    // A table to draw: { name, cols, rows, marks }. marks are per-row classes: changed, new, bad, drop.
+    const t = (name, cols, rows, marks = []) => ({ name, cols, rows: rows.map(r => r.slice()), marks });
+    function wide(act) {
+      const T = t('sheet', ['student_id', 'student', 'course', 'title', 'instructor', 'office', 'grade'], WIDE);
+      if (act === 'update') {
+        T.rows[0][5] = 'B301';
+        T.marks = T.rows.map((r, i) => i === 0 ? 'changed' : r[4] === 'Rivera' ? 'bad' : '');
+        return [T, "UPDATE sheet SET office = 'B301'\nWHERE student_id = 1 AND course = 'CS186';",
+          'The program updated the row it was looking at. Now Rivera is in B301 and B214 at once, and the database can’t tell which is true. All three CS186 rows had to change. WHERE instructor = \'Rivera\' would have caught them, but every program that ever writes here has to remember to.'];
+      }
+      if (act === 'delete') {
+        T.marks = T.rows.map(r => r[2] === 'CS161' ? 'drop' : '');
+        return [T, "DELETE FROM sheet WHERE student_id = 5 AND course = 'CS161';",
+          'Barbara dropped CS161, and that row was the only place the database recorded that CS161 exists, its title, and Patel’s office. All of it is gone.'];
+      }
+      if (act === 'insert') {
+        T.rows.push([null, null, 'CS170', 'Algorithms', 'Okafor', 'A110', null]);
+        T.marks = T.rows.map((r, i) => i === T.rows.length - 1 ? 'bad' : '');
+        return [T, "INSERT INTO sheet VALUES (NULL, NULL, 'CS170', 'Algorithms', 'Okafor', 'A110', NULL);",
+          'A new course with no students yet needs a row with no student. But student_id is part of the key, and keys can’t be NULL, so the database rejects it. Edsger has the same problem: with no courses, he can’t appear in this table at all.'];
+      }
+      return [T, '', 'One row per enrollment, 9 rows. Notice how often the same facts repeat: Rivera’s office appears 3 times, Grace’s name 3 times, "Linear algebra" 3 times. Pick a change above.'];
+    }
+    function split(act) {
+      const S = t('students', ['id', 'name'], STUDENTS);
+      const C = t('courses', ['code', 'title', 'instructor'], COURSES);
+      const I = t('instructors', ['name', 'office'], INSTRUCTORS);
+      const E = t('enrollments', ['student_id', 'course_code', 'grade'], ENR);
+      const all = [S, C, I, E];
+      if (act === 'update') {
+        I.rows[3][1] = 'B301'; I.marks[3] = 'changed';
+        return [all, "UPDATE instructors SET office = 'B301' WHERE name = 'Rivera';",
+          'One fact, one row. However many students CS186 has, there is nothing to forget, and no way for two copies to disagree.'];
+      }
+      if (act === 'delete') {
+        E.marks = E.rows.map(r => r[1] === 'CS161' ? 'drop' : '');
+        return [all, "DELETE FROM enrollments WHERE student_id = 5 AND course_code = 'CS161';",
+          'Only the enrollment goes. CS161 is still in courses and Patel is still in instructors, because those facts never depended on Barbara.'];
+      }
+      if (act === 'insert') {
+        C.rows.push(['CS170', 'Algorithms', 'Okafor']); C.marks[C.rows.length - 1] = 'new';
+        return [all, "INSERT INTO courses VALUES ('CS170', 'Algorithms', 'Okafor');",
+          'A course can exist before anyone enrolls, and Edsger already sits in students with no enrollments. Okafor’s office isn’t repeated; it stays in instructors.'];
+      }
+      return [all, '', 'Four tables, each about one kind of thing. Each fact is stored once, and enrollments holds only keys and the grade. Pick a change above.'];
+    }
+
+    const MODES = ['One big table', 'Split into tables'], ACTS = [['none', 'No change'], ['update', 'Rivera changes office'], ['delete', 'Barbara drops CS161'], ['insert', 'Add a course with no students']];
+    let mode = 0, act = 'none';
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const draw = T => `<div><h3>${T.name}</h3><div class="table-scroll"><table><thead><tr>${T.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
+      T.rows.map((r, i) => `<tr class="${T.marks[i] || ''}">${r.map(v => v === null ? '<td class="null">NULL</td>' : `<td>${esc(v)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div></div>';
+
+    function render() {
+      [...$('an-mode').children].forEach((b, i) => b.setAttribute('aria-pressed', i === mode));
+      [...$('an-act').children].forEach((b, i) => b.setAttribute('aria-pressed', ACTS[i][0] === act));
+      const [tables, sql, note] = mode === 0 ? wide(act) : split(act);
+      const list = [].concat(tables);
+      $('an-sql').textContent = sql || '-- no change yet';
+      $('an-note').textContent = note;
+      $('an-tables').className = 'an-tables' + (mode === 0 ? ' wide' : '');
+      $('an-tables').innerHTML = list.map(draw).join('');
+    }
+    MODES.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = m;
+      b.onclick = () => { mode = i; render(); };
+      $('an-mode').append(b);
+    });
+    ACTS.forEach(([k, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      b.onclick = () => { act = k; render(); };
+      $('an-act').append(b);
+    });
+    render();
+  })();
+</script>
+</body>
+</html>
