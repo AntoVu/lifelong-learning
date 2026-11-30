@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How tables live on disk | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pg-strip { display: flex; height: 4.4rem; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; margin: .8rem 0 .3rem; }
+  .pg-strip > * { min-width: 0; border-right: 1px solid var(--ink); display: flex; flex-direction: column; justify-content: center; align-items: center; font: .7rem/1.2 var(--mono); overflow: hidden; padding: 0; background: var(--paper); color: var(--ink); }
+  .pg-strip > *:last-child { border-right: 0; }
+  .pg-strip .hdr { background: var(--ink-2); color: var(--paper); }
+  .pg-strip .slot { background: var(--hl); color: var(--hl-ink); }
+  .pg-strip .slot.dead { background: var(--panel); color: var(--pencil); }
+  .pg-strip .free { background: repeating-linear-gradient(45deg, transparent 0 6px, var(--rule) 6px 7px); }
+  .pg-strip .hole { background: var(--bad-bg); color: var(--bad); }
+  .pg-strip button.tup { border: 0; border-right: 1px solid var(--ink); border-radius: 0; cursor: pointer; background: var(--panel); }
+  .pg-strip button.tup:hover, .pg-strip button.tup:focus-visible { background: var(--bad-bg); color: var(--bad); outline: none; }
+  .pg-strip small { font: 600 .62rem var(--sans); color: inherit; opacity: .8; }
+  .pg-scale { display: flex; justify-content: space-between; font: .72rem var(--mono); color: var(--ink-2); margin-bottom: .8rem; }
+  .pg-controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .4rem 0 .8rem; }
+  .pg-stat { font: .85rem var(--sans); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .pg-note { font: .95rem var(--sans); margin: 0 0 .6rem; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); min-height: 2.8em; }
+  .pg-slots table { font: .82rem var(--mono); margin: .3rem 0 0; }
+  .pg-slots th { font: 650 .78rem var(--sans); }
+  .pg-slots tr.dead td { color: var(--pencil); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 7: Databases, lesson 3 of 6</div>
+    <h1>How tables live on disk</h1>
+    <p class="lede">So far a table has been an idea: rows and columns. Underneath, it's bytes in a file, and that file lives on a device thousands of times slower than memory. Almost every design choice inside a database comes from that one fact. This lesson opens the file: how rows are packed into fixed-size pages, how the database keeps the pages it needs in memory, and why some databases store tables sideways.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pg-title">
+    <h2 id="pg-title" style="margin-top:0;font-size:1.25rem">Fill a page</h2>
+    <div class="try">This is one 160-byte page (real ones are 4 to 16 KB). Insert rows and watch the slot array grow from the left while the rows grow from the right. Click a row to delete it, then try to insert again.</div>
+    <div class="pg-strip" id="pg-strip" aria-label="Page contents, byte 0 on the left"></div>
+    <div class="pg-scale" aria-hidden="true"><span>byte 0</span><span>160</span></div>
+    <div class="pg-controls">
+      <button class="btn" type="button" id="pg-ins">Insert next row</button>
+      <button class="btn" type="button" id="pg-compact">Compact page</button>
+      <button class="btn" type="button" id="pg-reset">Reset</button>
+      <span class="pg-stat" id="pg-stat" aria-live="polite"></span>
+    </div>
+    <p class="pg-note" id="pg-note" aria-live="polite"></p>
+    <div class="pg-slots table-scroll" id="pg-slots"></div>
+  </section>
+  <p>Watch the slot numbers. When you compact the page, the rows physically move, but every row keeps its slot number. Anything outside the page that wants to point at a row, such as an index (lesson 4), stores the page number and slot number, and that address stays valid however the bytes inside the page get shuffled.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain why databases read and write whole pages, and why random access is costly.</li>
+      <li>Describe a heap file and a slotted page, and what a record ID is.</li>
+      <li>Work out how many rows fit in a page.</li>
+      <li>Explain what the buffer pool does, and predict hits under LRU and MRU replacement.</li>
+      <li>Choose between row storage and column storage for a workload.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#disk">The disk sets the rules</a></li>
+      <li><a href="#pages">Files, pages, and slots</a></li>
+      <li><a href="#buffer">The buffer pool</a></li>
+      <li><a href="#columns">Rows or columns?</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="disk">The disk sets the rules</h2>
+  <p>Lesson 21 of stage 4 showed the memory hierarchy: each level is bigger and slower than the one above it. A database's data is too big, and too important, to live only in memory, which forgets everything when the power goes. So it lives on an SSD or a hard disk, and the gap is enormous. Reading from DRAM takes about 100 nanoseconds. A random read from a fast NVMe SSD takes tens of microseconds, a few hundred times slower. On a spinning hard disk it takes several milliseconds, because the head has to move to the right track and wait for the platter to turn: a 7,200 rpm disk takes 8.3 ms per rotation, so on average 4.2 ms just waiting.</p>
+  <p>Two consequences follow. First, storage devices don't read single bytes; they read blocks, and the operating system works in pages of 4 KB. So a database also moves data in fixed-size <span class="hl">pages</span>: 4 KB by default in SQLite, 8 KB in PostgreSQL, 16 KB in MySQL's InnoDB. Reading one row costs as much as reading its whole page, so it pays to put rows that are used together on the same page. Second, <em>sequential</em> access, reading pages one after another, is far faster than jumping around, especially on hard disks, where it avoids the seek. A good storage design turns random access into sequential access wherever it can. The cost of a query is mostly the number of pages it touches.</p>
+
+  <div class="mcq" data-id="db3-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A query needs one 100-byte row from an 8 KB page that isn't in memory. How much does the database read from the disk?</p>
+    <div class="choices">
+      <button type="button" data-why="Devices and databases don't fetch arbitrary byte ranges; the smallest unit they move is a block or page.">Exactly the 100 bytes of the row</button>
+      <button type="button" data-why="Only the page holding the row is needed. Reading the whole table would be a full scan.">The whole table</button>
+      <button type="button">The whole 8 KB page that holds the row</button>
+      <button type="button" data-why="Rows aren't split into per-column pieces in a normal row-oriented table; the row sits inside a page.">One column at a time, 8 bytes each</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>The whole page.</strong> That's why the unit of cost in a database is the page, not the row. If the next row the query needs is on the same page, it's free.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="pages">Files, pages, and slots</h2>
+  <p>The simplest way to store a table is a <span class="hl">heap file</span>: a file divided into pages, holding rows in no particular order. A new row goes wherever there's room. The database keeps track of which pages have free space, so an insert doesn't have to scan the file to find a gap. (A heap file has nothing to do with the heap from stage 4 or the heap data structure from stage 3; it's a third use of the word, meaning "a pile".)</p>
+  <p>Inside each page, most databases use the <span class="hl">slotted page</span> layout from the widget:</p>
+  <ul>
+    <li>A <strong>header</strong> at the start records how many slots there are and where the free space begins and ends.</li>
+    <li>A <strong>slot array</strong> follows, one small entry per row, giving that row's offset and length within the page. It grows from the front.</li>
+    <li>The <strong>rows</strong> themselves are packed from the back of the page toward the front.</li>
+    <li>The page is full when the two meet in the middle.</li>
+  </ul>
+  <p>Growing from both ends means neither part needs a fixed size in advance, which suits rows of varying length. And a row is identified by its <span class="hl">record ID</span>: (page number, slot number). PostgreSQL calls it <code>ctid</code>, and you can select it like a column. Because everyone outside the page goes through the slot, the page is free to move rows around inside itself, to compact away holes left by deletes or to make room when a row grows, without breaking any record ID.</p>
+  <p>Each row has its own small header too, usually with a bitmap of which columns are <code>NULL</code>, so a <code>NULL</code> takes no space for its value. In the textbook layout, fixed-width columns come first, so their positions can be computed; variable-length columns, like names, follow with their lengths recorded.</p>
+
+  <div class="problem" data-id="db3-p1" data-answer="78|78 rows">
+    <span class="qtag">Practice 1</span>
+    <p class="q">PostgreSQL's pages are 8,192 bytes, with a 24-byte page header and a 4-byte slot per row. Suppose each row takes 100 bytes, including its own header. How many rows fit on one page?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each row costs its 100 bytes plus its slot. Round down: a row can't straddle two pages here.</details>
+    <div class="solution" hidden><p>(8,192 − 24) ÷ (100 + 4) = 8,168 ÷ 104 ≈ 78.5, so <strong>78 rows</strong>. The leftover 56 bytes stay unused. A table of a million such rows needs about 12,800 pages, or about 105 MB.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db3-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Why does a slotted page point to rows through a slot array, instead of having indexes store each row's byte offset in the file directly?</p>
+    <div class="choices">
+      <button type="button">So rows can move within the page, during compaction or when they grow, without changing the address everything else uses</button>
+      <button type="button" data-why="The slot array costs a few extra bytes per row, so it uses slightly more space, not less.">It saves space compared to storing offsets</button>
+      <button type="button" data-why="Rows are still found by page; the slot is one extra step inside a page that's already in memory, not a way to skip reading it.">It lets the database read a row without reading its page</button>
+      <button type="button" data-why="Slots don't sort anything; rows in a heap file are in no particular order.">It keeps the rows sorted by primary key</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Indirection.</strong> One extra level of lookup, which is cheap once the page is in memory, buys the freedom to rearrange bytes without updating every index. It's the same trick as virtual memory in stage 5: a stable name mapped to a location that can change.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="buffer">The buffer pool</h2>
+  <p>Since disk reads are so slow, a database keeps a large region of memory, the <span class="hl">buffer pool</span>, divided into <em>frames</em> the size of a page. When a query asks for a page, the buffer pool manager checks a table of which page sits in which frame. If the page is there, that's a hit, and it costs nothing. If not, it's a miss: the manager picks a frame to reuse, reads the page from disk into it, and records the mapping.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 220" role="img" aria-labelledby="bp-t" style="max-width:640px">
+      <title id="bp-t">A query asks the buffer pool for page 7. The page table maps pages 2, 7, and 5 to frames 0, 1, and 2 in memory. Page 7 is in frame 1, so it's a hit. Below, the database file on disk holds pages 0 through 9. A miss would copy a page from disk into a free or evicted frame. Frame 2 is marked dirty, meaning it must be written back before reuse.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <text x="20" y="22" class="glabel">Memory: buffer pool</text>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="20" y="34" width="120" height="76"/>
+        <rect x="200" y="40" width="90" height="56"/><rect x="300" y="40" width="90" height="56" fill="var(--hl)"/><rect x="400" y="40" width="90" height="56"/><rect x="500" y="40" width="90" height="56" stroke-dasharray="4 3"/>
+      </g>
+      <g class="gsmall">
+        <text x="30" y="52">page table</text>
+      </g>
+      <g class="mono" style="font-size:12px">
+        <text x="30" y="72">2 → frame 0</text><text x="30" y="88">7 → frame 1</text><text x="30" y="104">5 → frame 2</text>
+      </g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="245" y="60">frame 0</text><text x="345" y="60" fill="#1b2a41">frame 1</text><text x="445" y="60">frame 2</text><text x="545" y="60">frame 3</text>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:13px">
+        <text x="245" y="82">page 2</text><text x="345" y="82" fill="#1b2a41">page 7</text><text x="445" y="82">page 5</text><text x="545" y="82">free</text>
+      </g>
+      <text x="445" y="112" class="gsmall" text-anchor="middle">dirty: write back first</text>
+      <text x="20" y="160" class="glabel">Disk: the table's file</text>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="20" y="170" width="57" height="30"/><rect x="77" y="170" width="57" height="30"/><rect x="134" y="170" width="57" height="30"/><rect x="191" y="170" width="57" height="30"/><rect x="248" y="170" width="57" height="30"/>
+        <rect x="305" y="170" width="57" height="30"/><rect x="362" y="170" width="57" height="30"/><rect x="419" y="170" width="57" height="30"/><rect x="476" y="170" width="57" height="30"/><rect x="533" y="170" width="57" height="30"/>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:12px">
+        <text x="48" y="190">0</text><text x="105" y="190">1</text><text x="162" y="190">2</text><text x="219" y="190">3</text><text x="276" y="190">4</text>
+        <text x="333" y="190">5</text><text x="390" y="190">6</text><text x="447" y="190">7</text><text x="504" y="190">8</text><text x="561" y="190">9</text>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6">
+        <path d="M447,168 C447,140 360,130 348,100" marker-end="url(#arr)"/>
+        <path d="M504,168 C504,140 545,130 545,100" marker-end="url(#arr)" stroke-dasharray="5 4"/>
+      </g>
+      <text x="300" y="142" class="gsmall" text-anchor="middle">loaded earlier</text>
+      <text x="590" y="216" class="gsmall" text-anchor="end">dashed: a miss on page 8 loads it into the free frame</text>
+    </svg>
+    <figcaption>The buffer pool caches pages in frames. Lookups go through the page table; misses copy a page from disk into a free frame, or evict one if none is free.</figcaption>
+  </figure>
+
+  <p>Each frame also tracks two things. A <strong>pin count</strong> says how many queries are using the page right now; a pinned page can't be evicted. A <strong>dirty bit</strong> says the page was changed in memory; before its frame can be reused, the page must be written back to disk.</p>
+  <p>When every frame is full, the <span class="hl">replacement policy</span> decides which page to evict. LRU, evicting the page used least recently, is the natural choice (lesson 21 again), and the cheaper <em>clock</em> algorithm approximates it. But LRU has a famous failure: <em>sequential flooding</em>. A query that scans a table bigger than the buffer pool touches each page once, pushes out everything else, and if it scans again, every page it wants has just been evicted. Databases know which queries are scans, so they can do better: PostgreSQL, for example, gives a big sequential scan a small ring of buffers of its own so it can't wipe out the cache for everyone else.</p>
+  <p>Why not just use the operating system's page cache, or <code>mmap</code> the file and let the OS handle it? Because the database knows things the OS doesn't: which pages a query will need next, which ones it's about to scan once and never again, and above all, the order in which pages are allowed to reach the disk. Lesson 6 shows why that order matters for surviving crashes. Several databases started out with <code>mmap</code> and later replaced it with their own buffer pool, at considerable cost, a story told in a 2022 paper by Andrew Crotty, Viktor Leis, and Andy Pavlo.</p>
+
+  <div class="problem" data-id="db3-p2" data-answer="0|0 hits|zero|none">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A buffer pool has 3 frames, starts empty, and uses LRU. A query scans a 4-page table twice: pages 1, 2, 3, 4, 1, 2, 3, 4. How many of the 8 requests are hits?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Write down the three pages in memory after each request. When page 4 arrives, which page is least recently used?</details>
+    <div class="solution" hidden><p><strong>0.</strong> Pages 1 to 3 fill the frames. Page 4 evicts 1, the least recently used. Then page 1 evicts 2, page 2 evicts 3, page 3 evicts 4, and page 4 evicts 1. Each page is evicted just before it's needed again. That's sequential flooding.</p></div>
+  </div>
+
+  <div class="problem" data-id="db3-p3" data-answer="3|3 hits|three">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Same scan, same 3 frames, but the policy is MRU: evict the <em>most</em> recently used page. How many hits now?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Page 4 evicts page 3, the one just used. Keep going from frames holding 1, 2, 4.</details>
+    <div class="solution" hidden><p>1, 2, 3 miss. 4 misses and evicts 3, leaving {1, 2, 4}. Then 1 hits, 2 hits, 3 misses and evicts 2 (just used), leaving {1, 4, 3}, and 4 hits. <strong>3 hits.</strong> For repeated scans of something slightly too big, keeping old pages beats keeping new ones. The best policy depends on the access pattern, which is why databases manage their own buffers.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db3-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">The buffer pool wants to evict a page whose dirty bit is set. What must happen first?</p>
+    <div class="choices">
+      <button type="button" data-why="Discarding a dirty page would lose committed changes that exist only in memory.">Nothing; just reuse the frame</button>
+      <button type="button" data-why="The pin count is about current use. A page that's dirty but unpinned can be evicted, after one step.">Wait until its pin count rises</button>
+      <button type="button" data-why="The page has to reach disk, not just move elsewhere in memory.">Move it to another frame</button>
+      <button type="button">Write the page back to disk, since its changes exist only in memory</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>Write it back.</strong> Pinned pages can't be evicted at all; dirty ones can, but only after a write. That's why evicting a clean page is cheaper, and why databases write dirty pages out in the background before anyone needs the frame.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="columns">Rows or columns?</h2>
+  <p>Everything so far stores a row's values together, one row after another: a <em>row store</em>, or <em>n-ary storage model</em>. That's ideal when queries want whole rows: fetch this user's profile, insert this order, update that account. Those small, frequent reads and writes are called <span class="hl">OLTP</span>, online transaction processing, and they're what a web app does all day.</p>
+  <p>Analytics looks different: "the average order value per month over five years" reads one or two columns of every row in a huge table. In a row store, every page brings along all the other columns too, and the query throws most of each page away. A <span class="hl">column store</span> keeps each column in its own pages instead. The analytics query then reads only the columns it uses, and because a column holds values of one type that are often similar, it compresses very well. That style of work is called <span class="hl">OLAP</span>, online analytical processing. The price is that putting one row back together means visiting a page per column, so inserts and single-row reads are slower.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 170" role="img" aria-labelledby="rc-t" style="max-width:640px">
+      <title id="rc-t">The same three-row table stored two ways. In a row store, each page holds whole rows: id, name, and year together. In a column store, one page holds all the ids, another all the names, another all the years. A query that averages year reads every page in the row store but only the year page in the column store.</title>
+      <text x="150" y="20" class="glabel" text-anchor="middle">Row store</text>
+      <text x="450" y="20" class="glabel" text-anchor="middle">Column store</text>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="30" y="32" width="240" height="96"/>
+        <rect x="320" y="32" width="80" height="96"/><rect x="410" y="32" width="80" height="96"/><rect x="500" y="32" width="80" height="96" fill="var(--hl)"/>
+      </g>
+      <g fill="none" stroke="var(--rule)" stroke-width="1"><path d="M30,64 H270"/><path d="M30,96 H270"/></g>
+      <g class="mono" style="font-size:12px">
+        <text x="42" y="53">1 · Ada · <tspan fill="var(--bad)">3</tspan></text><text x="42" y="85">2 · Grace · <tspan fill="var(--bad)">2</tspan></text><text x="42" y="117">3 · Alan · <tspan fill="var(--bad)">3</tspan></text>
+      </g>
+      <g class="mono" text-anchor="middle" style="font-size:12px">
+        <text x="360" y="58">1</text><text x="360" y="84">2</text><text x="360" y="110">3</text>
+        <text x="450" y="58">Ada</text><text x="450" y="84">Grace</text><text x="450" y="110">Alan</text>
+        <text x="540" y="58" fill="#1b2a41">3</text><text x="540" y="84" fill="#1b2a41">2</text><text x="540" y="110" fill="#1b2a41">3</text>
+      </g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="360" y="144">id</text><text x="450" y="144">name</text><text x="540" y="144">year</text>
+        <text x="150" y="146">AVG(year) must read every page</text>
+        <text x="450" y="162">AVG(year) reads only the year pages</text>
+      </g>
+    </svg>
+    <figcaption>One page per box. A row store keeps rows together, best when you want whole rows. A column store keeps columns together, best when you scan a few columns of many rows.</figcaption>
+  </figure>
+
+  <p>That's why companies often run two kinds of database: a row store like PostgreSQL or MySQL for the app, and a column store like Snowflake, BigQuery, ClickHouse, or DuckDB for analysis, with data copied from one to the other.</p>
+
+  <div class="problem" data-id="db3-p4" data-answer="80|80mb|80 mb|80 megabytes">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A table has 10 million rows and 20 columns, each 8 bytes. A query sums one column. A row store must read all 1,600 MB. Ignoring compression and page headers, how many MB does a column store read?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Only one column's values: 10 million of them, 8 bytes each.</details>
+    <div class="solution" hidden><p>10,000,000 × 8 bytes = 80,000,000 bytes = <strong>80 MB</strong>, a twentieth of the row store. With compression, often several times less again.</p></div>
+  </div>
+
+  <div class="mcq" data-id="db3-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A banking app constantly reads and updates single accounts by id, and inserts one transaction row at a time. Which layout suits it?</p>
+    <div class="choices">
+      <button type="button" data-why="Each update or single-account read would visit one page per column, which is the column store's weak spot.">A column store, because it compresses better</button>
+      <button type="button">A row store: each operation touches one whole row, which sits together on one page</button>
+      <button type="button" data-why="Layout matters a lot here: it decides how many pages each operation touches.">It makes no difference</button>
+      <button type="button" data-why="Plain files give up concurrency control and crash safety, which a bank needs most.">Neither; a CSV file is faster</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <div class="solution" hidden><p><strong>A row store.</strong> This is OLTP: small operations on whole rows. The same bank might copy its data into a column store each night to analyze trends.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Torn pages</h3>
+    <p>A database page is bigger than what most hardware can write in one indivisible step. PostgreSQL's pages are 8 KB; a disk may guarantee only that each 512-byte or 4 KB sector is written whole. If the power fails partway through writing a page, the page on disk can end up half new and half old, a <em>torn page</em>. Neither half is wrong on its own, so nothing looks broken until the database reads it and finds rows that never existed together.</p>
+    <p>PostgreSQL's defense is a setting called <code>full_page_writes</code>, on by default. The first time a page is changed after a checkpoint, PostgreSQL copies the entire page into its log before writing it in place. If a crash tears the page, recovery restores the clean copy from the log and replays the changes. MySQL's InnoDB solves the same problem with a "doublewrite buffer": every page is written to a separate area first, then to its real location. Lesson 30 showed file systems journaling for the same reason. Lesson 6 explains the log that makes all this work.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Disks are thousands of times slower than memory, and they move data in blocks. Databases move whole pages (4 to 16 KB), and a query's cost is mostly how many pages it touches.</li>
+    <li>A heap file is an unordered pile of pages. A slotted page has a header, a slot array growing from the front, and rows growing from the back.</li>
+    <li>A record ID is (page, slot). The slot's indirection lets rows move within a page without breaking anything.</li>
+    <li>The buffer pool caches pages in frames, with pin counts and dirty bits. LRU fails on repeated scans (sequential flooding), so databases manage their own memory.</li>
+    <li>Row stores suit OLTP (whole rows, small operations); column stores suit OLAP (few columns, many rows).</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>An SQLite database is one file made of pages. This creates one, then checks the page size in the PRAGMA, in the file's own header, and in the file size:</p>
+<pre><code>import os, sqlite3, tempfile
+
+path = os.path.join(tempfile.mkdtemp(), "school.db")
+db = sqlite3.connect(path)
+db.execute("CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT)")
+db.executemany("INSERT INTO students (name) VALUES (?)", [(f"student {i}",) for i in range(10_000)])
+db.commit()
+
+page_size = db.execute("PRAGMA page_size").fetchone()[0]
+pages = db.execute("PRAGMA page_count").fetchone()[0]
+print(page_size, "bytes per page,", pages, "pages")
+db.close()
+
+with open(path, "rb") as f:
+    header = f.read(100)                # the first 100 bytes describe the database
+print(header[:16])                      # b'SQLite format 3\x00'
+print(int.from_bytes(header[16:18], "big"))  # the page size again, stored at offset 16
+print(os.path.getsize(path) == page_size * pages)  # True: the file is exactly its pages</code></pre>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="storage">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://15445.courses.cs.cmu.edu/" target="_blank" rel="noopener">CMU 15-445/645: Database Systems</a><span>The lectures on database storage and buffer pools cover this lesson in depth, including log-structured storage, the main alternative to heap files.</span></li>
+      <li><a href="https://cs186berkeley.net/notes/" target="_blank" rel="noopener">Berkeley CS186 course notes</a><span>Notes on disks and files and on buffer management, with more replacement-policy practice.</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/storage-page-layout.html" target="_blank" rel="noopener">PostgreSQL: Database Page Layout</a><span>The real slotted page: the 24-byte header, 4-byte item identifiers, and row headers.</span></li>
+      <li><a href="https://www.sqlite.org/fileformat.html" target="_blank" rel="noopener">SQLite: Database File Format</a><span>Every byte of an SQLite file explained, starting with the header the Python snippet reads.</span></li>
+      <li><a href="https://db.cs.cmu.edu/mmap-cidr2022/" target="_blank" rel="noopener">Are You Sure You Want to Use MMAP in Your Database Management System?</a><span>Crotty, Leis, and Pavlo's 2022 paper on why databases manage their own buffers.</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/runtime-config-wal.html" target="_blank" rel="noopener">PostgreSQL: Write Ahead Log settings</a><span>Includes <code>full_page_writes</code> and its explanation of torn pages.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Slotted page: a 160-byte page with a 12-byte header, 4-byte slots growing up, rows growing down from the end.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const SIZE = 160, HDR = 12, SLOT = 4;
+    const NAMES = ['Ada', 'Grace', 'Alan', 'Edsger', 'Barbara', 'Margaret', 'Donald', 'Frances', 'Radia', 'Leslie', 'Ken', 'Dennis'];
+    const rowBytes = name => 8 + name.length;   // 4-byte id + 4-byte length + the name's bytes
+    let slots, next, msg;
+
+    function reset() { slots = []; next = 0; msg = 'An empty page: just the header, and 148 bytes of free space. Insert a row.'; }
+    const freeStart = () => HDR + SLOT * slots.length;
+    const freeEnd = () => Math.min(SIZE, ...slots.filter(Boolean).map(s => s.off));
+    const used = () => slots.filter(Boolean).reduce((t, s) => t + s.len, 0);
+
+    function insert() {
+      if (next >= NAMES.length) { msg = 'Out of sample names. Reset to start over.'; return; }
+      const name = NAMES[next], len = rowBytes(name);
+      const reuse = slots.indexOf(null), need = len + (reuse < 0 ? SLOT : 0);
+      const contiguous = freeEnd() - freeStart(), total = SIZE - freeStart() - used();
+      if (contiguous < need) {
+        msg = total >= need
+          ? `“${name}” needs ${need} bytes. There are ${total} free bytes in total, but only ${contiguous} in one piece: the rest are holes left by deletes. Compact the page first. (Real databases compact automatically.)`
+          : `The page is full: “${name}” needs ${need} bytes and only ${total} are free. The database would put this row on another page.`;
+        return;
+      }
+      const s = { id: next + 1, name, len, off: freeEnd() - len };
+      if (reuse < 0) slots.push(s); else slots[reuse] = s;
+      next++;
+      msg = `Inserted “${name}” (${len} bytes) at offset ${s.off}, in slot ${reuse < 0 ? slots.length - 1 : reuse}` + (reuse < 0 ? `, plus a new ${SLOT}-byte slot.` : ', reusing an empty slot, so the slot array didn’t grow.') + ` Its record ID is (page 0, slot ${reuse < 0 ? slots.length - 1 : reuse}).`;
+    }
+    function del(i) {
+      msg = `Deleted “${slots[i].name}” from slot ${i}. Its ${slots[i].len} bytes are now a hole, and the slot is marked empty so the slot numbers after it don’t shift.`;
+      slots[i] = null;
+      while (slots.length && slots[slots.length - 1] === null) slots.pop();   // trailing empty slots can be dropped
+    }
+    function compact() {
+      let end = SIZE;
+      slots.filter(Boolean).sort((a, b) => b.off - a.off).forEach(s => { end -= s.len; s.off = end; });
+      msg = 'Compacted: rows slid toward the end of the page and the holes merged into free space. Every row kept its slot number, so record IDs held elsewhere are still correct.';
+    }
+
+    function render() {
+      const segs = [['hdr', 0, HDR, 'hdr']];
+      slots.forEach((s, i) => segs.push([s ? 'slot' : 'slot dead', HDR + i * SLOT, SLOT, String(i)]));
+      const live = slots.map((s, i) => s && { ...s, i }).filter(Boolean).sort((a, b) => a.off - b.off);
+      let pos = freeStart();
+      live.forEach((s, k) => {
+        if (s.off > pos) segs.push([k === 0 ? 'free' : 'hole', pos, s.off - pos, k === 0 ? 'free' : 'hole']);
+        segs.push(['tup', s.off, s.len, s.name, s.i]);
+        pos = s.off + s.len;
+      });
+      if (pos < SIZE) segs.push(['free', pos, SIZE - pos, 'free']);
+      $('pg-strip').innerHTML = segs.map(([cls, off, len, label, i]) => {
+        const style = `flex:${len} 0 0`, tip = `bytes ${off} to ${off + len - 1} (${len})`;
+        if (cls === 'tup') return `<button type="button" class="tup" style="${style}" data-i="${i}" title="Delete ${label}, ${tip}" aria-label="Row ${label} in slot ${i}, ${len} bytes. Click to delete.">${label}<small>${len} B</small></button>`;
+        return `<div class="${cls}" style="${style}" title="${cls}, ${tip}">${len >= 6 ? label : ''}</div>`;
+      }).join('');
+      const free = freeEnd() - freeStart(), holes = SIZE - freeStart() - used() - free;
+      $('pg-stat').textContent = `${slots.filter(Boolean).length} rows · ${free} bytes free in one piece` + (holes ? ` · ${holes} in holes` : '');
+      $('pg-note').textContent = msg;
+      $('pg-slots').innerHTML = slots.length
+        ? '<table><thead><tr><th>Slot</th><th>Offset</th><th>Length</th><th>Row</th><th>Record ID</th></tr></thead><tbody>' +
+          slots.map((s, i) => s ? `<tr><td>${i}</td><td>${s.off}</td><td>${s.len}</td><td>${s.id}, ${s.name}</td><td>(0, ${i})</td></tr>` : `<tr class="dead"><td>${i}</td><td colspan="4">empty</td></tr>`).join('') + '</tbody></table>'
+        : '';
+      $('pg-strip').querySelectorAll('button.tup').forEach(b => b.onclick = () => { del(+b.dataset.i); render(); });
+    }
+    $('pg-ins').onclick = () => { insert(); render(); };
+    $('pg-compact').onclick = () => { compact(); render(); };
+    $('pg-reset').onclick = () => { reset(); render(); };
+    reset();
+    render();
+  })();
+</script>
+</body>
+</html>

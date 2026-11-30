@@ -87,7 +87,7 @@ window.CURRICULUM = [
     lessons: [
       { id: 'relational', title: 'Tables, keys, and SQL', href: 'lessons/37-relational-model-and-sql.html', minutes: 45 },
       { id: 'schema-design', title: 'Designing a schema', href: 'lessons/38-schema-design.html', minutes: 40 },
-      { id: 'storage', title: 'How tables live on disk', minutes: 40 },
+      { id: 'storage', title: 'How tables live on disk', href: 'lessons/39-storage.html', minutes: 40 },
       { id: 'indexes', title: 'Indexes and B+ trees', minutes: 45 },
       { id: 'query-execution', title: 'Running a query: joins and the optimizer', minutes: 45 },
       { id: 'transactions', title: 'Transactions, isolation, and recovery', minutes: 45 },

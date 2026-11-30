@@ -33,7 +33,7 @@ Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 | 4 | Computer systems | 6 lessons |
 | 5 | Operating systems and concurrency | 6 lessons |
 | 6 | Networks and the web | 6 lessons |
-| 7 | Databases | 2 of 6 lessons |
+| 7 | Databases | 3 of 6 lessons |
 | 8 | The engineer's toolkit | Coming soon |
 | 9 | Software design and architecture | Coming soon |
 | 10 | Distributed systems and the cloud | Coming soon |
