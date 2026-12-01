@@ -1,0 +1,110 @@
+# How lessons teach
+
+The rules every lesson follows, and the learning research behind them. Read this before writing or revising a
+lesson. Each rule names its evidence; the full references are at the bottom.
+
+## The core idea
+
+Learning happens when you have to think about something and then pull it back out of memory. Reading feels
+productive but sticks poorly. Practice, feedback, and coming back later are what make knowledge last. Working
+memory is small, so a lesson should spend it on the idea being taught, not on decoding something unexplained.
+
+## Rules
+
+### 1. Teach it before you test it
+A graded question (`.problem`, `.mcq`, a terminal task) only uses ideas, commands, and syntax that this lesson or
+an earlier one has already explained. Novices learn best from explicit guidance and worked examples; asking them
+to discover something with no help overloads working memory and teaches less (Sweller 1988; Kirschner, Sweller &
+Clark 2006). New names inside a scenario (a file called `report.txt`, a function called `shipping_cost`) are
+fine. A new *concept* that only the solution explains is not: move the explanation into the section before the
+question.
+
+### 2. Explore first, but only if nothing is graded
+The interactive centerpiece at the top may come before the explanation. Trying a problem before being taught can
+help adult learners understand a concept more deeply, as long as instruction that builds on the attempt follows
+(Kapur 2008; Sinha & Kapur 2021). So the centerpiece must be safe to fail at:
+- It says what to click or try, in one or two sentences, so a learner can start without knowing anything.
+- Nothing is graded on first sight. Tasks that need knowledge from later in the lesson say so plainly ("you aren't
+  meant to know these yet; read on and come back") and link to the section that teaches them (`learn: '#id'`
+  for terminal tasks).
+- The sections below refer back to it, so the early fumbling turns into understanding.
+
+### 3. Order practice from easy to hard; challenges go last
+Within a section, the first question checks the idea just taught, directly. Harder questions that combine ideas or
+need a leap belong in the last few questions of the lesson, labeled `Challenge` in their `.qtag`, so a learner
+never hits a wall in the first minutes. Struggle is useful when it's a "desirable difficulty" the learner can
+overcome with what they know (Bjork 1994), not when it's a gap in the teaching.
+
+### 4. Practice by recalling, often
+Answering questions from memory beats rereading by a wide margin (Roediger & Karpicke 2006). Dunlosky et al.
+(2013) reviewed ten study techniques and rated only two as high utility: practice testing and spaced practice.
+So every section ends with at least one question, and the "What to remember" list is a recall check, not a
+summary to reread. Free-response questions (type the answer) make you recall more than multiple choice does;
+use both.
+
+### 5. Feedback explains, it doesn't just grade
+Feedback works best when it says what's wrong and how to close the gap (Hattie & Timperley 2007). Every wrong
+multiple-choice option gets a `data-why` that names the specific misconception. Every solution explains the
+reasoning, not just the answer. Hints point at the next step instead of giving the answer away.
+
+### 6. Show a worked example, then fade it
+Studying a fully worked example and then solving a similar problem beats solving problems cold, for beginners
+(the worked-example effect; Sweller 1988). Then remove steps gradually until the learner does the whole thing
+(Atkinson, Renkl & Merrill 2003). In practice: walk through one example in the text (or step through it in a
+widget), then ask for a similar one with a hint, then one without.
+
+### 7. Match the learner's level
+Guidance that helps a beginner gets in an expert's way (the expertise reversal effect; Kalyuga et al. 2003). The
+learner is a third-year software engineering student: move quickly through what they likely know, and go
+slower, with more examples, on what's genuinely new. Stage 0 assumes nothing.
+
+### 8. Come back to earlier ideas
+Memory lasts longer when practice is spread out over days instead of crammed (Cepeda et al. 2006), and mixing
+kinds of problems teaches you to choose the right method, not just apply the one you just read about (Rohrer &
+Taylor 2007). Lessons should reuse ideas from earlier lessons by name ("the stack from lesson 5"), and questions
+may draw on earlier lessons as long as rule 1 holds.
+
+### 9. Words and pictures together, with nothing extra
+People learn more from a diagram plus explanation than from either alone, and less when the page has decorative
+material that competes for attention (Mayer, *Multimedia Learning*). Every diagram explains something the text
+refers to. No decorative motion, no images that are only decoration.
+
+### 10. Real stakes
+Each lesson ends with a true story where the idea mattered ("When this goes wrong"). Concrete, verified cases make
+abstract rules memorable and show why they matter. Never invent or embellish details.
+
+## Checklist for a new or revised lesson
+- [ ] The centerpiece explains how to start in a sentence or two, and nothing on it is graded before it's taught
+      (or it says to come back, with links).
+- [ ] Every question's concepts appear earlier in the lesson or in an earlier lesson.
+- [ ] Each section: explanation, then a diagram or example, then at least one question that checks it directly.
+- [ ] The hardest questions are the last few in the lesson, labeled `Challenge`.
+- [ ] Every wrong option has a `data-why`; every solution explains why.
+- [ ] At least one worked example before the learner has to produce something similar.
+- [ ] Links back to earlier lessons where an idea builds on one.
+
+## References
+- Atkinson, R. K., Renkl, A., & Merrill, M. M. (2003). Transitioning from studying examples to solving problems:
+  Effects of self-explanation prompts and fading worked-out steps. *Journal of Educational Psychology*, 95(4),
+  774–783.
+- Bjork, R. A. (1994). Memory and metamemory considerations in the training of human beings. In J. Metcalfe &
+  A. Shimamura (Eds.), *Metacognition: Knowing about knowing*. MIT Press.
+- Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall
+  tasks: A review and quantitative synthesis. *Psychological Bulletin*, 132(3), 354–380.
+- Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students'
+  learning with effective learning techniques. *Psychological Science in the Public Interest*, 14(1), 4–58.
+- Hattie, J., & Timperley, H. (2007). The power of feedback. *Review of Educational Research*, 77(1), 81–112.
+- Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J. (2003). The expertise reversal effect. *Educational
+  Psychologist*, 38(1), 23–31.
+- Kapur, M. (2008). Productive failure. *Cognition and Instruction*, 26(3), 379–424.
+- Kirschner, P. A., Sweller, J., & Clark, R. E. (2006). Why minimal guidance during instruction does not work.
+  *Educational Psychologist*, 41(2), 75–86.
+- Mayer, R. E. (2009). *Multimedia Learning* (2nd ed.). Cambridge University Press.
+- Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term
+  retention. *Psychological Science*, 17(3), 249–255.
+- Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. *Instructional
+  Science*, 35, 481–498.
+- Sinha, T., & Kapur, M. (2021). When problem solving followed by instruction works: Evidence for productive
+  failure. *Review of Educational Research*, 91(5), 761–798.
+- Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. *Cognitive Science*, 12(2),
+  257–285.

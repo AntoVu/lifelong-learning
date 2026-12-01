@@ -118,6 +118,7 @@
     </table>
   </div>
   <p>The shell sets up redirections <em>before</em> running the command, and <code>&gt;</code> empties the file first. That's why <code>sort notes.txt &gt; notes.txt</code> destroys the file: it's emptied before <code>sort</code> ever reads it. Write to a new file, then rename it.</p>
+  <p>The quickest way to try redirection is <code>echo</code>, which just prints its arguments: <code>echo hello</code> prints <code>hello</code>, and <code>echo hello &gt; greeting.txt</code> writes that line into a file instead.</p>
 
   <div class="mcq" data-id="pipe-q1" data-correct="0">
     <span class="qtag">Check</span>

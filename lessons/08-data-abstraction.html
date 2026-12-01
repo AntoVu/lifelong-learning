@@ -76,6 +76,7 @@ len(s)          # 6
 s[0], s[-1]     # 'a', 'f'        negative indexes count from the end
 s[1:4]          # 'bcd'           a slice: start included, stop excluded, like range
 s[::2]          # 'ace'           every second item
+s[::-1]         # 'fedcba'        a negative step walks backward
 "cd" in s       # True
 for ch in s: ...</code></pre>
   <p>The differences are about change. A <strong>list</strong> is mutable: you can append, remove, and assign to items. A <strong>tuple</strong> is an immutable list, written with parentheses: <code>(3, 4)</code>. A <strong>string</strong> is an immutable sequence of characters. Use a tuple for a fixed group of values that belong together, like a coordinate, and a list for a collection that grows.</p>

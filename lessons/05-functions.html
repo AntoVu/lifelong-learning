@@ -215,6 +215,7 @@ print(count, result)</code></pre>
   <!-- 6 -->
   <h2 id="sharing">Passing lists to functions</h2>
   <p>Remember from lesson 4 that assignment never copies. Calling a function is the same: each parameter becomes a new name for the argument's value. With a number, that never matters. With a list, the function and the caller share one list, so if the function changes it, the caller sees the change. Step through "Shared lists" and follow the arrows: <code>cart</code> and <code>items</code> both point at the same list.</p>
+  <p>The same rule explains a famous surprise with default values. In <code>def f(items=[])</code>, the empty list is created once, when <code>def</code> runs, not on every call. So every call that leaves <code>items</code> out gets that one shared list.</p>
 
   <div class="mcq" data-id="fn-q4" data-correct="0">
     <span class="qtag">Check</span>

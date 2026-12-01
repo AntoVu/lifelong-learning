@@ -170,6 +170,7 @@ summation(3, lambda k: k * k)</code></pre>
 add_three = make_adder(3)
 add_three(4)       # 7</code></pre>
   <p>Something odd happens here. By the time you call <code>add_three(4)</code>, the call to <code>make_adder</code> has returned and its frame is gone from the stack (lesson 5). Yet <code>adder</code> still knows that <code>n</code> is 3. That's because a function defined inside another function keeps a reference to the variables of the frame it was created in. The function plus those remembered variables is called a <span class="hl">closure</span>.</p>
+  <p>Notice what a closure keeps: the <em>variable</em> itself, not a snapshot of its value at the moment the function was made. If that variable changes afterward, the closure sees the new value whenever it's finally called.</p>
 
   <figure class="figure">
     <svg viewBox="0 0 560 170" role="img" aria-labelledby="cl-t" style="max-width:600px">

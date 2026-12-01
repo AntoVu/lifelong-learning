@@ -110,15 +110,15 @@
 
   <div class="mcq" data-id="env-q1" data-correct="2">
     <span class="qtag">Check</span>
-    <p class="q">In your shell you run <code>GREETING=hi</code> (no <code>export</code>), then <code>python3 -c 'import os; print(os.environ.get("GREETING"))'</code>. What does it print?</p>
+    <p class="q">In your shell you run <code>GREETING=hi</code> (no <code>export</code>), then <code>bash -c 'echo "[$GREETING]"'</code>, which starts a new child shell and has it print the variable between brackets. What does it print?</p>
     <div class="choices">
-      <button type="button" data-why="The shell knows GREETING, but it isn't exported, so it's not copied into the child's environment.">hi</button>
-      <button type="button" data-why="Python reads its environment without error; the variable simply isn't there.">An error</button>
-      <button type="button"><code>None</code>: without <code>export</code>, the variable isn't passed to child processes</button>
-      <button type="button" data-why="Shell variables aren't shared with children unless exported.">GREETING</button>
+      <button type="button" data-why="The shell knows GREETING, but it isn't exported, so it's not copied into the child's environment.">[hi]</button>
+      <button type="button" data-why="An unset variable isn't an error in bash (unless you ask for that with set -u); it just expands to nothing.">An error</button>
+      <button type="button"><code>[]</code>: without <code>export</code>, the variable isn't passed to child processes</button>
+      <button type="button" data-why="The $ makes the child shell look the variable up; it never prints the name itself.">[GREETING]</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
-    <div class="solution" hidden><p><strong>None.</strong> <code>export GREETING=hi</code> would make it print <code>hi</code>, and so would <code>GREETING=hi python3 -c ...</code> on one line.</p></div>
+    <div class="solution" hidden><p><strong>[]</strong>, empty brackets. <code>export GREETING=hi</code> would make it print <code>[hi]</code>, and so would <code>GREETING=hi bash -c ...</code> on one line, which sets the variable for that one command only.</p></div>
   </div>
 
   <!-- 3 -->
