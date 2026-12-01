@@ -33,7 +33,7 @@
     which: 'which command\n  Show the file a command runs from, searching the directories in PATH.',
     history: 'history\n  List the commands you have run. Press the up arrow to bring back earlier ones.',
     git: 'git command\n  Version control. Supported here: init, status, add, commit [-a] [-m msg], log [--oneline], diff [--staged],\n  restore [--staged], branch, switch [-c], checkout [-b], merge [--abort].',
-    bash: 'bash script [args...]\n  Run the commands in a script file. Inside it, $1, $2... are the arguments.',
+    bash: 'bash script [args...]\nbash -c \'commands\' [name args...]\n  Run the commands in a script file, or in a string, in a child shell. Inside it, $1, $2... are the arguments.',
     test: 'test expr  or  [ expr ]\n  Check a condition: -f file, -d dir, -e path, -z str, -n str, a = b, a != b, n -eq m, -ne, -lt, -gt, -le, -ge.',
     clear: 'clear\n  Clear the screen.',
   };
@@ -41,6 +41,7 @@
   function create(opts = {}) {
     const fs = { type: 'dir', children: {} };
     const env = { HOME, USER: 'you', PATH: '/usr/local/bin:/usr/bin:/bin', SHELL: '/bin/bash', ...(opts.env || {}) };
+    const local = new Set(); // set without export: child shells and `env` don't see them
     const hist = [];
     let cwd = HOME, oldpwd = HOME, status = 0, gitClock = 0;
     const gitConfig = { 'user.name': 'You', 'user.email': 'you@example.com' };
@@ -273,7 +274,7 @@
 
     function exec(words, input, ctx) {
       const [cmd, ...a] = words;
-      if (/^[A-Za-z_]\w*=/.test(cmd) && !a.length) { const i = cmd.indexOf('='); env[cmd.slice(0, i)] = cmd.slice(i + 1); return { code: 0 }; }
+      if (/^[A-Za-z_]\w*=/.test(cmd) && !a.length) { const i = cmd.indexOf('='), k = cmd.slice(0, i); if (!(k in env)) local.add(k); env[k] = cmd.slice(i + 1); return { code: 0 }; }
       if (cmd.includes('/')) return runScript(norm(cmd), [cmd, ...a], ctx, true);
       const hit = BUILTINS.has(cmd) ? { builtin: true } : lookPath(cmd);
       if (hit.file) return runScript(hit.file, [cmd, ...a], ctx, true);
@@ -297,11 +298,15 @@
       if (!n) return fail(`bash: ${args[0]}: No such file or directory`, 127);
       if (n.type === 'dir') return fail(`bash: ${args[0]}: Is a directory`, 126);
       if (direct && !n.exec) return fail(`bash: ${args[0]}: Permission denied`, 126);
+      return runChild(n.content, args, ctx);
+    }
+    // Run script text in a child shell; args[0] is $0.
+    function runChild(content, args, ctx) {
       if (ctx.depth > 5) return fail('bash: scripts nested too deeply');
       const saved = status; let out = '', code = 0;
       // Join multi-line for/if blocks into one line so runLine can handle them.
       const lines = []; let buf = null, open = 0;
-      for (const raw of n.content.split('\n')) {
+      for (const raw of content.split('\n')) {
         const l = raw.trim();
         if (!l || l.startsWith('#')) continue;
         const opens = /^(for|if)\b/.test(l) ? 1 : 0, closes = /(^|;\s*)(done|fi)$/.test(l) ? 1 : 0;
@@ -310,15 +315,16 @@
         lines.push(l);
       }
       // The script runs in a child shell: its variables, options, and directory changes don't leak back.
-      const keep = { env: { ...env }, cwd, oldpwd, opts: { ...shopt } };
+      const keep = { env: { ...env }, cwd, oldpwd, opts: { ...shopt }, local: [...local] };
       shopt.e = shopt.u = false;
+      local.forEach(k => delete env[k]); local.clear();
       for (const l of lines) {
         const r = runLine(l, args, ctx.depth + 1);
         out += r.out; code = r.code;
         if (r.exit || (shopt.e && code !== 0)) break;
       }
       for (const k of Object.keys(env)) delete env[k];
-      Object.assign(env, keep.env); cwd = keep.cwd; oldpwd = keep.oldpwd; Object.assign(shopt, keep.opts);
+      Object.assign(env, keep.env); local.clear(); keep.local.forEach(k => local.add(k)); cwd = keep.cwd; oldpwd = keep.oldpwd; Object.assign(shopt, keep.opts);
       status = saved;
       return { out, code };
     }
@@ -495,15 +501,15 @@
         return { out: joinLines(out), code: 0 };
       },
       chmod: a => { const [mode, ...ps] = a; let err = ''; for (const p of ps) { const n = node(norm(p)); if (!n) { err += `chmod: cannot access '${p}': No such file or directory\n`; continue; } if (/\+x/.test(mode) || /^7/.test(mode)) n.exec = true; if (/-x/.test(mode) || /^6/.test(mode)) n.exec = false; } return { err, code: err ? 1 : 0 }; },
-      env: () => ({ out: Object.entries(env).map(([k, v]) => `${k}=${v}`).join('\n') + '\n', code: 0 }),
-      export: a => { for (const x of a) { const i = x.indexOf('='); if (i > 0) env[x.slice(0, i)] = x.slice(i + 1); } return { code: 0 }; },
+      env: () => ({ out: Object.entries(env).filter(([k]) => !local.has(k)).map(([k, v]) => `${k}=${v}`).join('\n') + '\n', code: 0 }),
+      export: a => { for (const x of a) { const i = x.indexOf('='); if (i > 0) env[x.slice(0, i)] = x.slice(i + 1); local.delete(i > 0 ? x.slice(0, i) : x); } return { code: 0 }; },
       which: a => { let out = '', code = 0; for (const c of a) { const h = BUILTINS.has(c) ? {} : lookPath(c); if (h.file || h.path) out += (h.file || h.path) + '\n'; else code = 1; } return { out, code }; },
       history: () => ({ out: hist.map((h, i) => `${String(i + 1).padStart(5)}  ${h}`).join('\n') + '\n', code: 0 }),
       help: () => ({ out: 'Commands in this simulator:\n  ' + BIN.filter(c => c !== '[' && c !== 'sh').sort().join('  ') + '\nType man <command> for a short manual page, or <command> --help.\n', code: 0 }),
       man: a => a[0] && MAN[a[0]] ? { out: `${a[0].toUpperCase()}(1)\n${MAN[a[0]]}\n`, code: 0 } : fail(a[0] ? `No manual entry for ${a[0]}` : 'What manual page do you want?'),
       clear: () => ({ clear: true, code: 0 }),
       exit: a => ({ exit: true, code: a[0] !== undefined ? (+a[0] || 0) : status }),
-      bash: (a, input, ctx) => a.length ? runScript(norm(a[0]), a, ctx, false) : fail('bash: an interactive nested shell is not supported here; run a script: bash file.sh'),
+      bash: (a, input, ctx) => a[0] === '-c' ? (a.length < 2 ? fail('bash: -c: option requires an argument', 2) : runChild(a[1], [a[2] || 'bash', ...a.slice(3)], ctx)) : a.length ? runScript(norm(a[0]), a, ctx, false) : fail('bash: an interactive nested shell is not supported here; run a script: bash file.sh'),
       test: a => ({ code: testExpr(a) ? 0 : 1 }),
       set: a => { for (let i = 0; i < a.length; i++) { const x = a[i]; if (/^[-+][a-z]+$/.test(x)) for (const c of x.slice(1)) { if (c === 'e' || c === 'u') shopt[c] = x[0] === '-'; else if (c === 'o') i++; } } return { code: 0 }; },
       '[': a => a[a.length - 1] !== ']' ? fail("bash: [: missing `]'", 2) : { code: testExpr(a.slice(0, -1)) ? 0 : 1 },

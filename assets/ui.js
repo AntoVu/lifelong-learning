@@ -59,12 +59,27 @@
     fb.textContent = mode === 'reveal' ? 'Answer shown. Read the working below, then try the next one.' : 'Correct.';
   }
 
+  // "Show answer" asks first and nudges the learner to keep trying: working it out is what makes it stick.
   function addReveal(box) {
     if (box.querySelector('.reveal')) return;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'linkish reveal'; b.textContent = 'Show answer';
-    b.onclick = () => { P.solve(state, box.dataset.id, 'reveal', today()); markSolved(box, 'reveal'); commit(0); };
-    box.querySelector('.feedback').after(b);
+    const wrap = document.createElement('div');
+    wrap.className = 'reveal';
+    const closed = () => {
+      wrap.innerHTML = '<button type="button" class="linkish">Show answer</button>';
+      wrap.querySelector('button').onclick = ask;
+    };
+    const ask = () => {
+      const challenge = box.classList.contains('challenge');
+      wrap.innerHTML = `<p>Sure? The struggle is the part that makes this stick, and you may be closer than it feels.
+        ${box.querySelector('.hint') ? 'Have another look at the hint, or reread' : 'Try rereading'} the section above.
+        A shown answer earns no XP${challenge ? " and doesn't count toward the challenge achievements" : ''}.</p>
+        <button type="button" class="btn keep">Keep trying</button> <button type="button" class="linkish show">Show the answer</button>`;
+      wrap.querySelector('.keep').onclick = () => { closed(); box.querySelector('input, .choices button:not(:disabled)')?.focus(); };
+      wrap.querySelector('.show').onclick = () => { P.solve(state, box.dataset.id, 'reveal', today()); markSolved(box, 'reveal'); commit(0); };
+      wrap.querySelector('.keep').focus();
+    };
+    closed();
+    box.querySelector('.feedback').after(wrap);
   }
 
   // Free-response: <div class="problem" data-id data-answer="a|b"> with a form, .feedback, .solution
@@ -111,15 +126,17 @@
         b.classList.add('wrong'); b.disabled = true;
         fb.className = 'feedback bad';
         fb.textContent = b.dataset.why || 'Not that one. Try another.';
+        if (attempts >= 2) addReveal(box);
       }
     }));
   });
 
-  // Lesson finish button: enabled once every check on the page is solved.
+  // Lesson finish button: enabled once every check on the page is solved. Challenges are optional.
+  const required = () => $$('.problem, .mcq').filter(b => !b.classList.contains('challenge')).map(b => b.dataset.id);
   function updateFinish() {
     const btn = document.querySelector('[data-finish]');
     if (!btn) return;
-    const ids = $$('.problem, .mcq').map(b => b.dataset.id);
+    const ids = required();
     const left = ids.filter(id => !state.solved[id]).length;
     const done = state.lessons[btn.dataset.finish];
     const note = document.querySelector('.finish-note');
@@ -129,7 +146,7 @@
       : left ? `${left} practice ${left === 1 ? 'check' : 'checks'} left on this page.` : `All checks done. Finish for +${P.LESSON_XP} XP.`;
   }
   document.querySelector('[data-finish]')?.addEventListener('click', e => {
-    const ids = $$('.problem, .mcq').map(b => b.dataset.id);
+    const ids = required();
     const perfect = ids.every(id => state.solved[id] === 'first');
     commit(P.completeLesson(state, e.target.dataset.finish, perfect, today()));
   });

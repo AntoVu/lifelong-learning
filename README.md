@@ -56,6 +56,8 @@ A plain static site with no build step and no dependencies: HTML, CSS, and JavaS
 - `assets/shell.js`: the in-browser practice terminal (a simulated shell and Git) used by stages 0 and 8.
 - `lessons/`: one HTML file per lesson.
 - `tests/`: run with `node --test`.
+- Each lesson ends with optional challenge questions (stage 0 so far), with achievements for clearing a stage's
+  challenges and every challenge in the course.
 - `TEACHING.md`: how lessons teach, and the learning research behind it (practice by recall, teach before
   testing, explore first only when nothing is graded, challenges last).
 

@@ -66,6 +66,7 @@
       <li><a href="#reading">Reading changes</a></li>
       <li><a href="#undo">Undoing</a></li>
       <li><a href="#habits">.gitignore and good commits</a></li>
+      <li><a href="#challenge">Challenge</a></li>
     </ol>
   </nav>
 
@@ -123,6 +124,7 @@ git config --global user.email "you@example.com"</code></pre>
       <button type="button" data-why="Git doesn't need you to stop editing; it simply commits what's staged.">Git refuses because the file changed</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>git add</code> stages the file as it is at that moment. It isn't a live link to the file.</details>
     <div class="solution" hidden><p><strong>Only what was staged.</strong> <code>git status</code> would show <code>app.py</code> twice: under "Changes to be committed" and "Changes not staged". Try it in the terminal and watch it appear in two boxes.</p></div>
   </div>
 
@@ -164,6 +166,7 @@ git config --global user.email "you@example.com"</code></pre>
       <button type="button">git restore --staged debug.log</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>You want to undo the staging, not the change to the file. The "Undoing" section has a command for exactly that.</details>
     <div class="solution" hidden><p><strong>Unstage it.</strong> The file stays on disk, untracked. Then add <code>*.log</code> to <code>.gitignore</code> so it doesn't happen again.</p></div>
   </div>
 
@@ -189,6 +192,7 @@ node_modules/</code></pre>
       <button type="button" data-why="Logs change constantly and differ for every person; they belong in .gitignore.">app.log from your last test run</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which of these does every teammate need too, without any secrets or files your computer generates?</details>
     <div class="solution" hidden><p><strong>.gitignore.</strong> Committing it means everyone on the team ignores the same files. (Lock files like <code>package-lock.json</code> should also be committed; stage 8 explains why.)</p></div>
   </div>
 
@@ -202,6 +206,7 @@ node_modules/</code></pre>
       <button type="button" data-why="It describes the edit, which the diff already shows, instead of the purpose.">Changed line 12 to add an if statement</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Good commit messages are short, start with a verb in the imperative ("Fix", "Add"), and say what the change does.</details>
     <div class="solution" hidden><p><strong>Imperative, specific, about the behavior.</strong> Someone scanning <code>git log --oneline</code> a year later knows exactly what this commit is for.</p></div>
   </div>
 
@@ -236,6 +241,27 @@ git log --oneline</code></pre>
 
   <div class="callout">
     <p style="margin:0">That's the end of stage 0. You can now move around a computer from the command line, combine tools, manage your environment, and keep a history of your work. Stage 1 starts at the bottom of the machine: bits, bytes, and how everything becomes a number. Stage 8 picks these tools up again in depth.</p>
+  </div>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the terminal at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="git0-c1" data-answer="2|two">
+    <span class="qtag">Challenge</span>
+    <p class="q">A repository has three commits. In the first, you committed <code>config.py</code> with an API key in it. In the second, you changed a different file. In the third, you deleted the key from <code>config.py</code>. In how many of the three commits can someone who clones the repository still read the key?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each commit is a snapshot of every tracked file at that moment. Which snapshots were taken while the key was still in the file?</details>
+    <div class="solution" hidden><p><strong>2</strong>: the first and the second. The second commit didn't touch <code>config.py</code>, but its snapshot still contains every tracked file as it was, key included. Deleting the key only changes the snapshots from then on. So a committed secret has to be treated as leaked: revoke it and make a new one.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="git0-c2" data-answer="git restore --staged .env|git rm --cached .env">
+    <span class="qtag">Challenge</span>
+    <p class="q">Your repository already has one commit. You create <code>.env</code> with a secret in it and run <code>git add .</code> by mistake. Then you create a <code>.gitignore</code> containing <code>.env</code>, but <code>git status</code> still lists <code>.env</code> under "Changes to be committed." Which single command takes <code>.env</code> out of the staging area without deleting the file?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>.gitignore</code> only affects untracked files, and <code>.env</code> is already staged. You need the undo command for staging from the "Undoing" section.</details>
+    <div class="solution" hidden><p><strong><code>git restore --staged .env</code></strong> (<code>git rm --cached .env</code> also works). After that, <code>.env</code> is untracked again, so the <code>.gitignore</code> rule applies and <code>git status</code> stops mentioning it. Then commit the <code>.gitignore</code>.</p></div>
   </div>
 
   <section class="finish">

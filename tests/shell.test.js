@@ -447,3 +447,25 @@ test('setup commands run at creation without appearing in history', () => {
   assert.strictEqual(sh.history.length, 0);
   assert.strictEqual(sh.graph().commits.length, 1);
 });
+
+test('unexported variables stay in the shell; children and env only see exported ones', () => {
+  const sh = make();
+  sh.run('GREETING=hi');
+  assert.strictEqual(sh.run('echo $GREETING').out, 'hi\n');
+  assert.strictEqual(sh.run(`bash -c 'echo "[$GREETING]"'`).out, '[]\n');
+  assert.ok(!/GREETING/.test(sh.run('env').out));
+  sh.run('export GREETING');
+  assert.strictEqual(sh.run(`bash -c 'echo "[$GREETING]"'`).out, '[hi]\n');
+  assert.ok(/GREETING=hi/.test(sh.run('env').out));
+});
+
+test('bash -c runs a command string in a child shell', () => {
+  const sh = make();
+  sh.run('export A=1');
+  assert.strictEqual(sh.run(`bash -c 'export A=2; echo $A'`).out, '2\n');
+  assert.strictEqual(sh.run('echo $A').out, '1\n');
+  assert.strictEqual(sh.run(`bash -c 'echo $1' name first`).out, 'first\n');
+  const r = sh.run('bash -c');
+  assert.strictEqual(r.out, 'bash: -c: option requires an argument\n');
+  assert.strictEqual(r.code, 2);
+});

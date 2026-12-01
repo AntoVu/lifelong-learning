@@ -66,6 +66,7 @@
       <li><a href="#path">PATH</a></li>
       <li><a href="#dotfiles">Startup files</a></li>
       <li><a href="#install">Installing tools</a></li>
+      <li><a href="#challenge">Challenge</a></li>
     </ol>
   </nav>
 
@@ -118,6 +119,7 @@
       <button type="button" data-why="The $ makes the child shell look the variable up; it never prints the name itself.">[GREETING]</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Was <code>GREETING</code> exported? Which variables does a child process get a copy of?</details>
     <div class="solution" hidden><p><strong>[]</strong>, empty brackets. <code>export GREETING=hi</code> would make it print <code>[hi]</code>, and so would <code>GREETING=hi bash -c ...</code> on one line, which sets the variable for that one command only.</p></div>
   </div>
 
@@ -151,6 +153,7 @@
       <button type="button" data-why="The tool's name doesn't need to change; the shell just can't see its folder yet.">Rename the tool</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A running program keeps the environment it started with. When did this terminal start?</details>
     <div class="solution" hidden><p><strong>Restart so the environment is inherited again.</strong> A running process keeps the environment it started with; changes in settings only affect processes started afterward. The editor's built-in terminal is a child of the editor, so the editor itself has to restart.</p></div>
   </div>
 
@@ -174,6 +177,7 @@ alias ll='ls -la'                         # a shortcut: ll now means ls -la</cod
       <button type="button">They replaced PATH instead of adding to it; it should be <code>export PATH="$HOME/tools:$PATH"</code></button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare their line with the pattern <code>PATH="new:$PATH"</code>. What happened to the directories that were in PATH before?</details>
     <div class="solution" hidden><p><strong>Replaced instead of prepended.</strong> To fix it from the broken shell, run commands by full path: <code>/usr/bin/nano ~/.bashrc</code>, correct the line, then open a new terminal.</p></div>
   </div>
 
@@ -204,6 +208,7 @@ alias ll='ls -la'                         # a shortcut: ll now means ls -la</cod
       <button type="button" data-why="Shell history is saved to a file and easy to leak; and it doesn't give the program the key anyway.">In your shell history, so you can find it again</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Anything committed to Git stays in its history. Pick the option that keeps the key out of the code entirely.</details>
     <div class="solution" hidden><p><strong>The environment.</strong> The code reads <code>os.environ["API_KEY"]</code>, and each machine supplies its own value. Lesson 4 shows how to keep <code>.env</code> out of Git with <code>.gitignore</code>.</p></div>
   </div>
 
@@ -229,6 +234,30 @@ which git python3 node               # which copy of each you'd run
 git --version
 env | sort | head -n 20              # some of your environment
 cat ~/.zshrc 2>/dev/null || cat ~/.bashrc   # your startup file, whichever exists</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the terminal at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="env-c1" data-answer="/usr/local/bin/tool">
+    <span class="qtag">Challenge</span>
+    <p class="q">Your PATH is <code>/home/you/bin:/usr/local/bin:/usr/bin</code>. All three directories contain a file named <code>tool</code>, but you forgot to run <code>chmod +x</code> on <code>/home/you/bin/tool</code>; the other two are executable. You type <code>tool</code>. What is the full path of the file that runs?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The shell goes through PATH from left to right, and it only runs a file that's marked executable.</details>
+    <div class="solution" hidden><p><strong><code>/usr/local/bin/tool</code></strong>. The shell finds <code>/home/you/bin/tool</code> first, but it isn't executable, so the search continues to the next directory. This is a classic source of confusion: you edit your own copy, run <code>tool</code>, and nothing changes, because a different file is running. <code>which tool</code> shows you which one.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="env-c2" data-answer="1|one">
+    <span class="qtag">Challenge</span>
+    <p class="q">You run these three commands in order. What does the last one print?</p>
+<pre><code>export A=1
+bash -c 'export A=2; echo $A'
+echo $A</code></pre>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The child shell started by <code>bash -c</code> gets a <em>copy</em> of the environment. What happens to the parent when a child changes its copy?</details>
+    <div class="solution" hidden><p><strong>1.</strong> The middle line prints 2: the child shell starts with a copy of <code>A=1</code> and changes its own copy to 2. When it exits, its environment goes with it. Environment variables only flow down from parent to child, never back up, so the parent still has <code>A=1</code>. This is also why a script can't change the PATH of the terminal that ran it.</p></div>
+  </div>
 
   <section class="finish">
     <h2 style="margin-top:0">Finish lesson 3</h2>

@@ -45,6 +45,7 @@
       <li><a href="#redirect">Redirection</a></li>
       <li><a href="#pipes">Pipes</a></li>
       <li><a href="#globs">Wildcards and quoting</a></li>
+      <li><a href="#challenge">Challenge</a></li>
     </ol>
   </nav>
 
@@ -130,6 +131,7 @@
       <button type="button" data-why="> creates the file if needed and writes to it; the shell doesn't refuse.">Nothing: the shell refuses to overwrite</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>&gt;</code> replaces the file's contents, and <code>&gt;&gt;</code> adds to the end. Apply the three commands in order.</details>
     <div class="solution" hidden><p><strong>Just three.</strong> One character separates "add to my file" from "erase my file". bash can protect you with <code>set -o noclobber</code>, which makes <code>&gt;</code> refuse to overwrite an existing file.</p></div>
   </div>
 
@@ -143,6 +145,7 @@
       <button type="button" data-why="The shell runs ls normally; the redirect doesn't change whether ls can find the folder.">The shell refuses to run the command</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Error messages travel on a different stream from normal output. Which stream does <code>&gt;</code> redirect?</details>
     <div class="solution" hidden><p><strong>On the screen.</strong> That's the design: you can save results to a file and still see problems. Try it in the simulator, then try <code>ls missing-folder &gt; out.txt 2&gt;&amp;1</code> and look inside <code>out.txt</code>.</p></div>
   </div>
 
@@ -194,6 +197,7 @@
       <button type="button" data-why="Pipes keep every line in order; nothing is lost.">The pipe dropped some lines</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>uniq</code> compares each line only with the line right before it.</details>
     <div class="solution" hidden><p><strong>Adjacent only.</strong> Sorting first puts identical lines next to each other, so each address becomes one group. (<code>sort -u</code> removes duplicates without counting them.)</p></div>
   </div>
 
@@ -221,6 +225,7 @@
       <button type="button"><code>*.txt</code>, literally, because quotes stop wildcard expansion</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What do quotes do to wildcard characters like <code>*</code>?</details>
     <div class="solution" hidden><p><strong>*.txt.</strong> Try both forms in the simulator. That's also why <code>find . -name "*.py"</code> quotes its pattern: <code>find</code> should get the star, not the shell.</p></div>
   </div>
 
@@ -249,6 +254,27 @@ ls -l | sort -k5 -n | tail -n 3           # the 3 largest files here (5th column
 grep -rn "TODO" .                         # every TODO in every file below this folder
 cat notes.txt | tr -cs A-Za-z '\n' | tr A-Z a-z | sort | uniq -c | sort -rn | head
                                           # McIlroy's word count on your own notes</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the terminal at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="pipe-c1" data-answer="3 ann">
+    <span class="qtag">Challenge</span>
+    <p class="q">A file <code>names.txt</code> has six lines: <code>ann</code>, <code>bob</code>, <code>ann</code>, <code>cy</code>, <code>bob</code>, <code>ann</code>. What does <code>sort names.txt | uniq -c | sort -rn | head -1</code> print?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work through the pipeline one stage at a time, writing down what each stage passes to the next: first the sorted lines, then what <code>uniq -c</code> makes of them.</details>
+    <div class="solution" hidden><p><strong><code>3 ann</code></strong> (with some spaces in front, which <code>uniq -c</code> uses to line up the counts). <code>sort</code> puts the three <code>ann</code> lines together, then the two <code>bob</code> lines, then <code>cy</code>. <code>uniq -c</code> collapses each run into one line with a count: <code>3 ann</code>, <code>2 bob</code>, <code>1 cy</code>. <code>sort -rn</code> orders those by count, largest first, and <code>head -1</code> keeps the top line. That's McIlroy's pipeline in miniature.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="pipe-c2" data-answer="3|three">
+    <span class="qtag">Challenge</span>
+    <p class="q">How many <em>different</em> IP addresses got at least one 404 response in <code>logs/access.log</code>? Build a pipeline in the terminal at the top to find out.</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>You need five tools in a row: keep only the 404 lines, cut out the first field, sort so duplicates sit together, collapse the duplicates, then count the lines that are left.</details>
+    <div class="solution" hidden><p><strong>3.</strong> <code>grep " 404 " logs/access.log | cut -d " " -f 1 | sort | uniq | wc -l</code>. The spaces around 404 stop it from matching a 404 somewhere else in a line. <code>sort | uniq</code> is common enough that <code>sort -u</code> does both at once.</p></div>
+  </div>
 
   <section class="finish">
     <h2 style="margin-top:0">Finish lesson 2</h2>

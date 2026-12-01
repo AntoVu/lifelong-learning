@@ -31,9 +31,9 @@ help adult learners understand a concept more deeply, as long as instruction tha
 
 ### 3. Order practice from easy to hard; challenges go last
 Within a section, the first question checks the idea just taught, directly. Harder questions that combine ideas or
-need a leap belong in the last few questions of the lesson, labeled `Challenge` in their `.qtag`, so a learner
-never hits a wall in the first minutes. Struggle is useful when it's a "desirable difficulty" the learner can
-overcome with what they know (Bjork 1994), not when it's a gap in the teaching.
+need a leap belong in the optional Challenge section at the end of the lesson (see "Challenge questions" below),
+so a learner never hits a wall in the first minutes. Struggle is useful when it's a "desirable difficulty" the
+learner can overcome with what they know (Bjork 1994), not when it's a gap in the teaching.
 
 ### 4. Practice by recalling, often
 Answering questions from memory beats rereading by a wide margin (Roediger & Karpicke 2006). Dunlosky et al.
@@ -45,7 +45,10 @@ use both.
 ### 5. Feedback explains, it doesn't just grade
 Feedback works best when it says what's wrong and how to close the gap (Hattie & Timperley 2007). Every wrong
 multiple-choice option gets a `data-why` that names the specific misconception. Every solution explains the
-reasoning, not just the answer. Hints point at the next step instead of giving the answer away.
+reasoning, not just the answer. Every question, multiple choice included, has a hint that points at the next step
+(often by naming the section to reread) instead of giving the answer away. "Show answer" appears after two wrong
+tries and asks for confirmation first, nudging the learner back to the hint: the effort of retrieving is the part
+that builds memory, and a shown answer earns no XP.
 
 ### 6. Show a worked example, then fade it
 Studying a fully worked example and then solving a similar problem beats solving problems cold, for beginners
@@ -73,13 +76,37 @@ refers to. No decorative motion, no images that are only decoration.
 Each lesson ends with a true story where the idea mattered ("When this goes wrong"). Concrete, verified cases make
 abstract rules memorable and show why they matter. Never invent or embellish details.
 
+## Challenge questions
+Every lesson ends with an optional **Challenge** section: two harder questions, just before the finish block.
+Stage 0 is done; stages 1 to 8 are still to do, and new stages get them as they're written.
+
+What makes a good challenge:
+- It **combines** two or more ideas from the lesson (or this lesson and an earlier one), or makes the learner trace
+  several steps in their head. It is not a trick, and not a fact the lesson never taught: rule 1 still holds.
+- It's answerable from the lesson alone, and ideally checkable in the lesson's widget or terminal.
+- It looks like a real situation: a log to investigate, a command sequence to trace, a bug to explain.
+- Prefer free response (`.problem`), because elimination makes multiple choice too easy. Accept every correct
+  form in `data-answer`.
+- It has a hint that names the ideas to combine or the first step, and a solution that walks through every step
+  and says why it matters in practice.
+- Verify the answer by running the real thing (bash, git, Python, SQLite) and the simulator when there is one.
+
+Markup and wiring:
+- `<h2 id="challenge">Challenge</h2>`, a one-paragraph intro (optional, harder on purpose, use the hint, the
+  achievement), then `<div class="problem challenge" data-id="<prefix>-c1" ...>` with `<span class="qtag">Challenge</span>`.
+  Add "Challenge" to the table of contents.
+- Challenges don't block the finish button and don't affect "Clean sheet".
+- Add the IDs to `CHALLENGES[stage]` in `assets/progress.js`. That creates the stage's challenge achievement
+  ("Stage N challenger"), and the test in `tests/progress.test.js` fails until the registry matches the lessons.
+  "Up for any challenge" unlocks once every stage has challenges and all are solved without showing answers.
+
 ## Checklist for a new or revised lesson
 - [ ] The centerpiece explains how to start in a sentence or two, and nothing on it is graded before it's taught
       (or it says to come back, with links).
 - [ ] Every question's concepts appear earlier in the lesson or in an earlier lesson.
 - [ ] Each section: explanation, then a diagram or example, then at least one question that checks it directly.
-- [ ] The hardest questions are the last few in the lesson, labeled `Challenge`.
-- [ ] Every wrong option has a `data-why`; every solution explains why.
+- [ ] Two challenge questions at the end, registered in `CHALLENGES`, answers verified by running them.
+- [ ] Every question has a hint. Every wrong option has a `data-why`; every solution explains why.
 - [ ] At least one worked example before the learner has to produce something similar.
 - [ ] Links back to earlier lessons where an idea builds on one.
 

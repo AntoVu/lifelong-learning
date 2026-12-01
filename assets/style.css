@@ -135,6 +135,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .problem.solved, .mcq.solved { border-style: solid; border-color: var(--good); }
 .problem .q, .mcq .q { margin-bottom: .8rem; }
 .qtag { font: 650 .8rem var(--sans); color: var(--ink-2); display: block; margin-bottom: .3rem; }
+.problem.challenge, .mcq.challenge { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--rule); }
+.problem.challenge.solved, .mcq.challenge.solved { border-color: var(--good); }
+.challenge .qtag { color: var(--ink); }
+.challenge .qtag::before { content: '\2605  '; }
+.reveal { margin-top: .5rem; }
+.reveal p { font: .92rem/1.5 var(--sans); color: var(--ink-2); margin: .3rem 0 .6rem; }
+.reveal .btn { padding: .35rem .9rem; font-size: .9rem; }
+.reveal .linkish { margin-left: 0; }
+.reveal .btn + .linkish { margin-left: .9rem; }
 .answer-row { display: flex; gap: .6rem; flex-wrap: wrap; }
 .answer-row input { font: 1rem var(--mono); padding: .5em .7em; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); min-width: 0; flex: 1 1 12rem; max-width: 20rem; }
 .choices { display: grid; gap: .5rem; }

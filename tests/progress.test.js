@@ -120,3 +120,35 @@ test('stage-8 achievement needs every stage 8 lesson finished', () => {
   P.completeLesson(s, 'ai-tools', false, '2026-11-30');
   assert.ok(P.checkAchievements(s, '2026-11-30').includes('stage-8'));
 });
+
+test('stage challenge achievement needs every challenge in the stage solved without revealing', () => {
+  const s = P.fresh();
+  const ids = P.CHALLENGES[0];
+  assert.ok(ids.length > 0);
+  ids.slice(1).forEach(id => P.solve(s, id, 'first', '2026-11-30'));
+  P.solve(s, ids[0], 'reveal', '2026-11-30');
+  assert.ok(!P.checkAchievements(s, '2026-11-30').includes('challenges-0'));
+  s.solved[ids[0]] = 'retry';
+  assert.ok(P.checkAchievements(s, '2026-11-30').includes('challenges-0'));
+});
+
+test('the all-challenges achievement needs a challenge set in every stage', () => {
+  const s = P.fresh();
+  Object.values(P.CHALLENGES).flat().forEach(id => P.solve(s, id, 'first', '2026-11-30'));
+  const got = P.checkAchievements(s, '2026-11-30');
+  assert.equal(got.includes('challenges-all'), Object.keys(P.CHALLENGES).length === P.STAGES.length);
+});
+
+test('challenge IDs in the lessons match the registry, stage by stage', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const dir = path.join(__dirname, '..', 'lessons');
+  const found = {};
+  for (const f of fs.readdirSync(dir)) {
+    const html = fs.readFileSync(path.join(dir, f), 'utf8');
+    const lesson = (html.match(/data-finish="([^"]+)"/) || [])[1];
+    const stage = P.STAGES.findIndex(st => st.includes(lesson));
+    for (const m of html.matchAll(/class="(?:problem|mcq) challenge"[^>]*data-id="([^"]+)"/g)) (found[stage] = found[stage] || []).push(m[1]);
+  }
+  const sorted = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v].sort()]));
+  assert.deepEqual(sorted(found), sorted(P.CHALLENGES));
+});

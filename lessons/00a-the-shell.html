@@ -47,6 +47,7 @@
       <li><a href="#paths">The file system and paths</a></li>
       <li><a href="#files">Working with files</a></li>
       <li><a href="#speed">Working fast</a></li>
+      <li><a href="#challenge">Challenge</a></li>
     </ol>
   </nav>
 
@@ -70,6 +71,7 @@
       <button type="button" data-why="ls is one of the programs the shell can start. It doesn't run until you ask for it.">The ls program</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Think about the layers this section describes: the window you type into, and the program that reads your typing and decides what to run.</details>
     <div class="solution" hidden><p><strong>The shell.</strong> You can even run a different shell inside the same terminal: type <code>bash</code> in a zsh session and you're talking to bash until you type <code>exit</code>.</p></div>
   </div>
 
@@ -110,6 +112,7 @@
       <button type="button" data-why="The shell passes them to grep without running them.">Separate commands the shell runs after grep</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Options start with a dash. What role do the remaining words after the command name play?</details>
     <div class="solution" hidden><p><strong>Arguments.</strong> <code>-i</code> (ignore case) and <code>-n</code> (show line numbers) are options. The order of arguments matters to grep: the first is the pattern, the rest are files.</p></div>
   </div>
 
@@ -212,6 +215,7 @@
       <button type="button">Only from a backup or a copy elsewhere, like a Git remote; rm deleted it directly</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Does the command line have a trash can? Reread the warning box in "Working with files."</details>
     <div class="solution" hidden><p><strong>Only from a copy.</strong> That's one reason to keep projects in Git and pushed to a remote (lesson 4 and stage 8): deleting your folder then only loses work since your last push.</p></div>
   </div>
 
@@ -221,7 +225,7 @@
   <ul>
     <li><span class="hl">Tab completion</span>: type the start of a name and press <kbd>Tab</kbd>; the shell fills in the rest, or lists the choices if there are several. It also prevents typos. Try <code>cd pro</code> then <kbd>Tab</kbd> in the simulator.</li>
     <li><span class="hl">History</span>: <kbd>↑</kbd> brings back your previous commands, so you can fix a typo and rerun. <code>history</code> lists them, and in a real shell <kbd>Ctrl</kbd>+<kbd>R</kbd> searches them as you type.</li>
-    <li><strong>Stopping things</strong>: <kbd>Ctrl</kbd>+<kbd>C</kbd> interrupts the running program. It sends the SIGINT signal from stage 5, and most programs stop when they get it. <kbd>Ctrl</kbd>+<kbd>D</kbd> means "end of input" and closes a shell. <kbd>Ctrl</kbd>+<kbd>L</kbd> or <code>clear</code> clears the screen.</li>
+    <li><strong>Stopping things</strong>: <kbd>Ctrl</kbd>+<kbd>C</kbd> interrupts the running program. It sends a signal called SIGINT (stage 5 covers signals), and most programs stop when they get it. <kbd>Ctrl</kbd>+<kbd>D</kbd> means "end of input" and closes a shell. <kbd>Ctrl</kbd>+<kbd>L</kbd> or <code>clear</code> clears the screen.</li>
   </ul>
   <p>Notice that <kbd>Ctrl</kbd>+<kbd>C</kbd> is not "copy" in most terminals. Copy and paste use <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> and <kbd>V</kbd> on Linux, <kbd>⌘</kbd>+<kbd>C</kbd> and <kbd>V</kbd> on a Mac, and right-click or <kbd>Ctrl</kbd>+<kbd>C</kbd> with text selected in Windows Terminal.</p>
 
@@ -235,6 +239,7 @@
       <button type="button" data-why="The up arrow recalls history at the prompt; it doesn't stop programs.">The up arrow</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>You want to interrupt the program, not copy text. Which key combination did this section give for stopping things?</details>
     <div class="solution" hidden><p><strong>Ctrl+C.</strong> A program can choose to catch the signal, which is how editors avoid quitting on it, but most stop immediately.</p></div>
   </div>
 
@@ -264,6 +269,33 @@ touch notes/today.txt
 ls notes                 # today.txt
 cd ..                    # back up to home
 rm -r ~/practice         # clean up: no trash, so check the path first</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the terminal at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="sh-c1" data-answer="cd ../../documents/notes|cd ../../documents/notes/|../../documents/notes|../../documents/notes/">
+    <span class="qtag">Challenge</span>
+    <p class="q">You're in <code>/home/you/projects/website</code>. Write one <code>cd</code> command, using a <em>relative</em> path, that takes you to <code>/home/you/Documents/notes</code>.</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Count how many levels you have to climb before you reach a folder that contains <code>Documents</code>. Each <code>..</code> climbs one level.</details>
+    <div class="solution" hidden><p><strong><code>cd ../../Documents/notes</code></strong>. The first <code>..</code> goes up to <code>projects</code>, the second up to <code>/home/you</code>, and then the path goes down into <code>Documents/notes</code>. <code>cd ~/Documents/notes</code> also gets you there, but it isn't relative: <code>~</code> stands for the absolute path of your home directory.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="sh-c2" data-answer="/home/you/y.txt|~/y.txt">
+    <span class="qtag">Challenge</span>
+    <p class="q">Starting in <code>/home/you</code>, you run these commands in order. Afterward, what is the absolute path of the file you created?</p>
+<pre><code>mkdir -p a/b
+cd a/b
+touch x.txt
+cd ..
+mv b c
+mv c/x.txt ../y.txt</code></pre>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Write down your working directory after each <code>cd</code>. <code>mv</code> both moves and renames, and its relative paths start from wherever you are at that moment.</details>
+    <div class="solution" hidden><p><strong><code>/home/you/y.txt</code></strong>. <code>mkdir -p a/b</code> makes both folders; <code>cd a/b</code> moves into the inner one, where <code>touch</code> creates <code>x.txt</code>. <code>cd ..</code> puts you in <code>/home/you/a</code>. <code>mv b c</code> renames the folder, so the file is now <code>/home/you/a/c/x.txt</code>. Finally, <code>../y.txt</code> from <code>/home/you/a</code> means <code>/home/you/y.txt</code>, so the last <code>mv</code> moves the file up a level and renames it in one step.</p></div>
+  </div>
 
   <section class="finish">
     <h2 style="margin-top:0">Finish lesson 1</h2>
