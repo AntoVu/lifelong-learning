@@ -96,9 +96,13 @@ Markup and wiring:
   achievement), then `<div class="problem challenge" data-id="<prefix>-c1" ...>` with `<span class="qtag">Challenge</span>`.
   Add "Challenge" to the table of contents.
 - Challenges don't block the finish button and don't affect "Clean sheet".
-- Add the IDs to `CHALLENGES[stage]` in `assets/progress.js`. That creates the stage's challenge achievement
-  ("Stage N challenger"), and the test in `tests/progress.test.js` fails until the registry matches the lessons.
-  "Up for any challenge" unlocks once every stage has challenges and all are solved without showing answers.
+- Add the IDs to `CHALLENGES['<lesson id>']` in `assets/progress.js`; the test in `tests/progress.test.js` fails
+  until the registry matches the lessons. Once every lesson in a stage is registered, the stage gets its challenge
+  achievement ("Stage N challenger"). "Up for any challenge" unlocks once every lesson in every stage has
+  challenges and all are solved without showing answers.
+- On the course map, a lesson's number gets a plain ring when it's finished and a gold double ring ("Mastered")
+  when it's finished and every challenge is solved without showing the answer. A stage whose lessons are all
+  mastered gets a gold dot. Revealed answers never count, so the gold ring always means the learner did the work.
 
 ## Checklist for a new or revised lesson
 - [ ] The centerpiece explains how to start in a sentence or two, and nothing on it is graded before it's taught

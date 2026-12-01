@@ -45,7 +45,17 @@
   .lessons { list-style: none; padding: 0; margin: .7rem 0 0; font-family: var(--sans); border: 1.5px solid var(--ink); border-radius: 8px; background: var(--panel); overflow: hidden; }
   .lessons li { display: flex; gap: .8rem; align-items: baseline; padding: .7rem 1rem; border-bottom: 1px solid var(--rule); }
   .lessons li:last-child { border-bottom: 0; }
-  .lessons .n { font-weight: 700; color: var(--pencil); font-variant-numeric: tabular-nums; min-width: 1.6em; }
+  .lessons .n { font-weight: 700; color: var(--pencil); font-variant-numeric: tabular-nums; flex: none;
+    display: inline-flex; align-items: center; justify-content: center; width: 1.9em; height: 1.9em; border-radius: 50%;
+    border: 2px solid transparent; font-size: .9rem; }
+  /* Finished: a plain ring. Mastered (every challenge solved without showing answers): a gold double ring. */
+  .lessons .n.finished { border-color: var(--pencil); color: var(--ink); }
+  .lessons .n.mastered { border: 3px double #9a6b00; background: radial-gradient(circle at 35% 30%, #fff3b0, #f2c94c 55%, #d9a514);
+    color: #1b2a41; box-shadow: 0 0 0 2px color-mix(in srgb, #f2c94c 45%, transparent), 0 0 10px color-mix(in srgb, #f2c94c 60%, transparent); }
+  .lessons .meta .gold { color: #9a6b00; font-weight: 700; }
+  .stop.mastered .dot { background: radial-gradient(circle at 35% 30%, #fff3b0, #f2c94c 55%, #d9a514); border: 4px double #9a6b00; color: #1b2a41;
+    box-shadow: 0 0 0 4px color-mix(in srgb, #f2c94c 40%, transparent), 0 0 14px color-mix(in srgb, #f2c94c 55%, transparent); }
+  @media (prefers-color-scheme: dark) { .lessons .meta .gold { color: #f2c94c; } }
   .lessons a { font-weight: 600; }
   .lessons .meta { margin-left: auto; font-size: .85rem; color: var(--ink-2); white-space: nowrap; }
   .lessons .planned { color: var(--pencil); }
@@ -107,14 +117,23 @@
     // Re-rendering (after progress changes) must not snap open stages shut.
     const route = document.getElementById('route');
     const open = new Set([...route.querySelectorAll('details[open]')].map(d => d.dataset.stage));
+    const tier = l => Progress.lessonTier(s, l.id);
+    const earned = l => (Progress.CHALLENGES[l.id] || []).filter(id => s.solved[id] === 'first' || s.solved[id] === 'retry').length;
+    const meta = l => {
+      if (!s.lessons[l.id]) return l.href ? `${l.minutes} min` : 'Coming soon';
+      if (tier(l) === 'mastered') return '<span class="gold">Mastered</span>';
+      const total = (Progress.CHALLENGES[l.id] || []).length;
+      return total ? `Finished · challenges ${earned(l)}/${total}` : 'Finished';
+    };
     route.innerHTML = CURRICULUM.map((st, i) => {
-      const cls = stageDone(st) ? 'done' : i === current ? 'current' : '';
+      const mastered = st.lessons && Progress.stageReady(st.lessons.map(l => l.id)) && st.lessons.every(l => tier(l) === 'mastered');
+      const cls = (stageDone(st) ? 'done' : i === current ? 'current' : '') + (mastered ? ' mastered' : '');
       const finished = st.lessons ? st.lessons.filter(l => s.lessons[l.id]).length : 0;
       const lessons = st.lessons ? `<details class="stage-lessons" data-stage="${i}"${open.has(String(i)) ? ' open' : ''}>
         <summary>Lessons <span class="count">${st.lessons.length} lessons, ${finished} finished</span></summary>
         <ol class="lessons">${st.lessons.map((l, j) => `
-        <li><span class="n">${j + 1}</span>${l.href ? `<a href="${l.href}">${l.title}</a>` : `<span class="planned">${l.title}</span>`}
-        <span class="meta">${s.lessons[l.id] ? 'Finished' : l.href ? `${l.minutes} min` : 'Coming soon'}</span></li>`).join('')}</ol></details>` : '';
+        <li><span class="n ${tier(l) === 'todo' ? '' : tier(l)}" title="${{ todo: '', finished: 'Finished', mastered: 'Mastered: finished, with every challenge solved' }[tier(l)]}">${j + 1}</span>${l.href ? `<a href="${l.href}">${l.title}</a>` : `<span class="planned">${l.title}</span>`}
+        <span class="meta">${meta(l)}</span></li>`).join('')}</ol></details>` : '';
       return `<li class="stop ${cls}"><span class="dot" aria-hidden="true">${i}</span>
         <h3>Stage ${i}: ${st.title}</h3><p>${st.summary}</p>
         <div class="src">Draws on ${st.sources.join(', ')}</div>${lessons}</li>`;

@@ -18,17 +18,22 @@
   // Lesson IDs by stage number; stages 9 to 17 are not written yet.
   const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, [], [], [], [], [], [], [], [], []];
 
-  // Challenge question IDs by stage. Add a stage's list when its lessons get challenges (tests check these match the lessons).
+  // Challenge question IDs by lesson ID. Add a lesson's list when it gets challenges (a test checks these match the lessons).
   const CHALLENGES = {
-    0: ['sh-c1', 'sh-c2', 'pipe-c1', 'pipe-c2', 'env-c1', 'env-c2', 'git0-c1', 'git0-c2'],
+    shell: ['sh-c1', 'sh-c2'], pipes: ['pipe-c1', 'pipe-c2'], environment: ['env-c1', 'env-c2'], 'first-git': ['git0-c1', 'git0-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';
-  const challengeAwards = Object.keys(CHALLENGES).map(n => ({
+  const lessonChallengesDone = (s, l) => !!CHALLENGES[l] && CHALLENGES[l].every(id => earned(s, id));
+  const stageReady = st => st.length > 0 && st.every(l => CHALLENGES[l]);
+  // Course-map border: 'todo', 'finished', or 'mastered' (finished with every challenge earned).
+  const lessonTier = (s, l) => !s.lessons[l] ? 'todo' : lessonChallengesDone(s, l) ? 'mastered' : 'finished';
+  // A stage gets its challenge achievement once every lesson in it has challenges.
+  const challengeAwards = STAGES.map((st, n) => stageReady(st) && {
     id: `challenges-${n}`, name: `Stage ${n} challenger`,
     desc: `Solve every challenge in stage ${n} without showing the answer.`,
-    test: s => CHALLENGES[n].every(id => earned(s, id)),
-  }));
+    test: s => st.every(l => lessonChallengesDone(s, l)),
+  }).filter(Boolean);
 
   const ACHIEVEMENTS = [
     { id: 'first-flip', name: 'Flipped a bit', desc: 'Toggle your first switch.', test: s => s.flags.flipped },
@@ -48,7 +53,7 @@
     { id: 'stage-8', name: "The engineer's toolkit", desc: 'Finish every lesson in stage 8.', test: s => STAGE_8.every(id => s.lessons[id]) },
     ...challengeAwards,
     { id: 'challenges-all', name: 'Up for any challenge', desc: 'Solve every challenge in every stage without showing the answer.',
-      test: s => STAGES.every((_, n) => CHALLENGES[n] && CHALLENGES[n].every(id => earned(s, id))) },
+      test: s => STAGES.every(st => stageReady(st) && st.every(l => lessonChallengesDone(s, l))) },
     { id: 'streak-3', name: 'Three in a row', desc: 'Keep a 3-day streak.', test: (s, d) => streak(s, d) >= 3 },
     { id: 'streak-7', name: 'A full week', desc: 'Keep a 7-day streak.', test: (s, d) => streak(s, d) >= 7 },
     { id: 'xp-500', name: 'Five hundred', desc: 'Earn 500 XP in total.', test: s => s.xp >= 500 },
@@ -108,7 +113,7 @@
   }
   const save = s => localStorage.setItem(KEY, JSON.stringify(s));
 
-  const api = { KEY, XP, STAGES, CHALLENGES, LESSON_XP, DAILY_GOAL, ACHIEVEMENTS, fresh, dayKey, dayXp, solve, completeLesson, streak, checkAchievements, load, save };
+  const api = { KEY, XP, STAGES, CHALLENGES, lessonTier, stageReady, LESSON_XP, DAILY_GOAL, ACHIEVEMENTS, fresh, dayKey, dayXp, solve, completeLesson, streak, checkAchievements, load, save };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Progress = api;
 })(this);

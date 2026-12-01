@@ -121,9 +121,11 @@ test('stage-8 achievement needs every stage 8 lesson finished', () => {
   assert.ok(P.checkAchievements(s, '2026-11-30').includes('stage-8'));
 });
 
+const stageChallenges = n => P.STAGES[n].flatMap(l => P.CHALLENGES[l] || []);
+
 test('stage challenge achievement needs every challenge in the stage solved without revealing', () => {
   const s = P.fresh();
-  const ids = P.CHALLENGES[0];
+  const ids = stageChallenges(0);
   assert.ok(ids.length > 0);
   ids.slice(1).forEach(id => P.solve(s, id, 'first', '2026-11-30'));
   P.solve(s, ids[0], 'reveal', '2026-11-30');
@@ -132,23 +134,37 @@ test('stage challenge achievement needs every challenge in the stage solved with
   assert.ok(P.checkAchievements(s, '2026-11-30').includes('challenges-0'));
 });
 
-test('the all-challenges achievement needs a challenge set in every stage', () => {
+test('the all-challenges achievement needs challenges in every lesson of every stage', () => {
   const s = P.fresh();
   Object.values(P.CHALLENGES).flat().forEach(id => P.solve(s, id, 'first', '2026-11-30'));
-  const got = P.checkAchievements(s, '2026-11-30');
-  assert.equal(got.includes('challenges-all'), Object.keys(P.CHALLENGES).length === P.STAGES.length);
+  const complete = P.STAGES.every(st => st.length && st.every(l => P.CHALLENGES[l]));
+  assert.equal(P.checkAchievements(s, '2026-11-30').includes('challenges-all'), complete);
 });
 
-test('challenge IDs in the lessons match the registry, stage by stage', () => {
+test('lesson tier: not finished, finished, or mastered (finished with every challenge earned)', () => {
+  const s = P.fresh();
+  assert.equal(P.lessonTier(s, 'shell'), 'todo');
+  P.completeLesson(s, 'shell', false, '2026-11-30');
+  assert.equal(P.lessonTier(s, 'shell'), 'finished');
+  const [a, b] = P.CHALLENGES.shell;
+  P.solve(s, a, 'first', '2026-11-30');
+  P.solve(s, b, 'reveal', '2026-11-30');
+  assert.equal(P.lessonTier(s, 'shell'), 'finished');
+  s.solved[b] = 'retry';
+  assert.equal(P.lessonTier(s, 'shell'), 'mastered');
+  P.completeLesson(s, 'bits', false, '2026-11-30'); // a lesson with no challenges yet tops out at finished
+  assert.equal(P.lessonTier(s, 'bits'), 'finished');
+});
+
+test('challenge IDs in the lessons match the registry, lesson by lesson', () => {
   const fs = require('node:fs'), path = require('node:path');
   const dir = path.join(__dirname, '..', 'lessons');
   const found = {};
   for (const f of fs.readdirSync(dir)) {
     const html = fs.readFileSync(path.join(dir, f), 'utf8');
     const lesson = (html.match(/data-finish="([^"]+)"/) || [])[1];
-    const stage = P.STAGES.findIndex(st => st.includes(lesson));
-    for (const m of html.matchAll(/class="(?:problem|mcq) challenge"[^>]*data-id="([^"]+)"/g)) (found[stage] = found[stage] || []).push(m[1]);
+    for (const m of html.matchAll(/class="(?:problem|mcq) challenge"[^>]*data-id="([^"]+)"/g)) (found[lesson] = found[lesson] || []).push(m[1]);
   }
-  const sorted = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v].sort()]));
+  const sorted = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v].sort()]).sort());
   assert.deepEqual(sorted(found), sorted(P.CHALLENGES));
 });
