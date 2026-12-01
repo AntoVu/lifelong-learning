@@ -849,7 +849,8 @@
   }
 
   // ---------- browser terminal ----------
-  // Shell.mount(el, { files, cwd, tasks: [{ text, check: sh => bool }], intro, onRun(sh) }).
+  // Shell.mount(el, { files, cwd, tasks: [{ text, check: sh => bool, learn: '#section-id' }], intro, onRun(sh) }).
+  // `learn` adds a "Learn how" link to the section that teaches the task, shown until it's done.
   function mount(el, opts = {}) {
     let sh = create(opts);
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -868,7 +869,7 @@
     function renderTasks() {
       if (!tasksEl) return;
       (opts.tasks || []).forEach((t, i) => { if (!done.has(i)) { try { if (t.check(sh)) done.add(i); } catch (e) { /* not yet */ } } });
-      tasksEl.innerHTML = opts.tasks.map((t, i) => `<li class="${done.has(i) ? 'ok' : ''}">${t.text}</li>`).join('');
+      tasksEl.innerHTML = opts.tasks.map((t, i) => `<li class="${done.has(i) ? 'ok' : ''}">${t.text}${t.learn && !done.has(i) ? ` <a class="term-learn" href="${t.learn}">Learn how</a>` : ''}</li>`).join('');
     }
     function start() {
       out.innerHTML = '';

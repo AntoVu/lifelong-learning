@@ -41,7 +41,7 @@
 
   <section class="panel" aria-labelledby="t-title">
     <h2 id="t-title" style="margin-top:0;font-size:1.25rem">Make your first commits</h2>
-    <div class="try">The folder <code>project</code> holds a small app, and a <code>.env</code> file with a secret key in it. Follow the tasks. The three boxes under the terminal show where every file stands, updating after each command.</div>
+    <div class="try">The folder <code>project</code> holds a small app, and a <code>.env</code> file with a secret key in it. Follow the tasks; each links to the section that teaches it, so read on and come back as you go. The three boxes under the terminal show where every file stands, updating after each command.</div>
     <div id="term"></div>
     <div class="areas" id="areas" aria-live="polite"></div>
     <div class="areas-arrows" aria-hidden="true"><span>git add: working → staging</span><span>git commit: staging → repository</span><span>git restore: back the other way</span></div>
@@ -298,16 +298,16 @@ git log --oneline</code></pre>
       },
       onRun: draw,
       tasks: [
-        { text: 'Tell Git your name: <code>git config --global user.name "Your Name"</code>.', check: sh => ran(sh, /git config\s+(--global\s+)?user\.name\s+\S/) },
-        { text: 'Go into <code>project</code> and turn it into a repository.', check: sh => !!t(sh) },
-        { text: 'Check the status.', check: sh => !!t(sh) && ran(sh, /^git status\b/) },
-        { text: 'Stage <code>README.md</code> and <code>app.py</code> (but not <code>.env</code>).', check: sh => t(sh) && 'README.md' in t(sh).index && 'app.py' in t(sh).index },
-        { text: 'Make your first commit, with a message.', check: sh => t(sh) && sh.graph().commits.length >= 1 },
-        { text: 'Create a <code>.gitignore</code> containing <code>.env</code>, so the secret can\'t be committed.', check: sh => t(sh) && t(sh).ignored.includes('.env') },
-        { text: 'Commit the <code>.gitignore</code>.', check: sh => t(sh) && '.gitignore' in t(sh).head },
-        { text: 'Change <code>app.py</code> (for example, <code>echo \'print("Hello, " + name)\' &gt;&gt; app.py</code>) and look at the change with <code>git diff</code>.', check: sh => t(sh) && t(sh).work['app.py'] !== APP && ran(sh, /^git diff\b/) },
-        { text: 'Stage and commit that change.', check: sh => t(sh) && t(sh).head['app.py'] !== undefined && t(sh).head['app.py'] !== APP },
-        { text: 'Show the history, one line per commit.', check: sh => t(sh) && sh.graph().commits.length >= 3 && ran(sh, /^git log\s+--oneline/) },
+        { text: 'Tell Git your name: <code>git config --global user.name "Your Name"</code>.', learn: '#why', check: sh => ran(sh, /git config\s+(--global\s+)?user\.name\s+\S/) },
+        { text: 'Go into <code>project</code> and turn it into a repository.', learn: '#why', check: sh => !!t(sh) },
+        { text: 'Check the status.', learn: '#areas-sec', check: sh => !!t(sh) && ran(sh, /^git status\b/) },
+        { text: 'Stage <code>README.md</code> and <code>app.py</code> (but not <code>.env</code>).', learn: '#areas-sec', check: sh => t(sh) && 'README.md' in t(sh).index && 'app.py' in t(sh).index },
+        { text: 'Make your first commit, with a message.', learn: '#areas-sec', check: sh => t(sh) && sh.graph().commits.length >= 1 },
+        { text: 'Create a <code>.gitignore</code> containing <code>.env</code>, so the secret can\'t be committed.', learn: '#habits', check: sh => t(sh) && t(sh).ignored.includes('.env') },
+        { text: 'Commit the <code>.gitignore</code>.', learn: '#habits', check: sh => t(sh) && '.gitignore' in t(sh).head },
+        { text: 'Change <code>app.py</code> (for example, <code>echo \'print("Hello, " + name)\' &gt;&gt; app.py</code>) and look at the change with <code>git diff</code>.', learn: '#reading', check: sh => t(sh) && t(sh).work['app.py'] !== APP && ran(sh, /^git diff\b/) },
+        { text: 'Stage and commit that change.', learn: '#areas-sec', check: sh => t(sh) && t(sh).head['app.py'] !== undefined && t(sh).head['app.py'] !== APP },
+        { text: 'Show the history, one line per commit.', learn: '#reading', check: sh => t(sh) && sh.graph().commits.length >= 3 && ran(sh, /^git log\s+--oneline/) },
       ],
     });
     draw(Shell.create({ cwd: H }));

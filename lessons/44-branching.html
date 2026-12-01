@@ -27,7 +27,7 @@
 
   <section class="panel" aria-labelledby="t-title">
     <h2 id="t-title" style="margin-top:0;font-size:1.25rem">Branch, merge, and resolve a conflict</h2>
-    <div class="try">The repository <code>site</code> already has two commits on <code>main</code>. Work through the tasks; the graph below redraws after every command, with each branch name pointing at its commit and the highlighted dot showing where <code>HEAD</code> is.</div>
+    <div class="try">The repository <code>site</code> already has two commits on <code>main</code>. Work through the tasks, using the <em>Learn how</em> links to read each part as you need it; the graph below redraws after every command, with each branch name pointing at its commit and the highlighted dot showing where <code>HEAD</code> is.</div>
     <div id="term"></div>
     <p class="graph-cap">Commit graph (oldest on the left)</p>
     <div class="graph" id="graph" aria-live="polite"></div>
@@ -334,14 +334,14 @@ git branch -d try-branch</code></pre>
       setup: ['cd site', 'git init', 'git add .', 'git commit -m "Create homepage"', 'echo "h1 { color: navy; }" >> style.css', 'git commit -am "Add styles"', 'cd'],
       onRun: draw,
       tasks: [
-        { text: 'Go into <code>site</code> and look at the history with <code>git log --oneline</code>.', check: sh => ran(sh, /^git log\b/) && !!t(sh) },
-        { text: 'Create and switch to a branch called <code>add-footer</code>.', check: sh => t(sh) && 'add-footer' in gr(sh).branches || ran(sh, /git (switch -c|checkout -b) add-footer/) },
-        { text: 'On it, create <code>footer.html</code> and commit it.', check: sh => t(sh) && gr(sh).commits.some(c => c.msg && sh.repo().commits[c.id].tree['footer.html'] !== undefined) },
-        { text: 'Switch back to <code>main</code> and notice <code>footer.html</code> is gone from the folder.', check: sh => t(sh) && ran(sh, /git (switch|checkout) main/) && ran(sh, /git (switch -c|checkout -b) add-footer/) },
-        { text: 'Merge <code>add-footer</code> into <code>main</code> (it should fast-forward), then delete the branch with <code>git branch -d</code>.', check: sh => t(sh) && t(sh).head['footer.html'] !== undefined && !('add-footer' in gr(sh).branches) && ran(sh, /git merge add-footer/) },
-        { text: 'Make a branch <code>new-title</code>, change <code>title.txt</code> there and commit. Then on <code>main</code>, change <code>title.txt</code> differently and commit.', check: sh => t(sh) && gr(sh).branches['new-title'] && gr(sh).branches.main && (() => { const r = sh.repo(); const a = r.commits[r.branches.main].tree['title.txt'], b = r.commits[r.branches['new-title']].tree['title.txt']; return a !== b && a !== 'Welcome\n' && b !== 'Welcome\n'; })() },
-        { text: 'Merge <code>new-title</code> into <code>main</code> and get a conflict.', check: sh => ran(sh, /git merge new-title/) && (gr(sh).merging || gr(sh).commits.some(c => c.parents.length === 2)) },
-        { text: 'Resolve it: write the final title into <code>title.txt</code>, <code>git add</code> it, and <code>git commit</code> to finish the merge.', check: sh => t(sh) && !gr(sh).merging && gr(sh).commits.some(c => c.parents.length === 2) && !/<<<<<<<|>>>>>>>/.test(t(sh).head['title.txt'] || '') },
+        { text: 'Go into <code>site</code> and look at the history with <code>git log --oneline</code>.', learn: '#branches', check: sh => ran(sh, /^git log\b/) && !!t(sh) },
+        { text: 'Create and switch to a branch called <code>add-footer</code>.', learn: '#branches', check: sh => t(sh) && 'add-footer' in gr(sh).branches || ran(sh, /git (switch -c|checkout -b) add-footer/) },
+        { text: 'On it, create <code>footer.html</code> and commit it.', learn: '#branches', check: sh => t(sh) && gr(sh).commits.some(c => c.msg && sh.repo().commits[c.id].tree['footer.html'] !== undefined) },
+        { text: 'Switch back to <code>main</code> and notice <code>footer.html</code> is gone from the folder.', learn: '#branches', check: sh => t(sh) && ran(sh, /git (switch|checkout) main/) && ran(sh, /git (switch -c|checkout -b) add-footer/) },
+        { text: 'Merge <code>add-footer</code> into <code>main</code> (it should fast-forward), then delete the branch with <code>git branch -d</code>.', learn: '#merging', check: sh => t(sh) && t(sh).head['footer.html'] !== undefined && !('add-footer' in gr(sh).branches) && ran(sh, /git merge add-footer/) },
+        { text: 'Make a branch <code>new-title</code>, change <code>title.txt</code> there and commit. Then on <code>main</code>, change <code>title.txt</code> differently and commit.', learn: '#conflicts', check: sh => t(sh) && gr(sh).branches['new-title'] && gr(sh).branches.main && (() => { const r = sh.repo(); const a = r.commits[r.branches.main].tree['title.txt'], b = r.commits[r.branches['new-title']].tree['title.txt']; return a !== b && a !== 'Welcome\n' && b !== 'Welcome\n'; })() },
+        { text: 'Merge <code>new-title</code> into <code>main</code> and get a conflict.', learn: '#conflicts', check: sh => ran(sh, /git merge new-title/) && (gr(sh).merging || gr(sh).commits.some(c => c.parents.length === 2)) },
+        { text: 'Resolve it: write the final title into <code>title.txt</code>, <code>git add</code> it, and <code>git commit</code> to finish the merge.', learn: '#conflicts', check: sh => t(sh) && !gr(sh).merging && gr(sh).commits.some(c => c.parents.length === 2) && !/<<<<<<<|>>>>>>>/.test(t(sh).head['title.txt'] || '') },
       ],
     });
     draw(Shell.create({ cwd: H, files: { [S + '/index.html']: '<h1>Our site</h1>\n<p>Hello!</p>\n', [S + '/title.txt']: 'Welcome\n', [S + '/style.css']: 'body { font-family: sans-serif; }\n' }, setup: ['cd site', 'git init', 'git add .', 'git commit -m "Create homepage"', 'echo "h1 { color: navy; }" >> style.css', 'git commit -am "Add styles"'] }));

@@ -276,4 +276,5 @@ code, pre, kbd, .tr-code { font-variant-ligatures: none; }
 .term-tasks { font: .92rem/1.5 var(--sans); margin: .8rem 0 0; padding-left: 1.5rem; }
 .term-tasks li { margin: .2rem 0; }
 .term-tasks li.ok { color: var(--good); }
+.term-learn { font-size: .85rem; white-space: nowrap; margin-left: .3rem; }
 .term-tasks li.ok::marker { content: '✓  '; font-weight: 700; }

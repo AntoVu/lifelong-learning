@@ -22,7 +22,7 @@
 
   <section class="panel" aria-labelledby="t-title">
     <h2 id="t-title" style="margin-top:0;font-size:1.25rem">Investigate a server log</h2>
-    <div class="try">Your website's log is in <code>logs/access.log</code>: one line per request, with the visitor's IP address, the time, the request, the status code (lesson 35), and the size. Something went wrong this morning. Use the tasks below to find out what. Look at the file first with <code>head logs/access.log</code>.</div>
+    <div class="try">Your website's log is in <code>logs/access.log</code>: one line per request, with the visitor's IP address, the time, the request, the status code (lesson 35), and the size. Something went wrong this morning. Use the tasks below to find out what. Look at the file first with <code>head logs/access.log</code>. Each task links to the section that teaches it, so read on and come back as you go.</div>
     <div id="term"></div>
   </section>
   <p>Each task is answered by a short line of commands, none of which knows anything about web logs. <code>grep</code> finds lines, <code>cut</code> picks columns, <code>sort</code> sorts, <code>uniq -c</code> counts repeats. Joined with <code>|</code>, they become a log analyzer that took seconds to write.</p>
@@ -283,13 +283,13 @@ cat notes.txt | tr -cs A-Za-z '\n' | tr A-Z a-z | sort | uniq -c | sort -rn | he
       intro: 'Start with: head logs/access.log',
       files: { [H + '/logs/access.log']: LOG, [H + '/speech.txt']: SPEECH },
       tasks: [
-        { text: 'Count the lines in <code>logs/access.log</code>.', check: sh => ran(sh, /\bwc\b.*-l/) },
-        { text: 'Show only the requests that got a 404.', check: sh => ran(sh, /grep\b.*404/) },
-        { text: 'Save just those 404 lines into a file called <code>notfound.txt</code>.', check: sh => saved(sh) && saved(sh).startsWith(notFound) },
-        { text: 'Count the 500 (server error) responses with a pipe into <code>wc -l</code>.', check: sh => ran(sh, /500.*\|\s*wc\s+-l/) },
-        { text: 'Find which IP address made the most requests.', check: sh => ran(sh, /cut\b.*\|\s*sort.*\|\s*uniq\s+-c/) },
-        { text: 'Append the line <code>reviewed</code> to the end of <code>notfound.txt</code> without erasing it.', check: sh => saved(sh) && saved(sh).startsWith(notFound) && saved(sh).endsWith('reviewed\n') },
-        { text: 'Run McIlroy\'s pipeline on <code>speech.txt</code> to find its three most common words (see the story below).', check: sh => ran(sh, /tr\b.*\|.*sort.*\|\s*uniq\s+-c.*\|\s*sort\s+-rn/) },
+        { text: 'Count the lines in <code>logs/access.log</code>.', learn: '#viewing', check: sh => ran(sh, /\bwc\b.*-l/) },
+        { text: 'Show only the requests that got a 404.', learn: '#viewing', check: sh => ran(sh, /grep\b.*404/) },
+        { text: 'Save just those 404 lines into a file called <code>notfound.txt</code>.', learn: '#redirect', check: sh => saved(sh) && saved(sh).startsWith(notFound) },
+        { text: 'Count the 500 (server error) responses with a pipe into <code>wc -l</code>.', learn: '#pipes', check: sh => ran(sh, /500.*\|\s*wc\s+-l/) },
+        { text: 'Find which IP address made the most requests.', learn: '#pipes', check: sh => ran(sh, /cut\b.*\|\s*sort.*\|\s*uniq\s+-c/) },
+        { text: 'Append the line <code>reviewed</code> to the end of <code>notfound.txt</code> without erasing it.', learn: '#redirect', check: sh => saved(sh) && saved(sh).startsWith(notFound) && saved(sh).endsWith('reviewed\n') },
+        { text: 'Run McIlroy\'s pipeline on <code>speech.txt</code> to find its three most common words (see the story below).', learn: '#pipes', check: sh => ran(sh, /tr\b.*\|.*sort.*\|\s*uniq\s+-c.*\|\s*sort\s+-rn/) },
       ],
     });
   })();

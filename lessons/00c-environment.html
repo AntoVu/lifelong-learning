@@ -105,6 +105,7 @@
   <p>Programs use environment variables for settings that differ between machines: which editor to open (<code>EDITOR</code>), which language to speak (<code>LANG</code>), where to find things (<code>PATH</code>), and, in deployed services, configuration like database addresses and API keys. Keeping configuration out of the code means the same code runs on your laptop and in production. Secrets are often kept in a <code>.env</code> file that tools load into the environment, and that file must never be committed to Git (next lesson).</p>
 
   <h3>Practice in the terminal</h3>
+  <p>The first three tasks use what you just read. The rest need the next section, PATH; each task's <em>Learn how</em> link takes you to it, so come back here when you've read it.</p>
   <div id="term"></div>
 
   <div class="mcq" data-id="env-q1" data-correct="2">
@@ -123,6 +124,7 @@
   <!-- 3 -->
   <h2 id="path">PATH</h2>
   <p><span class="hl"><code>PATH</code></span> is the environment variable that lists, separated by colons, the directories the shell searches for commands. The widget at the top is exactly what happens: the shell tries each directory in order and runs the first file with that name that's marked executable. If none matches, you get <code>command not found</code>. Commands with a slash in them, like <code>./build.sh</code> or <code>/usr/bin/python3</code>, skip the search and run that exact file. That's why you run a script in the current folder as <code>./script.sh</code>: the current folder is (wisely) not on PATH.</p>
+  <p>A script you write isn't marked executable until you say so: <code>chmod +x hello.sh</code> adds the execute permission (<code>chmod</code> means "change mode"). And to put your own folder on PATH, add it to the front and keep the rest: <code>export PATH="$HOME/bin:$PATH"</code>.</p>
   <p>To see which file a command will run, use <code>which python3</code> (or <code>type python3</code>, which also reports aliases and builtins). On Windows, <code>where.exe python</code> in PowerShell or <code>where python</code> in cmd does the same.</p>
   <p>"I installed it, but it says command not found" almost always has one of two causes:</p>
   <ol>
@@ -302,13 +304,13 @@ cat ~/.zshrc 2>/dev/null || cat ~/.bashrc   # your startup file, whichever exist
         [H + '/.bashrc']: '# Runs at the start of every interactive bash shell\nexport EDITOR=nano\n',
       },
       tasks: [
-        { text: 'Print your home directory using the <code>HOME</code> variable.', check: sh => ran(sh, /echo\s+.*\$\{?HOME\}?/) },
-        { text: 'List every environment variable.', check: sh => ran(sh, /^env\b/) },
-        { text: 'Set and export <code>GREETING=hi</code>.', check: sh => sh.env.GREETING === 'hi' && ran(sh, /export\s+GREETING=/) },
-        { text: 'Find which file <code>ls</code> runs from.', check: sh => ran(sh, /^(which|type)\s+ls\b/) },
-        { text: 'Make <code>bin/hello.sh</code> executable.', check: sh => ran(sh, /chmod\s+\+x\s+\S*hello\.sh/) },
-        { text: 'Add <code>$HOME/bin</code> to the front of PATH (keeping the rest).', check: sh => /^\/home\/you\/bin:.*\/usr\/bin/.test(sh.env.PATH || '') },
-        { text: 'Run <code>hello.sh</code> by name, with no path in front of it.', check: sh => sh.history.some(l => /^hello\.sh\b/.test(l)) && /^\/home\/you\/bin:/.test(sh.env.PATH || '') && ran(sh, /chmod\s+\+x/) },
+        { text: 'Print your home directory using the <code>HOME</code> variable.', learn: '#env', check: sh => ran(sh, /echo\s+.*\$\{?HOME\}?/) },
+        { text: 'List every environment variable.', learn: '#env', check: sh => ran(sh, /^env\b/) },
+        { text: 'Set and export <code>GREETING=hi</code>.', learn: '#env', check: sh => sh.env.GREETING === 'hi' && ran(sh, /export\s+GREETING=/) },
+        { text: 'Find which file <code>ls</code> runs from.', learn: '#path', check: sh => ran(sh, /^(which|type)\s+ls\b/) },
+        { text: 'Make <code>bin/hello.sh</code> executable.', learn: '#path', check: sh => ran(sh, /chmod\s+\+x\s+\S*hello\.sh/) },
+        { text: 'Add <code>$HOME/bin</code> to the front of PATH (keeping the rest).', learn: '#path', check: sh => /^\/home\/you\/bin:.*\/usr\/bin/.test(sh.env.PATH || '') },
+        { text: 'Run <code>hello.sh</code> by name, with no path in front of it.', learn: '#path', check: sh => sh.history.some(l => /^hello\.sh\b/.test(l)) && /^\/home\/you\/bin:/.test(sh.env.PATH || '') && ran(sh, /chmod\s+\+x/) },
       ],
     });
   })();

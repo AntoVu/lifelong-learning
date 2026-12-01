@@ -22,7 +22,9 @@
 
   <section class="panel" aria-labelledby="t-title">
     <h2 id="t-title" style="margin-top:0;font-size:1.25rem">Your first terminal</h2>
-    <div class="try">Click in the dark box and type commands, pressing Enter after each. The tasks below check themselves as you go. Stuck? Type <code>help</code>, or <code>man</code> followed by a command's name.</div>
+    <div class="try">Click in the dark box and type commands, pressing Enter after each. The tasks below check themselves as you go.</div>
+    <div class="callout"><p><strong>New to this? That's expected.</strong> You aren't meant to know these commands yet. Try <code>pwd</code> and <code>ls</code> now, then read on: each section below teaches a few more commands, and every task has a <em>Learn how</em> link to the section that explains it. Come back to this terminal whenever you learn something new; it keeps your progress while the page is open.</p></div>
+    <div class="try">Stuck? Type <code>help</code>, or <code>man</code> followed by a command's name.</div>
     <div id="term"></div>
   </section>
   <p>Notice the line before each command: <code>you@laptop:~$</code>. That's the <em>prompt</em>: your user name, the computer's name, and where you are, with <code>~</code> standing for your home folder. It changes as you move around. When a command succeeds, it often prints nothing at all; in the Unix tradition, silence means success.</p>
@@ -301,14 +303,14 @@ rm -r ~/practice         # clean up: no trash, so check the path first</code></p
         [H + '/projects/game/main.py']: 'print("Welcome to the game")\n',
       },
       tasks: [
-        { text: 'Print your working directory (<code>pwd</code>).', check: sh => ran(sh, /^pwd\b/) },
-        { text: 'List your home directory, including hidden files.', check: sh => ran(sh, /^ls\b.*\s-\w*a/) },
-        { text: 'Move into <code>projects/website</code>.', check: sh => sh.cwd === H + '/projects/website' },
-        { text: 'Make a directory called <code>drafts</code> inside <code>projects</code>.', check: sh => sh.isDir(H + '/projects/drafts') },
-        { text: 'Create an empty file <code>ideas.txt</code> inside <code>projects/drafts</code>.', check: sh => sh.exists(H + '/projects/drafts/ideas.txt') },
-        { text: 'Copy <code>Documents/resume.md</code> into <code>projects/drafts</code>.', check: sh => sh.read(H + '/projects/drafts/resume.md') !== null },
-        { text: 'Rename <code>drafts/ideas.txt</code> to <code>drafts/plan.txt</code>.', check: sh => sh.exists(H + '/projects/drafts/plan.txt') && !sh.exists(H + '/projects/drafts/ideas.txt') },
-        { text: 'Go back to your home directory with <code>cd</code> and no arguments.', check: sh => sh.cwd === H && sh.history.some(l => l === 'cd') },
+        { text: 'Print your working directory (<code>pwd</code>).', learn: '#paths', check: sh => ran(sh, /^pwd\b/) },
+        { text: 'List your home directory, including hidden files.', learn: '#files', check: sh => ran(sh, /^ls\b.*\s-\w*a/) },
+        { text: 'Move into <code>projects/website</code>.', learn: '#paths', check: sh => sh.cwd === H + '/projects/website' },
+        { text: 'Make a directory called <code>drafts</code> inside <code>projects</code>.', learn: '#files', check: sh => sh.isDir(H + '/projects/drafts') },
+        { text: 'Create an empty file <code>ideas.txt</code> inside <code>projects/drafts</code>.', learn: '#files', check: sh => sh.exists(H + '/projects/drafts/ideas.txt') },
+        { text: 'Copy <code>Documents/resume.md</code> into <code>projects/drafts</code>.', learn: '#files', check: sh => sh.read(H + '/projects/drafts/resume.md') !== null },
+        { text: 'Rename <code>drafts/ideas.txt</code> to <code>drafts/plan.txt</code>.', learn: '#files', check: sh => sh.exists(H + '/projects/drafts/plan.txt') && !sh.exists(H + '/projects/drafts/ideas.txt') },
+        { text: 'Go back to your home directory with <code>cd</code> and no arguments.', learn: '#paths', check: sh => sh.cwd === H && sh.history.some(l => l === 'cd') },
       ],
     });
   })();

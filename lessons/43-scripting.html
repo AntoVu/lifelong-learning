@@ -288,12 +288,12 @@ done</code></pre>
       files: { [FILE]: START, [H + '/notes/a.txt']: 'first note\n', [H + '/notes/b.txt']: 'second note\n', [H + '/notes/ideas.txt']: 'automate everything\n', [H + '/notes/todo.md']: '- not a .txt file\n' },
       onRun: sh => { if (sh.read(FILE) !== null && sh.read(FILE) !== ed.value && document.activeElement !== ed) ed.value = sh.read(FILE); },
       tasks: [
-        { text: 'Run the starter script with <code>bash backup.sh notes</code>.', check: sh => ran(sh, /^bash\s+(\.\/)?backup\.sh\b/) },
-        { text: 'Make it executable and run it as <code>./backup.sh notes</code>.', check: sh => ran(sh, /chmod\s+\+x\s+\S*backup\.sh/) && ran(sh, /^\.\/backup\.sh\b/) },
-        { text: 'Add <code>set -euo pipefail</code> near the top, save, and run it again.', check: sh => /^\s*set -[a-z]*e[a-z]*u[a-z]*o pipefail|^\s*set -euo pipefail/m.test(script(sh)) },
-        { text: 'Make it print a clear message and <code>exit 1</code> when <code>$1</code> isn\'t a directory. Try <code>./backup.sh nowhere</code>.', check: sh => /\[\s+-d\s+"?\$\{?1\}?"?\s+\]/.test(script(sh)) && /exit\s+1/.test(script(sh)) && ran(sh, /backup\.sh\s+nowhere/) },
-        { text: 'Make it copy every <code>.txt</code> file from <code>$1</code> into <code>~/backups</code> with a <code>for</code> loop, and run it on <code>notes</code>.', check: sh => backed(sh) && /for\s+\w+\s+in/.test(script(sh)) && sh.read(H + '/backups/todo.md') === null },
-        { text: 'Make it count the files it copied with <code>$((...))</code> and print the total.', check: sh => /\$\(\(/.test(script(sh)) && backed(sh) },
+        { text: 'Run the starter script with <code>bash backup.sh notes</code>.', learn: '#scripts', check: sh => ran(sh, /^bash\s+(\.\/)?backup\.sh\b/) },
+        { text: 'Make it executable and run it as <code>./backup.sh notes</code>.', learn: '#scripts', check: sh => ran(sh, /chmod\s+\+x\s+\S*backup\.sh/) && ran(sh, /^\.\/backup\.sh\b/) },
+        { text: 'Add <code>set -euo pipefail</code> near the top, save, and run it again.', learn: '#safe', check: sh => /^\s*set -[a-z]*e[a-z]*u[a-z]*o pipefail|^\s*set -euo pipefail/m.test(script(sh)) },
+        { text: 'Make it print a clear message and <code>exit 1</code> when <code>$1</code> isn\'t a directory. Try <code>./backup.sh nowhere</code>.', learn: '#flow', check: sh => /\[\s+-d\s+"?\$\{?1\}?"?\s+\]/.test(script(sh)) && /exit\s+1/.test(script(sh)) && ran(sh, /backup\.sh\s+nowhere/) },
+        { text: 'Make it copy every <code>.txt</code> file from <code>$1</code> into <code>~/backups</code> with a <code>for</code> loop, and run it on <code>notes</code>.', learn: '#flow', check: sh => backed(sh) && /for\s+\w+\s+in/.test(script(sh)) && sh.read(H + '/backups/todo.md') === null },
+        { text: 'Make it count the files it copied with <code>$((...))</code> and print the total.', learn: '#vars', check: sh => /\$\(\(/.test(script(sh)) && backed(sh) },
       ],
     });
     ed.value = START;
