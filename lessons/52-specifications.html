@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specifications and abstract data types | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sx-spec { font: .9rem/1.6 var(--mono); margin: .8rem 0; padding: .6rem .8rem; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); }
+  .sx-spec b { font-family: var(--sans); }
+  .sx-impls { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .7rem; }
+  .sx-impl { border: 1.5px solid var(--ink); border-radius: 8px; padding: .5rem .7rem; background: var(--paper); }
+  .sx-impl.ok { border-color: var(--good); border-width: 3px; }
+  .sx-impl.bad { border-color: var(--bad); border-width: 3px; background: var(--bad-bg); }
+  .sx-impl pre { margin: .3rem 0; font-size: .76rem; padding: .4rem .5rem; }
+  .sx-impl h4 { font: 600 .9rem var(--mono); margin: 0; }
+  .sx-verdict { font: .85rem var(--sans); margin: .3rem 0 0; }
+  .sx-out { font: .95rem var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .ops td:first-child { font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 9: Software design and architecture, lesson 2 of 6</div>
+    <h1>Specifications and abstract data types</h1>
+    <p class="lede">The last lesson said a deep module hides its decisions behind a simple interface. But "the interface" is more than a function's name and parameters: it's a promise about what the function needs and what it gives back. Written down, that promise is a specification, and it's what lets two people, or you and yourself six months from now, change code on either side of it without breaking each other. This lesson follows MIT's 6.102: how to write and compare specifications, and how to build data types that keep their own promises.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sx-title">
+    <h2 id="sx-title" style="margin-top:0;font-size:1.25rem">Which code meets which promise?</h2>
+    <div class="try">Here are three versions of a <code>find(arr, val)</code> function and five possible specifications for it. Pick a spec. The page runs every implementation on all 363 small test inputs (lists of up to four items from 1, 2, 3, and every value to look for) and checks each result against the spec. A green border means it keeps the promise; a red one shows an input where it breaks it. Nothing is graded; see which specs are easy to meet and which are hard.</div>
+    <div class="seg" id="sx-pick" role="group" aria-label="Specification"></div>
+    <div class="sx-spec" id="sx-spec" aria-live="polite"></div>
+    <div class="sx-impls" id="sx-impls"></div>
+    <p class="sx-out" id="sx-out" aria-live="polite"></p>
+  </section>
+  <p>Notice that the three implementations never change; only the promise does. <code>sloppy</code> isn't wrong under S1, S2, or S4, because those specs say the caller will never ask for a value that isn't there. And S5 is so precise that only one implementation survives it. By the end of this lesson you'll be able to say exactly why, and which specs are "stronger" than others.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Write a specification with a precondition and a postcondition, and say who is responsible for each.</li>
+      <li>Decide whether one specification is stronger than, weaker than, or incomparable to another.</li>
+      <li>Describe an abstract data type by its operations: creators, producers, observers, and mutators.</li>
+      <li>Write a rep invariant and an abstraction function, and check the invariant in code.</li>
+      <li>Spot rep exposure and fix it with defensive copying or immutable types.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#specs">Specifications as contracts</a></li>
+      <li><a href="#strength">Stronger and weaker specs</a></li>
+      <li><a href="#adt">Abstract data types</a></li>
+      <li><a href="#rep">Rep invariants and abstraction functions</a></li>
+      <li><a href="#exposure">Rep exposure</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="specs">Specifications as contracts</h2>
+  <p>A <span class="hl">specification</span> (spec) describes what a function does without saying how. It has two parts:</p>
+  <ul>
+    <li>The <span class="hl">precondition</span> ("requires") is an obligation on the <em>caller</em>: what must be true when the function is called. S2's precondition says <code>val</code> appears in <code>arr</code> at least once.</li>
+    <li>The <span class="hl">postcondition</span> ("effects" or "returns") is an obligation on the <em>implementer</em>: what the function guarantees when it returns, provided the precondition held.</li>
+  </ul>
+  <p>In Python, the spec usually lives in the docstring:</p>
+<pre><code>def find(arr: list[int], val: int) -> int:
+    """Find a value in a list.
+
+    Requires: val occurs in arr.
+    Returns: an index i such that arr[i] == val.
+    """</code></pre>
+  <p>MIT's 6.102 calls the spec a <em>firewall</em> between client and implementer. The caller doesn't need to read the code, only the spec. The implementer can rewrite the code freely, as long as it still meets the spec. That's the deep module from <a href="51-complexity.html">lesson 51</a>, made precise: the spec <em>is</em> the interface, and everything not in it is a hidden secret.</p>
+  <p>Two consequences surprise people. First, if the caller breaks the precondition, the spec promises nothing: the function may return garbage, raise an exception, or loop forever, and it's still "correct." In practice, good implementations <em>fail fast</em>: they check what they cheaply can and raise an error, so the bug shows up near its cause. Second, a spec can be <span class="hl">underdetermined</span>: S2 allows more than one right answer. On <code>[4, 7, 4]</code> looking for 4, both 0 and 2 meet it, which is why <code>first</code> and <code>last</code> both pass even though they disagree. A caller that relies on getting 0 is relying on something the spec never promised.</p>
+
+  <div class="problem" data-id="sp-p1" data-answer="2|two">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget, how many of the three implementations meet S3?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Pick S3 in the widget and count the green borders.</details>
+    <div class="solution" hidden><p><strong>2</strong>: <code>first</code> and <code>last</code>. S3 requires nothing, so the caller may ask for a value that isn't there, and the spec says to return -1. <code>sloppy</code> returns the list's length instead (0 on an empty list), so it breaks the promise.</p></div>
+  </div>
+
+  <div class="mcq" data-id="sp-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Under S2, a caller runs <code>find([4, 7, 4], 4)</code>. What may the caller rely on?</p>
+    <div class="choices">
+      <button type="button" data-why="S2 doesn't say which index. Returning 0 is what first() happens to do, not what the spec promises.">It returns 0</button>
+      <button type="button" data-why="That's what last() happens to do; S2 doesn't promise it.">It returns 2</button>
+      <button type="button">It returns 0 or 2</button>
+      <button type="button" data-why="The precondition holds (4 is in the list), so the implementer must meet the postcondition.">Nothing at all</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>S2 is underdetermined. Which indexes hold a 4?</details>
+    <div class="solution" hidden><p><strong>0 or 2.</strong> Any index where the value is 4 meets the postcondition. Code that assumes 0 works today and breaks the day someone swaps in <code>last</code>, which is just as correct.</p></div>
+  </div>
+
+  <div class="mcq" data-id="sp-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Under S1 ("requires: val occurs exactly once"), a caller runs <code>find([4, 7, 4], 4)</code> and gets a result they didn't expect. Whose bug is it?</p>
+    <div class="choices">
+      <button type="button">The caller's: they broke the precondition, so any result is allowed</button>
+      <button type="button" data-why="The implementer only owes the postcondition when the precondition holds. Here it doesn't.">The implementer's: the function should always return the first match</button>
+      <button type="button" data-why="Both can't be at fault; the spec says exactly who owes what.">Both share it equally</button>
+      <button type="button" data-why="The spec is clear; the call simply violates it.">Nobody's: the spec is ambiguous</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who is the precondition an obligation on?</details>
+    <div class="solution" hidden><p><strong>The caller's.</strong> 4 appears twice, so the precondition is false and the spec promises nothing. A kind implementation would fail fast here with an error, but it isn't required to.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="strength">Stronger and weaker specs</h2>
+  <p>A spec can be thought of as the set of implementations that meet it. A <span class="hl">stronger</span> spec is met by fewer implementations: it's tighter. 6.102 gives a precise test: spec B is <em>stronger than or equal to</em> spec A if</p>
+  <ul>
+    <li>B's precondition is <strong>weaker</strong> than or equal to A's (B demands less of the caller), and</li>
+    <li>B's postcondition is <strong>stronger</strong> than or equal to A's, for the inputs that satisfy A's precondition (B promises more).</li>
+  </ul>
+  <p>Work through S2 and S4. Their preconditions are the same. S4's postcondition ("the <em>lowest</em> such index") promises more than S2's ("some such index"). So S4 is stronger, and every implementation of S4 also meets S2: in the widget, <code>first</code> and <code>sloppy</code> pass both. Now S3 and S4: S3 has the weaker precondition (good for S3), but S4 has the stronger postcondition (good for S4). Neither wins on both, so they're <span class="hl">incomparable</span>: <code>last</code> meets S3 but not S4, and <code>sloppy</code> meets S4 but not S3.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 270" role="img" aria-labelledby="str-t" style="max-width:640px">
+      <title id="str-t">Specs drawn as sets of implementations. S1 is the largest region and contains S2. Inside S2, S3 and S4 overlap, and S5 is their overlap. first sits in S5, last in S3 only, sloppy in S4 only, and a hypothetical implementation that crashes on duplicates sits in S1 only.</title>
+      <rect x="20" y="20" width="560" height="235" rx="18" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+      <rect x="60" y="50" width="490" height="190" rx="16" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+      <ellipse cx="250" cy="150" rx="140" ry="72" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+      <ellipse cx="370" cy="150" rx="140" ry="72" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+      <path d="M310,85 A140,72 0 0 1 310,215 A140,72 0 0 1 310,85 Z" fill="var(--hl)"/>
+      <g class="glabel"><text x="32" y="42">S1</text><text x="72" y="72">S2</text><text x="140" y="135">S3</text><text x="455" y="135">S4</text><text x="296" y="122" fill="#1b2a41">S5</text></g>
+      <g class="mono" style="font-size:12px">
+        <circle cx="310" cy="160" r="5" fill="var(--ink)"/><text x="290" y="182" fill="#1b2a41">first</text>
+        <circle cx="200" cy="160" r="5" fill="var(--ink)"/><text x="183" y="182">last</text>
+        <circle cx="430" cy="160" r="5" fill="var(--ink)"/><text x="408" y="182">sloppy</text>
+        <circle cx="370" cy="36" r="5" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="382" y="40">crashes on duplicates</text>
+      </g>
+    </svg>
+    <figcaption>Each region is the set of implementations that meet a spec; stronger specs are smaller regions. S3 and S4 overlap without either containing the other: incomparable. The hollow dot is an implementation that meets S1 only.</figcaption>
+  </figure>
+
+  <p>Why care? Because it tells you when a change is safe. Replacing a spec with a stronger one never breaks a caller: they asked for nothing more than the old spec, and they get at least that. Weakening a spec (adding a precondition, or promising less) can break callers that relied on what's gone. When a library's changelog says it "now raises an error for empty input," that's a stronger precondition, a weaker spec, and possibly a breaking change.</p>
+
+  <div class="problem" data-id="sp-p2" data-answer="s5|5">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Which of the five specs is the strongest? (Type its name, like S1.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look for the spec with the weakest precondition and the strongest postcondition. The widget shows the one met by the fewest implementations.</details>
+    <div class="solution" hidden><p><strong>S5.</strong> It requires nothing (the weakest precondition, tied with S3) and promises the lowest index or -1 (the strongest postcondition). It's stronger than every other spec, so an implementation of S5 can stand in wherever any of the others is expected.</p></div>
+  </div>
+
+  <div class="mcq" data-id="sp-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Your code calls a library function documented with S2. The next version changes its spec to S4. What happens to your code?</p>
+    <div class="choices">
+      <button type="button" data-why="S4's precondition is the same as S2's, so the caller's obligation hasn't grown.">It may break: S4 asks more of the caller</button>
+      <button type="button">It keeps working: S4 is stronger, so it still promises everything S2 did</button>
+      <button type="button" data-why="S2 and S4 have the same precondition and S4's postcondition implies S2's, so they're comparable.">You can't tell: the specs are incomparable</button>
+      <button type="button" data-why="Your code only relied on S2's promises, and S4 still keeps them all.">It breaks if your list has duplicates</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare preconditions, then postconditions, using the two-part test above.</details>
+    <div class="solution" hidden><p><strong>It keeps working.</strong> Same precondition, and "the lowest such index" is one particular "such index." Strengthening a spec is always safe for callers.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="adt">Abstract data types</h2>
+  <p>Specs work for data too. An <span class="hl">abstract data type</span> (ADT) is a type defined by its operations and their specs, not by how its values are stored. You met the idea as the abstraction barrier in <a href="08-data-abstraction.html">lesson 8</a>: a fraction could be a tuple or a dict, and code that used only <code>numer</code> and <code>denom</code> never noticed. 6.102 sorts an ADT's operations into four kinds:</p>
+  <div class="table-scroll">
+  <table class="ops">
+    <thead><tr><th>Kind</th><th>What it does</th><th>Python examples</th></tr></thead>
+    <tbody>
+      <tr><td>Creator</td><td>Makes a new value from other types</td><td><code>list()</code>, <code>str(42)</code>, <code>Fraction(1, 3)</code></td></tr>
+      <tr><td>Producer</td><td>Makes a new value from existing values of the type</td><td><code>s + t</code> for strings, <code>s.upper()</code>, <code>a | b</code> for sets</td></tr>
+      <tr><td>Observer</td><td>Takes values of the type and returns a different type</td><td><code>len(xs)</code>, <code>s.startswith("a")</code>, <code>x in set</code></td></tr>
+      <tr><td>Mutator</td><td>Changes an existing value</td><td><code>xs.append(4)</code>, <code>d["k"] = 1</code>, <code>set.add(x)</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>A type with no mutators is <span class="hl">immutable</span>: <code>str</code>, <code>tuple</code>, <code>frozenset</code>. Immutable values are easier to reason about, because no one else holding a reference can change them under you (the aliasing problem from <a href="04-values-and-control-flow.html">lesson 4</a>). So prefer immutable types unless you have a good reason not to. A useful check on any ADT design: it should have creators, observers, and either producers (immutable) or mutators (mutable). A type with no observers is a black hole: you can put data in, but never learn anything back.</p>
+
+  <div class="mcq" data-id="sp-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">For Python's <code>str</code>, what kind of operation is <code>s.replace("a", "b")</code>?</p>
+    <div class="choices">
+      <button type="button" data-why="It needs an existing string to start from, so it isn't a creator.">Creator</button>
+      <button type="button">Producer</button>
+      <button type="button" data-why="It returns a str, the same type, so it isn't an observer.">Observer</button>
+      <button type="button" data-why="Strings are immutable: replace returns a new string and leaves s unchanged.">Mutator</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Does it change <code>s</code>, and what type does it return?</details>
+    <div class="solution" hidden><p><strong>Producer.</strong> It takes an existing string and returns a new one; <code>s</code> itself never changes, because <code>str</code> has no mutators.</p></div>
+  </div>
+
+  <div class="problem" data-id="sp-p3" data-answer="mutator|a mutator">
+    <span class="qtag">Practice 3</span>
+    <p class="q">For Python's <code>list</code>, what kind of operation is <code>xs.sort()</code>? (One word.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary><code>xs.sort()</code> returns <code>None</code>. So what is it called for?</details>
+    <div class="solution" hidden><p><strong>Mutator.</strong> It sorts the list in place and returns <code>None</code>. Its sibling <code>sorted(xs)</code> is a producer: it returns a new list and leaves <code>xs</code> alone.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="rep">Rep invariants and abstraction functions</h2>
+  <p>Inside, an ADT stores its value in some <em>representation</em> (the rep). Two pieces of documentation connect the rep to the abstract value it stands for. Here's a set of characters stored in a string, an example from 6.102:</p>
+<pre><code>class CharSet:
+    """A mutable set of characters."""
+    # Rep: _chars is a str.
+    # Rep invariant: no character appears in _chars more than once.
+    # Abstraction function: AF(_chars) = the set of characters in _chars.
+
+    def __init__(self):
+        self._chars = ""
+
+    def add(self, c):
+        if c not in self._chars:
+            self._chars += c
+        self._check_rep()
+
+    def remove(self, c):
+        self._chars = self._chars.replace(c, "")
+        self._check_rep()
+
+    def size(self):
+        return len(self._chars)
+
+    def _check_rep(self):
+        assert len(set(self._chars)) == len(self._chars)</code></pre>
+  <ul>
+    <li>The <span class="hl">rep invariant</span> (RI) says which reps are legal. <code>"aab"</code> is a string, but not a valid CharSet, because <code>size()</code> would say 3 for a set of two characters. Every operation may assume the invariant holds on entry and must make sure it holds on exit.</li>
+    <li>The <span class="hl">abstraction function</span> (AF) says which abstract value each legal rep means. It's usually many-to-one: <code>"ab"</code> and <code>"ba"</code> are different strings for the same set {a, b}.</li>
+  </ul>
+  <p><code>_check_rep</code> turns the invariant into code, called at the end of every operation that creates or changes the rep. If a bug breaks the invariant, the assertion fails right there, instead of a wrong <code>size()</code> showing up much later. That's failing fast again.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 220" role="img" aria-labelledby="af-t" style="max-width:640px">
+      <title id="af-t">On the left, rep values (strings); on the right, abstract values (sets). Arrows show the abstraction function: "ab" and "ba" both point to the set a, b; "abc" points to the set a, b, c. "aab" is grayed out and has no arrow because it breaks the rep invariant.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g class="glabel" text-anchor="middle"><text x="130" y="22">Rep space (strings)</text><text x="460" y="22">Abstract space (sets)</text></g>
+      <g stroke="var(--ink)" stroke-width="1.5" fill="var(--paper)"><rect x="40" y="34" width="180" height="176" rx="14"/><rect x="370" y="34" width="180" height="176" rx="14"/></g>
+      <g class="mono" style="font-size:14px">
+        <text x="80" y="70">"ab"</text><text x="80" y="110">"ba"</text><text x="80" y="150">"abc"</text>
+        <text x="80" y="192" fill="var(--pencil)">"aab"</text>
+        <text x="420" y="94">{a, b}</text><text x="420" y="154">{a, b, c}</text>
+      </g>
+      <g class="gsmall"><text x="132" y="192" fill="var(--pencil)">breaks the RI</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.4"><path d="M125,66 L412,88" marker-end="url(#arr)"/><path d="M125,106 L412,92" marker-end="url(#arr)"/><path d="M135,146 L412,150" marker-end="url(#arr)"/></g>
+    </svg>
+    <figcaption>The rep invariant picks out the legal reps; the abstraction function maps each legal rep to the value it means. Illegal reps, like <code>"aab"</code>, have no meaning at all.</figcaption>
+  </figure>
+
+  <div class="problem" data-id="sp-p4" data-answer="6|six">
+    <span class="qtag">Practice 4</span>
+    <p class="q">How many different legal reps does CharSet have for the set {a, b, c}?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The rep invariant forbids repeats, so each legal rep uses a, b, and c exactly once. In how many orders can you write three letters?</details>
+    <div class="solution" hidden><p><strong>6</strong>: abc, acb, bac, bca, cab, cba (3 × 2 × 1). The abstraction function maps all six to the same set. Strings like "aabc" would also contain those letters, but they break the rep invariant, so they aren't legal reps.</p></div>
+  </div>
+
+  <div class="problem" data-id="sp-p5" data-answer="3|three">
+    <span class="qtag">Practice 5</span>
+    <p class="q">Someone deletes the <code>if c not in self._chars:</code> line from <code>add</code> and the <code>_check_rep()</code> calls with it. Then <code>s = CharSet(); s.add("a"); s.add("a"); s.add("b")</code>. What does <code>s.size()</code> return?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Trace <code>_chars</code> after each <code>add</code>, then take its length.</details>
+    <div class="solution" hidden><p><strong>3</strong>, because <code>_chars</code> is <code>"aab"</code>, a rep that breaks the invariant. The right answer for the set {a, b} is 2. With <code>_check_rep()</code> still in place, the second <code>add("a")</code> would have failed its assertion immediately, pointing straight at the bug.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="exposure">Rep exposure</h2>
+  <p>An ADT can only guarantee its invariant if nothing outside can touch its rep. <span class="hl">Rep exposure</span> is when outside code can. In Python, the leading underscore on <code>_chars</code> only says "private by convention"; the real danger is aliasing. If the rep is a mutable object, and the class hands out a reference to it, the caller can mutate the rep directly, bypassing every check:</p>
+<pre><code>class Playlist:
+    """At most 3 songs. Rep invariant: len(self._songs) &lt;= 3."""
+    def __init__(self, songs):
+        if len(songs) &gt; 3:
+            raise ValueError("too many songs")
+        self._songs = list(songs)        # a copy: safe on the way in
+
+    def songs(self):
+        return self._songs               # exposes the rep on the way out
+
+p = Playlist(["a", "b"])
+p.songs().extend(["c", "d"])             # the playlist now has 4 songs</code></pre>
+  <p>The leak can happen in either direction. On the way out, as here, returning the rep lets callers change it. On the way in, storing the caller's own list (<code>self._songs = songs</code> without the copy) means the caller keeps a reference and can change it later. The fixes:</p>
+  <ul>
+    <li><span class="hl">Defensive copying</span>: copy mutable values coming in and going out (<code>list(songs)</code>, <code>list(self._songs)</code>).</li>
+    <li>Return or store <strong>immutable</strong> values instead: a <code>tuple(self._songs)</code> can't be changed by anyone, so no copy is needed to protect it.</li>
+  </ul>
+
+  <div class="mcq" data-id="sp-q5" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which change to <code>songs()</code> stops callers from breaking the Playlist's invariant through it?</p>
+    <div class="choices">
+      <button type="button" data-why="Renaming the attribute changes nothing: songs() still returns the same list object.">Rename <code>_songs</code> to <code>__songs</code></button>
+      <button type="button" data-why="A docstring asks callers to behave, but doesn't stop the list from being changed.">Add a docstring saying "do not modify the result"</button>
+      <button type="button">Return <code>tuple(self._songs)</code></button>
+      <button type="button" data-why="Checking only in the constructor can't catch changes made later through the returned list.">Check the length again in <code>__init__</code></button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The problem is that the caller gets the very same mutable list. What could they get instead?</details>
+    <div class="solution" hidden><p><strong>Return a tuple.</strong> It's a new, immutable object, so the caller can read the songs but can't change the playlist through it. <code>list(self._songs)</code> also works; it's a copy the caller can change without affecting the rep.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Mars Climate Orbiter, 1999</h3>
+    <p>NASA's Mars Climate Orbiter was lost on September 23, 1999, as it fired its engine to enter orbit around Mars. The spacecraft reached Mars on a trajectory far closer to the planet than the planned altitude of 226 km, and was destroyed in the atmosphere. The mission had cost $327.6 million, including launch and operations.</p>
+    <p>The cause was a broken interface specification. A piece of ground software supplied by spacecraft builder Lockheed Martin calculated the impulse from thruster firings and wrote it to a file. The Software Interface Specification said those results must be in metric units, newton-seconds. Lockheed's software produced pound-force seconds instead, "contrary to its Software Interface Specification." NASA's navigation software, built to the spec, read the numbers as newton-seconds and used them to predict where the spacecraft was, wrong by a factor of 4.45. The spec was right; the implementation didn't meet its postcondition, and nothing on either side checked. A unit carried in the data's type, or one check of the file against the spec, could have caught it on Earth.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A spec is a contract: the precondition binds the caller, the postcondition binds the implementer. Break the precondition and nothing is promised; good code fails fast anyway.</li>
+    <li>Stronger spec: weaker (or equal) precondition and stronger (or equal) postcondition. Strengthening is safe for callers; weakening can break them. Some specs are incomparable.</li>
+    <li>An ADT is defined by its operations: creators, producers, observers, mutators. Prefer immutable types.</li>
+    <li>The rep invariant says which reps are legal; the abstraction function says what each one means. Check the invariant in code.</li>
+    <li>Rep exposure lets outside code break invariants. Copy mutable values in and out, or use immutable ones.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Paste this into Python. Every operation checks the invariant, so the buggy call at the bottom fails right where the bug is:</p>
+<pre><code>class CharSet:
+    def __init__(self):
+        self._chars = ""
+    def add(self, c):
+        if c not in self._chars:
+            self._chars += c
+        self._check_rep()
+    def add_unchecked(self, c):   # a bug on purpose
+        self._chars += c
+        self._check_rep()
+    def size(self):
+        return len(self._chars)
+    def _check_rep(self):
+        assert len(set(self._chars)) == len(self._chars), f"bad rep: {self._chars!r}"
+
+s = CharSet()
+s.add("a"); s.add("a"); s.add("b")
+print(s.size())          # 2
+s.add_unchecked("a")     # AssertionError: bad rep: 'aba'</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="sp-c1" data-answer="s3 s5|s5 s3|s3 and s5|s5 and s3|3 5|5 3|3 and 5">
+    <span class="qtag">Challenge</span>
+    <p class="q">A sixth spec, S6: "Requires: nothing. Returns: an index i such that arr[i] == val if val occurs in arr, and otherwise any negative number." Which of S1 to S5 are stronger than or equal to S6? List them all (for example, <code>S1, S2</code>).</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Apply the two-part test to each spec. First rule out any spec whose precondition is stronger than S6's (S6 requires nothing). Then check whether the rest promise at least what S6 promises, both when val is present and when it's missing.</details>
+    <div class="solution" hidden><p><strong>S3 and S5.</strong> S1, S2, and S4 require val to be present, a stronger precondition than S6's "nothing," so they fail the first test: a caller of S6 may ask for a missing value, and those specs would promise nothing. S3 requires nothing, promises some matching index when val is present (the same as S6), and promises -1 when it's missing, which is one particular negative number, so it promises at least as much. S5 promises even more (the lowest index). In practice: any implementation of S3 or S5 can replace an S6 implementation without breaking a single caller.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="sp-c2" data-answer="4|four">
+    <span class="qtag">Challenge</span>
+    <p class="q">This version of Playlist leaks its rep in both directions. What does the last line print?</p>
+<pre><code>class Playlist:
+    def __init__(self, songs):
+        if len(songs) &gt; 3:
+            raise ValueError("too many songs")
+        self._songs = songs
+
+    def songs(self):
+        return self._songs
+
+mine = ["a", "b"]
+p = Playlist(mine)
+mine.append("c")
+p.songs().append("d")
+print(len(p.songs()))</code></pre>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Count how many list objects exist. Draw <code>mine</code>, <code>p._songs</code>, and the result of <code>p.songs()</code> as arrows, as in lesson 4.</details>
+    <div class="solution" hidden><p><strong>4.</strong> There's only one list. The constructor checked its length (2) and then stored a reference to the caller's list, so <code>mine.append("c")</code> changes the playlist (3 songs). <code>songs()</code> returns that same list, so <code>.append("d")</code> changes it again (4). The invariant was checked once, on a list that went on changing afterward. Copying on the way in (<code>list(songs)</code>) and returning a tuple on the way out would leave it at 2.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="specifications">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://web.mit.edu/6.102/www/sp25/classes/04-specifications/" target="_blank" rel="noopener">MIT 6.102 Reading 4: Specifications</a><span>Preconditions, postconditions, and the spec as a firewall.</span></li>
+      <li><a href="https://web.mit.edu/6.102/www/sp25/classes/05-designing-specs/" target="_blank" rel="noopener">MIT 6.102 Reading 5: Designing Specifications</a><span>Stronger and weaker specs, with the find example this lesson's widget is built on.</span></li>
+      <li><a href="https://web.mit.edu/6.102/www/sp25/classes/06-abstract-data-types/" target="_blank" rel="noopener">MIT 6.102 Reading 6: Abstract Data Types</a><span>Creators, producers, observers, and mutators.</span></li>
+      <li><a href="https://web.mit.edu/6.102/www/sp25/classes/07-abstraction-functions-rep-invariants/" target="_blank" rel="noopener">MIT 6.102 Reading 7: Abstraction Functions and Rep Invariants</a><span>The CharSet example, checkRep, and rep exposure, in TypeScript.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Design_by_contract" target="_blank" rel="noopener">Design by contract</a><span>Bertrand Meyer's name for the same idea, built into the Eiffel language.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Mars_Climate_Orbiter" target="_blank" rel="noopener">Mars Climate Orbiter</a><span>The mission, its loss, and the investigation's findings, with sources.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Spec checker: runs each implementation on every small input that meets the spec's precondition.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const IMPLS = [
+      { name: 'first', code: 'def find(arr, val):\n    for i in range(len(arr)):\n        if arr[i] == val:\n            return i\n    return -1',
+        f: (a, v) => a.indexOf(v) },
+      { name: 'last', code: 'def find(arr, val):\n    for i in range(len(arr) - 1, -1, -1):\n        if arr[i] == val:\n            return i\n    return -1',
+        f: (a, v) => a.lastIndexOf(v) },
+      { name: 'sloppy', code: 'def find(arr, val):\n    i = 0\n    while i < len(arr) and arr[i] != val:\n        i += 1\n    return i',
+        f: (a, v) => { let i = 0; while (i < a.length && a[i] !== v) i++; return i; } },
+    ];
+    const count = (a, v) => a.filter(x => x === v).length;
+    const hits = (a, v, r) => r >= 0 && r < a.length && a[r] === v;
+    const SPECS = [
+      { id: 'S1', req: 'val occurs in arr exactly once', ret: 'an index i such that arr[i] == val', pre: (a, v) => count(a, v) === 1, post: hits },
+      { id: 'S2', req: 'val occurs in arr', ret: 'an index i such that arr[i] == val', pre: (a, v) => count(a, v) >= 1, post: hits },
+      { id: 'S3', req: 'nothing', ret: 'an index i such that arr[i] == val, or -1 if val is not in arr', pre: () => true, post: (a, v, r) => a.includes(v) ? hits(a, v, r) : r === -1 },
+      { id: 'S4', req: 'val occurs in arr', ret: 'the lowest index i such that arr[i] == val', pre: (a, v) => count(a, v) >= 1, post: (a, v, r) => r === a.indexOf(v) },
+      { id: 'S5', req: 'nothing', ret: 'the lowest index i such that arr[i] == val, or -1 if val is not in arr', pre: () => true, post: (a, v, r) => r === a.indexOf(v) },
+    ];
+    // Every list of length 0 to 4 over {1, 2, 3}, with every val in {1, 2, 3}: 121 lists x 3 = 363 inputs.
+    const INPUTS = [];
+    (function gen(a) { for (const v of [1, 2, 3]) INPUTS.push([a, v]); if (a.length < 4) for (const x of [1, 2, 3]) gen([...a, x]); })([]);
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    let cur = null;
+    function render() {
+      $('sx-pick').innerHTML = SPECS.map(s => `<button type="button" data-v="${s.id}" aria-pressed="${s.id === cur}">${s.id}</button>`).join('');
+      $('sx-pick').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.v; render(); });
+      const s = SPECS.find(x => x.id === cur);
+      $('sx-spec').innerHTML = s ? `<b>${s.id}</b><br>Requires: ${s.req}<br>Returns: ${s.ret}` : 'Pick a spec above.';
+      const allowed = s ? INPUTS.filter(([a, v]) => s.pre(a, v)) : [];
+      const results = IMPLS.map(im => s && allowed.find(([a, v]) => !s.post(a, v, im.f(a, v))));
+      $('sx-impls').innerHTML = IMPLS.map((im, k) => {
+        const bad = results[k];
+        const verdict = !s ? '' : bad ? `Breaks it: <code>find([${bad[0].join(', ')}], ${bad[1]})</code> returns <code>${im.f(bad[0], bad[1])}</code>.` : `Meets ${s.id} on all ${allowed.length} allowed inputs.`;
+        return `<div class="sx-impl ${!s ? '' : bad ? 'bad' : 'ok'}"><h4>${im.name}</h4><pre><code>${esc(im.code)}</code></pre><p class="sx-verdict">${verdict}</p></div>`;
+      }).join('');
+      const ok = results.filter(r => !r).length;
+      $('sx-out').innerHTML = !s ? 'The more a spec promises, and the less it demands of the caller, the fewer implementations meet it.'
+        : `${allowed.length} of ${INPUTS.length} inputs meet the precondition (the rest are the caller's problem). ${ok} of 3 implementations meet ${s.id}.`;
+    }
+    render();
+  })();
+</script>
+</body>
+</html>

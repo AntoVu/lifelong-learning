@@ -125,7 +125,7 @@ window.CURRICULUM = [
     sources: ['Stanford CS190', 'MIT 6.102', 'CMU 17-313'],
     lessons: [
       { id: 'complexity', title: 'Complexity and deep modules', href: 'lessons/51-complexity.html', minutes: 40 },
-      { id: 'specifications', title: 'Specifications and abstract data types' },
+      { id: 'specifications', title: 'Specifications and abstract data types', href: 'lessons/52-specifications.html', minutes: 45 },
       { id: 'dependencies', title: 'Coupling, dependencies, and layers' },
       { id: 'patterns', title: 'Design patterns' },
       { id: 'refactoring', title: 'Refactoring and technical debt' },
