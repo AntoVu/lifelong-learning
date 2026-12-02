@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coupling, dependencies, and layers | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .dg-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; margin: .7rem 0; }
+  .dg-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 5rem; }
+  .dg-svg svg { display: block; width: 100%; max-width: 640px; margin: .6rem auto 0; }
+  .dg-out { font: .95rem var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 9: Software design and architecture, lesson 3 of 6</div>
+    <h1>Coupling, dependencies, and layers</h1>
+    <p class="lede">Modules have to use each other, or they wouldn't make a program. But every "A uses B" is a path that change can travel along. A few well-chosen paths give you a system you can change and test one piece at a time. Too many, or paths that loop, and every piece depends on every other. This lesson shows how to see those paths, how to judge them, and how to turn one around when it points the wrong way.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="dg-title">
+    <h2 id="dg-title" style="margin-top:0;font-size:1.25rem">Follow the arrows</h2>
+    <div class="try">This is a small shop, wired three ways. An arrow from A to B means A needs B. Pick a design, a question, and a module. The module you picked is yellow; the ones your answer reaches are red. Nothing is graded. Try "checkout" with both questions in each design.</div>
+    <div class="dg-row"><span>Design</span><div class="seg" id="dg-design" role="group" aria-label="Design"></div></div>
+    <div class="dg-row"><span>Question</span><div class="seg" id="dg-mode" role="group" aria-label="Question"></div></div>
+    <div class="dg-row"><span>Module</span><div class="seg" id="dg-node" role="group" aria-label="Module"></div></div>
+    <div class="dg-svg" id="dg-svg"></div>
+    <p class="dg-out" id="dg-out" aria-live="polite"></p>
+  </section>
+  <p>In the tangled design, every module reaches every other, so there's no such thing as a small change. The layered design removes three arrows and the loops disappear. The inverted design adds two modules, <code>ports</code> and <code>main</code>, and now <code>checkout</code> no longer needs the database at all. The sections below explain each step.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Define coupling and cohesion, and recognize strong and weak forms of coupling.</li>
+      <li>Read a dependency graph: what a change might affect, and what a module needs in order to run.</li>
+      <li>Explain why dependency cycles hurt, and break one.</li>
+      <li>Organize a program into layers and spot an arrow that breaks them.</li>
+      <li>Use dependency inversion and injection, and say when they aren't worth it.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#coupling">Coupling and cohesion</a></li>
+      <li><a href="#graph">Reading a dependency graph</a></li>
+      <li><a href="#cycles">Cycles</a></li>
+      <li><a href="#layers">Layers</a></li>
+      <li><a href="#inversion">Turning an arrow around</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="coupling">Coupling and cohesion</h2>
+  <p><span class="hl">Coupling</span> is how strongly two modules depend on each other. <span class="hl">Cohesion</span> is how well the parts inside one module belong together. Larry Constantine developed both measures in the late 1960s, and they were published in 1974 by Wayne Stevens, Glenford Myers, and Constantine. The goal is <em>low coupling and high cohesion</em>: things that change together live together, and everything else knows as little as possible. In <a href="51-complexity.html">lesson 51</a>, <code>notestore.py</code> was cohesive because everything in it served one secret, how notes are stored.</p>
+  <p>Coupling comes in strengths. Four common kinds, from strongest (worst) to weakest:</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Kind</th><th>What it means</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Content</strong></td><td>One module reaches into another's internals</td><td><code>store._rows.append(row)</code></td></tr>
+      <tr><td><strong>Common</strong></td><td>Modules share global data that any of them can change</td><td>Two files reading and writing <code>settings.current_user</code></td></tr>
+      <tr><td><strong>Control</strong></td><td>One module passes a flag that tells another how to work</td><td><code>render(order, as_pdf=True)</code></td></tr>
+      <tr><td><strong>Data</strong></td><td>Modules pass only the simple values that are needed</td><td><code>shipping_cost(subtotal, is_member)</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Control coupling is the easiest to miss. The caller of <code>render(order, as_pdf=True)</code> has to know that <code>render</code> has two ways of working inside. Two functions, <code>render_html</code> and <code>render_pdf</code>, say the same thing without sharing the decision. Not every boolean is bad: <code>is_member</code> is a fact about the customer, and the function decides for itself what to do with it.</p>
+
+  <div class="mcq" data-id="dep-q1" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A report module runs <code>playlist._songs.sort()</code> on another class's private list. Which kind of coupling is this?</p>
+    <div class="choices">
+      <button type="button">Content coupling</button>
+      <button type="button" data-why="Common coupling goes through shared global data. This list belongs to one object.">Common coupling</button>
+      <button type="button" data-why="Control coupling passes a flag that selects behavior. No flag is passed here.">Control coupling</button>
+      <button type="button" data-why="Data coupling passes simple values through the interface. This goes around the interface.">Data coupling</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Is it using the interface, or going around it?</details>
+    <div class="solution" hidden><p><strong>Content coupling</strong>, the strongest kind. The report now depends on how Playlist stores its songs, and it can break Playlist's rep invariant (<a href="52-specifications.html#exposure">lesson 52</a>).</p></div>
+  </div>
+
+  <div class="problem" data-id="dep-p1" data-answer="control|control coupling">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Code calls <code>export(notes, use_fast_path=True)</code>, and the flag chooses which of two algorithms <code>export</code> runs. Which kind of coupling is the flag? (One word.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look in the table for the kind where the caller steers how the other module works.</details>
+    <div class="solution" hidden><p><strong>Control</strong> coupling. The caller has to know that <code>export</code> has two algorithms inside and which one fits. If <code>export</code> can tell for itself, the choice should be hidden there.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="graph">Reading a dependency graph</h2>
+  <p>Draw each module as a node and each "A needs B" as an arrow from A to B, and you have a directed graph like the ones in <a href="16-graphs.html">lesson 16</a>. It answers two questions, and they go in opposite directions:</p>
+  <ul>
+    <li><strong>If I change X, what might be affected?</strong> Follow arrows <em>backward</em> from X: everything that needs X, everything that needs those, and so on. These are X's <span class="hl">dependents</span>.</li>
+    <li><strong>What does X need in order to run or be tested?</strong> Follow arrows <em>forward</em>: X's <span class="hl">dependencies</span>, direct and indirect.</li>
+  </ul>
+  <p><strong>Worked example.</strong> Take <code>catalog</code> in the layered design. Backward: <code>cli</code> and <code>checkout</code> point at it, and <code>cli</code> also points at <code>checkout</code>, so its dependents are <code>cli</code> and <code>checkout</code>: 2. Forward: it points only at <code>db</code>, which points at nothing, so it has 1 dependency.</p>
+  <p>"Might be affected" is deliberate. If <code>catalog</code> changes inside but keeps its spec, nobody else has to change. That's the firewall from <a href="52-specifications.html">lesson 52</a>. The graph shows how far a change <em>could</em> travel; good interfaces stop it early. So a module that many others depend on should have a stable interface, because changing it is expensive.</p>
+
+  <div class="problem" data-id="dep-p2" data-answer="3|three">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In the layered design, how many other modules might be affected by a change to <code>db</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Follow the arrows backward from <code>db</code>, then backward again from what you found.</details>
+    <div class="solution" hidden><p><strong>3</strong>: <code>checkout</code> and <code>catalog</code> need <code>db</code> directly, and <code>cli</code> needs both of them.</p></div>
+  </div>
+
+  <div class="problem" data-id="dep-p3" data-answer="4|four">
+    <span class="qtag">Practice 3</span>
+    <p class="q">In the layered design, you want to test <code>checkout</code> with its real dependencies. How many other modules must be there, counting indirect ones?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>This is the forward question. Count each module once, even if two paths reach it.</details>
+    <div class="solution" hidden><p><strong>4</strong>: <code>pricing</code>, <code>catalog</code>, <code>mail</code>, and <code>db</code> (reached twice, counted once). To check some arithmetic, you need a database and a mail service. Remember that for the last section.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="cycles">Cycles</h2>
+  <p>A <span class="hl">dependency cycle</span> is a path of arrows that leads back to where it started. Modules in a cycle act like one big module: you can't understand, test, or release any of them without the others. Without cycles, the graph is a DAG, so it has a topological order: you can build and test from the bottom up. The rule that a dependency graph should have no cycles is called the <em>acyclic dependencies principle</em>.</p>
+  <p>In Python, a cycle can also break the program outright:</p>
+<pre><code># checkout.py                          # pricing.py
+from pricing import total              from checkout import coupon_for
+
+def coupon_for(cart):                  def total(cart):
+    return 5                               return sum(cart) - coupon_for(cart)
+
+# &gt;&gt;&gt; import checkout
+# ImportError: cannot import name 'coupon_for' from 'checkout' ...</code></pre>
+  <p>Importing <code>checkout</code> starts running its first line, which imports <code>pricing</code>, which asks for <code>coupon_for</code>. But <code>checkout</code> hasn't gotten that far yet, so the name doesn't exist. Moving the import inside a function hides the error, but the cycle is still there. Three real ways out:</p>
+  <ul>
+    <li><strong>Move the shared piece down.</strong> Put <code>coupon_for</code> in a module both can import, or in <code>pricing</code> itself.</li>
+    <li><strong>Pass the value in.</strong> If <code>total(cart, discount)</code> takes the discount, <code>pricing</code> doesn't need <code>checkout</code>. This turns a dependency into data coupling.</li>
+    <li><strong>Merge them.</strong> If two modules can't be separated, perhaps they share one secret and should be one module.</li>
+  </ul>
+
+  <div class="mcq" data-id="dep-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q"><code>users.py</code> imports <code>orders.py</code> to list a user's orders, and <code>orders.py</code> imports <code>users.py</code> only to read the user's discount rate. Which change removes the cycle?</p>
+    <div class="choices">
+      <button type="button" data-why="The import runs later, so the error may vanish, but each module still needs the other.">Move the import in <code>orders.py</code> inside the function that uses it</button>
+      <button type="button" data-why="Renaming doesn't change who needs whom.">Rename both modules</button>
+      <button type="button">Pass the discount rate into the function in <code>orders.py</code> as an argument</button>
+      <button type="button" data-why="Both modules would still depend on each other, and global data adds common coupling.">Store the discount rate in a global variable inside <code>users.py</code></button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which change means <code>orders.py</code> no longer needs to know about <code>users.py</code>?</details>
+    <div class="solution" hidden><p><strong>Pass the rate in.</strong> Now <code>orders.py</code> needs a number, not a module. The only arrow left goes from <code>users</code> to <code>orders</code>.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="layers">Layers</h2>
+  <p>A simple way to avoid cycles is to arrange modules in <span class="hl">layers</span> and not let any arrow point upward. You've used layers already: the network stack in <a href="31-layers-and-packets.html">lesson 31</a> is one. For applications, the usual three are <strong>presentation</strong> (screens, commands, HTTP), <strong>domain</strong> (the rules of the business), and <strong>data</strong> (databases, files, other services). Modules in the same layer may use each other, as long as they don't form a cycle.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 230" role="img" aria-labelledby="lay-t" style="max-width:640px">
+      <title id="lay-t">Three stacked layers: presentation with cli, domain with checkout, catalog, and pricing, and data with db and mail. Solid arrows point down from each layer to the next. A dashed red arrow from mail up to cli is marked as the wrong direction.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="20" y="15" width="430" height="46" rx="6"/><rect x="20" y="90" width="430" height="46" rx="6"/><rect x="20" y="165" width="430" height="46" rx="6"/></g>
+      <g class="glabel"><text x="34" y="43">Presentation</text><text x="34" y="118">Domain</text><text x="34" y="193">Data</text></g>
+      <g class="mono" style="font-size:13px"><text x="160" y="43">cli</text><text x="160" y="118">checkout</text><text x="255" y="118">catalog</text><text x="340" y="118">pricing</text><text x="160" y="193">db</text><text x="255" y="193">mail</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M120,61 L120,88" marker-end="url(#arr)"/><path d="M120,136 L120,163" marker-end="url(#arr)"/></g>
+      <path d="M450,188 C500,170 500,60 452,38" fill="none" stroke="var(--bad)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrb)"/>
+      <g class="gsmall"><text x="498" y="108">mail needs cli:</text><text x="498" y="124">wrong way</text></g>
+    </svg>
+    <figcaption>Arrows point down. The tangled design's <code>mail</code> → <code>cli</code> arrow points up, so sending an email pulls in the whole command line.</figcaption>
+  </figure>
+
+  <p>The payoff is that upper layers can be swapped without touching lower ones: a web page can replace <code>cli</code>, and <code>checkout</code> never knows. Layers are a tool, not a goal. A layer whose functions only forward calls to the next one is a stack of shallow modules.</p>
+
+  <div class="mcq" data-id="dep-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these breaks the layers?</p>
+    <div class="choices">
+      <button type="button" data-why="Presentation to domain points down.">A web page handler calls <code>checkout</code></button>
+      <button type="button" data-why="Domain to data points down."><code>catalog</code> loads products through <code>db</code></button>
+      <button type="button" data-why="Both are in the domain layer, and the arrow doesn't create a cycle. Nothing points up."><code>checkout</code> calls <code>pricing</code></button>
+      <button type="button"><code>db</code> imports a price formatter from <code>cli</code></button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Find each module's layer in the diagram. Which arrow goes up?</details>
+    <div class="solution" hidden><p><strong><code>db</code> importing from <code>cli</code>.</strong> Data would depend on presentation. How a price looks is a presentation decision, so <code>db</code> should return plain numbers and let <code>cli</code> format them.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="inversion">Turning an arrow around</h2>
+  <p>Plain layers have one weakness: the rules of the business sit on top of the database, so they depend on it. You saw the cost in Practice 3. Robert Martin's <span class="hl">dependency inversion principle</span> says high-level policy shouldn't depend on low-level details; both should depend on an abstraction. The trick is that the abstraction belongs to the policy. <code>checkout</code> says what it needs, in its own words, and the database fits itself to that.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="inv-t" style="max-width:640px">
+      <title id="inv-t">Left: checkout has an arrow to db. Right: checkout has an arrow to ports, and db also has an arrow to ports, so the arrow at db has turned around.</title>
+      <g class="glabel" text-anchor="middle"><text x="120" y="20">Before</text><text x="430" y="20">After</text></g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="65" y="36" width="110" height="36" rx="6"/><rect x="65" y="136" width="110" height="36" rx="6"/><rect x="290" y="36" width="110" height="36" rx="6"/><rect x="460" y="136" width="110" height="36" rx="6"/></g>
+      <rect x="460" y="36" width="110" height="36" rx="6" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5"/>
+      <g class="mono" style="font-size:13px" text-anchor="middle"><text x="120" y="59">checkout</text><text x="120" y="159">db</text><text x="345" y="59">checkout</text><text x="515" y="59" fill="#1b2a41">ports</text><text x="515" y="159">db</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M120,72 L120,134" marker-end="url(#arr)"/><path d="M400,54 L458,54" marker-end="url(#arr)"/><path d="M515,136 L515,74" marker-end="url(#arr)"/></g>
+    </svg>
+    <figcaption>Before, the policy needs the detail. After, the detail needs the policy's interface. At run time <code>checkout</code> still calls the database; only the source-code dependency has turned around.</figcaption>
+  </figure>
+
+  <p>In Python, a <code>Protocol</code> describes such an interface: any object with matching methods fits it, with no need to inherit from it. The concrete object is then passed in, which is called <span class="hl">dependency injection</span>:</p>
+<pre><code>from typing import Protocol
+
+class OrderStore(Protocol):            # a port: what checkout needs
+    def save(self, total: int) -&gt; None: ...
+
+class Checkout:                        # the policy: no database import
+    def __init__(self, store: OrderStore):
+        self._store = store            # injected
+
+    def buy(self, prices: list[int]) -&gt; int:
+        total = sum(prices)
+        self._store.save(total)
+        return total
+
+class FakeStore:                       # fits the port, for tests
+    def __init__(self):
+        self.saved = []
+    def save(self, total):
+        self.saved.append(total)
+
+store = FakeStore()
+assert Checkout(store).buy([100, 250]) == 350
+assert store.saved == [350]</code></pre>
+  <p>That <code>FakeStore</code> is a test double from <a href="47-testing.html#doubles">lesson 47</a>, and injection is what makes it easy to use. Somebody still has to build the real objects and connect them. That's <code>main</code>: one place that knows every concrete class, and that nothing depends on. Alistair Cockburn's <span class="hl">hexagonal architecture</span>, also called <em>ports and adapters</em>, applies this to a whole program: the rules in the middle, ports around them, and adapters for the database, the web, and the tests on the outside.</p>
+  <p><strong>When not to.</strong> Each port is one more thing to learn. Invert where a detail is slow, outside your control, or likely to change: databases, networks, clocks, other companies' services. Don't wrap <code>math.sqrt</code>. An interface with one implementation and no test that needs another is usually just a shallow module.</p>
+
+  <div class="problem" data-id="dep-p4" data-answer="1|one">
+    <span class="qtag">Practice 4</span>
+    <p class="q">In the inverted design, how many other modules might be affected by a change to <code>db</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which arrows end at <code>db</code>? Then look for arrows that end at what you found.</details>
+    <div class="solution" hidden><p><strong>1</strong>: only <code>main</code>, which builds it. It was 3 in the layered design. The price: a change to <code>ports</code> might affect 6 modules, so keep ports small and stable.</p></div>
+  </div>
+
+  <div class="mcq" data-id="dep-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Where is inverting the dependency most clearly worth it?</p>
+    <div class="choices">
+      <button type="button" data-why="sorted is fast, stable, and built in. A port around it adds an interface and hides nothing.">A report that calls Python's built-in <code>sorted</code></button>
+      <button type="button">Billing rules that call a payment company's API over the network</button>
+      <button type="button" data-why="They're cohesive parts of one module; there's no boundary to protect.">A class calling its own helper method</button>
+      <button type="button" data-why="A pure function with no outside effects is already easy to test and has nothing to swap.">Code that calls a small pure function in the same package</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look for something slow, outside your control, or likely to change.</details>
+    <div class="solution" hidden><p><strong>The payment API.</strong> It's slow, belongs to someone else, and may be replaced. With a port, the billing rules can be tested in milliseconds with a fake.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The status page that depended on the outage, 2017</h3>
+    <p>On the morning of February 28, 2017, a member of Amazon's S3 storage team, following an established playbook, ran a command meant to remove a small number of servers in the Northern Virginia region. One input was entered incorrectly, and a larger set was removed. Those servers supported two S3 subsystems, and both needed a full restart. One, the index, was needed for every request to get, list, put, or delete an object. The other, which places new objects, needed the index to be working first. Services in the region built on S3 were affected too, including new EC2 server launches and Lambda.</p>
+    <p>Amazon's own report adds a detail about dependencies. From the start of the event, at 9:37 a.m. Pacific, until 11:37 a.m., the team couldn't update individual services on its status dashboard, "because of a dependency the SHD administration console has on Amazon S3." The tool for reporting an outage needed the thing that was out. They used Twitter and banner text instead, and afterward changed the console to run across several regions. S3 was operating normally at 1:54 p.m. An arrow like that is easy to add and hard to notice, until you ask the forward question: what does this need in order to run?</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Low coupling, high cohesion. From strongest to weakest coupling: content, common, control, data.</li>
+    <li>Follow arrows backward to see what a change might affect, and forward to see what a module needs.</li>
+    <li>Modules in a cycle act like one module. Move the shared piece down, pass the value in, or merge.</li>
+    <li>In layers, no arrow points up: presentation, then domain, then data.</li>
+    <li>Dependency inversion: the policy owns the interface, the detail fits it, and <code>main</code> connects them. Use it for details that are slow, outside your control, or likely to change.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>adapter.py</code>. The same <code>Checkout</code> runs on a real SQLite database without knowing it:</p>
+<pre><code>import sqlite3
+
+class Checkout:
+    def __init__(self, store):
+        self._store = store
+    def buy(self, prices):
+        total = sum(prices)
+        self._store.save(total)
+        return total
+
+class SqliteOrders:                    # an adapter
+    def __init__(self, path):
+        self._db = sqlite3.connect(path)
+        self._db.execute("CREATE TABLE IF NOT EXISTS orders (total INTEGER)")
+    def save(self, total):
+        with self._db:
+            self._db.execute("INSERT INTO orders VALUES (?)", (total,))
+    def count(self):
+        return self._db.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
+
+orders = SqliteOrders(":memory:")      # main: connect the pieces
+print(Checkout(orders).buy([1200, 350]))   # 1550
+print(orders.count())                      # 1
+# Now write a second adapter that appends totals to a text file.
+# Which lines of Checkout do you have to change?</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="dep-c1" data-answer="3|three">
+    <span class="qtag">Challenge</span>
+    <p class="q">In the inverted design, a teammate adds <code>from db import DuplicateOrder</code> to <code>checkout</code>, to catch one database error. Now how many other modules might be affected by a change to <code>db</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add one arrow, from <code>checkout</code> to <code>db</code>. Then follow arrows backward from <code>db</code> again, including the indirect ones.</details>
+    <div class="solution" hidden><p><strong>3</strong>: <code>main</code> (as before), <code>checkout</code> (the new import), and <code>cli</code>, which needs <code>checkout</code>. <code>catalog</code> isn't affected, because it doesn't need <code>checkout</code>. One import tripled the reach of a database change, and testing <code>checkout</code> needs the database code again. The fix is to define the error in <code>ports</code> and have <code>db</code> raise that one: errors are part of the interface too.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="dep-c2" data-answer="2|two">
+    <span class="qtag">Challenge</span>
+    <p class="q">In the tangled design, what's the smallest number of arrows you can remove so that no cycle is left?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Find the shortest loop first, then look for a loop that shares no arrow with it. Two loops with no arrow in common need at least two removals.</details>
+    <div class="solution" hidden><p><strong>2.</strong> The loop <code>checkout</code> → <code>pricing</code> → <code>checkout</code> and the loop <code>cli</code> → <code>checkout</code> → <code>mail</code> → <code>cli</code> share no arrow, so one removal can't break both. Two are enough: remove <code>pricing</code> → <code>checkout</code> and <code>mail</code> → <code>cli</code>. The loops through <code>db</code> → <code>pricing</code> also use <code>pricing</code> → <code>checkout</code>, so they break as well. But <code>db</code> → <code>pricing</code> is still there, data pointing up at the domain. "No cycles" and "no arrow points up" are separate rules, and a graph can pass the first while failing the second.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="dependencies">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://en.wikipedia.org/wiki/Coupling_(computer_programming)" target="_blank" rel="noopener">Coupling</a><span>The kinds of coupling and their history, with sources.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Acyclic_dependencies_principle" target="_blank" rel="noopener">Acyclic dependencies principle</a><span>Why cycles hurt and how to break them.</span></li>
+      <li><a href="https://martinfowler.com/bliki/PresentationDomainDataLayering.html" target="_blank" rel="noopener">Martin Fowler: Presentation Domain Data Layering</a><span>The three layers, their benefits, and their limits.</span></li>
+      <li><a href="https://martinfowler.com/articles/dipInTheWild.html" target="_blank" rel="noopener">DIP in the Wild</a><span>Dependency inversion in real projects.</span></li>
+      <li><a href="https://martinfowler.com/articles/injection.html" target="_blank" rel="noopener">Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern</a><span>A full explanation of dependency injection and its alternatives.</span></li>
+      <li><a href="https://alistair.cockburn.us/hexagonal-architecture/" target="_blank" rel="noopener">Alistair Cockburn: Hexagonal architecture</a><span>The original 2005 article on ports and adapters.</span></li>
+      <li><a href="https://aws.amazon.com/message/41926/" target="_blank" rel="noopener">Amazon: Summary of the S3 service disruption, 2017</a><span>The first-hand report behind the story above.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Dependency graph: "a>b" means a needs b. Answers come from following the arrows in either direction.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const LAYERED = 'cli>checkout cli>catalog checkout>pricing checkout>catalog checkout>db checkout>mail catalog>db'.split(' ');
+    const EXTRA = 'db>pricing pricing>checkout mail>cli'.split(' ');
+    const BASE = { cli: [300, 35], checkout: [180, 125], catalog: [440, 125], pricing: [70, 235], db: [440, 235], mail: [250, 295] };
+    const DESIGNS = {
+      tangled: { label: 'Tangled', edges: LAYERED.concat(EXTRA), pos: BASE },
+      layered: { label: 'Layered', edges: LAYERED, pos: BASE },
+      inverted: { label: 'Inverted', pos: { main: [545, 35], cli: [300, 35], checkout: [180, 125], catalog: [430, 125], pricing: [70, 215], ports: [310, 215], mail: [545, 240], db: [430, 300] },
+        edges: 'main>cli main>checkout main>catalog main>db main>mail cli>checkout cli>catalog checkout>pricing checkout>catalog checkout>ports catalog>ports db>ports mail>ports'.split(' ') },
+    };
+    const MODES = { back: 'If it changes, what might be affected?', fwd: 'What does it need to run?' };
+    let design = 'tangled', mode = 'back', node = 'checkout';
+    function reach(edges, start, back) {
+      const seen = new Set(), todo = [start];
+      while (todo.length) {
+        const x = todo.pop();
+        for (const e of edges) {
+          const [a, b] = back ? e.split('>').reverse() : e.split('>');
+          if (a === x && !seen.has(b)) { seen.add(b); todo.push(b); }
+        }
+      }
+      return seen;
+    }
+    function seg(el, items, cur, on) {
+      el.innerHTML = items.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${t}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { on(b.dataset.v); render(); el.querySelector(`[data-v="${b.dataset.v}"]`).focus(); });
+    }
+    const W = 46, H = 17; // half the box size
+    function line(d, e) {
+      const [a, b] = e.split('>'), [x1, y1] = d.pos[a], [x2, y2] = d.pos[b];
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      const k = Math.min(W / Math.abs(dx || 1e-9), H / Math.abs(dy || 1e-9)); // where the line leaves the box
+      const off = d.edges.includes(b + '>' + a) ? 6 : 0, ox = -dy / len * off, oy = dx / len * off; // keep two-way arrows apart
+      return `M${x1 + dx * k + ox},${y1 + dy * k + oy} L${x2 - dx * k + ox},${y2 - dy * k + oy}`;
+    }
+    function render() {
+      const d = DESIGNS[design], names = Object.keys(d.pos);
+      if (!names.includes(node)) node = 'checkout';
+      seg($('dg-design'), Object.entries(DESIGNS).map(([v, x]) => [v, x.label]), design, v => design = v);
+      seg($('dg-mode'), Object.entries(MODES), mode, v => mode = v);
+      seg($('dg-node'), names.map(n => [n, n]), node, v => node = v);
+      const hit = reach(d.edges, node, mode === 'back'), cyclic = hit.has(node);
+      hit.delete(node);
+      const list = names.filter(n => hit.has(n));
+      $('dg-svg').innerHTML = `<svg viewBox="0 0 600 330" role="img" aria-label="${d.label} design: ${d.edges.map(e => e.replace('>', ' needs ')).join(', ')}"><defs><marker id="dg-arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>` +
+        d.edges.map(e => `<path d="${line(d, e)}" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#dg-arr)"${design === 'tangled' && EXTRA.includes(e) ? ' stroke-dasharray="5 4"' : ''}/>`).join('') +
+        names.map(n => {
+          const [x, y] = d.pos[n], on = n === node, h = hit.has(n);
+          return `<rect x="${x - W}" y="${y - H}" width="${2 * W}" height="${2 * H}" rx="6" fill="${on ? 'var(--hl)' : h ? 'var(--bad-bg)' : 'var(--paper)'}" stroke="${h ? 'var(--bad)' : 'var(--ink)'}" stroke-width="${h ? 2.5 : 1.5}"/><text class="mono" style="font-size:13px" x="${x}" y="${y + 4.5}" text-anchor="middle"${on ? ' fill="#1b2a41"' : ''}>${n}</text>`;
+        }).join('') + '</svg>';
+      const what = list.length ? list.map(n => `<code>${n}</code>`).join(', ') : 'none', s = list.length === 1 ? '' : 's';
+      $('dg-out').innerHTML = (mode === 'back' ? `A change to <code>${node}</code> might affect <b>${list.length}</b> other module${s}: ${what}.` : `<code>${node}</code> needs <b>${list.length}</b> other module${s}: ${what}.`) +
+        (cyclic ? ` <code>${node}</code> is in a cycle: following the arrows leads back to it.` : '') +
+        (design === 'tangled' ? ' Dashed arrows are the three that the layered design removes.' : '');
+    }
+    render();
+  })();
+</script>
+</body>
+</html>
