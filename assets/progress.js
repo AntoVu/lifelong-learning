@@ -15,12 +15,14 @@
   const STAGE_6 = ['layers', 'ip-routing', 'tcp', 'dns', 'http', 'url-to-page'];
   const STAGE_7 = ['relational', 'schema-design', 'storage', 'indexes', 'query-execution', 'transactions'];
   const STAGE_8 = ['scripting', 'branching', 'collaboration', 'packages', 'testing', 'debugging', 'shipping', 'ai-tools'];
-  // Lesson IDs by stage number; stages 9 to 17 are not written yet.
-  const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, [], [], [], [], [], [], [], [], []];
+  const STAGE_9 = ['complexity', 'specifications', 'dependencies', 'patterns', 'refactoring', 'architecture'];
+  // Lesson IDs by stage number; stage 9 is in progress, stages 10 to 17 are not written yet.
+  const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, STAGE_9, [], [], [], [], [], [], [], []];
 
   // Challenge question IDs by lesson ID. Add a lesson's list when it gets challenges (a test checks these match the lessons).
   const CHALLENGES = {
     shell: ['sh-c1', 'sh-c2'], pipes: ['pipe-c1', 'pipe-c2'], environment: ['env-c1', 'env-c2'], 'first-git': ['git0-c1', 'git0-c2'],
+    complexity: ['cx-c1', 'cx-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';

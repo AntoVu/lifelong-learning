@@ -36,7 +36,7 @@ Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 | 6 | Networks and the web | 6 lessons |
 | 7 | Databases | 6 lessons |
 | 8 | The engineer's toolkit | 8 lessons |
-| 9 | Software design and architecture | Coming soon |
+| 9 | Software design and architecture | 1 of 6 lessons |
 | 10 | Distributed systems and the cloud | Coming soon |
 | 11 | Security | Coming soon |
 | 12 | Math for machine learning | Coming soon |
@@ -56,7 +56,7 @@ A plain static site with no build step and no dependencies: HTML, CSS, and JavaS
 - `assets/shell.js`: the in-browser practice terminal (a simulated shell and Git) used by stages 0 and 8.
 - `lessons/`: one HTML file per lesson.
 - `tests/`: run with `node --test`.
-- Each lesson ends with optional challenge questions (stage 0 so far). They don't block finishing a lesson, but
+- Each lesson ends with optional challenge questions (stage 0 and new lessons so far). They don't block finishing a lesson, but
   solving them turns the lesson's ring on the course map from plain to gold, and there are achievements for
   clearing a stage's challenges and every challenge in the course.
 - `TEACHING.md`: how lessons teach, and the learning research behind it (practice by recall, teach before

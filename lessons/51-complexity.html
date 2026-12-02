@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complexity and deep modules | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .lk-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; margin: .7rem 0; }
+  .lk-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 7.5rem; }
+  .lk-mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: .7rem; margin: .9rem 0 0; }
+  .lk-mod { border: 1.5px solid var(--ink); border-radius: 8px; padding: .55rem .7rem; background: var(--paper); }
+  .lk-mod.hit { border-width: 3px; border-color: var(--bad); background: var(--bad-bg); }
+  .lk-mod h4 { font: 600 .9rem var(--mono); margin: 0 0 .15rem; }
+  .lk-mod p { font: .78rem var(--sans); color: var(--ink-2); margin: 0 0 .45rem; }
+  .lk-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .lk-chips span { font: .74rem var(--sans); padding: .1em .45em; border: 1px solid var(--grid); border-radius: 4px; background: var(--panel); }
+  .lk-chips span.on { background: var(--hl); color: #1b2a41; border-color: var(--ink); font-weight: 600; }
+  .lk-out { font: .95rem var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .lk-out b { font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 9: Software design and architecture, lesson 1 of 6</div>
+    <h1>Complexity and deep modules</h1>
+    <p class="lede">Most of a programmer's time goes into reading and changing code that already exists, not writing new code. So the real enemy of a large program isn't slowness or bugs on their own: it's complexity, the thing that makes every change take longer and break more. This lesson, built on John Ousterhout's Stanford course CS190 and David Parnas's classic paper on modules, gives you words for complexity, a way to see it, and the main tool for fighting it: modules that hide their decisions behind a simple interface.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="lk-title">
+    <h2 id="lk-title" style="margin-top:0;font-size:1.25rem">Where does a change land?</h2>
+    <div class="try">Here's a small notes app, built two ways (plus a third you'll meet in the Challenge). Pick a design, then pick a change your boss asks for. The modules you'd have to edit turn red, and the piece of knowledge that forces the edit is highlighted inside each one. Nothing here is graded; compare the designs and see which changes stay small.</div>
+    <div class="lk-row"><span>Design</span><div class="seg" id="lk-design" role="group" aria-label="Design"></div></div>
+    <div class="lk-row"><span>Change request</span><div class="seg" id="lk-change" role="group" aria-label="Change request"></div></div>
+    <div class="lk-mods" id="lk-mods"></div>
+    <p class="lk-out" id="lk-out" aria-live="polite"></p>
+  </section>
+  <p>Try "Store notes in SQLite" in both designs. Design A splits the program by the order things happen (load, edit, search, export, save), so all five modules know how notes are stored. Design B puts everything about storage in one module, <code>notestore.py</code>, and the others only know what a note is. The same feature, the same lines of code in total, and yet one change touches five files and the other touches one. That difference is what this lesson is about.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Define complexity the way Ousterhout does, and recognize its three symptoms and two causes.</li>
+      <li>Tell a deep module from a shallow one by comparing its interface to what it does.</li>
+      <li>Explain information hiding, spot information leakage, and avoid splitting code by the order things happen.</li>
+      <li>Explain the difference between tactical and strategic programming, and why design pays off over time.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#what">What complexity is</a></li>
+      <li><a href="#deep">Deep and shallow modules</a></li>
+      <li><a href="#hiding">Information hiding and leakage</a></li>
+      <li><a href="#strategic">Tactical and strategic programming</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="what">What complexity is</h2>
+  <p>Ousterhout's definition, from <em>A Philosophy of Software Design</em>: "Complexity is anything related to the structure of a software system that makes it hard to understand and modify the system." Notice what it leaves out. A system can be huge and still simple to work in, if each part is easy to understand on its own. A small program can be complex if every line depends on five others. Complexity is about how hard the code is <em>for the people working on it</em>, so it's measured by what happens when you try to change something.</p>
+  <p>It shows up in three ways:</p>
+  <ul>
+    <li><span class="hl">Change amplification</span>: a simple change needs edits in many places. Design A's SQLite change is the textbook case: one decision, five files.</li>
+    <li><span class="hl">Cognitive load</span>: how much you must know to make a change safely. To touch <code>export.py</code> in Design A, you must know the JSON layout and the date format, things that have nothing to do with exporting.</li>
+    <li><span class="hl">Unknown unknowns</span>: it isn't obvious which code you need to change, or what you need to know. This is the worst of the three, because you can't even tell you're missing something until it breaks.</li>
+  </ul>
+  <p>And it has two causes. <strong>Dependencies</strong>: code that can't be understood or changed on its own, because it relies on decisions made elsewhere. <strong>Obscurity</strong>: important information that isn't obvious, like a variable called <code>data</code>, or a rule that lives only in someone's head. Neither arrives all at once. Complexity is <em>incremental</em>: it builds up from hundreds of small shortcuts, each of which seemed harmless, which is why it's so hard to get rid of later.</p>
+
+  <div class="problem" data-id="cx-p1" data-answer="5|five">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget, choose Design A and "Store notes in SQLite". How many modules must you edit?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Pick both buttons in the widget and count the red modules.</details>
+    <div class="solution" hidden><p><strong>5</strong>, every module in Design A. Each one knows where the file lives, its JSON layout, or the stored date format, so each must change, and they must all change together. In Design B the same change touches only <code>notestore.py</code>. That's change amplification.</p></div>
+  </div>
+
+  <div class="mcq" data-id="cx-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A new hire changes the stored date format in Design A's <code>save.py</code> and <code>load.py</code>. Tests pass. A week later, exported notes show garbage dates, because <code>export.py</code> also parses the stored dates, and nothing pointed the new hire there. Which symptom of complexity is this, mainly?</p>
+    <div class="choices">
+      <button type="button" data-why="Change amplification is about how many places need editing. The new hire's real problem is that they didn't know a third place existed.">Change amplification</button>
+      <button type="button" data-why="Cognitive load is the amount you must know to work safely. Here the new hire didn't know there was something to know at all.">Cognitive load</button>
+      <button type="button">Unknown unknowns</button>
+      <button type="button" data-why="Obscurity is one of the two causes of complexity, not one of its three symptoms.">Obscurity</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Reread the three symptoms. Which one is about not knowing what you don't know?</details>
+    <div class="solution" hidden><p><strong>Unknown unknowns.</strong> The edit itself was small; the trouble was that the code gave no sign <code>export.py</code> depended on the format. That's why Ousterhout calls this symptom the worst: you find out from a bug report, not from the code.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="deep">Deep and shallow modules</h2>
+  <p>A <span class="hl">module</span> is any unit of code with an interface and an implementation: a function, a class, a file, a service. The <strong>interface</strong> is everything a user of the module has to know: names, parameters, return values, rules like "call <code>open</code> before <code>read</code>," and side effects. The <strong>implementation</strong> is the code that does the work. You met this split in <a href="08-data-abstraction.html">lesson 8</a> as the abstraction barrier; here we ask how good a barrier is.</p>
+  <p>Think of a module as a rectangle. Its top edge is the interface: the cost it puts on everyone who uses it. Its area is the functionality: the benefit. A <span class="hl">deep module</span> gives a lot of functionality through a small interface. A <span class="hl">shallow module</span> has an interface that's nearly as complicated as what it does, so using it saves you almost nothing.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 230" role="img" aria-labelledby="deep-t" style="max-width:640px">
+      <title id="deep-t">Two modules drawn as rectangles. The deep module has a narrow top edge, its interface, and a tall body, its implementation. The shallow module has a wide top edge and a short body.</title>
+      <g stroke="var(--ink)" stroke-width="1.5">
+        <rect x="90" y="40" width="120" height="150" fill="var(--panel)"/>
+        <rect x="90" y="40" width="120" height="16" fill="var(--hl)"/>
+        <rect x="330" y="40" width="230" height="44" fill="var(--panel)"/>
+        <rect x="330" y="40" width="230" height="16" fill="var(--hl)"/>
+      </g>
+      <g class="glabel" text-anchor="middle"><text x="150" y="24">Deep module</text><text x="445" y="24">Shallow module</text></g>
+      <g class="gsmall" text-anchor="middle">
+        <text x="150" y="52" fill="#1b2a41">interface</text>
+        <text x="150" y="110">implementation:</text><text x="150" y="126">lots of work,</text><text x="150" y="142">hidden</text>
+        <text x="445" y="52" fill="#1b2a41">interface: many things to learn</text>
+        <text x="445" y="75">little work inside</text>
+        <text x="150" y="212">small cost, big benefit</text>
+        <text x="445" y="120">big cost, small benefit</text>
+      </g>
+    </svg>
+    <figcaption>Ousterhout's picture of depth: the top edge is the interface (the cost to users), the area is the functionality (the benefit).</figcaption>
+  </figure>
+
+  <p>The classic deep module is Unix file I/O. Five basic system calls (you met system calls in <a href="25-processes.html">lesson 25</a>):</p>
+<pre><code>int open(const char *path, int flags, mode_t permissions);
+ssize_t read(int fd, void *buffer, size_t count);
+ssize_t write(int fd, const void *buffer, size_t count);
+off_t lseek(int fd, off_t offset, int whence);
+int close(int fd);</code></pre>
+  <p>Behind them sit directories, permissions, disk blocks and inodes (<a href="30-file-systems.html">lesson 30</a>), caching, journaling, and drivers for every kind of device. Tens of thousands of lines, and the implementation has been rewritten many times without programs noticing. A garbage collector is even deeper: its interface is nearly empty, and it does a lot.</p>
+  <p>Ousterhout's shallow example is Java's classic file reading, where you build three objects to get buffered reading of serialized objects:</p>
+<pre><code>FileInputStream fileStream = new FileInputStream(fileName);
+BufferedInputStream bufferedStream = new BufferedInputStream(fileStream);
+ObjectInputStream objectStream = new ObjectInputStream(bufferedStream);</code></pre>
+  <p>Each class is small, but you have to know all three and how they fit together, and if you forget the middle one, nothing warns you; reading just gets slow. Buffering is what almost everyone wants, so a deep design would make it the default. Ousterhout calls the habit behind this <em>classitis</em>: the belief that classes should be small, so more classes are better. Small modules aren't the goal. Small <em>interfaces</em> with a lot behind them are.</p>
+  <p>The shallowest case is a method whose body is no bigger than its signature:</p>
+<pre><code>def add_null_value_for_attribute(self, attribute):
+    self.data[attribute] = None</code></pre>
+  <p>Calling it is no easier than writing the one line yourself, and it adds a name to learn.</p>
+
+  <div class="mcq" data-id="cx-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these is the deepest module?</p>
+    <div class="choices">
+      <button type="button" data-why="Its interface (a name and a value) is as big as its implementation (one assignment). That's as shallow as it gets.">A <code>set_name(value)</code> method that does <code>self.name = value</code></button>
+      <button type="button"><code>read(fd, buffer, count)</code>, which finds the right disk blocks, uses a cache, and works the same for files, pipes, and terminals</button>
+      <button type="button" data-why="Forty options means forty things a user may need to learn. A big interface makes a module shallower, not deeper.">A configuration class with 40 settings, each with a getter and a setter</button>
+      <button type="button" data-why="Exposing the nodes makes every user learn and manage them, so the interface is about as complex as the implementation.">A linked list class that returns its internal node objects so callers can relink them</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare the size of each interface with how much work is hidden behind it, as in the rectangle picture.</details>
+    <div class="solution" hidden><p><strong><code>read</code>.</strong> Three parameters, and behind them the file system, the cache, and device drivers. The others make you learn about as much as they do for you.</p></div>
+  </div>
+
+  <div class="problem" data-id="cx-p2" data-answer="shallow|a shallow module|shallow module">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A module's interface is about as complicated as the work it does for you. In one word, what kind of module is it?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The opposite of a deep module.</details>
+    <div class="solution" hidden><p><strong>Shallow.</strong> It costs its users nearly as much to learn as it saves them, so it adds complexity instead of hiding it.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="hiding">Information hiding and leakage</h2>
+  <p>How do you make a module deep? In 1972, David Parnas compared two ways of splitting the same program into modules. The usual way made each step of the processing a module. His way started from the design decisions that were hard or likely to change and gave each one to a module whose job was to hide it. Both programs worked, but in his version most changes stayed inside one module. That idea, <span class="hl">information hiding</span>, is still the main tool of design: each module owns a <em>secret</em> (a data format, an algorithm, which database you use) and nothing outside it depends on that secret. If a secret changes, one module changes.</p>
+  <p>The opposite is <span class="hl">information leakage</span>: the same design decision is known in more than one module, so they all have to change together. In Design A, the JSON layout and the date format leak into four or five modules each. Leakage doesn't need shared code; <code>search.py</code> and <code>load.py</code> share no functions, yet both break if the file format changes. Sometimes the leak is through the interface (a method that returns the raw JSON dict), and sometimes it's a "back door," as when two modules both just know the format.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 210" role="img" aria-labelledby="hide-t" style="max-width:640px">
+      <title id="hide-t">Left: three modules each contain the date format, joined by dashed lines showing they must change together. Right: one module holds the date format as a secret, and the other two call its small interface instead.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g class="glabel" text-anchor="middle"><text x="145" y="20">Leaked</text><text x="445" y="20">Hidden</text></g>
+      <g stroke="var(--ink)" stroke-width="1.5" fill="var(--panel)">
+        <rect x="20" y="40" width="110" height="60" rx="6"/><rect x="160" y="40" width="110" height="60" rx="6"/><rect x="90" y="135" width="110" height="60" rx="6"/>
+        <rect x="320" y="40" width="100" height="44" rx="6"/><rect x="470" y="40" width="100" height="44" rx="6"/><rect x="380" y="125" width="130" height="70" rx="6"/>
+      </g>
+      <g stroke="var(--ink)" stroke-width="1" fill="var(--hl)">
+        <rect x="30" y="72" width="90" height="20" rx="3"/><rect x="170" y="72" width="90" height="20" rx="3"/><rect x="100" y="167" width="90" height="20" rx="3"/><rect x="400" y="162" width="90" height="20" rx="3"/>
+      </g>
+      <g class="mono" style="font-size:12px" text-anchor="middle"><text x="75" y="62">load.py</text><text x="215" y="62">export.py</text><text x="145" y="157">save.py</text><text x="370" y="66">cli.py</text><text x="520" y="66">export.py</text><text x="445" y="148">notestore.py</text></g>
+      <g class="gsmall" text-anchor="middle" fill="#1b2a41"><text x="75" y="86">date format</text><text x="215" y="86">date format</text><text x="145" y="181">date format</text><text x="445" y="176">date format</text></g>
+      <g fill="none" stroke="var(--bad)" stroke-width="1.6" stroke-dasharray="5 4"><path d="M120,82 L170,82"/><path d="M75,92 L110,167"/><path d="M215,92 L180,167"/></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.4"><path d="M380,84 L420,123" marker-end="url(#arr)"/><path d="M510,84 L475,123" marker-end="url(#arr)"/></g>
+    </svg>
+    <figcaption>Left: a change to the date format must be made in three places at once (dashed lines). Right: callers use the store's interface and never see the format.</figcaption>
+  </figure>
+
+  <p>Design A also shows the most common way leakage gets in, which Ousterhout calls <span class="hl">temporal decomposition</span>: splitting code by the order things happen. The program reads a file, then works on it, then writes it back, so it gets a reader module and a writer module. But reading and writing the same format is <em>one</em> piece of knowledge, and the split puts it in two places. When you design, ask "what does each module need to know?" rather than "what happens first?"</p>
+  <p>Information hiding protects secrets, not everything. In the widget, "Add tags to every note" touches four modules even in Design B, because it changes what a note <em>is</em>, which is part of the interface every user of notes depends on. Good design can't make every change local; it makes the likely ones local, and puts the rest in a small, visible interface.</p>
+
+  <div class="mcq" data-id="cx-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Which design decision does Design A leak into all five of its modules, even though only storage code should need it?</p>
+    <div class="choices">
+      <button type="button">The JSON layout of a note</button>
+      <button type="button" data-why="Every module legitimately works with notes, so knowing their fields is part of the interface. Design B shares it too.">That a note has a title, body, and date</button>
+      <button type="button" data-why="Check the widget: the file's location is known by three modules in Design A, not five.">Where the file lives</button>
+      <button type="button" data-why="Only the modules that print dates know how they look on screen, in both designs.">How dates look on screen</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Pick Design A and look for a chip that appears in every module, then ask whether that knowledge is a storage secret or part of what a note is.</details>
+    <div class="solution" hidden><p><strong>The JSON layout.</strong> It's a storage secret, yet <code>cli.py</code> builds JSON dicts, <code>search.py</code> parses the file, and <code>export.py</code> reads raw dicts. Design B hides it in <code>notestore.py</code>, and the others get plain note objects.</p></div>
+  </div>
+
+  <div class="mcq" data-id="cx-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A teammate splits an image tool into <code>read_png.py</code>, <code>apply_filter.py</code>, and <code>write_png.py</code>, "because that's the order it runs." What would Ousterhout say?</p>
+    <div class="choices">
+      <button type="button" data-why="More modules aren't better in themselves; that's classitis. The question is what each one hides.">Good: three small modules are better than one large one</button>
+      <button type="button" data-why="Filters don't need the PNG format at all, so that merge would leak the format into filtering.">Merge all three into one module</button>
+      <button type="button" data-why="Making it a class doesn't change who knows the PNG format.">Turn each file into a class</button>
+      <button type="button">That's temporal decomposition: reading and writing PNG share one secret, the format, so one PNG module should own both</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which piece of knowledge do two of the three modules both need?</details>
+    <div class="solution" hidden><p><strong>Temporal decomposition.</strong> Split by knowledge, not by time: a <code>png</code> module with <code>load</code> and <code>save</code> hides the format, and the filter works on plain pixels and never sees it.</p></div>
+  </div>
+
+  <div class="problem" data-id="cx-p3" data-answer="4|four">
+    <span class="qtag">Practice 3</span>
+    <p class="q">In Design B, how many modules does "Add tags to every note" touch?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Pick Design B and that change in the widget. Which chip lights up, and in how many modules?</details>
+    <div class="solution" hidden><p><strong>4</strong>, all of them. Tags change what a note is, which every module knows, so it's an interface change. Design A needs five edits for the same change; hiding helps, but it can't make an interface change free.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="strategic">Tactical and strategic programming</h2>
+  <p>If good design is this useful, why is so much code like Design A? Ousterhout's answer: most people program <span class="hl">tactically</span>. The goal is to get the current feature or fix working as fast as possible, and each shortcut ("I'll just read the JSON directly here") is small. But complexity is incremental, so the shortcuts pile up until every change is slow. He describes the "tactical tornado," the programmer who ships features faster than anyone, leaving a mess others clean up.</p>
+  <p><span class="hl">Strategic programming</span> starts from a different goal: working code isn't enough; the main goal is a great design that also works. In practice that means a steady, small investment: when you touch code, leave its design a little better; think through a couple of alternatives before settling on an interface. Ousterhout suggests spending about 10 to 20 percent of your development time on such investments, and argues the investment soon pays for itself, because every later change goes faster.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 600 230" role="img" aria-labelledby="stam-t" style="max-width:640px">
+      <title id="stam-t">A sketch with time on the horizontal axis and features delivered on the vertical axis. The tactical line rises quickly at first, then flattens. The strategic line starts lower but keeps rising, and crosses above the tactical line at a point labeled the payoff line.</title>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.4"><path d="M60,200 L560,200" marker-end="url(#arr2)"/><path d="M60,200 L60,20" marker-end="url(#arr2)"/></g>
+      <path d="M60,200 C130,110 220,95 540,90" fill="none" stroke="var(--bad)" stroke-width="2.5"/>
+      <path d="M60,200 C200,170 330,110 540,35" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M380,40 L380,200" fill="none" stroke="var(--pencil)" stroke-width="1" stroke-dasharray="4 4"/>
+      <g class="gsmall"><text x="440" y="112" fill="var(--bad)">tactical</text><text x="440" y="45">strategic</text><text x="386" y="190">payoff line</text><text x="490" y="218">time</text><text x="68" y="30">features delivered</text></g>
+    </svg>
+    <figcaption>A sketch, not measured data. Martin Fowler calls this the "design stamina hypothesis": skipping design is faster at first, until complexity slows every change. Where the lines cross is debated; Fowler suspects it's weeks, not months.</figcaption>
+  </figure>
+
+  <div class="mcq" data-id="cx-q5" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You're adding CSV export to Design A. The quick route: copy the JSON-parsing code from <code>export.py</code> into a new <code>csv_export.py</code>. What's the strategic choice?</p>
+    <div class="choices">
+      <button type="button" data-why="That's the tactical choice: it works today and adds a sixth module that knows the storage format.">Copy the parsing code; it's only a few lines</button>
+      <button type="button" data-why="A full rewrite isn't what strategic means. Ousterhout recommends small, steady investments, not big-bang redesigns.">Stop feature work and rewrite the whole app first</button>
+      <button type="button">Move the parsing into one storage module both exporters call, then write CSV export against it</button>
+      <button type="button" data-why="Hiding a decision behind a comment doesn't hide it from the code; the format still leaks.">Copy the code but add a comment saying it's duplicated</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Strategic programming is a small, steady investment that leaves the design better than you found it.</details>
+    <div class="solution" hidden><p><strong>Extract the storage module.</strong> It costs a little more today, and it's a step from Design A toward Design B: the next format change touches one less place, not one more.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The year 2000 problem</h3>
+    <p>In the 1960s and 1970s, memory and storage were expensive: Wikipedia's article on the problem cites prices from as low as $10 to more than $100 per kilobyte of memory in 1975. A common way to save space was to store years as two digits, <code>75</code> for 1975, and assume the "19." That was a design decision, and it wasn't hidden in one place. It was written into file layouts, database records, and every program that read, compared, or subtracted dates. For decades it caused no trouble, until the dates being calculated with crossed into 2000, where <code>00</code> comes before <code>99</code>.</p>
+    <p>Fixing it meant finding every place that knew the format: change amplification and unknown unknowns at the scale of whole economies. The International Data Corporation estimated the United States spent about $134 billion preparing, and worldwide remediation is estimated at around $308 billion. The failures on January 1, 2000 were mostly minor, such as about 30,000 cash registers in Greece printing receipts dated 1900. Many systems were fixed with "windowing," a cheap patch that reads <code>00</code> to <code>19</code> as 2000 to 2019 and <code>20</code> to <code>99</code> as 1920 to 1999. That just moved the problem: in 2020, some parking meters in New York City stopped accepting credit cards. A date format known by thousands of programs couldn't simply be changed, so it was patched around, and the patch had its own expiry date.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Complexity is whatever makes a system hard to understand and change. Symptoms: change amplification, cognitive load, unknown unknowns. Causes: dependencies and obscurity. It builds up gradually.</li>
+    <li>Deep modules hide a lot behind a simple interface; shallow modules cost nearly as much to learn as they save. Aim for small interfaces, not small classes.</li>
+    <li>Information hiding: give each likely-to-change decision to one module. Leakage is the same decision known in several modules. Split by knowledge, not by the order things happen.</li>
+    <li>Hiding keeps secrets local; interface changes still ripple, so keep interfaces small and deliberate.</li>
+    <li>Program strategically: working code isn't enough; invest a little in design all the time.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Here's Design B's store, cut down to its core. Save it as <code>notestore.py</code>, run it, then change the storage format (say, to one note per line) without touching the bottom four lines:</p>
+<pre><code># notestore.py: the only module that knows how notes are stored.
+import json
+from dataclasses import dataclass, asdict
+from datetime import date
+
+PATH = "notes.json"  # secret: where notes live
+
+@dataclass
+class Note:
+    title: str
+    body: str
+    created: date
+
+def all_notes():
+    try:
+        with open(PATH) as f:
+            raw = json.load(f)
+    except FileNotFoundError:
+        return []
+    # secret: dates are stored as MM/DD/YYYY text
+    return [Note(r["title"], r["body"], date(int(r["created"][6:]), int(r["created"][:2]), int(r["created"][3:5]))) for r in raw]
+
+def add(note):
+    raw = [asdict(n) | {"created": n.created.strftime("%m/%d/%Y")} for n in all_notes() + [note]]
+    with open(PATH, "w") as f:
+        json.dump(raw, f)
+
+# A caller only knows what a Note is:
+add(Note("Groceries", "eggs, rice", date(2026, 12, 1)))
+for n in all_notes():
+    print(n.created, n.title)
+# 2026-12-01 Groceries   (one more line each time you run it)</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="cx-c1" data-answer="4|four">
+    <span class="qtag">Challenge</span>
+    <p class="q">A teammate "speeds up" Design B: <code>search.py</code> now opens <code>notes.json</code> and parses the JSON itself instead of calling <code>notestore.py</code>. It doesn't use the stored dates. Of the five change requests in the widget, how many now need edits in more than one module?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>First list what <code>search.py</code> now knows (three chips). Then go through the five changes and count the modules that know each one's secret. Two changes already touched several modules before the shortcut. You can check your work with the "B with a shortcut" design in the widget.</details>
+    <div class="solution" hidden><p><strong>4.</strong> <code>search.py</code> now knows the note fields, the file's location, and the JSON layout. Moving the file: <code>notestore.py</code> and <code>search.py</code> (2). SQLite: the same two. ISO dates: only <code>notestore.py</code>, since search ignores dates (1). Tags: all four, as before. Display format: <code>cli.py</code> and <code>export.py</code>, as before. That makes four changes that touch more than one module, up from two. One "harmless" shortcut doubled them, and nothing in <code>notestore.py</code> tells the next person that a second module reads its file. That's how complexity builds up one shortcut at a time.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="cx-c2" data-answer="count_refunds|count_refunds()">
+    <span class="qtag">Challenge</span>
+    <p class="q">Three functions in an order system share a file format:</p>
+<pre><code># orders.txt holds one order per line: id|total|status
+def save_order(f, order):
+    f.write(f"{order.id}|{order.total}|{order.status}\n")
+
+def read_orders(lines):
+    orders = []
+    for line in lines:
+        order_id, total, status = line.strip().split("|")
+        orders.append((order_id, total, status))
+    return orders
+
+def count_refunds(lines):
+    return sum(1 for line in lines if line.strip().split("|")[2] == "refunded")</code></pre>
+    <p class="q">A teammate changes <code>save_order</code> to write <code>id|total|currency|status</code> and updates its test. Which function keeps running without any error but now gives wrong answers?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Run each function in your head on the line <code>2|5.00|USD|refunded</code>. One of them crashes; what does the other one compare?</details>
+    <div class="solution" hidden><p><strong><code>count_refunds</code>.</strong> On a new line, <code>split("|")</code> gives four fields, and index 2 is now the currency, <code>"USD"</code>, which is never <code>"refunded"</code>. So it quietly reports 0 refunds. <code>read_orders</code> fails loudly instead, with <code>ValueError: too many values to unpack (expected 3, got 4)</code>, which is the better outcome: you notice. The format leaked into three functions, and the leak nobody hears about is an unknown unknown. The fix is information hiding: one module that owns the format and hands everyone else order objects with a <code>status</code> field.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="complexity">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://web.stanford.edu/~ouster/cgi-bin/book.php" target="_blank" rel="noopener">A Philosophy of Software Design</a><span>John Ousterhout's book, the basis of Stanford CS190. Chapters 2 to 5 cover this lesson.</span></li>
+      <li><a href="https://www.youtube.com/watch?v=bmSAYlu0NcY" target="_blank" rel="noopener">A Philosophy of Software Design (Talks at Google)</a><span>Ousterhout explains deep modules and strategic programming in an hour.</span></li>
+      <li><a href="https://www.win.tue.nl/~wstomv/edu/2ip30/references/criteria_for_modularization.pdf" target="_blank" rel="noopener">On the Criteria To Be Used in Decomposing Systems into Modules</a><span>David Parnas's 1972 paper that introduced information hiding. Short and still worth reading.</span></li>
+      <li><a href="https://web.mit.edu/6.102/www/sp25/" target="_blank" rel="noopener">MIT 6.102: Software Construction</a><span>MIT's course on code that is safe from bugs, easy to understand, and ready for change.</span></li>
+      <li><a href="https://martinfowler.com/bliki/DesignStaminaHypothesis.html" target="_blank" rel="noopener">Martin Fowler: Design Stamina Hypothesis</a><span>Why good design pays off, and when.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Year_2000_problem" target="_blank" rel="noopener">Year 2000 problem</a><span>The history, the cost estimates, and the windowing fix, with sources.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Information leakage: each module lists what it knows; a change hits every module that knows its secret.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const K = { fields: 'A note has a title, body, and date', path: 'Where the file lives', json: 'The JSON layout of a note', date: 'Dates stored as MM/DD/YYYY', show: 'How dates look on screen' };
+    const store = { name: 'notestore.py', job: 'add(note), all_notes(): the only module that touches the file', knows: ['fields', 'path', 'json', 'date'] };
+    const DESIGNS = {
+      A: [
+        { name: 'load.py', job: 'reads notes.json and returns raw dicts', knows: ['fields', 'path', 'json', 'date'] },
+        { name: 'cli.py', job: 'builds new note dicts and prints notes', knows: ['fields', 'json', 'date', 'show'] },
+        { name: 'search.py', job: 'reads notes.json itself, for speed', knows: ['fields', 'path', 'json'] },
+        { name: 'export.py', job: 'parses raw dicts and dates, writes Markdown', knows: ['fields', 'json', 'date', 'show'] },
+        { name: 'save.py', job: 'writes dicts back to notes.json', knows: ['fields', 'path', 'json', 'date'] },
+      ],
+      B: [
+        store,
+        { name: 'cli.py', job: 'creates Note objects and prints them', knows: ['fields', 'show'] },
+        { name: 'search.py', job: 'filters all_notes() by text', knows: ['fields'] },
+        { name: 'export.py', job: 'writes Note objects as Markdown', knows: ['fields', 'show'] },
+      ],
+    };
+    DESIGNS.C = DESIGNS.B.map(m => m.name === 'search.py' ? { name: 'search.py', job: 'reads notes.json itself, skipping the store', knows: ['fields', 'path', 'json'] } : m);
+    const DNAMES = { A: 'A: split by steps', B: 'B: a storage module', C: 'B with a shortcut' };
+    const CHANGES = [
+      { id: 'move', label: 'Move the file to ~/.notes/', secrets: ['path'] },
+      { id: 'sqlite', label: 'Store notes in SQLite', secrets: ['path', 'json', 'date'] },
+      { id: 'iso', label: 'Store dates as 2026-12-01', secrets: ['date'] },
+      { id: 'tags', label: 'Add tags to every note', secrets: ['fields'] },
+      { id: 'show', label: 'Show dates as "Dec 1"', secrets: ['show'] },
+    ];
+    let design = 'A', change = null;
+    function seg(el, items, cur, on) {
+      el.innerHTML = items.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${t}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => on(b.dataset.v));
+    }
+    function render() {
+      seg($('lk-design'), Object.entries(DNAMES), design, v => { design = v; render(); });
+      seg($('lk-change'), CHANGES.map(c => [c.id, c.label]), change, v => { change = change === v ? null : v; render(); });
+      const ch = CHANGES.find(c => c.id === change), mods = DESIGNS[design];
+      const hit = m => ch && m.knows.some(k => ch.secrets.includes(k));
+      $('lk-mods').innerHTML = mods.map(m => `<div class="lk-mod${hit(m) ? ' hit' : ''}"><h4>${m.name}</h4><p>${m.job}</p><div class="lk-chips">${m.knows.map(k => `<span class="${ch && ch.secrets.includes(k) ? 'on' : ''}">${K[k]}</span>`).join('')}</div></div>`).join('');
+      const n = mods.filter(hit);
+      $('lk-out').innerHTML = !ch ? 'Pick a change request.'
+        : `<b>${n.length} of ${mods.length}</b> modules to edit: ${n.map(m => '<code>' + m.name + '</code>').join(', ')}. ` +
+          (change === 'tags' ? 'This changes what a note is, part of the interface every module uses, so it ripples in any design.'
+            : change === 'show' ? 'Two modules print dates and each formats them; could one helper hide that too?'
+            : n.length === 1 ? 'The decision is hidden in one module; nobody else even knows it exists.'
+            : `Each of these knows the same decision, so they must all change together, and nothing in the code lists them for you.`);
+    }
+    render();
+  })();
+</script>
+</body>
+</html>
