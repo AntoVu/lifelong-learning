@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design patterns | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .lab-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; margin: .7rem 0; }
+  .lab-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 4.5rem; }
+  .lab-code { font: .8rem/1.5 var(--mono); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem 0; overflow-x: auto; margin: 0; }
+  .lab-code div { white-space: pre; padding: 0 .6rem; }
+  .lab-code .m { display: inline-block; width: 1.2em; color: var(--ink-2); user-select: none; }
+  .lab-code .add { background: var(--good-bg); }
+  .lab-code .chg { background: var(--hl); color: #1b2a41; }
+  .lab-code .chg .m { color: #1b2a41; }
+  .lab-code .del { background: var(--bad-bg); text-decoration: line-through; }
+  .lab-sum { font: .9rem/1.45 var(--sans); margin: .5rem 0 0; padding: .5rem .7rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 9: Software design and architecture, lesson 4 of 6</div>
+    <h1>Design patterns</h1>
+    <p class="lede">Some design problems come up again and again: choose one of several ways to do a job, tell other parts of a program that something happened, fit a library into code that expects a different interface. Design patterns are named, well-tested answers to problems like these. They give a team a shared vocabulary, and they make one kind of change cheap. The catch is that they usually make some other change more expensive. This lesson teaches three classic patterns and how to tell when one is worth it.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="lab-title">
+    <h2 id="lab-title" style="margin-top:0;font-size:1.25rem">What does a change cost?</h2>
+    <div class="try">Each pattern shows the same small program twice: written plainly, and written with the pattern. Pick a change request and see what each version has to edit. Lines marked + are added, ~ changed, and − removed. Nothing is graded. Try both change requests for each pattern and compare.</div>
+    <div class="lab-row"><span>Pattern</span><div class="seg" id="lab-pat" role="group" aria-label="Pattern"></div></div>
+    <div class="lab-row"><span>Change</span><div class="seg" id="lab-chg" role="group" aria-label="Change request"></div></div>
+    <div class="side" id="lab-panes"></div>
+  </section>
+  <p>For each pattern, one change was cheaper with it and the other was cheaper without it. That's the main idea of this lesson: a pattern is a bet on which change will come. The program shows only the lines that matter; functions like <code>save</code> are defined elsewhere.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what a design pattern is, and where the idea came from.</li>
+      <li>Recognize and write Strategy, Observer, and Adapter in Python.</li>
+      <li>Predict which changes a pattern makes cheap and which it makes expensive.</li>
+      <li>Tell when a pattern isn't worth what it costs.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#what">What a pattern is</a></li>
+      <li><a href="#strategy">Strategy</a></li>
+      <li><a href="#observer">Observer</a></li>
+      <li><a href="#adapter">Adapter</a></li>
+      <li><a href="#whennot">When not to</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="what">What a pattern is</h2>
+  <p>The idea comes from buildings. In 1977 the architect Christopher Alexander and his colleagues published <cite>A Pattern Language</cite>, 253 patterns for towns and houses. Each one names a problem that keeps coming up and describes the core of a solution, loose enough that you never build it the same way twice.</p>
+  <p>Programmers borrowed the idea. In 1994, Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides published <cite>Design Patterns: Elements of Reusable Object-Oriented Software</cite>. Its authors became known as the "Gang of Four" (GoF). The book describes 23 patterns in three groups:</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Group</th><th>What the patterns are about</th><th>Count</th><th>In this lesson</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Creational</strong></td><td>How objects get made</td><td>5</td><td></td></tr>
+      <tr><td><strong>Structural</strong></td><td>How objects and classes fit together</td><td>7</td><td>Adapter</td></tr>
+      <tr><td><strong>Behavioral</strong></td><td>How objects share work and talk to each other</td><td>11</td><td>Strategy, Observer</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The book gives every pattern four essential parts: a <strong>name</strong>, the <strong>problem</strong> it solves, the <strong>solution</strong>, and its <span class="hl">consequences</span>, the costs and trade-offs. The name alone is worth a lot: "make the shipping rule a strategy" says in five words what would otherwise take a paragraph. Two principles from the book's first chapter run through all of it: "Program to an interface, not an implementation," and "Favor object composition over class inheritance." You met the first in <a href="53-dependencies.html#inversion">lesson 53</a>.</p>
+
+  <div class="mcq" data-id="pat-q1" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Which of a pattern's four parts tells you what using it will cost?</p>
+    <div class="choices">
+      <button type="button" data-why="The name is the shared vocabulary. It doesn't say anything about costs.">Name</button>
+      <button type="button" data-why="The problem says when the pattern applies, not what it costs.">Problem</button>
+      <button type="button" data-why="The solution describes the design itself. Its costs are listed separately.">Solution</button>
+      <button type="button">Consequences</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Reread the paragraph after the table. Which part is described as "the costs and trade-offs"?</details>
+    <div class="solution" hidden><p><strong>Consequences.</strong> It's the part people skip, and the part this lesson cares about most. Every pattern in the widget had a change it made more expensive.</p></div>
+  </div>
+
+  <div class="problem" data-id="pat-p1" data-answer="creational">
+    <span class="qtag">Practice 1</span>
+    <p class="q">The Singleton pattern makes sure a class has only one instance and gives everyone a way to reach it. Which of the three groups is it in? (One word.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Is Singleton about making objects, fitting them together, or how they share work?</details>
+    <div class="solution" hidden><p><strong>Creational.</strong> It controls how instances get made: only once. You'll see later in this lesson why Python rarely needs it.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="strategy">Strategy</h2>
+  <p><span class="hl">Strategy</span> puts each version of an algorithm in its own object, so the code that uses it can be handed any of them. The code that uses it (the <em>client</em>) calls the strategy without knowing which one it has. In Python, functions are values (<a href="06-higher-order-functions.html">lesson 6</a>), so a one-operation strategy can just be a function:</p>
+<pre><code>def standard(order):
+    return 5
+
+def express(order):
+    return 15 if order["subtotal"] &lt; 100 else 10
+
+def quote(order, shipping):            # shipping is the strategy
+    return order["subtotal"] + shipping(order)
+
+quote({"subtotal": 40}, standard)      # 45
+quote({"subtotal": 120}, express)      # 130</code></pre>
+  <p>You've used this already: in <code>sorted(words, key=len)</code>, <code>key</code> is a strategy for comparing. In 1996, Peter Norvig showed that 16 of the 23 GoF patterns are simpler or disappear entirely in languages with features like first-class functions; Strategy is one of them. When each strategy has to answer more than one question (price <em>and</em> delivery days, as in the widget), a small class per strategy groups the answers.</p>
+  <p>Strategy also fixes the control coupling from <a href="53-dependencies.html#coupling">lesson 53</a>: instead of <code>render(order, as_pdf=True)</code> and an <code>if</code> inside, the caller passes the renderer it wants. Adding a new way of working means adding a new strategy, not editing code that already works. Bertrand Meyer called this the <span class="hl">open/closed principle</span> in 1988: code should be open for extension but closed for modification.</p>
+  <p>Look at the widget's second change, though. Adding a new <em>question</em> that every method must answer touched every strategy class, while the plain version added one new function. Organizing code by kind of thing (one class per method) makes new kinds cheap and new operations expensive. Organizing it by operation (one function per question) does the opposite. You can't have both, so pick based on which you'll add more often.</p>
+
+  <div class="problem" data-id="pat-p2" data-answer="banana">
+    <span class="qtag">Practice 2</span>
+    <p class="q">What is the first item of <code>sorted(["kiwi", "fig", "banana"], key=lambda w: w[-1])</code>?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The strategy decides what gets compared. What does <code>w[-1]</code> give for each word?</details>
+    <div class="solution" hidden><p><strong>banana</strong>. The key compares last letters: <code>i</code>, <code>g</code>, and <code>a</code>, so the order is banana, fig, kiwi. <code>sorted</code> never changed; only the strategy did.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pat-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Shipping is written as one strategy class per method, as in the widget. Which change has to edit every existing class?</p>
+    <div class="choices">
+      <button type="button" data-why="A new method is a new class. The existing classes don't change; that's what the pattern is for.">Adding a freight shipping method</button>
+      <button type="button">Adding <code>insured()</code>, which every method must answer</button>
+      <button type="button" data-why="That's one line in one class.">Raising the express price to 18</button>
+      <button type="button" data-why="Only the caller of quote is affected. The strategy classes don't refer to quote at all.">Renaming <code>quote</code> to <code>total</code></button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Try the widget's two change requests for Strategy. Which one touched both classes?</details>
+    <div class="solution" hidden><p><strong>Adding <code>insured()</code>.</strong> A new operation has to be written in every class. With the plain version it would be one new function.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="observer">Observer</h2>
+  <p><span class="hl">Observer</span> lets one object (the <em>subject</em>) tell any number of others (the <em>observers</em>) that something happened, without knowing who they are. Observers sign up, and the subject calls each of them in turn. If you've written <code>button.addEventListener("click", f)</code> in JavaScript, you've used it. Here's the core in Python:</p>
+<pre><code>listeners = []
+
+def on_order(fn):                      # observers sign up here
+    listeners.append(fn)
+
+def place_order(order):
+    save(order)
+    for fn in listeners:               # tell everyone, whoever they are
+        fn(order)
+
+on_order(send_receipt)
+on_order(reduce_stock)</code></pre>
+  <p>In the widget's plain version, <code>orders.py</code> imports <code>mail</code> and <code>stock</code>. In the Observer version it imports nothing; <code>mail</code> and <code>stock</code> import <code>orders</code> instead. The arrows from <a href="53-dependencies.html#graph">lesson 53</a> have turned around, so adding analytics never touches <code>orders.py</code>.</p>
+  <p>The costs are real, though:</p>
+  <ul>
+    <li><strong>Order.</strong> Observers run in the order they signed up, which often depends on which module happened to be imported first. Java's built-in <code>Observable</code> class, deprecated in Java 9 in 2017, says in its documentation that the order of its notifications is unspecified.</li>
+    <li><strong>Hidden flow.</strong> Reading <code>place_order</code> no longer tells you what happens when an order is placed. You have to search for every <code>on_order</code> call.</li>
+    <li><strong>Observers can't see each other.</strong> The widget's second change, "no receipt when stock runs out," needed one observer to stop another. The fix pulled <code>stock</code> back out of the list and into <code>place_order</code>.</li>
+    <li><strong>Errors.</strong> In this simple loop, if one observer raises an exception, the rest never run.</li>
+  </ul>
+
+  <div class="problem" data-id="pat-p3" data-answer="1|one">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Using <code>on_order</code> and <code>place_order</code> from above (without <code>save</code>), this runs. How many lines are printed before the error?</p>
+<pre><code>on_order(lambda o: print("receipt"))
+on_order(lambda o: 1 / 0)
+on_order(lambda o: print("stock"))
+place_order({})</code></pre>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Observers run in the order they signed up. What happens to the loop when the second one raises?</details>
+    <div class="solution" hidden><p><strong>1</strong>: "receipt". The second observer raises <code>ZeroDivisionError</code>, which ends the loop, so the stock observer never runs. Real event systems often catch and log each observer's errors so one bad observer can't silence the rest.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pat-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">In the widget's Observer version (before any change), which way does the dependency between <code>orders</code> and <code>mail</code> point?</p>
+    <div class="choices">
+      <button type="button" data-why="That's the plain version, where orders.py imports send_receipt. Look at the import lines in the Observer version."><code>orders</code> needs <code>mail</code></button>
+      <button type="button" data-why="One of them does import the other. Find the import line.">Neither needs the other</button>
+      <button type="button"><code>mail</code> needs <code>orders</code></button>
+      <button type="button" data-why="That would be a cycle. Only one of the two has an import.">Each needs the other</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>An import is an arrow. Which file imports the other in the Observer version?</details>
+    <div class="solution" hidden><p><strong><code>mail</code> needs <code>orders</code></strong>: <code>mail.py</code> imports <code>on_order</code> to sign up. <code>orders</code> calls <code>send_receipt</code> at run time without ever naming it, like the inverted arrow in lesson 53.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="adapter">Adapter</h2>
+  <p><span class="hl">Adapter</span> converts the interface of one class into the interface its callers expect, like a travel plug. You wrote one in <a href="53-dependencies.html#inversion">lesson 53</a>: <code>SqliteOrders</code> made SQLite fit the <code>OrderStore</code> port. The standard library has them too: <code>io.TextIOWrapper</code>, which <code>open()</code> returns in text mode, makes a stream of bytes look like a stream of text.</p>
+  <p>Here, the checkout code wants to charge in dollars, but the payment company's library, Paygo, takes cents:</p>
+<pre><code>class PaygoAdapter:                    # what checkout expects: dollars
+    def __init__(self, client):
+        self._client = client          # Paygo's own object: cents
+    def charge(self, dollars, card):
+        return self._client.charge_cents(round(dollars * 100), card)</code></pre>
+  <p>The rest of the program calls <code>charge(19.99, card)</code> and never sees Paygo. Switching companies means writing a second adapter and changing the one line in <code>main</code> that builds it. An adapter is also where translation bugs live: units, formats, error codes. The Mars Climate Orbiter in <a href="52-specifications.html">lesson 52</a> was lost to exactly such a mismatch. So test adapters on their own.</p>
+  <p>Two cousins are worth knowing by name. <strong>Decorator</strong> wraps an object and keeps the <em>same</em> interface while adding behavior, such as logging or caching. Python's <code>@</code> decorators (<a href="06-higher-order-functions.html#decorators">lesson 6</a>) do the same thing for functions. <strong>Facade</strong> puts one simple interface in front of a whole group of classes.</p>
+
+  <div class="problem" data-id="pat-p4" data-answer="adapter|the adapter|adapter pattern">
+    <span class="qtag">Practice 4</span>
+    <p class="q">Your code sends messages through objects with a <code>send(text)</code> method. A new SMS library offers <code>sms.deliver(phone, message)</code> instead. You write a small class with <code>send</code> that calls <code>deliver</code>. Which pattern is that? (One word.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The class converts one interface into the one your code already expects.</details>
+    <div class="solution" hidden><p><strong>Adapter.</strong> The rest of your code keeps calling <code>send</code> and never learns that SMS exists.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="whennot">When not to</h2>
+  <p>Every pattern adds names and indirection. Strategy makes you look elsewhere to see which algorithm runs. Observer hides what happens next. Adapter adds a layer. In <a href="51-complexity.html">lesson 51</a>'s terms, a pattern that hides nothing is a shallow module: more to learn, nothing gained. So add a pattern when the change it prepares for is real: it has happened already, or it's certain. "Someday we might need another one" usually means you won't.</p>
+  <p>Singleton is the most common example of a pattern that isn't needed. It's global state, the common coupling from lesson 53, and it makes tests share data they shouldn't. In Python, a module already gives you one shared instance: it runs once, on the first import, and every later import gets the same module object. Put the shared thing in a module, or pass it in as an argument.</p>
+
+  <div class="mcq" data-id="pat-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">When is turning discount rules into strategies most clearly worth it?</p>
+    <div class="choices">
+      <button type="button">There are three rules today, and marketing adds a new one most months</button>
+      <button type="button" data-why="That's a guess about the future. One rule needs one function; add the pattern when the second rule arrives.">There's one rule, and there might be another someday</button>
+      <button type="button" data-why="Patterns aren't decoration. One that prepares for no real change only adds code to read.">Patterns make the code look more professional</button>
+      <button type="button" data-why="An if statement is not a problem by itself. A long if chain that keeps growing might be.">The discount function contains an <code>if</code> statement</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which answer describes a change that is actually happening, again and again?</details>
+    <div class="solution" hidden><p><strong>A new rule most months.</strong> That's exactly the change Strategy makes cheap: each new rule is a new function, and existing rules stay untouched.</p></div>
+  </div>
+
+  <div class="problem" data-id="pat-p5" data-answer="module|a module|modules|python module">
+    <span class="qtag">Practice 5</span>
+    <p class="q">In Python, what already gives you a single shared instance, created on first use, so you rarely need the Singleton pattern? (One word.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does <code>import</code> load once and then reuse?</details>
+    <div class="solution" hidden><p><strong>A module.</strong> Python runs a module's code on the first import and caches the module in <code>sys.modules</code>; every later import gets the same object.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Twelve years to delete an interface, 2006 to 2018</h3>
+    <p>Firefox's engine, Gecko, was built on XPCOM, Mozilla's component model, which is similar to Microsoft's COM: components talk through interfaces. "Program to an interface" was applied almost everywhere, including to classes that had only one implementation. By 2004, Mozilla's developers were undoing some of it, a cleanup they called "deCOMtamination." Their wiki lists interfaces "only implemented by one class" and notes that removing them saves code and data size.</p>
+    <p>On February 12, 2006, bug 326944 was filed against one of them, <code>nsIComboboxControlFrame</code>: "This interface isn't necessary since only one class implements it." A contributor wrote a patch the next day, and it was reviewed and approved. In late February it was checked in and backed out within hours. A reviewer pointed out that if code outside the layout module used the interface, it wasn't really a candidate for removal, and a build machine had failed to link Firefox's accessibility code, which did use it. The bug then sat open for twelve years. The interface was finally removed on September 26, 2018, for Firefox 64. An interface costs little to add, but once other code depends on it, removing it is a change to every dependent (<a href="53-dependencies.html#graph">lesson 53</a>).</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A pattern is a named solution to a recurring problem. Its consequences matter as much as its solution.</li>
+    <li>The GoF book (1994): 23 patterns, in creational, structural, and behavioral groups.</li>
+    <li>Strategy: pass in the algorithm. In Python it's often just a function. New kinds are cheap; new operations touch every strategy.</li>
+    <li>Observer: subscribers sign up and get notified. Adding reactions is cheap; order, errors, and coordination get harder.</li>
+    <li>Adapter: translate one interface into the one callers expect, and test the translation.</li>
+    <li>A pattern is a bet on which change will come. Add it when that change is real.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>shipping.py</code>. A dictionary of strategies replaces the <code>if</code> chain:</p>
+<pre><code>def standard(order):
+    return 5
+
+def express(order):
+    return 15 if order["subtotal"] &lt; 100 else 10
+
+def pickup(order):
+    return 0
+
+SHIPPING = {"standard": standard, "express": express, "pickup": pickup}
+
+def quote(order, method):
+    return order["subtotal"] + SHIPPING[method](order)
+
+for name in SHIPPING:
+    print(name, quote({"subtotal": 120}, name))   # standard 125, express 130, pickup 120
+# Add "drone": $25 under $50, otherwise $20. Which existing lines change?</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="pat-c1" data-answer="1998">
+    <span class="qtag">Challenge</span>
+    <p class="q">A teammate "simplifies" the Paygo adapter to <code>self._client.charge_cents(int(dollars * 100), card)</code>. A customer buys a $19.99 item. How many cents does Paygo charge?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Can 19.99 be stored exactly as a binary float (<a href="01-bits-and-bytes.html#floats">lesson 1</a>)? And what does <code>int()</code> do to the part after the decimal point?</details>
+    <div class="solution" hidden><p><strong>1998</strong>. 19.99 has no exact binary form, so <code>19.99 * 100</code> is <code>1998.9999999999998</code>, and <code>int()</code> cuts off everything after the decimal point instead of rounding. The customer is charged one cent too little, on every price that lands just below a whole number of cents. <code>round()</code> fixes this case; keeping money in whole cents everywhere, as Paygo does, avoids the problem. It's the kind of bug that lives in adapters, which is why they need their own tests.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="pat-c2" data-answer="10|ten">
+    <span class="qtag">Challenge</span>
+    <p class="q">Start from the widget's Strategy code (before any change). This year the team will add 3 shipping methods, and after that, 2 new questions that every method must answer (like <code>tracked</code>). Count one "edit" each time a change has to modify an existing function or class. How many edits does the Strategy version need in total?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Go in order. How many existing classes does each new method edit? Then how many classes exist when the questions arrive, and how many does each question edit?</details>
+    <div class="solution" hidden><p><strong>10</strong>. The 3 new methods are new classes: 0 edits. By then there are 5 classes, and each new question edits all 5: 2 × 5 = 10. The plain version needs only 6: each new method edits <code>price</code> and <code>days</code> (3 × 2), and each question is a new function (0). Here the plain version wins, even though "add a method" sounds like the textbook reason for Strategy. Which design is cheaper depends on what you'll actually add, and in what order.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="patterns">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://en.wikipedia.org/wiki/Design_Patterns" target="_blank" rel="noopener">Design Patterns (the GoF book)</a><span>The book's history, its 23 patterns, and its critics.</span></li>
+      <li><a href="https://refactoring.guru/design-patterns/catalog" target="_blank" rel="noopener">Refactoring.Guru: pattern catalog</a><span>Every GoF pattern with diagrams and examples in several languages, including Python.</span></li>
+      <li><a href="https://www.norvig.com/design-patterns/" target="_blank" rel="noopener">Peter Norvig: Design Patterns in Dynamic Languages (1996)</a><span>The talk showing that 16 of the 23 patterns get simpler or disappear.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle" target="_blank" rel="noopener">Open/closed principle</a><span>Meyer's original idea and how it changed.</span></li>
+      <li><a href="https://docs.python.org/3/library/io.html#io.TextIOWrapper" target="_blank" rel="noopener">Python docs: io.TextIOWrapper</a><span>An adapter from the standard library.</span></li>
+      <li><a href="https://wiki.mozilla.org/Gecko:DeCOMtamination" target="_blank" rel="noopener">Mozilla wiki: Gecko deCOMtamination</a><span>Mozilla's plan for removing unneeded interfaces.</span></li>
+      <li><a href="https://bugzilla.mozilla.org/show_bug.cgi?id=326944" target="_blank" rel="noopener">Mozilla bug 326944: Remove nsIComboboxControlFrame</a><span>The full thread behind the story above, from 2006 to 2018.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Change-cost lab. Each code line starts with ' ' (same), '+' (added), '~' (changed), or '-' (removed).
+  // The variants were run as real Python (removed lines dropped) before being pasted here.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const LAB = {"strategy": {"plain": {"none": [" def price(method, order):", "     if method == \"standard\":", "         return 5", "     if method == \"express\":", "         return 15", " ", " def days(method):", "     if method == \"standard\":", "         return 5", "     if method == \"express\":", "         return 1", " ", " def quote(method, order):", "     return order[\"subtotal\"] + price(method, order)"], "add": [" def price(method, order):", "     if method == \"standard\":", "         return 5", "     if method == \"express\":", "         return 15", "+    if method == \"pickup\":", "+        return 0", " ", " def days(method):", "     if method == \"standard\":", "         return 5", "     if method == \"express\":", "         return 1", "+    if method == \"pickup\":", "+        return 0", " ", " def quote(method, order):", "     return order[\"subtotal\"] + price(method, order)"], "ask": [" def price(method, order):", "     if method == \"standard\":", "         return 5", "     if method == \"express\":", "         return 15", " ", " def days(method):", "     if method == \"standard\":", "         return 5", "     if method == \"express\":", "         return 1", " ", "+def tracked(method):", "+    if method == \"standard\":", "+        return False", "+    if method == \"express\":", "+        return True", " ", " def quote(method, order):", "     return order[\"subtotal\"] + price(method, order)"]}, "pattern": {"none": [" class Standard:", "     def price(self, order):", "         return 5", "     def days(self):", "         return 5", " ", " class Express:", "     def price(self, order):", "         return 15", "     def days(self):", "         return 1", " ", " def quote(shipping, order):", "     return order[\"subtotal\"] + shipping.price(order)"], "add": [" class Standard:", "     def price(self, order):", "         return 5", "     def days(self):", "         return 5", " ", " class Express:", "     def price(self, order):", "         return 15", "     def days(self):", "         return 1", " ", "+class Pickup:", "+    def price(self, order):", "+        return 0", "+    def days(self):", "+        return 0", " ", " def quote(shipping, order):", "     return order[\"subtotal\"] + shipping.price(order)"], "ask": [" class Standard:", "     def price(self, order):", "         return 5", "     def days(self):", "         return 5", "+    def tracked(self):", "+        return False", " ", " class Express:", "     def price(self, order):", "         return 15", "     def days(self):", "         return 1", "+    def tracked(self):", "+        return True", " ", " def quote(shipping, order):", "     return order[\"subtotal\"] + shipping.price(order)"]}}, "observer": {"plain": {"none": [" # orders.py", " from mail import send_receipt", " from stock import reduce_stock", " ", " def place_order(order):", "     save(order)", "     reduce_stock(order)", "     send_receipt(order)"], "add": [" # orders.py", " from mail import send_receipt", " from stock import reduce_stock", "+from analytics import record_sale", " ", " def place_order(order):", "     save(order)", "     reduce_stock(order)", "     send_receipt(order)", "+    record_sale(order)"], "ask": [" # orders.py", " from mail import send_receipt", " from stock import reduce_stock", " ", " def place_order(order):", "     save(order)", "~    if reduce_stock(order):", "~        send_receipt(order)"]}, "pattern": {"none": [" # orders.py", " listeners = []", " ", " def on_order(fn):", "     listeners.append(fn)", " ", " def place_order(order):", "     save(order)", "     for fn in listeners:", "         fn(order)", " ", " # stock.py", " from orders import on_order", " on_order(reduce_stock)", " ", " # mail.py", " from orders import on_order", " on_order(send_receipt)"], "add": [" # orders.py", " listeners = []", " ", " def on_order(fn):", "     listeners.append(fn)", " ", " def place_order(order):", "     save(order)", "     for fn in listeners:", "         fn(order)", " ", " # stock.py", " from orders import on_order", " on_order(reduce_stock)", " ", " # mail.py", " from orders import on_order", " on_order(send_receipt)", " ", "+# analytics.py", "+from orders import on_order", "+on_order(record_sale)"], "ask": [" # orders.py", "+from stock import reduce_stock", " listeners = []", " ", " def on_order(fn):", "     listeners.append(fn)", " ", " def place_order(order):", "     save(order)", "+    if not reduce_stock(order):", "+        return", "     for fn in listeners:", "         fn(order)", " ", " # stock.py", "-from orders import on_order", "-on_order(reduce_stock)", " ", " # mail.py", " from orders import on_order", " on_order(send_receipt)"]}}};
+    const INFO = {
+      strategy: { label: 'Strategy', pat: 'With Strategy', unit: ['function', 'class'],
+        changes: { none: 'Before any change', add: 'Add a method: pickup, free, ready today', ask: 'Add a question every method answers: can it be tracked?' },
+        touched: { plain: { add: ['price', 'days'], ask: [] }, pattern: { add: [], ask: ['Standard', 'Express'] } } },
+      observer: { label: 'Observer', pat: 'With Observer', unit: ['file', 'file'],
+        changes: { none: 'Before any change', add: 'Also record each sale for analytics', ask: 'No receipt when stock runs out' },
+        touched: { plain: { add: ['orders.py'], ask: ['orders.py'] }, pattern: { add: [], ask: ['orders.py', 'stock.py'] } } },
+    };
+    const CLS = { '+': 'add', '~': 'chg', '-': 'del', ' ': '' }, SIGN = { '+': '+', '~': '~', '-': '−', ' ': '' };
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    let pat = 'strategy', chg = 'none';
+    function seg(el, items, cur, on) {
+      el.innerHTML = items.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${t}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { on(b.dataset.v); render(); el.querySelector(`[data-v="${b.dataset.v}"]`).focus(); });
+    }
+    function pane(ver) {
+      const lines = LAB[pat][ver][chg], info = INFO[pat];
+      const n = m => lines.filter(l => l[0] === m).length;
+      const code = lines.map(l => `<div class="${CLS[l[0]]}"><span class="m">${SIGN[l[0]]}</span>${esc(l.slice(1))}</div>`).join('');
+      let sum = '';
+      if (chg !== 'none') {
+        const t = info.touched[ver][chg], unit = info.unit[ver === 'plain' ? 0 : 1];
+        const parts = [['+', 'added'], ['~', 'changed'], ['-', 'removed']].filter(([m]) => n(m)).map(([m, w]) => `${n(m)} ${w}`);
+        sum = `<p class="lab-sum">${parts.join(', ')} line${n('+') + n('~') + n('-') === 1 ? '' : 's'}. ` +
+          (t.length ? `Edits existing code in <b>${t.length}</b> ${unit === 'class' && t.length > 1 ? 'classes' : unit + (t.length > 1 ? 's' : '')}: ${t.map(x => `<code>${x}</code>`).join(', ')}.` : 'Edits <b>no</b> existing code: the change is all new.') + '</p>';
+      }
+      return `<div><h4>${ver === 'plain' ? 'Plain' : info.pat}</h4><pre class="lab-code" aria-label="${ver === 'plain' ? 'Plain' : info.pat} code">${code}</pre>${sum}</div>`;
+    }
+    function render() {
+      seg($('lab-pat'), Object.entries(INFO).map(([v, x]) => [v, x.label]), pat, v => { pat = v; });
+      seg($('lab-chg'), Object.entries(INFO[pat].changes), chg, v => { chg = v; });
+      $('lab-panes').innerHTML = pane('plain') + pane('pattern');
+    }
+    render();
+  })();
+</script>
+</body>
+</html>
