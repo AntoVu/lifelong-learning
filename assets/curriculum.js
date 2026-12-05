@@ -129,7 +129,7 @@ window.CURRICULUM = [
       { id: 'dependencies', title: 'Coupling, dependencies, and layers', href: 'lessons/53-dependencies.html', minutes: 45 },
       { id: 'patterns', title: 'Design patterns', href: 'lessons/54-patterns.html', minutes: 45 },
       { id: 'refactoring', title: 'Refactoring and technical debt', href: 'lessons/55-refactoring.html', minutes: 45 },
-      { id: 'architecture', title: 'Software architecture' },
+      { id: 'architecture', title: 'Software architecture', href: 'lessons/56-architecture.html', minutes: 45 },
     ],
   },
   { title: 'Distributed systems and the cloud', summary: 'Replication, consensus, failure, and how large services stay up.', sources: ['MIT 6.5840', 'CMU 15-440'] },

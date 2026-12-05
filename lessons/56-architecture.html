@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software architecture | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sv-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .sv-row > span { font: 600 .85rem var(--mono); color: var(--ink-2); min-width: 5.5rem; }
+  .sv-row .seg button { min-width: 2.1rem; }
+  .sv-groups { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
+  .sv-groups div { border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); padding: .4rem .6rem; font: .85rem/1.5 var(--mono); }
+  .sv-groups b { font: 600 .8rem var(--sans); display: block; color: var(--ink-2); }
+  .sv-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .sv-out ul { margin: .2rem 0 0; padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 9: Software design and architecture, lesson 6 of 6</div>
+    <h1>Software architecture</h1>
+    <p class="lede">The earlier lessons in this stage worked inside a program: modules, interfaces, dependencies, patterns. Architecture is the same thinking at the largest scale: how a whole system is split up, where the pieces run, and how they talk. These decisions are the hardest to change later, so they deserve the most care. This lesson covers the qualities a system must have, monoliths and microservices, the link between teams and code, and how to write decisions down.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sv-title">
+    <h2 id="sv-title" style="margin-top:0;font-size:1.25rem">Split a shop into services</h2>
+    <div class="try">A shop has seven modules. Put each one in a service by picking a number; modules with the same number run together in one process. Start with the three presets, then make your own split. Nothing is graded. The numbers below assume each network call adds 2 ms, every call waits for its answer, and each service is up 99.9% of the time.</div>
+    <div class="sv-row"><span style="font-family:var(--sans)">Preset</span><div class="seg" id="sv-preset" role="group" aria-label="Preset"></div></div>
+    <div id="sv-rows"></div>
+    <div class="sv-groups" id="sv-groups" aria-label="Services"></div>
+    <div class="sv-out" id="sv-out" aria-live="polite"></div>
+  </section>
+  <p>Every split bought something and paid for it. One process has no network calls and the least downtime, but every change redeploys all seven modules. One service per module lets each piece ship alone, at the price of eight network calls and about seven times the downtime. The sections below explain where each number comes from and how to choose.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what makes a decision architectural.</li>
+      <li>Name the main quality attributes and compute how availability combines.</li>
+      <li>Compare a monolith with microservices, and name the costs of going over the network.</li>
+      <li>Explain Conway's law and use it when organizing teams.</li>
+      <li>Write an architecture decision record.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#what">What architecture is</a></li>
+      <li><a href="#qualities">Quality attributes</a></li>
+      <li><a href="#services">Monoliths and microservices</a></li>
+      <li><a href="#conway">Conway's law</a></li>
+      <li><a href="#adr">Writing decisions down</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="what">What architecture is</h2>
+  <p>There's no single accepted definition. Martin Fowler recounts that Ralph Johnson, one of the Gang of Four from <a href="54-patterns.html">lesson 54</a>, objected to calling architecture "the design decisions that need to be made early," saying it was more like the decisions you <em>wish</em> you could get right early. His conclusion: "Architecture is about the important stuff. Whatever that is."</p>
+  <p>A practical test: a decision is <span class="hl">architectural</span> if it would be expensive to change later. Renaming a variable is not; it takes seconds. Choosing whether the system is one program or twenty, which database holds the data, or how services talk to each other is, because many other decisions build on it. In <a href="53-dependencies.html">lesson 53</a>'s terms, these are the modules with the most dependents. They also aren't only technical: they depend on what the business needs, how many people work on the system, and how they're organized.</p>
+
+  <div class="mcq" data-id="arc-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these decisions is most clearly architectural?</p>
+    <div class="choices">
+      <button type="button" data-why="A local name is invisible outside its function and takes seconds to change.">What to call a local variable in the checkout function</button>
+      <button type="button">Whether orders and payments run as one program or two separate services</button>
+      <button type="button" data-why="A style choice like this can change in minutes without touching other code.">The color of the "Buy" button</button>
+      <button type="button" data-why="Import order affects nothing else, and a tool can rewrite it.">The order of the import lines in a file</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which decision would be expensive to reverse a year from now?</details>
+    <div class="solution" hidden><p><strong>One program or two services.</strong> Deployment, data, testing, and team structure all build on it, so reversing it later means changing all of those.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="qualities">Quality attributes</h2>
+  <p>Two systems can do exactly the same thing for users and still differ in how fast, reliable, or easy to change they are. Those properties are <span class="hl">quality attributes</span>, sometimes called the "-ilities." They're what architecture decides:</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Attribute</th><th>The question it asks</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Performance</strong></td><td>How fast does it respond, and how much can it handle?</td></tr>
+      <tr><td><strong>Availability</strong></td><td>What fraction of the time does it work?</td></tr>
+      <tr><td><strong>Scalability</strong></td><td>Can it handle more load by adding machines?</td></tr>
+      <tr><td><strong>Security</strong></td><td>Can it resist misuse and protect data?</td></tr>
+      <tr><td><strong>Modifiability</strong></td><td>How expensive is a change?</td></tr>
+      <tr><td><strong>Deployability</strong></td><td>How often, and how safely, can it ship (<a href="49-shipping.html">lesson 49</a>)?</td></tr>
+      <tr><td><strong>Testability</strong></td><td>How easily can you check that it works?</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>They pull against each other, so the job is choosing which ones matter most for <em>this</em> system. A bank's ledger favors correctness over speed. A game server favors speed.</p>
+  <p><strong>Worked example: availability.</strong> A service that's up 99.9% of the time ("three nines") is down 0.1% of the time. A 30-day month has 30 × 24 × 60 = 43,200 minutes, so that's 43.2 minutes of downtime. Now suppose a checkout needs two services, each up 99.9% of the time, failing independently. It works only when both are up: 0.999 × 0.999 = 0.998001, so it's down about 86.4 minutes a month. In general, <span class="hl">a request that needs k services in a row is up 0.999<sup>k</sup> of the time</span>. That's where the widget's downtime came from.</p>
+  <p>Copies work the other way. If a service runs as two independent copies and either one can handle the request, it's down only when <em>both</em> are: 0.001 × 0.001 = 0.000001 of the time. Chaining things multiplies the chances of being up; adding redundant copies multiplies the chances of being down.</p>
+
+  <div class="problem" data-id="arc-p1" data-answer="4.32|4.3">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A service is up 99.99% of the time ("four nines"). How many minutes is it down in a 30-day month?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>It's down 0.01% of the time. Take 0.0001 of 43,200 minutes.</details>
+    <div class="solution" hidden><p><strong>4.32 minutes.</strong> Each extra nine divides downtime by 10: 43.2 minutes for three nines, 4.32 for four.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="services">Monoliths and microservices</h2>
+  <p>A <span class="hl">monolith</span> is one program, deployed as one unit. Modules call each other as ordinary functions. James Lewis and Martin Fowler's 2014 article described the <span class="hl">microservice</span> style as "a suite of small services, each running in its own process and communicating with lightweight mechanisms, often an HTTP resource API," built around business capabilities and "independently deployable." Each service usually owns its own data.</p>
+  <p>What services buy you: each one can be deployed, scaled, and rewritten on its own, and a team can own one from end to end. What they cost:</p>
+  <ul>
+    <li><strong>Every call crosses the network.</strong> A function call takes nanoseconds; a network call takes milliseconds and can fail, time out, or arrive twice (<a href="33-tcp.html">lesson 33</a>). In the 1990s, L. Peter Deutsch and others at Sun Microsystems listed the false assumptions programmers make about distributed systems. The first two are "the network is reliable" and "latency is zero."</li>
+    <li><strong>Data is split up.</strong> With one database, a single transaction can update an order and a payment together (<a href="42-transactions.html#acid">lesson 42</a>). Across two services' databases there's no such transaction; you need retries and compensating steps instead.</li>
+    <li><strong>More to run.</strong> Every service needs its own deploy pipeline, monitoring, and alerts.</li>
+  </ul>
+  <p>Two middle paths are common. A <span class="hl">modular monolith</span> is one deployable program with strict module boundaries inside: the interfaces and layers from <a href="53-dependencies.html#layers">lesson 53</a>, without the network. And services can talk through a message queue instead of waiting for each other, so a slow email service doesn't hold up checkout. In 2015 Fowler wrote that "almost all the successful microservice stories have started with a monolith that got too big and was broken up." The boundaries are easier to draw once you've seen where the code naturally splits.</p>
+
+  <div class="problem" data-id="arc-p2" data-answer="2|two">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In the widget's "Two teams" preset, how many network calls does one checkout make?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A call is a network call when its two modules are in different services. Which calls cross from service 1 to service 2?</details>
+    <div class="solution" hidden><p><strong>2</strong>: <code>web</code> → <code>orders</code> and <code>orders</code> → <code>pricing</code>. The other six stay inside one process. A good split keeps the busy paths inside a service.</p></div>
+  </div>
+
+  <div class="mcq" data-id="arc-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Which is a real advantage of microservices over a monolith?</p>
+    <div class="choices">
+      <button type="button">A team can deploy and scale its service without redeploying the others</button>
+      <button type="button" data-why="Network calls are slower than function calls, by a factor of thousands or more.">Calls between parts of the system are faster</button>
+      <button type="button" data-why="It's harder: each service owns its data, so one transaction can't span them.">Updating data in several parts at once is easier</button>
+      <button type="button" data-why="There's more to watch: every service has its own deploys, logs, and alerts.">There's less to monitor in production</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Reread "What services buy you." The other three are listed as costs.</details>
+    <div class="solution" hidden><p><strong>Independent deploys and scaling.</strong> That's the main benefit, and it matters most when many teams work on one system. The other three options are costs.</p></div>
+  </div>
+
+  <div class="mcq" data-id="arc-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Code calls the payment service and waits with no timeout, assuming an answer always comes back. Which false assumption is it making?</p>
+    <div class="choices">
+      <button type="button" data-why="Bandwidth is about how much data fits through. The problem here is an answer that may never arrive.">Bandwidth is infinite</button>
+      <button type="button" data-why="Security is about attackers. Nothing here involves one.">The network is secure</button>
+      <button type="button">The network is reliable</button>
+      <button type="button" data-why="Topology is the layout of the network. The code's problem is trusting that every request gets an answer.">Topology doesn't change</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What happens if the request or the answer is lost?</details>
+    <div class="solution" hidden><p><strong>The network is reliable.</strong> If a packet is lost or the service hangs, this code waits forever. Network calls need timeouts, and retries need care, since the first request might have worked.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="conway">Conway's law</h2>
+  <p>In 1968 Melvin Conway published "How Do Committees Invent?" in <cite>Datamation</cite>. Its thesis: "organizations which design systems (in the broad sense used here) are constrained to produce designs which are copies of the communication structures of these organizations." This became known as <span class="hl">Conway's law</span>. People who talk every day can share a module; people who rarely talk end up meeting at an interface. So the system's boundaries tend to follow the boundaries between teams, whether anyone planned it or not.</p>
+  <p>You can use this on purpose. Decide what architecture you want, then organize teams to match it, a move sometimes called the <em>inverse Conway maneuver</em>. Lewis and Fowler's microservices article recommends organizing services, and the teams that own them, around business capabilities, such as orders or payments, rather than technical layers such as "the database team."</p>
+
+  <div class="mcq" data-id="arc-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A company has a web team and a mobile team that rarely talk, and no shared backend team. What does Conway's law predict?</p>
+    <div class="choices">
+      <button type="button" data-why="Conway's law predicts the opposite: a shared design needs people who communicate.">One shared backend with a clean API used by both apps</button>
+      <button type="button" data-why="Conway's law is about structure, not quality; nothing here says the teams are slow.">The mobile app ships later than the web app</button>
+      <button type="button" data-why="Nothing in the setup splits the data layer from the rest. Conway's law follows the team lines.">A separate database team forms on its own</button>
+      <button type="button">Two separate backends that duplicate much of the same logic</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The system copies how people communicate. Where are the lines between people here?</details>
+    <div class="solution" hidden><p><strong>Two separate backends.</strong> Each team builds what it needs, and since they rarely talk, the shared logic gets written twice. A shared backend team, or regular contact between the two, is how you'd get one backend.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="adr">Writing decisions down</h2>
+  <p>A year after a big decision, the people who made it may have left, and the reasons are gone with them. Then someone "fixes" the design by undoing a trade-off that was made on purpose. In 2011 Michael Nygard proposed the <span class="hl">architecture decision record</span> (ADR): a short file, one or two pages, for each significant decision, kept in the repository next to the code. His format has five parts:</p>
+  <ul>
+    <li><strong>Title</strong>: a short noun phrase, such as "ADR 7: One service for checkout."</li>
+    <li><strong>Context</strong>: the forces at play, technical, political, and social, stated as facts.</li>
+    <li><strong>Decision</strong>: what we'll do, in full sentences: "We will ..."</li>
+    <li><strong>Status</strong>: proposed, accepted, and later perhaps deprecated or superseded.</li>
+    <li><strong>Consequences</strong>: everything that follows from it, "not just the 'positive' ones."</li>
+  </ul>
+  <p>ADRs are never edited to say something new. If a decision is reversed, a new ADR records the new decision, and the old one is marked as superseded and points to it. The history stays readable, like Git history for decisions.</p>
+
+  <div class="problem" data-id="arc-p3" data-answer="superseded|superceded">
+    <span class="qtag">Practice 3</span>
+    <p class="q">ADR 4 chose one database for everything. Two years later, ADR 12 moves payments to its own database. What should ADR 4's status become? (One word.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look at the list of statuses. Which one means "replaced by a later decision"?</details>
+    <div class="solution" hidden><p><strong>Superseded</strong>, with a link to ADR 12. ADR 4 stays in the repository, because knowing why the team once chose one database is still useful.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Goodbye microservices, 2018</h3>
+    <p>Segment's product receives events from its customers' apps and forwards them to over a hundred "destinations," such as Google Analytics. At first, one queue held every event. When one destination slowed down, its retries flooded the queue and delayed every other destination. To isolate them, the team gave each destination its own service and queue, and later its own repository. It worked at first.</p>
+    <p>Then it grew to over 140 services, with about three new destinations a month. Shared libraries drifted to different versions in different repositories, because updating one meant testing and deploying dozens of services. Each service had its own load pattern, so scaling was "more art than science," and on-call engineers were paged for load spikes. Eventually three full-time engineers spent most of their time keeping the system alive. In a July 2018 post, "Goodbye Microservices," engineer Alexandra Noonan described how they merged everything into one service and one repository, with one version of each of 120 dependencies. While the microservices were in place, they had made 32 improvements to the shared libraries; in the year after the move, they made 46. They also listed what they gave up: a bug in one destination could now crash the service for all of them. Neither design was simply right. Each fixed the problems of the other and brought back its own.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Architecture is the decisions that are expensive to change.</li>
+    <li>Quality attributes (performance, availability, modifiability, and more) pull against each other; choose which matter most.</li>
+    <li>Needing k services in a row: up 0.999<sup>k</sup> of the time. Redundant copies: down only when all are.</li>
+    <li>Microservices buy independent deploys and scaling, and cost network calls, split data, and operations. Start with a modular monolith.</li>
+    <li>Conway's law: systems copy the communication structure of the teams that build them.</li>
+    <li>Record each big decision in an ADR: context, decision, status, and every consequence.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>nines.py</code> and see how downtime grows as a request needs more services:</p>
+<pre><code>def downtime_minutes(services, uptime=0.999, days=30):
+    """Minutes per month a request is down if it needs every one of `services`."""
+    return (1 - uptime ** services) * days * 24 * 60
+
+for k in [1, 2, 3, 7]:
+    print(k, round(downtime_minutes(k), 1))    # 1 43.2, 2 86.4, 3 129.5, 7 301.5
+# Now try uptime=0.9999. How many services can you chain before passing 43.2 minutes?</code></pre>
+  <p>Then write your first ADR for a project of yours, in a file such as <code>docs/adr/0001-database-choice.md</code>. Pick a decision you've already made, and write down the consequences you accepted.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="arc-c1" data-answer="3|three">
+    <span class="qtag">Challenge</span>
+    <p class="q">Another team owns <code>catalog</code>, so it must be a service on its own. You want exactly 3 services in total. What's the fewest network calls one checkout can make?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Count the calls into <code>catalog</code> first; those cross no matter what. Then you need one more service: which module has the fewest calls to the others?</details>
+    <div class="solution" hidden><p><strong>3</strong>. <code>cart</code> → <code>catalog</code> and <code>pricing</code> → <code>catalog</code> always cross: 2. The third service needs at least one module, and every module except <code>catalog</code> has at least one call to the rest. <code>email</code> and <code>payments</code> each have just one (from <code>orders</code>), so putting either alone adds 1, for a total of 3. Everything else stays together in one service. Trying every possible split in a program confirms 3 is the minimum.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="arc-c2" data-answer="86.4|86|86.36|86.40">
+    <span class="qtag">Challenge</span>
+    <p class="q">A checkout needs three services in a row, each up 99.9% of the time. The payments service is then run as two independent copies, either of which can handle a request. Roughly how many minutes per 30-day month is checkout down now? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>First work out how often the pair of payment copies is down. Then the chain is two ordinary services plus one that's almost never down.</details>
+    <div class="solution" hidden><p><strong>About 86.4 minutes.</strong> The pair is down only when both copies are: 0.001 × 0.001 = 0.000001, so it's up 0.999999 of the time. Checkout is up 0.999 × 0.999 × 0.999999 ≈ 0.998, and 0.002 × 43,200 ≈ 86.4 minutes. Without the copy it was about 129.5. Redundancy made payments almost disappear from the downtime; the other two services now set it.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="architecture">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://martinfowler.com/architecture/" target="_blank" rel="noopener">Martin Fowler: Software Architecture Guide</a><span>What architecture is, and Ralph Johnson's "important stuff."</span></li>
+      <li><a href="https://martinfowler.com/articles/microservices.html" target="_blank" rel="noopener">James Lewis and Martin Fowler: Microservices (2014)</a><span>The article that defined the style.</span></li>
+      <li><a href="https://martinfowler.com/bliki/MonolithFirst.html" target="_blank" rel="noopener">Martin Fowler: Monolith First</a><span>Why most successful microservice systems started as monoliths.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing" target="_blank" rel="noopener">Fallacies of distributed computing</a><span>All eight, and what each one breaks.</span></li>
+      <li><a href="https://www.melconway.com/Home/Committees_Paper.html" target="_blank" rel="noopener">Melvin Conway: How Do Committees Invent? (1968)</a><span>The original paper behind Conway's law.</span></li>
+      <li><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener">Michael Nygard: Documenting Architecture Decisions (2011)</a><span>The post that introduced ADRs, written as an ADR.</span></li>
+      <li><a href="https://www.twilio.com/en-us/blog/developers/best-practices/goodbye-microservices" target="_blank" rel="noopener">Alexandra Noonan: Goodbye Microservices (2018)</a><span>The first-hand account behind the story above.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Service splitter: modules with the same number share a process. Calls between different services go over the
+  // network. Assumes 2 ms per network call, synchronous calls, and 99.9% uptime per service, failing independently.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const MODS = ['web', 'cart', 'catalog', 'pricing', 'orders', 'payments', 'email'];
+    const CALLS = 'web>cart cart>catalog cart>pricing pricing>catalog web>orders orders>pricing orders>payments orders>email'.split(' ').map(c => c.split('>'));
+    const PRESETS = {
+      mono: ['Monolith', [1, 1, 1, 1, 1, 1, 1]],
+      teams: ['Two teams', [1, 1, 1, 1, 2, 2, 2]],
+      each: ['One per module', [1, 2, 3, 4, 5, 6, 7]],
+    };
+    let svc = PRESETS.mono[1].slice();
+    function render(focusId) {
+      const preset = Object.keys(PRESETS).find(k => PRESETS[k][1].every((v, i) => v === svc[i]));
+      $('sv-preset').innerHTML = Object.entries(PRESETS).map(([k, [t]]) => `<button type="button" data-v="${k}" aria-pressed="${k === preset}">${t}</button>`).join('');
+      $('sv-preset').querySelectorAll('button').forEach(b => b.onclick = () => { svc = PRESETS[b.dataset.v][1].slice(); render('p-' + b.dataset.v); });
+      $('sv-rows').innerHTML = MODS.map((m, i) => `<div class="sv-row"><span>${m}</span><div class="seg" role="group" aria-label="Service for ${m}">` +
+        [1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" data-m="${i}" data-n="${n}" aria-pressed="${svc[i] === n}" aria-label="${m} in service ${n}">${n}</button>`).join('') + '</div></div>').join('');
+      $('sv-rows').querySelectorAll('button').forEach(b => b.onclick = () => { svc[+b.dataset.m] = +b.dataset.n; render(`m-${b.dataset.m}-${b.dataset.n}`); });
+      const used = [...new Set(svc)].sort((a, b) => a - b), where = m => svc[MODS.indexOf(m)];
+      $('sv-groups').innerHTML = used.map(n => `<div><b>Service ${n}</b>${MODS.filter((m, i) => svc[i] === n).join(', ')}</div>`).join('');
+      const net = CALLS.filter(([a, b]) => where(a) !== where(b)), k = used.length;
+      const down = ((1 - Math.pow(0.999, k)) * 43200).toFixed(1);
+      const biggest = Math.max(...used.map(n => svc.filter(x => x === n).length));
+      $('sv-out').innerHTML = `<b>${k}</b> service${k === 1 ? '' : 's'}. One checkout makes <b>${net.length}</b> network call${net.length === 1 ? '' : 's'}` +
+        (net.length ? ` (${net.map(([a, b]) => `<code>${a}</code> → <code>${b}</code>`).join(', ')})` : '') + '.' +
+        `<ul><li>Added waiting time: <b>${net.length * 2} ms</b> per checkout.</li>` +
+        `<li>${k === 1 ? 'Checkout runs in one service' : `Checkout needs all ${k} services`}, so it's down about <b>${down} minutes</b> a month.</li>` +
+        (biggest === 1 ? '<li>Every service holds one module, so each can be deployed on its own.</li></ul>' : `<li>The biggest service holds <b>${biggest}</b> modules; a change to any one of them redeploys all ${biggest}.</li></ul>`);
+      if (focusId) {
+        const [t, a, b] = focusId.split('-');
+        const el = t === 'p' ? $('sv-preset').querySelector(`[data-v="${a}"]`) : $('sv-rows').querySelector(`[data-m="${a}"][data-n="${b}"]`);
+        if (el) el.focus();
+      }
+    }
+    render();
+  })();
+</script>
+</body>
+</html>

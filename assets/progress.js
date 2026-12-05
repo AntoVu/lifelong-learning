@@ -24,6 +24,7 @@
     shell: ['sh-c1', 'sh-c2'], pipes: ['pipe-c1', 'pipe-c2'], environment: ['env-c1', 'env-c2'], 'first-git': ['git0-c1', 'git0-c2'],
     complexity: ['cx-c1', 'cx-c2'], specifications: ['sp-c1', 'sp-c2'], dependencies: ['dep-c1', 'dep-c2'],
     patterns: ['pat-c1', 'pat-c2'], refactoring: ['ref-c1', 'ref-c2'],
+    architecture: ['arc-c1', 'arc-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';
@@ -54,6 +55,7 @@
     { id: 'stage-6', name: 'Networks and the web', desc: 'Finish every lesson in stage 6.', test: s => STAGE_6.every(id => s.lessons[id]) },
     { id: 'stage-7', name: 'Databases', desc: 'Finish every lesson in stage 7.', test: s => STAGE_7.every(id => s.lessons[id]) },
     { id: 'stage-8', name: "The engineer's toolkit", desc: 'Finish every lesson in stage 8.', test: s => STAGE_8.every(id => s.lessons[id]) },
+    { id: 'stage-9', name: 'Software design and architecture', desc: 'Finish every lesson in stage 9.', test: s => STAGE_9.every(id => s.lessons[id]) },
     ...challengeAwards,
     { id: 'challenges-all', name: 'Up for any challenge', desc: 'Solve every challenge in every stage without showing the answer.',
       test: s => STAGES.every(st => stageReady(st) && st.every(l => lessonChallengesDone(s, l))) },
