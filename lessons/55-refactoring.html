@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refactoring and technical debt | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rf-step { font: 600 .95rem var(--sans); margin: .4rem 0 .6rem; }
+  .rf-opts { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .8rem; }
+  .rf-opts .btn { text-align: left; }
+  .rf-grid { display: grid; gap: 1rem; }
+  .rf-grid h4 { font: 600 .9rem var(--sans); color: var(--ink-2); margin: 0 0 .4rem; }
+  .lab-code { font: .8rem/1.5 var(--mono); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem 0; overflow-x: auto; margin: 0; }
+  .lab-code div { white-space: pre; padding: 0 .6rem; }
+  .lab-code .m { display: inline-block; width: 1.2em; color: var(--ink-2); user-select: none; }
+  .lab-code .add { background: var(--good-bg); }
+  .lab-code .chg { background: var(--hl); color: #1b2a41; }
+  .lab-code .chg .m { color: #1b2a41; }
+  .lab-code .del { background: var(--bad-bg); text-decoration: line-through; }
+  .rf-tests { list-style: none; padding: 0; margin: 0; font: .88rem/1.45 var(--sans); }
+  .rf-tests li { padding: .3rem .5rem; border-left: 4px solid var(--rule); margin-bottom: .3rem; background: var(--paper); }
+  .rf-tests li.pass { border-left-color: var(--good); }
+  .rf-tests li.fail { border-left-color: var(--bad); background: var(--bad-bg); }
+  .rf-tests code { font-size: .8rem; }
+  .rf-out { font: .95rem/1.45 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .rf-out .btn { margin-top: .5rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 9: Software design and architecture, lesson 5 of 6</div>
+    <h1>Refactoring and technical debt</h1>
+    <p class="lede">Code rarely starts out well designed, and even good designs go stale as requirements change. Refactoring is how you improve a design that already exists, in small steps, without breaking anything. Technical debt is the name for what happens when you don't: every change costs a little more than it should. This lesson teaches both, and how to decide which debt is worth paying off.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="rf-title">
+    <h2 id="rf-title" style="margin-top:0;font-size:1.25rem">Clean it up without breaking it</h2>
+    <div class="try">Below is a messy checkout function and its five tests. Each step offers two edits. One is a refactoring: the code reads better and does exactly the same thing. The other looks just as harmless but changes what the code does. Pick one, and the tests run. If a test fails, undo and try the other. Nothing is graded.</div>
+    <p class="rf-step" id="rf-step" aria-live="polite"></p>
+    <div class="rf-opts" id="rf-opts"></div>
+    <div class="rf-grid">
+      <div><h4 id="rf-code-h">Code</h4><pre class="lab-code" id="rf-code" aria-labelledby="rf-code-h"></pre></div>
+      <div><h4>Tests</h4><ul class="rf-tests" id="rf-tests"></ul></div>
+    </div>
+    <div class="rf-out" id="rf-out" aria-live="polite"></div>
+  </section>
+  <p>Every trap would have been easy to miss in code review: a missing <code>* qty</code>, a <code>&gt;=</code> instead of <code>&gt;</code>, two lines in a different order. The tests caught each one in a second. The sections below explain why that matters and how to work this way on real code.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what makes a change a refactoring, and what doesn't.</li>
+      <li>Refactor in small steps, with tests as a safety net, even on code that has none.</li>
+      <li>Recognize common code smells and the refactoring that fixes each.</li>
+      <li>Explain technical debt and its interest, and decide when paying it off is worth it.</li>
+      <li>Choose between improving code step by step and rewriting it.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#what">What refactoring is</a></li>
+      <li><a href="#safely">Small steps and a safety net</a></li>
+      <li><a href="#smells">Code smells</a></li>
+      <li><a href="#debt">Technical debt</a></li>
+      <li><a href="#rewrite">Refactor or rewrite?</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="what">What refactoring is</h2>
+  <p>Martin Fowler's book <cite>Refactoring</cite> (1999; second edition 2018) defines a refactoring as "a change made to the internal structure of software to make it easier to understand and cheaper to modify without changing its observable behavior." The word itself is older: William Opdyke and Ralph Johnson first used it in print in 1990, and Opdyke's 1992 PhD thesis studied it in depth.</p>
+  <p>The key words are <span class="hl">observable behavior</span>: what callers can see, such as return values, output, errors, and saved data. If any of that changes, it's not a refactoring, even if it's an improvement. Fixing a bug changes behavior; so does adding a feature. Those are fine things to do, but do them separately. Change behavior <em>or</em> restructure, never both in one step, so that when a test fails you know which kind of change broke it.</p>
+  <p>Fowler describes each refactoring as a step "too small to be worth doing" alone. The steps add up, and because each is small, the code works between every one of them. Many editors automate the common ones, such as Rename and Extract Function, and an automated refactoring is much less likely to slip than one typed by hand.</p>
+
+  <div class="mcq" data-id="ref-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these is a refactoring?</p>
+    <div class="choices">
+      <button type="button" data-why="A bug fix changes what callers see; that's its whole point. Worth doing, but not a refactoring.">Fixing a function that returned the wrong total for empty carts</button>
+      <button type="button">Renaming a local variable from <code>t</code> to <code>subtotal</code></button>
+      <button type="button" data-why="The message is output a user or log reader can see. That's observable behavior.">Rewording an error message shown to users</button>
+      <button type="button" data-why="New behavior: a new option callers can use. That's a feature.">Adding an optional <code>currency</code> parameter</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which change is invisible to everything outside the function?</details>
+    <div class="solution" hidden><p><strong>Renaming a local variable.</strong> No caller can tell. The other three all change something callers can see.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="safely">Small steps and a safety net</h2>
+  <p>"Without changing behavior" is a claim, and tests are how you check it (<a href="47-testing.html">lesson 47</a>). The rhythm is short: make one small change, run the tests, and commit when they pass. If they fail, undo, back to the last green state, and take a smaller step. Don't debug a failed refactoring; the last commit is seconds old and known to work.</p>
+  <p>Notice what the widget's tests needed. Each trap was caught by a test that checked one specific case: a quantity above 1, an order of exactly $50, a member near the $50 line. Tests catch only what they check. Boundary cases (<a href="47-testing.html#good">lesson 47</a>) are where look-alike edits differ.</p>
+  <p>What if the code has no tests? Michael Feathers, in <cite>Working Effectively with Legacy Code</cite> (2004), suggests <span class="hl">characterization tests</span>: run the code, record what it does <em>now</em>, and assert exactly that, even where it looks wrong. They don't say the code is correct. They say it hasn't changed, which is the claim a refactoring makes.</p>
+
+  <div class="problem" data-id="ref-p1" data-answer="1.5">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You inherit this untested function. To write a characterization test, what should <code>assert fee(100) == ___</code> say?</p>
+<pre><code>def fee(amount):
+    if amount &gt; 100:
+        return amount * 0.02
+    return 1.5</code></pre>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Record what the code does now. Is 100 greater than 100?</details>
+    <div class="solution" hidden><p><strong>1.5</strong>. 100 isn't greater than 100, so the flat fee applies. Whether that's what the business wanted is a separate question; the test records it so a refactoring can't change it by accident. Boundaries like this are exactly where to put characterization tests.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ref-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You've just extracted a function, and one test that passed a minute ago now fails. What's the best next move?</p>
+    <div class="choices">
+      <button type="button" data-why="If the test passed before your change, your change broke it. Changing the test hides the behavior change.">Update the test to expect the new result</button>
+      <button type="button" data-why="You can, but it's slower than undoing. The last green state is one step back.">Debug the new code until the test passes</button>
+      <button type="button">Undo the change and redo it in smaller steps</button>
+      <button type="button" data-why="Mixing more changes in makes it harder to tell which one broke the test.">Keep going and fix it with the next refactoring</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where was the code last known to work, and how far away is it?</details>
+    <div class="solution" hidden><p><strong>Undo and take smaller steps.</strong> The working version is one step back. Getting there costs seconds; debugging can cost an hour.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="smells">Code smells</h2>
+  <p>A <span class="hl">code smell</span>, in Fowler's words, is "a surface indication that usually corresponds to a deeper problem in the system." Kent Beck coined the term while helping with the book. A smell is quick to spot, and it's a hint, not a verdict: it tells you where to look. Each common smell has refactorings that usually fix it:</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Smell</th><th>Example in the widget</th><th>Refactoring</th></tr></thead>
+    <tbody>
+      <tr><td>Mysterious name</td><td><code>t</code>, <code>s</code>, <code>o</code></td><td>Rename Variable, Rename Function</td></tr>
+      <tr><td>Magic number</td><td><code>0.1</code>, <code>50</code>, <code>4.99</code></td><td>Replace Magic Literal (with a named constant)</td></tr>
+      <tr><td>Long function</td><td><code>total</code> did three jobs</td><td>Extract Function</td></tr>
+      <tr><td>Loop that only builds a value</td><td>the <code>for</code> loop adding up prices</td><td>Replace Loop with Pipeline</td></tr>
+      <tr><td>Dead code</td><td>the commented-out coupon lines</td><td>Remove Dead Code</td></tr>
+      <tr><td>Duplicated code</td><td>(none here)</td><td>Extract Function, then call it from each place</td></tr>
+      <tr><td>Long parameter list</td><td>(none here)</td><td>Introduce Parameter Object</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The names come from Fowler's catalog, so they work as vocabulary, like the pattern names in <a href="54-patterns.html">lesson 54</a>. Dead code deserves a note: version control (<a href="00d-first-git.html">your first Git lesson</a>) remembers deleted code, so there's no need to keep it in comments. In the widget, the coupon comment still said <code>o</code> and <code>t</code> after the rename; dead code rots because nothing checks it.</p>
+  <p>Duplication has a rule of thumb, the <span class="hl">rule of three</span>, which Fowler attributes to Don Roberts: the first time, just write it; the second time, notice the copy and accept it; the third time, extract it. Two copies don't yet tell you what the shared part really is, and a wrong abstraction is worse than a little duplication.</p>
+
+  <div class="problem" data-id="ref-p2" data-answer="dead code|deadcode|dead">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A file contains a function that nothing has called since 2021, kept "just in case." Which smell is it? (Two words.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look for the smell in the table that the coupon comment showed.</details>
+    <div class="solution" hidden><p><strong>Dead code.</strong> Delete it; Git keeps the history if it's ever needed. Until then it costs reading time and can mislead whoever finds it.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ref-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">You're about to paste a 6-line date-parsing block into a second file. It already exists in one place. What does the rule of three suggest?</p>
+    <div class="choices">
+      <button type="button">Paste it for now, and extract a shared function if a third copy is needed</button>
+      <button type="button" data-why="That's what the rule says to do at the third copy. With two, you may not yet know what the shared part is.">Extract a shared function now, before pasting</button>
+      <button type="button" data-why="The rule of three is about when to extract, not a ban on copying.">Never copy code; rewrite it differently each time</button>
+      <button type="button" data-why="The rule doesn't wait for bugs. It waits for enough copies to see the pattern.">Wait until the copies disagree, then merge them</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many copies will there be after you paste?</details>
+    <div class="solution" hidden><p><strong>Paste for now.</strong> This is the second copy. If a third arrives, you'll see what all three share, and that's when to extract. It's a rule of thumb, though: if the block is long or tricky, extracting sooner is reasonable.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="debt">Technical debt</h2>
+  <p>In a 1992 experience report about a financial system called WyCash, Ward Cunningham wrote: "Shipping first time code is like going into debt. A little debt speeds development so long as it is paid back promptly with a rewrite." And: "Every minute spent on not-quite-right code counts as interest on that debt." That's <span class="hl">technical debt</span>: design that's worse than it should be, so that every change costs extra.</p>
+  <p>Fowler gives an example with numbers. A feature would take 4 days if the module were clean but takes 6 with the mess: the 2 extra days are the <em>interest</em>. Cleaning up, the <em>principal</em>, takes 5 days. For one feature, that's 9 days instead of 6, so it doesn't pay. If more features in the same module are coming, it does. So pay down debt where you're about to work, and leave alone messy code that nobody changes; it charges no interest.</p>
+  <p>Not all debt is the same. Fowler's <span class="hl">technical debt quadrant</span> (2009) sorts it along two lines:</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th></th><th>Reckless</th><th>Prudent</th></tr></thead>
+    <tbody>
+      <tr><th>Deliberate</th><td>"We don't have time for design."</td><td>"We must ship now and deal with consequences."</td></tr>
+      <tr><th>Inadvertent</th><td>"What's Layering?"</td><td>"Now we know how we should have done it."</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Prudent, deliberate debt can be a good business decision, like a loan, as long as someone plans to repay it. The last corner happens to every good team: you often understand the right design only after building the first one.</p>
+
+  <div class="problem" data-id="ref-p3" data-answer="3|three">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Using Fowler's numbers (6 days per feature with the mess, 4 without, 5 days to clean up first), how many features must be coming before cleaning up first is strictly faster?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare 6 × n with 5 + 4 × n for n = 1, 2, 3.</details>
+    <div class="solution" hidden><p><strong>3</strong>. One feature: 6 vs 9. Two: 12 vs 13. Three: 18 vs 17, so cleanup wins. Each feature saves 2 days, and it takes 3 features to repay a 5-day cleanup. That's why Fowler says it pays off "if I have two more similar features coming up."</p></div>
+  </div>
+
+  <div class="mcq" data-id="ref-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A team hard-codes prices to make a trade-show demo, and books two days after the show to replace them with the pricing service. Which kind of debt is it?</p>
+    <div class="choices">
+      <button type="button" data-why="Reckless debt skips design without weighing the cost. This team weighed it and planned the repayment.">Reckless and deliberate</button>
+      <button type="button" data-why="Inadvertent debt is taken on without knowing it. This team knew.">Reckless and inadvertent</button>
+      <button type="button" data-why="They knew from the start; nothing was learned afterward.">Prudent and inadvertent</button>
+      <button type="button">Prudent and deliberate</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Did they know they were taking on debt? Did they weigh it and plan to repay?</details>
+    <div class="solution" hidden><p><strong>Prudent and deliberate.</strong> They chose it for a reason, and they scheduled the repayment. The risk is that the two days never happen; debt is only prudent if it's repaid.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="rewrite">Refactor or rewrite?</h2>
+  <p>When code is bad enough, starting over is tempting. But the old code holds years of fixes for edge cases nobody wrote down, and a rewrite has to rediscover all of them while the old system still needs maintaining. Usually it's safer to improve in place, one refactoring at a time, so the system keeps working the whole way.</p>
+  <p>When a part really must be replaced, replace it piece by piece. Fowler named this the <span class="hl">strangler fig</span>, after vines he saw in Queensland's rain forests in 2001: they grow around a host tree until they can stand on their own. Put a thin layer in front of the old system, route one feature at a time to new code, and remove the old code once nothing reaches it. The adapters and ports from <a href="53-dependencies.html#inversion">lesson 53</a> make this possible.</p>
+
+  <div class="mcq" data-id="ref-q5" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company wants to replace its old billing system. Which plan follows the strangler fig approach?</p>
+    <div class="choices">
+      <button type="button" data-why="That's a big-bang rewrite. Nothing is proven until the switch, and every edge case must be found first.">Build the new system in parallel for two years, then switch over in one weekend</button>
+      <button type="button">Route invoices through a new layer, move one invoice type at a time to new code, and delete old paths as they go unused</button>
+      <button type="button" data-why="Freezing doesn't replace anything; the debt stays and the business keeps changing.">Freeze the old system and allow no changes until a replacement is ready</button>
+      <button type="button" data-why="Copying doesn't change the design, so the problems come along.">Copy the old code into a new repository and continue from there</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which plan keeps a working system at every step?</details>
+    <div class="solution" hidden><p><strong>Move one invoice type at a time.</strong> Each move is small and can be checked against the old system, and the old code shrinks until nothing is left.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The holiday meltdown, 2022</h3>
+    <p>On December 21, 2022, a winter storm hit much of the United States, and every airline canceled flights. Most recovered within days. Southwest didn't. Its crew-scheduling tools couldn't keep up with the changes, so it couldn't work out where its pilots and flight attendants were. Crews waited on hold to reach schedulers for more than five hours, and some were assigned to flights already canceled. On December 25 and 26 alone, Southwest canceled over 5,500 flights; Delta canceled 311. By December 30, more than 15,000 flights had been canceled.</p>
+    <p>The interest had been visible for years. The flight attendants' union had complained about the scheduling technology for a decade. In 2022 the pilots' union picketed for a better scheduling system, and that November it warned the airline was "one IT router failure away from a complete meltdown." Southwest reported losses of over $1 billion from the crisis, announced $1.3 billion for technology and maintenance upgrades, and in December 2023 was fined $140 million by the Department of Transportation, about 30 times the previous record. Experts also blamed Southwest's point-to-point route network, which is harder to reshuffle than hub-and-spoke. But the debt in its systems was what turned a storm into a ten-day collapse.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A refactoring changes structure, not observable behavior. Don't mix it with bug fixes or features.</li>
+    <li>Small step, run tests, commit. If a test fails, undo. No tests? Write characterization tests first.</li>
+    <li>Smells point to refactorings: mysterious name to Rename, magic number to a named constant, long function to Extract Function, dead code to deletion.</li>
+    <li>Rule of three: extract duplication at the third copy.</li>
+    <li>Technical debt charges interest on every change. Pay it down where you're about to work.</li>
+    <li>Prefer improving in place, or a strangler fig, over a big-bang rewrite.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>test_total.py</code> with the widget's starting code, and run it with <code>python -m pytest test_total.py</code> (or call the test function yourself). Then do the widget's five refactorings by hand, running the tests after each.</p>
+<pre><code>def total(o):
+    t = 0
+    for i in o["items"]:
+        t = t + i["price"] * i["qty"]
+    if o["member"]:
+        t = t - t * 0.1
+    if t &gt; 50:
+        s = 0
+    else:
+        s = 4.99
+    return round(t + s, 2)
+
+def test_total():
+    assert total({"items": [{"price": 10, "qty": 2}], "member": False}) == 24.99
+    assert total({"items": [{"price": 20, "qty": 3}], "member": False}) == 60
+    assert total({"items": [{"price": 30, "qty": 1}], "member": True}) == 31.99
+    assert total({"items": [{"price": 50, "qty": 1}], "member": False}) == 54.99
+    assert total({"items": [{"price": 52, "qty": 1}], "member": True}) == 51.79</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="ref-c1" data-answer="1|one">
+    <span class="qtag">Challenge</span>
+    <p class="q">A teammate "simplifies" <code>if member == True:</code> to <code>if member:</code> in this function and calls it a refactoring. Production logs show it's been called with <code>member</code> set to <code>True</code>, <code>1</code>, <code>"no"</code>, <code>None</code>, and <code>False</code>. For how many of those five values does the result change?</p>
+<pre><code>def discount(total, member):
+    if member == True:
+        return total * 0.9
+    return total</code></pre>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each value, compare <code>value == True</code> with whether the value is truthy (<a href="04-values-and-control-flow.html#logic">lesson 4</a>). In Python, <code>1 == True</code> is true.</details>
+    <div class="solution" hidden><p><strong>1</strong>: <code>"no"</code>. It isn't equal to <code>True</code>, so the old code gave no discount, but it's a non-empty string, so it's truthy and the new code gives 10% off. <code>1 == True</code> holds in Python, so <code>1</code> behaves the same either way; <code>None</code> and <code>False</code> are falsy and not equal to <code>True</code>. Tests that pass only <code>True</code> and <code>False</code> would all stay green. That's why characterization tests should use real inputs from logs, and why "it looks equivalent" isn't proof.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="ref-c2" data-answer="23|twenty three|twenty-three">
+    <span class="qtag">Challenge</span>
+    <p class="q">Four features are coming to one messy module. With the mess, each takes 6 days; after a 5-day cleanup, each takes 4. The first feature must be done by the end of day 6 for a launch. You can do the cleanup at any point between features. What's the fewest total days for all four features?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Cleaning up first would make the first feature finish on day 9. What if the first feature is built in the mess, and the cleanup comes right after it?</details>
+    <div class="solution" hidden><p><strong>23</strong>. Build feature 1 in the mess (days 1 to 6, on time), clean up (5 days), then build three features at 4 days each: 6 + 5 + 12 = 23. Cleaning up first gives 21 but misses the launch; never cleaning up gives 24. That's prudent, deliberate debt: take it on for a reason, then repay it before the interest adds up.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="refactoring">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://martinfowler.com/bliki/DefinitionOfRefactoring.html" target="_blank" rel="noopener">Martin Fowler: Definition of Refactoring</a><span>The definition used in this lesson.</span></li>
+      <li><a href="https://refactoring.com/catalog/" target="_blank" rel="noopener">The refactoring catalog</a><span>Every refactoring from Fowler's book, with short examples.</span></li>
+      <li><a href="https://martinfowler.com/bliki/CodeSmell.html" target="_blank" rel="noopener">Martin Fowler: Code Smell</a><span>What a smell is, and why it's a hint rather than a rule.</span></li>
+      <li><a href="http://c2.com/doc/oopsla92.html" target="_blank" rel="noopener">Ward Cunningham: The WyCash Portfolio Management System (1992)</a><span>The experience report where the debt metaphor began.</span></li>
+      <li><a href="https://martinfowler.com/bliki/TechnicalDebt.html" target="_blank" rel="noopener">Martin Fowler: Technical Debt</a><span>Interest, principal, and the 4-, 6-, and 5-day example.</span></li>
+      <li><a href="https://martinfowler.com/bliki/TechnicalDebtQuadrant.html" target="_blank" rel="noopener">Martin Fowler: Technical Debt Quadrant</a><span>Reckless or prudent, deliberate or inadvertent.</span></li>
+      <li><a href="https://martinfowler.com/bliki/StranglerFigApplication.html" target="_blank" rel="noopener">Martin Fowler: Strangler Fig</a><span>Replacing a system piece by piece.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/2022_Southwest_Airlines_scheduling_crisis" target="_blank" rel="noopener">2022 Southwest Airlines scheduling crisis</a><span>The story above, with sources.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Refactoring lab. Each step has a refactoring and a look-alike that changes behavior. Lines are diff-marked
+  // against the current code: ' ' same, '+' added, '~' changed, '-' removed. Test results were produced by running
+  // every version as real Python.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const LAB = {"start": ["def total(o):", "    t = 0", "    for i in o[\"items\"]:", "        t = t + i[\"price\"] * i[\"qty\"]", "    if o[\"member\"]:", "        t = t - t * 0.1", "    if t > 50:", "        s = 0", "    else:", "        s = 4.99", "    # old coupon code, turned off in 2019", "    # if o.get(\"coupon\"):", "    #     t = t - 5", "    return round(t + s, 2)"], "tests": ["two of a $10 item", "three of a $20 item ship free", "member gets 10% off", "exactly $50 still pays shipping", "member at $52 drops under $50"], "steps": [{"good": ["Replace the loop with sum()", [" def total(o):", "+    t = sum(i[\"price\"] * i[\"qty\"] for i in o[\"items\"])", "-    t = 0", "-    for i in o[\"items\"]:", "-        t = t + i[\"price\"] * i[\"qty\"]", "     if o[\"member\"]:", "         t = t - t * 0.1", "     if t > 50:", "         s = 0", "     else:", "         s = 4.99", "     # old coupon code, turned off in 2019", "     # if o.get(\"coupon\"):", "     #     t = t - 5", "     return round(t + s, 2)"]], "bad": ["Replace the loop with sum() over the prices", [" def total(o):", "+    t = sum(i[\"price\"] for i in o[\"items\"])", "-    t = 0", "-    for i in o[\"items\"]:", "-        t = t + i[\"price\"] * i[\"qty\"]", "     if o[\"member\"]:", "         t = t - t * 0.1", "     if t > 50:", "         s = 0", "     else:", "         s = 4.99", "     # old coupon code, turned off in 2019", "     # if o.get(\"coupon\"):", "     #     t = t - 5", "     return round(t + s, 2)"], [["two of a $10 item", "24.99", "14.99"], ["three of a $20 item ship free", "60", "24.99"]]]}, {"good": ["Rename o, t, and s", ["~def total(order):", "~    subtotal = sum(i[\"price\"] * i[\"qty\"] for i in order[\"items\"])", "~    if order[\"member\"]:", "~        subtotal = subtotal - subtotal * 0.1", "~    if subtotal > 50:", "~        shipping = 0", "     else:", "~        shipping = 4.99", "     # old coupon code, turned off in 2019", "     # if o.get(\"coupon\"):", "     #     t = t - 5", "~    return round(subtotal + shipping, 2)"]], "bad": ["Rename them and tidy the return line", ["~def total(order):", "~    subtotal = sum(i[\"price\"] * i[\"qty\"] for i in order[\"items\"])", "~    if order[\"member\"]:", "~        subtotal = subtotal - subtotal * 0.1", "~    if subtotal > 50:", "~        shipping = 0", "     else:", "~        shipping = 4.99", "     # old coupon code, turned off in 2019", "     # if o.get(\"coupon\"):", "     #     t = t - 5", "~    return round(subtotal, 2) + shipping"], [["two of a $10 item", "24.99", "24.990000000000002"], ["member gets 10% off", "31.99", "31.990000000000002"]]]}, {"good": ["Name the magic numbers", ["+MEMBER_DISCOUNT = 0.1", "+FREE_SHIPPING_OVER = 50", "+SHIPPING_FEE = 4.99", "+", " def total(order):", "     subtotal = sum(i[\"price\"] * i[\"qty\"] for i in order[\"items\"])", "     if order[\"member\"]:", "~        subtotal = subtotal - subtotal * MEMBER_DISCOUNT", "~    if subtotal > FREE_SHIPPING_OVER:", "         shipping = 0", "     else:", "~        shipping = SHIPPING_FEE", "     # old coupon code, turned off in 2019", "     # if o.get(\"coupon\"):", "     #     t = t - 5", "     return round(subtotal + shipping, 2)"]], "bad": ["Name them, and make the free-shipping check read \"at least 50\"", ["+MEMBER_DISCOUNT = 0.1", "+FREE_SHIPPING_OVER = 50", "+SHIPPING_FEE = 4.99", "+", " def total(order):", "     subtotal = sum(i[\"price\"] * i[\"qty\"] for i in order[\"items\"])", "     if order[\"member\"]:", "~        subtotal = subtotal - subtotal * MEMBER_DISCOUNT", "~    if subtotal >= FREE_SHIPPING_OVER:", "         shipping = 0", "     else:", "~        shipping = SHIPPING_FEE", "     # old coupon code, turned off in 2019", "     # if o.get(\"coupon\"):", "     #     t = t - 5", "     return round(subtotal + shipping, 2)"], [["exactly $50 still pays shipping", "54.99", "50"]]]}, {"good": ["Extract the shipping rule into a function", [" MEMBER_DISCOUNT = 0.1", " FREE_SHIPPING_OVER = 50", " SHIPPING_FEE = 4.99", "+", "+def shipping_for(subtotal):", "+    if subtotal > FREE_SHIPPING_OVER:", "+        return 0", "+    return SHIPPING_FEE", " ", " def total(order):", "     subtotal = sum(i[\"price\"] * i[\"qty\"] for i in order[\"items\"])", "     if order[\"member\"]:", "         subtotal = subtotal - subtotal * MEMBER_DISCOUNT", "+    shipping = shipping_for(subtotal)", "-    if subtotal > FREE_SHIPPING_OVER:", "-        shipping = 0", "-    else:", "-        shipping = SHIPPING_FEE", "     # old coupon code, turned off in 2019", "     # if o.get(\"coupon\"):", "     #     t = t - 5", "     return round(subtotal + shipping, 2)"]], "bad": ["Extract it, and work out shipping right after the sum", [" MEMBER_DISCOUNT = 0.1", " FREE_SHIPPING_OVER = 50", " SHIPPING_FEE = 4.99", " ", "+def shipping_for(subtotal):", "+    if subtotal > FREE_SHIPPING_OVER:", "+        return 0", "+    return SHIPPING_FEE", "+", " def total(order):", "     subtotal = sum(i[\"price\"] * i[\"qty\"] for i in order[\"items\"])", "+    shipping = shipping_for(subtotal)", "     if order[\"member\"]:", "         subtotal = subtotal - subtotal * MEMBER_DISCOUNT", "-    if subtotal > FREE_SHIPPING_OVER:", "-        shipping = 0", "-    else:", "-        shipping = SHIPPING_FEE", "     # old coupon code, turned off in 2019", "     # if o.get(\"coupon\"):", "     #     t = t - 5", "     return round(subtotal + shipping, 2)"], [["member at $52 drops under $50", "51.79", "46.8"]]]}, {"good": ["Delete the commented-out coupon code", [" MEMBER_DISCOUNT = 0.1", " FREE_SHIPPING_OVER = 50", " SHIPPING_FEE = 4.99", " ", " def shipping_for(subtotal):", "     if subtotal > FREE_SHIPPING_OVER:", "         return 0", "     return SHIPPING_FEE", " ", " def total(order):", "     subtotal = sum(i[\"price\"] * i[\"qty\"] for i in order[\"items\"])", "     if order[\"member\"]:", "         subtotal = subtotal - subtotal * MEMBER_DISCOUNT", "     shipping = shipping_for(subtotal)", "-    # old coupon code, turned off in 2019", "-    # if o.get(\"coupon\"):", "-    #     t = t - 5", "     return round(subtotal + shipping, 2)"]], "bad": ["Delete it, and the round() call too", [" MEMBER_DISCOUNT = 0.1", " FREE_SHIPPING_OVER = 50", " SHIPPING_FEE = 4.99", " ", " def shipping_for(subtotal):", "     if subtotal > FREE_SHIPPING_OVER:", "         return 0", "     return SHIPPING_FEE", " ", " def total(order):", "     subtotal = sum(i[\"price\"] * i[\"qty\"] for i in order[\"items\"])", "     if order[\"member\"]:", "         subtotal = subtotal - subtotal * MEMBER_DISCOUNT", "     shipping = shipping_for(subtotal)", "-    # old coupon code, turned off in 2019", "-    # if o.get(\"coupon\"):", "-    #     t = t - 5", "~    return subtotal + shipping"], [["two of a $10 item", "24.99", "24.990000000000002"], ["member gets 10% off", "31.99", "31.990000000000002"]]]}], "end": ["MEMBER_DISCOUNT = 0.1", "FREE_SHIPPING_OVER = 50", "SHIPPING_FEE = 4.99", "", "def shipping_for(subtotal):", "    if subtotal > FREE_SHIPPING_OVER:", "        return 0", "    return SHIPPING_FEE", "", "def total(order):", "    subtotal = sum(i[\"price\"] * i[\"qty\"] for i in order[\"items\"])", "    if order[\"member\"]:", "        subtotal = subtotal - subtotal * MEMBER_DISCOUNT", "    shipping = shipping_for(subtotal)", "    return round(subtotal + shipping, 2)"]};
+    const FIRST_BAD = [true, false, false, true, false]; // which option is listed first, so position gives nothing away
+    const CLS = { '+': 'add', '~': 'chg', '-': 'del', ' ': '' }, SIGN = { '+': '+', '~': '~', '-': '−', ' ': '' };
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    let step = 0, code = LAB.start, picked = null; // picked: null, 'good', or 'bad'
+    const show = lines => $('rf-code').innerHTML = lines.map(l => `<div class="${CLS[l[0]]}"><span class="m">${SIGN[l[0]]}</span>${esc(l.slice(1))}</div>`).join('');
+    const plain = lines => lines.map(l => ' ' + l);
+    function tests(fails) {
+      $('rf-tests').innerHTML = LAB.tests.map(name => {
+        const f = fails && fails.find(x => x[0] === name);
+        const state = fails ? (f ? 'fail' : 'pass') : '';
+        return `<li class="${state}">${fails ? (f ? '✗ ' : '✓ ') : ''}${esc(name)}${f ? `<br>expected <code>${f[1]}</code>, got <code>${f[2]}</code>` : ''}</li>`;
+      }).join('');
+    }
+    function render() {
+      const out = $('rf-out'), opts = $('rf-opts');
+      if (step === LAB.steps.length) {
+        $('rf-step').textContent = 'Done: five refactorings, and the tests never changed.';
+        opts.innerHTML = '';
+        show(plain(LAB.end)); tests([]);
+        out.innerHTML = 'Same behavior, clearer code. Compare it with where you started. <br><button class="btn" type="button" id="rf-again">Start over</button>';
+        $('rf-again').onclick = () => { step = 0; code = LAB.start; picked = null; render(); };
+        return;
+      }
+      const s = LAB.steps[step];
+      $('rf-step').textContent = `Step ${step + 1} of ${LAB.steps.length}`;
+      const order = FIRST_BAD[step] ? ['bad', 'good'] : ['good', 'bad'];
+      opts.innerHTML = order.map(k => `<button class="btn" type="button" data-k="${k}"${picked ? ' disabled' : ''}>${esc(s[k][0])}</button>`).join('');
+      opts.querySelectorAll('button').forEach(b => b.onclick = () => { picked = b.dataset.k; render(); out.querySelector('button').focus(); });
+      if (!picked) {
+        show(plain(code)); tests(null);
+        out.textContent = 'Pick an edit to apply it and run the tests.';
+      } else if (picked === 'good') {
+        show(s.good[1]); tests([]);
+        out.innerHTML = '<strong>All 5 tests pass.</strong> Behavior is unchanged, so this is a refactoring. <br><button class="btn" type="button">Keep it and continue</button>';
+        out.querySelector('button').onclick = () => { code = s.good[1].filter(l => l[0] !== '-').map(l => l.slice(1)); step++; picked = null; render(); };
+      } else {
+        show(s.bad[1]); tests(s.bad[2]);
+        out.innerHTML = `<strong>${s.bad[2].length} of 5 tests fail.</strong> This edit changed what the code does, so it isn't a refactoring. <br><button class="btn" type="button">Undo</button>`;
+        out.querySelector('button').onclick = () => { picked = null; render(); };
+      }
+    }
+    render();
+  })();
+</script>
+</body>
+</html>

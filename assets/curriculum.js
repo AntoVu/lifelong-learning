@@ -128,7 +128,7 @@ window.CURRICULUM = [
       { id: 'specifications', title: 'Specifications and abstract data types', href: 'lessons/52-specifications.html', minutes: 45 },
       { id: 'dependencies', title: 'Coupling, dependencies, and layers', href: 'lessons/53-dependencies.html', minutes: 45 },
       { id: 'patterns', title: 'Design patterns', href: 'lessons/54-patterns.html', minutes: 45 },
-      { id: 'refactoring', title: 'Refactoring and technical debt' },
+      { id: 'refactoring', title: 'Refactoring and technical debt', href: 'lessons/55-refactoring.html', minutes: 45 },
       { id: 'architecture', title: 'Software architecture' },
     ],
   },

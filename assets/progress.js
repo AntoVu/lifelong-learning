@@ -23,7 +23,7 @@
   const CHALLENGES = {
     shell: ['sh-c1', 'sh-c2'], pipes: ['pipe-c1', 'pipe-c2'], environment: ['env-c1', 'env-c2'], 'first-git': ['git0-c1', 'git0-c2'],
     complexity: ['cx-c1', 'cx-c2'], specifications: ['sp-c1', 'sp-c2'], dependencies: ['dep-c1', 'dep-c2'],
-    patterns: ['pat-c1', 'pat-c2'],
+    patterns: ['pat-c1', 'pat-c2'], refactoring: ['ref-c1', 'ref-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';
