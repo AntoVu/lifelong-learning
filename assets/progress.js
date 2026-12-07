@@ -17,8 +17,9 @@
   const STAGE_8 = ['scripting', 'branching', 'collaboration', 'packages', 'testing', 'debugging', 'shipping', 'ai-tools'];
   const STAGE_9 = ['complexity', 'specifications', 'dependencies', 'patterns', 'refactoring', 'architecture'];
   const STAGE_10 = ['partial-failure', 'clocks', 'replication', 'consistency', 'consensus', 'scaling'];
-  // Lesson IDs by stage number; stages 11 to 17 are not written yet.
-  const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, STAGE_9, STAGE_10, [], [], [], [], [], [], []];
+  const STAGE_11 = ['threat-models', 'memory-safety', 'web-attacks', 'crypto', 'authentication', 'secure-ops'];
+  // Lesson IDs by stage number; stage 11 is in progress, stages 12 to 17 are not written yet.
+  const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, STAGE_9, STAGE_10, STAGE_11, [], [], [], [], [], []];
 
   // Challenge question IDs by lesson ID. Add a lesson's list when it gets challenges (a test checks these match the lessons).
   const CHALLENGES = {
@@ -29,6 +30,7 @@
     'partial-failure': ['pf-c1', 'pf-c2'], clocks: ['clk-c1', 'clk-c2'],
     replication: ['repl-c1', 'repl-c2'], consistency: ['cons-c1', 'cons-c2'],
     consensus: ['raft-c1', 'raft-c2'], scaling: ['scl-c1', 'scl-c2'],
+    'threat-models': ['tm-c1', 'tm-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';

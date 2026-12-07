@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threat models and security principles | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .dd-defs { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 0; }
+  .dd-att { margin: .9rem 0 0; display: grid; gap: .6rem; }
+  .dd-att > div { border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); padding: .5rem .7rem; font: .9rem/1.45 var(--sans); }
+  .dd-att b { display: block; margin-bottom: .2rem; }
+  .dd-att ol { margin: 0; padding-left: 1.3rem; }
+  .dd-att li.blocked { color: var(--good); font-weight: 600; }
+  .dd-att .res { font-weight: 700; }
+  .dd-att .res.bad { color: var(--bad); }
+  .dd-att .res.ok { color: var(--good); }
+  .dd-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 11: Security, lesson 1 of 6</div>
+    <h1>Threat models and security principles</h1>
+    <p class="lede">Every earlier stage asked whether a system works. Security asks whether it keeps working when someone is trying to make it fail. That someone is clever, patient, and looking for the one thing you forgot. This lesson gives you the way of thinking that the rest of the stage builds on: what you're protecting, from whom, the principles that make systems hard to break, and why one defense is never enough.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="dd-title">
+    <h2 id="dd-title" style="margin-top:0;font-size:1.25rem">Stop five attacks</h2>
+    <div class="try">A small online store faces five attacks, each a chain of steps. Turn defenses on and off; a defense breaks every step it covers, and an attack fails if any of its steps is broken. Nothing is graded. Try to stop all five with as few defenses as you can, then make every attack hit at least two defenses.</div>
+    <div class="dd-defs" id="dd-defs" role="group" aria-label="Defenses"></div>
+    <div class="dd-att" id="dd-att"></div>
+    <div class="dd-out" id="dd-out" aria-live="polite"></div>
+  </section>
+  <p>Two defenses, least privilege and monitoring, each appear in four of the five chains, because attacks that start differently often end the same way: with too much access and nobody watching. And an attack stopped by exactly one defense is one mistake away from succeeding. The sections below explain where these chains and defenses come from.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what security protects, using confidentiality, integrity, and availability.</li>
+      <li>Build a simple threat model, and classify threats with STRIDE.</li>
+      <li>Apply Saltzer and Schroeder's design principles, especially least privilege and fail-safe defaults.</li>
+      <li>Explain defense in depth and why detection matters as much as prevention.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#goals">What security protects</a></li>
+      <li><a href="#model">Threat modeling</a></li>
+      <li><a href="#principles">Design principles</a></li>
+      <li><a href="#depth">Defense in depth</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="goals">What security protects</h2>
+  <p>Security goals are usually stated as three properties, often called the <span class="hl">CIA triad</span>:</p>
+  <ul>
+    <li><strong>Confidentiality</strong>: only the right people can read the data. A leaked customer list breaks it.</li>
+    <li><strong>Integrity</strong>: only the right people can change the data, and changes can be detected. A tampered bank balance breaks it.</li>
+    <li><strong>Availability</strong>: the system works when it's needed. A flood of traffic that takes a site down breaks it, and so does ransomware that encrypts your files.</li>
+  </ul>
+  <p>A few more words you'll need. A <span class="hl">vulnerability</span> is a weakness, such as a bug or a missing check. A <span class="hl">threat</span> is someone or something that could exploit it. An <span class="hl">exploit</span> is the actual technique. <span class="hl">Risk</span> combines how likely an attack is with how bad it would be, and it's what you spend your limited time on. Security is never "done"; it's deciding which risks to reduce, which to accept, and being honest about which is which.</p>
+
+  <div class="mcq" data-id="tm-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">An attacker sends so much traffic to a ticket site that nobody can load it during a big sale. Which property did the attack break?</p>
+    <div class="choices">
+      <button type="button" data-why="No data was read by anyone who shouldn't read it.">Confidentiality</button>
+      <button type="button" data-why="No data was changed; the site just couldn't answer.">Integrity</button>
+      <button type="button">Availability</button>
+      <button type="button" data-why="Authentication is about proving who you are. Nobody's identity was involved here.">Authentication</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Was data read, changed, or made unusable?</details>
+    <div class="solution" hidden><p><strong>Availability.</strong> This is a denial-of-service attack: nothing was stolen or altered, but the system didn't work when it was needed, which during a sale is exactly when it matters most.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="model">Threat modeling</h2>
+  <p>You can't defend against everything, so you start by writing down what you're defending against: a <span class="hl">threat model</span>. The Threat Modeling Manifesto, written in 2020 by a group of practitioners, boils the process down to four questions:</p>
+  <ol>
+    <li>What are we working on?</li>
+    <li>What can go wrong?</li>
+    <li>What are we going to do about it?</li>
+    <li>Did we do a good enough job?</li>
+  </ol>
+  <p>For the first question, draw the system: its parts, the data that flows between them, and the <span class="hl">trust boundaries</span>, the lines where data passes between parties that trust each other differently, such as the internet and your server, or a vendor's network and yours. Attacks cross trust boundaries, so that's where checks belong. Everything an attacker can reach across a boundary (every input, port, API, and account) is your <span class="hl">attack surface</span>; shrinking it is one of the cheapest defenses there is.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="tb-t" style="max-width:640px">
+      <title id="tb-t">Three zones separated by dashed trust boundaries: the internet with a customer's browser, the store's web server, and an internal zone with the database and payment system. A vendor's network also connects to the internal zone. Each arrow that crosses a boundary is a place to check.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="none" stroke="var(--bad)" stroke-width="1.8" stroke-dasharray="6 5"><path d="M150,10 L150,185"/><path d="M330,10 L330,185"/></g>
+      <g class="gsmall"><text x="20" y="24">Internet</text><text x="165" y="24">Web tier</text><text x="345" y="24">Internal</text></g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="20" y="60" width="110" height="40" rx="6"/><rect x="20" y="130" width="110" height="40" rx="6"/><rect x="180" y="60" width="120" height="40" rx="6"/><rect x="380" y="45" width="120" height="40" rx="6"/><rect x="380" y="120" width="120" height="40" rx="6"/></g>
+      <g class="mono" style="font-size:13px"><text x="32" y="85">browser</text><text x="32" y="155">vendor</text><text x="192" y="85">web server</text><text x="392" y="70">database</text><text x="392" y="145">payments</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M130,80 L178,80" marker-end="url(#arr)"/><path d="M300,75 L378,65" marker-end="url(#arr)"/><path d="M130,150 L378,140" marker-end="url(#arr)"/></g>
+      <g class="gsmall"><text x="510" y="60">check at</text><text x="510" y="76">every crossing</text></g>
+    </svg>
+    <figcaption>Dashed lines are trust boundaries. The vendor's link into the internal zone is part of the attack surface, whether or not anyone thinks of the vendor as a threat.</figcaption>
+  </figure>
+  <p>For the second question, a checklist helps. Microsoft's <span class="hl">STRIDE</span> names six kinds of threat, each the opposite of a property you want:</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Threat</th><th>Example</th><th>Property it breaks</th></tr></thead>
+    <tbody>
+      <tr><td><strong>S</strong>poofing</td><td>Logging in with someone else's password</td><td>Authentication</td></tr>
+      <tr><td><strong>T</strong>ampering</td><td>Changing a price in a request</td><td>Integrity</td></tr>
+      <tr><td><strong>R</strong>epudiation</td><td>Denying you made a purchase, with no log to prove it</td><td>Non-repudiation</td></tr>
+      <tr><td><strong>I</strong>nformation disclosure</td><td>An error page that shows database passwords</td><td>Confidentiality</td></tr>
+      <tr><td><strong>D</strong>enial of service</td><td>Flooding the site</td><td>Availability</td></tr>
+      <tr><td><strong>E</strong>levation of privilege</td><td>A normal user reaching the admin panel</td><td>Authorization</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="mcq" data-id="tm-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Attackers send employees emails that look exactly like they came from the CEO, asking for gift-card codes. Which STRIDE threat is this?</p>
+    <div class="choices">
+      <button type="button">Spoofing</button>
+      <button type="button" data-why="Nothing existing was modified; the attacker is pretending to be someone.">Tampering</button>
+      <button type="button" data-why="Repudiation is about denying an action you did. Here the attacker impersonates someone else.">Repudiation</button>
+      <button type="button" data-why="The attacker isn't gaining a higher role in a system; they're faking an identity.">Elevation of privilege</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The attacker pretends to be a specific person. Which row is about identity?</details>
+    <div class="solution" hidden><p><strong>Spoofing.</strong> The attack fakes the sender's identity. Defenses include email authentication (which lets mail servers check where a message really came from) and a rule that money requests are confirmed through a second channel.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="principles">Design principles</h2>
+  <p>In 1975 Jerome Saltzer and Michael Schroeder of MIT published "The Protection of Information in Computer Systems." Their reasoning: "Since no one knows how to build a system without flaws," designers should rely on principles that "reduce both the number and the seriousness of any flaws." Five of their eight principles come up constantly:</p>
+  <ul>
+    <li><strong>Least privilege</strong>: "Every program and every user of the system should operate using the least set of privileges necessary to complete the job." A web app's database account that can only read the tables it needs limits what an attacker gets by taking over the app.</li>
+    <li><strong>Fail-safe defaults</strong>: "Base access decisions on permission rather than exclusion." Deny unless explicitly allowed. A forgotten rule then blocks something, which someone notices, instead of allowing something, which nobody does.</li>
+    <li><strong>Complete mediation</strong>: "Every access to every object must be checked for authority." Not just the first one, and not just in the user interface: a check in the page's JavaScript is not a check, because the attacker can send requests directly.</li>
+    <li><strong>Economy of mechanism</strong>: keep it simple and small. Simple code can be reviewed; complex code hides bugs (<a href="51-complexity.html">lesson 51</a>).</li>
+    <li><strong>Open design</strong>: "The design should not be secret." Security should rest on keys and passwords, not on attackers not knowing how the system works, an idea that goes back to Auguste Kerckhoffs's rules for military ciphers in 1883.</li>
+  </ul>
+
+  <div class="mcq" data-id="tm-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company's firewall allows all traffic except a list of known-bad addresses. Which principle does this break?</p>
+    <div class="choices">
+      <button type="button" data-why="Least privilege is about what each user or program is allowed to do. The problem here is the default for unknown traffic.">Least privilege</button>
+      <button type="button">Fail-safe defaults</button>
+      <button type="button" data-why="Open design is about secrecy of the design. Nothing here depends on a secret.">Open design</button>
+      <button type="button" data-why="Economy of mechanism is about simplicity; a deny list can be simple and still be the wrong default.">Economy of mechanism</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What happens to traffic from an attacker who isn't on the list yet?</details>
+    <div class="solution" hidden><p><strong>Fail-safe defaults.</strong> Unknown traffic is allowed, so any new attacker gets in. Allowing only what's needed and denying the rest means a missing rule fails closed.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="depth">Defense in depth</h2>
+  <p>Every defense fails sometimes: a password gets phished, a patch is late, a rule is misconfigured. <span class="hl">Defense in depth</span> means layering independent defenses so that one failure isn't enough. In the widget, an attack that hits two defenses needs two separate mistakes to succeed.</p>
+  <p>It also means planning for the attacker who gets in anyway, often called "assume breach." Real intrusions are rarely one step; attackers get a foothold, look around, move toward valuable data, and copy it out, often over days or weeks. Each step is a chance to notice. That's why <span class="hl">detection and response</span>, logging, alerts, and someone who acts on them, is a defense in its own right, and why least privilege matters even for staff you trust: it limits how far one stolen account can go.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 120" role="img" aria-labelledby="ch-t" style="max-width:640px">
+      <title id="ch-t">An attack chain of four steps: get in, move around, reach the data, copy it out. Under each step is a defense that could stop it: MFA, network segmentation, least privilege, and monitoring.</title>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="10" y="15" width="120" height="36" rx="6"/><rect x="160" y="15" width="120" height="36" rx="6"/><rect x="310" y="15" width="120" height="36" rx="6"/><rect x="460" y="15" width="130" height="36" rx="6"/></g>
+      <g class="glabel" style="font-size:14px" text-anchor="middle"><text x="70" y="38">Get in</text><text x="220" y="38">Move around</text><text x="370" y="38">Reach the data</text><text x="525" y="38">Copy it out</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M130,33 L158,33" marker-end="url(#arr2)"/><path d="M280,33 L308,33" marker-end="url(#arr2)"/><path d="M430,33 L458,33" marker-end="url(#arr2)"/></g>
+      <g fill="var(--hl)" stroke="var(--ink)" stroke-width="1.2"><rect x="25" y="72" width="90" height="28" rx="5"/><rect x="170" y="72" width="100" height="28" rx="5"/><rect x="315" y="72" width="110" height="28" rx="5"/><rect x="475" y="72" width="100" height="28" rx="5"/></g>
+      <g class="gsmall" text-anchor="middle" fill="#1b2a41"><text x="70" y="91">MFA</text><text x="220" y="91">segmentation</text><text x="370" y="91">least privilege</text><text x="525" y="91">monitoring</text></g>
+    </svg>
+    <figcaption>Each step of an intrusion is a chance to stop it. The attacker must get past every one; you only need one to hold.</figcaption>
+  </figure>
+
+  <div class="problem" data-id="tm-p1" data-answer="4|four">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget, turn on only "Least privilege." How many of the five attacks are stopped?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look for "least privilege" in each attack's steps, or just try it.</details>
+    <div class="solution" hidden><p><strong>4</strong>: phishing, SQL injection, the stolen laptop, and the insider. Only the vendor attack doesn't depend on broad access. One well-applied principle cut across four very different attacks, which is why least privilege is the most repeated advice in security.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tm-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A team says: "We have strong passwords and a firewall, so we don't need logging or alerts." What's wrong with that reasoning?</p>
+    <div class="choices">
+      <button type="button" data-why="Strong passwords and firewalls are useful. The problem is relying on them alone.">Passwords and firewalls don't help at all</button>
+      <button type="button" data-why="Logging helps with more than performance: it's how you notice an attacker who's already in.">Logging is only for performance problems</button>
+      <button type="button" data-why="Compliance can require logs, but the security reason is more basic.">It's fine unless an auditor asks</button>
+      <button type="button">It assumes prevention never fails; without detection, an attacker who gets past it is never noticed</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What happens on the day a password is phished?</details>
+    <div class="solution" hidden><p><strong>It assumes prevention never fails.</strong> Some attack will eventually get through. Detection is the layer that catches it while the attacker is still moving around, before the data leaves.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>In through the air conditioning contractor, 2013</h3>
+    <p>Between November 27 and December 15, 2013, attackers stole data from about 40 million credit and debit cards used at Target's US stores, and later the personal details of up to 70 million more customers. A US Senate committee report in March 2014 analyzed the attack as a "kill chain," step by step.</p>
+    <p>The way in was a vendor. Fazio Mechanical Services, a refrigeration and HVAC contractor in Pennsylvania, had remote access to a Target system "for electronic billing, contract submission, and project management." Attackers phished Fazio's employees and stole those credentials. From that foothold, they moved through Target's network to the point-of-sale systems in its stores and installed malware that collected card numbers. The report notes that, according to a former Target vendor manager, Target "rarely required two-factor authentication from its low-level contractors."</p>
+    <p>Target had bought good detection. According to the report, its FireEye intrusion detection system "triggered urgent alerts with each installation of the data exfiltration malware," but "Target's security team neither reacted to the alarms nor allowed the FireEye software to automatically delete the malware." The report's list of missed chances reads like this lesson: a vendor given access to the network, no isolation of "its most sensitive network assets," and alerts nobody acted on. Every layer existed somewhere; none held. In May 2017, Target settled with 47 states and the District of Columbia for $18.5 million.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Confidentiality, integrity, availability: who can read, who can change, and does it work.</li>
+    <li>A threat model answers: what are we working on, what can go wrong, what will we do, did we do enough.</li>
+    <li>Attacks cross trust boundaries; check there, and shrink the attack surface.</li>
+    <li>STRIDE: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege.</li>
+    <li>Least privilege, fail-safe defaults, complete mediation, economy of mechanism, open design.</li>
+    <li>Defense in depth: independent layers, plus detection and response for the attack that gets through.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Least privilege applies to your own files too. In a terminal on macOS or Linux (Windows file permissions work differently), make a file only you can read, the way SSH insists for private keys:</p>
+<pre><code>echo "api_key=not-a-real-key" &gt; secrets.txt
+ls -l secrets.txt          # -rw-r--r--: everyone on the machine can read it
+chmod 600 secrets.txt
+ls -l secrets.txt          # -rw-------: only the owner can read or write</code></pre>
+  <p>Then write a four-question threat model for a project of yours, in a short text file. Draw (or list) its trust boundaries, and name one STRIDE threat at each.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="tm-c1" data-answer="4|four">
+    <span class="qtag">Challenge</span>
+    <p class="q">In the widget, what's the smallest number of defenses that makes <em>every</em> attack hit at least two defenses?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Start with the attack that has the fewest possible defenses. The stolen laptop can only be stopped by disk encryption and least privilege, so both are required. What do the other attacks still need?</details>
+    <div class="solution" hidden><p><strong>4.</strong> The laptop forces disk encryption and least privilege. Least privilege then gives phishing, SQL injection, and the insider one layer each; monitoring gives all three their second, and the vendor attack its first. The vendor attack still needs one more: MFA or segmentation. So {least privilege, disk encryption, monitoring, MFA or segmentation}. Trying all 64 combinations in a program confirms no 3 work. Notice parameterized queries aren't in either answer, which doesn't mean they're useless: they stop SQL injection at the first step, before any data is touched.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="tm-c2" data-answer="0.1|0.1%|.1">
+    <span class="qtag">Challenge</span>
+    <p class="q">Suppose each of three layers stops a determined attacker 90% of the time, and the layers fail independently. What percent of such attacks get through all three? Then explain to yourself why "independently" is doing a lot of work.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>It's the redundancy math from <a href="56-architecture.html#qualities">lesson 56</a>: an attack gets through only if every layer misses. Each misses 10% of the time.</details>
+    <div class="solution" hidden><p><strong>0.1%</strong>: 0.1 × 0.1 × 0.1 = 0.001. One layer lets through 10%, three independent layers 0.1%. But layers often share a weakness: if one stolen admin account bypasses MFA, the network rules, and the logs all at once, they aren't independent, and you get far less than the math promises. Target had several layers; one vendor credential and one ignored alert channel undid them.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="threat-models">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://web.mit.edu/Saltzer/www/publications/protection/" target="_blank" rel="noopener">Saltzer and Schroeder: The Protection of Information in Computer Systems (1975)</a><span>The design principles, in the original.</span></li>
+      <li><a href="https://www.threatmodelingmanifesto.org/" target="_blank" rel="noopener">The Threat Modeling Manifesto</a><span>The four questions, and the values behind them.</span></li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats" target="_blank" rel="noopener">Microsoft: Threat Modeling Tool threats (STRIDE)</a><span>Each STRIDE category with examples.</span></li>
+      <li><a href="https://owasp.org/www-community/Threat_Modeling" target="_blank" rel="noopener">OWASP: Threat Modeling</a><span>A practical introduction for software teams.</span></li>
+      <li><a href="https://css.csail.mit.edu/6.858/2023/" target="_blank" rel="noopener">MIT 6.5660 (formerly 6.858): Computer Systems Security</a><span>The systems security course this stage draws on.</span></li>
+      <li><a href="https://cs155.stanford.edu/" target="_blank" rel="noopener">Stanford CS155: Computer and Network Security</a><span>Lectures on threat models, systems, and web security.</span></li>
+      <li><a href="https://www.commerce.senate.gov/services/files/24d3c229-4f2f-405d-b8db-a3a67f183883" target="_blank" rel="noopener">US Senate: A "Kill Chain" Analysis of the 2013 Target Data Breach (2014)</a><span>The report behind the story above.</span></li>
+      <li><a href="https://krebsonsecurity.com/2014/02/target-hackers-broke-in-via-hvac-company/" target="_blank" rel="noopener">Brian Krebs: Target Hackers Broke in Via HVAC Company (2014)</a><span>The reporting that named the vendor.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Attack chains vs defenses. An attack fails if any step's defense is on. The same model in a Python scratch
+  // script brute-forced the minimum sets quoted in the challenge.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const DEF = [['mfa', 'Multi-factor login (MFA)'], ['leastpriv', 'Least privilege'], ['segment', 'Network segmentation'],
+      ['paramq', 'Parameterized queries'], ['diskenc', 'Disk encryption'], ['monitor', 'Monitoring and response']];
+    const ATT = [
+      ['Phishing', [['Steal a staff password with a fake login page', 'mfa'], ['Use that account to read every customer record', 'leastpriv'], ['Copy the data out unnoticed', 'monitor']]],
+      ['Vendor account', [['Log in with a vendor\'s stolen password', 'mfa'], ['Move from the vendor network to the payment systems', 'segment'], ['Copy the data out unnoticed', 'monitor']]],
+      ['SQL injection', [['Inject SQL through the search box', 'paramq'], ['Read every table with the app\'s database account', 'leastpriv'], ['Copy the data out unnoticed', 'monitor']]],
+      ['Stolen laptop', [['Steal a support laptop from a car', null], ['Read the files on its disk', 'diskenc'], ['Find a full customer export on it', 'leastpriv']]],
+      ['Insider', [['A staff member decides to sell data', null], ['Open records outside their own job', 'leastpriv'], ['Copy them to a USB stick unnoticed', 'monitor']]],
+    ];
+    const name = Object.fromEntries(DEF);
+    const on = new Set();
+    function render(focus) {
+      $('dd-defs').innerHTML = DEF.map(([k, t]) => `<button type="button" class="btn" data-k="${k}" aria-pressed="${on.has(k)}" style="${on.has(k) ? 'background:var(--hl);color:var(--hl-ink)' : 'background:var(--panel);color:var(--ink)'}">${on.has(k) ? '✓ ' : ''}${t}</button>`).join('');
+      $('dd-defs').querySelectorAll('button').forEach(b => b.onclick = () => { on.has(b.dataset.k) ? on.delete(b.dataset.k) : on.add(b.dataset.k); render(b.dataset.k); });
+      let stopped = 0, minLayers = Infinity;
+      $('dd-att').innerHTML = ATT.map(([t, steps]) => {
+        const layers = steps.filter(([, d]) => d && on.has(d)).length;
+        const first = steps.findIndex(([, d]) => d && on.has(d));
+        if (layers) stopped++;
+        minLayers = Math.min(minLayers, layers);
+        return `<div><b>${t}</b><ol>${steps.map(([s, d]) => `<li class="${d && on.has(d) ? 'blocked' : ''}">${s}${d ? ` <span style="color:var(--ink-2);font-weight:400">(${name[d]})</span>` : ''}${d && on.has(d) ? ' → blocked' : ''}</li>`).join('')}</ol>` +
+          `<span class="res ${layers ? 'ok' : 'bad'}">${layers ? `Stopped at step ${first + 1}. Layers in the way: ${layers}.` : 'Succeeds.'}</span></div>`;
+      }).join('');
+      $('dd-out').innerHTML = `<b>${on.size}</b> defense${on.size === 1 ? '' : 's'} on. <b>${stopped}</b> of 5 attacks stopped.` +
+        (stopped === 5 ? (minLayers >= 2 ? ' Every attack hits at least two defenses: one failure isn\'t enough to let any of them through.' : ' But at least one attack is stopped by a single defense; one mistake there and it succeeds.') : '');
+      if (focus) $('dd-defs').querySelector(`[data-k="${focus}"]`).focus();
+    }
+    render();
+  })();
+</script>
+</body>
+</html>
