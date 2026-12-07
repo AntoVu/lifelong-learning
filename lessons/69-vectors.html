@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectors and dot products | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .vc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 1rem; align-items: start; margin: .6rem 0 0; }
+  @media (max-width: 640px) { .vc-grid { grid-template-columns: 1fr; } }
+  .vc-ctl { display: grid; grid-template-columns: 2.6rem 1fr 2rem; gap: .35rem .5rem; align-items: center; font: .85rem var(--mono); }
+  .vc-ctl input { width: 100%; }
+  .vc-out { font: .92rem/1.6 var(--mono); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .vc-out b { font-family: var(--sans); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 12: Math for machine learning, lesson 1 of 6</div>
+    <h1>Vectors and dot products</h1>
+    <p class="lede">Machine learning runs on vectors. A photo, a sentence, a user's taste in movies: each becomes a list of numbers, and the model works with those lists. This stage teaches only the math the models actually use, starting with the most-used operation of all. This lesson covers vectors, their length, the dot product, how it measures similarity, and projection.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="vc-title">
+    <h2 id="vc-title" style="margin-top:0;font-size:1.25rem">Two arrows</h2>
+    <div class="try">Move the sliders to change vectors <b>a</b> (navy) and <b>b</b> (yellow). Watch the dot product as the angle between them changes: when it's positive, zero, and negative. The dashed line is the projection of b onto a. Nothing is graded. Try making them perpendicular.</div>
+    <div class="vc-grid">
+      <div id="vc-svg"></div>
+      <div>
+        <div class="vc-ctl" id="vc-ctl"></div>
+        <div class="vc-out" id="vc-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <p>The dot product is large and positive when the arrows point the same way, zero when they're at right angles, and negative when they point apart. That one number, computed with nothing but multiplication and addition, is how a recommender decides two users have similar taste and how a search engine finds a passage that answers your question. The sections below build it up.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Represent data as vectors, and add and scale them.</li>
+      <li>Compute a vector's length and the distance between two vectors.</li>
+      <li>Compute a dot product and interpret its sign through the angle.</li>
+      <li>Measure similarity with cosine similarity, and say when it beats distance.</li>
+      <li>Project one vector onto another.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#what">Vectors are lists of numbers</a></li>
+      <li><a href="#length">Length and distance</a></li>
+      <li><a href="#dot">The dot product</a></li>
+      <li><a href="#cosine">Cosine similarity</a></li>
+      <li><a href="#projection">Projection</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="what">Vectors are lists of numbers</h2>
+  <p>A <span class="hl">vector</span> is an ordered list of numbers, such as <b>v</b> = [3, 1]. With two or three entries you can draw it as an arrow from the origin; with more, you can't draw it, but the math is identical. In machine learning, each entry is usually a <em>feature</em>: a house might be [square meters, bedrooms, age in years] = [120, 3, 15], and a user might be their ratings of 17,770 movies. Later stages turn words and images into vectors with hundreds or thousands of entries, called <em>embeddings</em>.</p>
+  <p>Two operations work entry by entry. <strong>Addition</strong>: [3, 1] + [1, 2] = [4, 3], which you can draw by placing the second arrow at the tip of the first. <strong>Scaling</strong> by a number: 2 × [3, 1] = [6, 2], the same direction, twice as long; a negative number flips the direction. Adding vectors only makes sense when their entries mean the same things in the same order.</p>
+<pre><code>import numpy as np
+a = np.array([3, 1])
+b = np.array([1, 2])
+print(a + b, 2 * a)        # [4 3] [6 2]</code></pre>
+
+  <div class="mcq" data-id="vec-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">What is 3 × [2, −1] + [1, 4]?</p>
+    <div class="choices">
+      <button type="button" data-why="That's 3 × [2, −1] alone; the [1, 4] still has to be added.">[6, −3]</button>
+      <button type="button">[7, 1]</button>
+      <button type="button" data-why="That scales the sum instead of scaling first: 3 × ([2, −1] + [1, 4]). Multiplication comes before addition.">[9, 9]</button>
+      <button type="button" data-why="Check the second entry: 3 × −1 is −3, and −3 + 4 is 1.">[7, 7]</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Scale each entry of [2, −1] by 3, then add entry by entry.</details>
+    <div class="solution" hidden><p><strong>[7, 1]</strong>: 3 × [2, −1] = [6, −3], and [6, −3] + [1, 4] = [7, 1]. Combinations like this, a weighted sum of vectors, are called <em>linear combinations</em>; the next lesson builds matrices from them.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="length">Length and distance</h2>
+  <p>The <span class="hl">length</span> (or norm) of a vector is the Pythagorean theorem extended to any number of entries: |[3, 4]| = √(3² + 4²) = √25 = 5. In n dimensions, square every entry, add, and take the square root. The <span class="hl">distance</span> between two vectors is the length of their difference: from [1, 2] to [4, 6] is |[3, 4]| = 5. Dividing a vector by its length gives a <em>unit vector</em>, length 1, pointing the same way, which keeps direction and throws away size.</p>
+
+  <div class="problem" data-id="vec-p1" data-answer="5|5.0">
+    <span class="qtag">Practice 1</span>
+    <p class="q">What is the distance between the points [1, 2] and [4, 6]?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Subtract to get the difference vector, then take its length.</details>
+    <div class="solution" hidden><p><strong>5.</strong> The difference is [3, 4], and √(9 + 16) = 5. A "nearest neighbor" model predicts by finding the stored vectors at the smallest such distance from a new one.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="dot">The dot product</h2>
+  <p>The <span class="hl">dot product</span> of two vectors of the same size multiplies matching entries and adds the results: [2, −1, 3] · [4, 0, 1] = 8 + 0 + 3 = 11. It's a single number, and it has a geometric meaning:</p>
+  <p style="text-align:center"><b>a</b> · <b>b</b> = |<b>a</b>| |<b>b</b>| cos θ</p>
+  <p>where θ is the angle between the arrows. Since lengths are never negative, the sign comes from cos θ: positive when the angle is under 90°, <span class="hl">zero when the vectors are perpendicular</span> (also called <em>orthogonal</em>), and negative past 90°. Notice also that <b>v</b> · <b>v</b> = |<b>v</b>|², so length is a dot product too. A model that computes a weighted sum of features, w₁x₁ + w₂x₂ + ..., is computing the dot product <b>w</b> · <b>x</b>; that's what every neuron in a neural network does before anything else.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 150" role="img" aria-labelledby="dot-t" style="max-width:640px">
+      <title id="dot-t">Three pairs of arrows. Left: an acute angle, dot product positive. Middle: a right angle, dot product zero. Right: an obtuse angle, dot product negative.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="none" stroke="var(--ink)" stroke-width="2"><path d="M40,110 L150,110" marker-end="url(#arr)"/><path d="M40,110 L130,50" marker-end="url(#arr)"/><path d="M240,110 L350,110" marker-end="url(#arr)"/><path d="M240,110 L240,30" marker-end="url(#arr)"/><path d="M450,110 L560,110" marker-end="url(#arr)"/><path d="M450,110 L400,45" marker-end="url(#arr)"/></g>
+      <path d="M240,98 L252,98 L252,110" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+      <g class="gsmall" text-anchor="middle"><text x="95" y="140">angle &lt; 90°: positive</text><text x="295" y="140">angle = 90°: zero</text><text x="505" y="140">angle &gt; 90°: negative</text></g>
+    </svg>
+    <figcaption>The sign of the dot product tells you whether two vectors point roughly together, at right angles, or roughly apart.</figcaption>
+  </figure>
+
+  <div class="problem" data-id="vec-p2" data-answer="5">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Compute [3, −2, 5] · [1, 4, 2].</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>3 × 1, plus −2 × 4, plus 5 × 2.</details>
+    <div class="solution" hidden><p><strong>5</strong>: 3 − 8 + 10. Positive, so the angle between them is less than 90°.</p></div>
+  </div>
+
+  <div class="mcq" data-id="vec-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Two nonzero vectors have a dot product of 0. What do you know?</p>
+    <div class="choices">
+      <button type="button" data-why="The dot product is zero for perpendicular vectors of any length. Zero-length vectors are excluded here.">One of them has length 0</button>
+      <button type="button" data-why="Vectors pointing the same way have a positive dot product, the largest possible for their lengths.">They point in the same direction</button>
+      <button type="button">They're perpendicular (orthogonal)</button>
+      <button type="button" data-why="Opposite directions give a negative dot product.">They point in opposite directions</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which angle has cos θ = 0? Try it in the widget.</details>
+    <div class="solution" hidden><p><strong>Perpendicular.</strong> cos 90° = 0. In the widget, a = [2, 1] and b = [−1, 2] give 2 × −1 + 1 × 2 = 0.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="cosine">Cosine similarity</h2>
+  <p>Rearranging the formula gives the angle's cosine directly:</p>
+  <p style="text-align:center">cos θ = (<b>a</b> · <b>b</b>) / (|<b>a</b>| |<b>b</b>|)</p>
+  <p>This is <span class="hl">cosine similarity</span>: 1 for the same direction, 0 for unrelated (perpendicular), −1 for opposite. Unlike distance, it ignores length. A user who rated movies [5, 4, 0, 1] and one who rated [10, 8, 0, 2] on some doubled scale have cosine similarity exactly 1: the same taste, at a different volume. That's why recommendation systems and semantic search over text embeddings usually compare by cosine. A long document and a short one about the same topic point the same way even if one vector is much longer.</p>
+
+  <div class="problem" data-id="vec-p3" data-answer="0.707|0.71|.707|0.7071|1/√2">
+    <span class="qtag">Practice 3</span>
+    <p class="q">What is the cosine similarity of [1, 0] and [1, 1]? (Three decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The dot product is 1. The lengths are 1 and √2.</details>
+    <div class="solution" hidden><p><strong>0.707</strong>, which is 1/√2 = cos 45°. The arrows are 45° apart, as you'd expect from drawing them.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="projection">Projection</h2>
+  <p>How much of <b>b</b> points along <b>a</b>? Drop a perpendicular from the tip of b onto the line through a. The <span class="hl">projection</span> of b onto a has length (<b>a</b> · <b>b</b>) / |<b>a</b>|, and as a vector it's ((<b>a</b> · <b>b</b>) / (<b>a</b> · <b>a</b>)) <b>a</b>. If a is a unit vector, the projection's length is just a · b. What's left, b minus its projection, is perpendicular to a. The widget draws it dashed. Projection is the key step behind least squares (lesson 3 of this stage) and PCA (lesson 4): both find the best way to approximate data along chosen directions.</p>
+
+  <div class="mcq" data-id="vec-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q"><b>u</b> is a unit vector pointing east. A wind blows with velocity <b>w</b> = [3, 4] (3 east, 4 north). What does <b>u</b> · <b>w</b> give you?</p>
+    <div class="choices">
+      <button type="button">The wind's speed in the east direction: 3</button>
+      <button type="button" data-why="That's the full length of w, √(9 + 16) = 5. The dot product with a unit vector keeps only one direction's part.">The total wind speed: 5</button>
+      <button type="button" data-why="The northward part is 4; you'd get it with a unit vector pointing north.">The wind's speed to the north: 4</button>
+      <button type="button" data-why="u · w is a number, not a direction.">The direction of the wind</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>With u = [1, 0], compute the dot product.</details>
+    <div class="solution" hidden><p><strong>3.</strong> [1, 0] · [3, 4] = 3: the length of w's projection onto east. Dotting with a unit vector reads off how much of a vector points that way.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>A million dollars for better dot products, 2006 to 2010</h3>
+    <p>On October 2, 2006, Netflix launched the Netflix Prize: $1,000,000 to the first team that could predict users' movie ratings 10% more accurately than its own system, Cinematch. It released 100,480,507 ratings that 480,189 users had given to 17,770 movies, with user names replaced by numbers. Many leading entries, the winners' included, relied on a technique built on vectors: each user and each movie gets a short vector learned from the data, and a predicted rating is close to their dot product, so a user's tastes line up with a movie's traits. On September 21, 2009, the team BellKor's Pragmatic Chaos won by beating Cinematch by 10.06%.</p>
+    <p>The data had a problem that had nothing to do with accuracy. In 2007, two researchers at the University of Texas at Austin, Arvind Narayanan and Vitaly Shmatikov, showed they could identify individual users by matching their anonymous rating vectors against public ratings on the Internet Movie Database. A handful of ratings with dates is enough to single someone out, because no two people's tastes point in quite the same direction. The same property that makes recommendations work makes "anonymous" ratings identifying.</p>
+    <p>In December 2009, four Netflix users filed a class-action lawsuit claiming the release had violated their privacy, and the Federal Trade Commission raised concerns. On March 12, 2010, Netflix announced it would not pursue a planned second contest, and a week later it settled the lawsuit. Vectors make people comparable, which is exactly why they can also make people findable.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A vector is a list of numbers; in ML each entry is a feature. Add and scale entry by entry.</li>
+    <li>Length: square root of the sum of squares. Distance: length of the difference.</li>
+    <li>Dot product: sum of products of matching entries, equal to |a||b|cos θ. Positive, zero, negative = together, perpendicular, apart.</li>
+    <li>Cosine similarity = a · b / (|a||b|), from −1 to 1; it ignores length.</li>
+    <li>Projection of b onto a has length a · b / |a|; the leftover part is perpendicular to a.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>With NumPy (<code>uv run --with numpy python</code>):</p>
+<pre><code>import numpy as np
+
+a = np.array([2, 1])
+b = np.array([1, 3])
+print(a @ b)                                   # 5: the dot product
+print(np.linalg.norm(a))                       # 2.236...: |a|
+cos = a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+print(cos, np.degrees(np.arccos(cos)))         # 0.707..., 45 degrees
+print((a @ b) / (a @ a) * a)                   # [2. 1.]: projection of b onto a</code></pre>
+  <p>Then check one of the widget's settings against these numbers.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="vec-c1" data-answer="C|user C">
+    <span class="qtag">Challenge</span>
+    <p class="q">Your ratings of four movies are [5, 4, 0, 1]. Three other users rated the same movies: A = [4, 5, 1, 0], B = [1, 0, 5, 4], C = [10, 8, 0, 2] (C rates on a 10-point scale). By cosine similarity, which user is most like you? (A, B, or C)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Before computing, compare C with your vector entry by entry. What's C / 2?</details>
+    <div class="solution" hidden><p><strong>C</strong>, with cosine similarity exactly 1: C is your vector times 2. A comes second (about 0.952) and B is far behind (about 0.214). By plain distance, A is closest (2.0, against 6.5 for C), because C's ratings are larger numbers. Cosine sees that C's <em>taste</em> matches yours perfectly; distance only sees the different scale. Checked with NumPy.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="vec-c2" data-answer="3.67|3.667|11/3|3.7">
+    <span class="qtag">Challenge</span>
+    <p class="q">What's the length of the projection of <b>b</b> = [3, 0, 4] onto <b>a</b> = [1, 2, 2]? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compute a · b and |a|. Note that |a| = √(1 + 4 + 4) is a whole number.</details>
+    <div class="solution" hidden><p><strong>3.67</strong>: a · b = 3 + 0 + 8 = 11, and |a| = 3, so 11/3. b itself has length 5, so most, but not all, of b points along a; the rest, b minus the projection, is perpendicular to a.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="vectors">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/" target="_blank" rel="noopener">MIT 18.06SC: Linear Algebra (Gilbert Strang)</a><span>The classic course, with lectures, notes, and problem sets.</span></li>
+      <li><a href="https://mml-book.github.io/" target="_blank" rel="noopener">Deisenroth, Faisal, Ong: Mathematics for Machine Learning</a><span>Free book; chapters 2 and 3 cover vectors, norms, and inner products.</span></li>
+      <li><a href="https://www.3blue1brown.com/topics/linear-algebra" target="_blank" rel="noopener">3Blue1Brown: Essence of Linear Algebra</a><span>Visual explanations of vectors and dot products.</span></li>
+      <li><a href="https://numpy.org/doc/stable/user/absolute_beginners.html" target="_blank" rel="noopener">NumPy: the absolute basics for beginners</a><span>Arrays, arithmetic, and the operations in the snippet.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Netflix_Prize" target="_blank" rel="noopener">Netflix Prize</a><span>The contest, the winners, and the privacy fallout behind the story above.</span></li>
+      <li><a href="https://arxiv.org/abs/cs/0610105" target="_blank" rel="noopener">Narayanan and Shmatikov: How to Break Anonymity of the Netflix Prize Dataset</a><span>The paper that matched ratings to IMDb profiles.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Two 2-D vectors on a grid; dot product, lengths, cosine, angle, and the projection of b onto a.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const v = { ax: 3, ay: 1, bx: 1, by: 3 };
+    const S = 26, O = 130;   // pixels per unit, origin at the center of a 260 x 260 view
+    const P = (x, y) => [O + x * S, O - y * S];
+    $('vc-ctl').innerHTML = [['ax', 'a x'], ['ay', 'a y'], ['bx', 'b x'], ['by', 'b y']].map(([k, t]) =>
+      `<label for="vc-${k}">${t}</label><input type="range" id="vc-${k}" min="-4" max="4" step="1" value="${v[k]}"><span id="vc-${k}-v">${v[k]}</span>`).join('');
+    ['ax', 'ay', 'bx', 'by'].forEach(k => $('vc-' + k).oninput = e => { v[k] = +e.target.value; $('vc-' + k + '-v').textContent = v[k]; render(); });
+    const r = x => Math.round(x * 1000) / 1000;
+    function arrow(x, y, color, id) {
+      const [ex, ey] = P(x, y);
+      return x || y ? `<path d="M${O},${O} L${ex},${ey}" stroke="${color}" stroke-width="3" marker-end="url(#${id})"/>` : '';
+    }
+    function render() {
+      const { ax, ay, bx, by } = v, dot = ax * bx + ay * by, la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      let grid = '';
+      for (let i = -4; i <= 4; i++) { const [x] = P(i, 0), [, y] = P(0, i); grid += `<path d="M${x},${O - 4 * S} L${x},${O + 4 * S}M${O - 4 * S},${y} L${O + 4 * S},${y}" stroke="var(--rule)" stroke-width="${i ? 1 : 1.6}"/>`; }
+      let proj = '', projTxt = 'undefined (a has length 0)';
+      if (la > 0) {
+        const t = dot / (la * la), px = t * ax, py = t * ay, [qx, qy] = P(px, py), [bx2, by2] = P(bx, by);
+        proj = `<path d="M${bx2},${by2} L${qx},${qy}" stroke="var(--ink-2)" stroke-dasharray="4 4" stroke-width="1.5"/><circle cx="${qx}" cy="${qy}" r="3.5" fill="var(--ink-2)"/>`;
+        projTxt = `${r(dot / la)} (vector [${r(px)}, ${r(py)}])`;
+      }
+      $('vc-svg').innerHTML = `<svg viewBox="0 0 260 260" role="img" aria-label="Vector a = [${ax}, ${ay}] and vector b = [${bx}, ${by}] on a grid." style="width:100%;max-width:340px;display:block">` +
+        `<defs><marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker>` +
+        `<marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d9a514"/></marker></defs>` +
+        grid + proj + arrow(ax, ay, 'var(--ink)', 'ma') + arrow(bx, by, '#d9a514', 'mb') + '</svg>';
+      let cos = 'undefined', ang = '';
+      if (la && lb) { const c = dot / (la * lb); cos = r(c); ang = `<br>angle = ${r(Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI)}°`; }
+      const sign = dot > 0 ? 'positive: roughly the same way' : dot < 0 ? 'negative: roughly opposite' : (la && lb ? 'zero: perpendicular' : 'zero');
+      $('vc-out').innerHTML = `a = [${ax}, ${ay}], b = [${bx}, ${by}]<br>a · b = ${ax}×${bx} + ${ay}×${by} = <b>${dot}</b> (${sign})<br>|a| = ${r(la)}, |b| = ${r(lb)}<br>cos θ = ${cos}${ang}<br>projection of b onto a: ${projTxt}`;
+    }
+    render();
+  })();
+</script>
+</body>
+</html>

@@ -39,7 +39,7 @@ Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 | 9 | Software design and architecture | 6 lessons |
 | 10 | Distributed systems and the cloud | 6 lessons |
 | 11 | Security | 6 lessons |
-| 12 | Math for machine learning | Coming soon |
+| 12 | Math for machine learning | 1 of 6 lessons |
 | 13 | Machine learning | Coming soon |
 | 14 | Deep learning | Coming soon |
 | 15 | Language models | Coming soon |
