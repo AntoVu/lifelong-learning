@@ -166,7 +166,7 @@ window.CURRICULUM = [
       { id: 'vectors', title: 'Vectors and dot products', href: 'lessons/69-vectors.html', minutes: 40 },
       { id: 'matrices', title: 'Matrices as transformations', href: 'lessons/70-matrices.html', minutes: 45 },
       { id: 'least-squares', title: 'Linear systems and least squares', href: 'lessons/71-least-squares.html', minutes: 45 },
-      { id: 'eigen', title: 'Eigenvectors and PCA' },
+      { id: 'eigen', title: 'Eigenvectors and PCA', href: 'lessons/72-eigen.html', minutes: 45 },
       { id: 'gradients', title: 'Derivatives, gradients, and gradient descent' },
       { id: 'probability', title: 'Probability and Bayes' },
     ],

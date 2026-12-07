@@ -35,7 +35,7 @@
     'web-attacks': ['web-c1', 'web-c2'], crypto: ['cry-c1', 'cry-c2'],
     authentication: ['auth-c1', 'auth-c2'], 'secure-ops': ['ops-c1', 'ops-c2'],
     vectors: ['vec-c1', 'vec-c2'], matrices: ['mat-c1', 'mat-c2'],
-    'least-squares': ['lsq-c1', 'lsq-c2'],
+    'least-squares': ['lsq-c1', 'lsq-c2'], eigen: ['eig-c1', 'eig-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';
