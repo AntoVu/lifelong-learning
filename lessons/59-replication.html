@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replication | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rp-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .rp-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 8rem; }
+  .rp-log { list-style: none; margin: 1rem 0 0; padding: .6rem .8rem; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); font: .85rem/1.6 var(--mono); }
+  .rp-log .t { display: inline-block; min-width: 4rem; margin-right: .4rem; color: var(--ink-2); }
+  .rp-log .bad { color: var(--bad); }
+  .rp-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .rp-out .warn { color: var(--bad); font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 10: Distributed systems and the cloud, lesson 3 of 6</div>
+    <h1>Replication</h1>
+    <p class="lede">One copy of your data is one disk failure away from gone. So real systems keep several copies, called replicas, on different machines. Keeping copies is easy; keeping them in step while machines and networks fail is not. This lesson covers the main designs, the trade-off between speed and safety, the strange things users see when copies lag, and what happens when the main copy dies.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="rp-title">
+    <h2 id="rp-title" style="margin-top:0;font-size:1.25rem">Write once, keep three copies</h2>
+    <div class="try">A database has a leader and two followers, F1 (5 ms away) and F2 (40 ms away). A client sets x from 1 to 2. Pick how long the leader waits before saying OK, then pick what happens next, and read the timeline. Nothing is graded. Compare "Leader crashes" across the three modes.</div>
+    <div class="rp-row"><span>Leader replies OK</span><div class="seg" id="rp-mode" role="group" aria-label="Replication mode"></div></div>
+    <div class="rp-row"><span>Then</span><div class="seg" id="rp-ev" role="group" aria-label="What happens next"></div></div>
+    <ol class="rp-log" id="rp-log" aria-label="Timeline"></ol>
+    <div class="rp-out" id="rp-out" aria-live="polite"></div>
+  </section>
+  <p>No mode wins every row. Replying right away is 41 times faster than waiting for both followers, but it can lose a write it already confirmed. Waiting for both never loses one, but a single dead follower stops all writes. The sections below explain the designs behind these rows.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain why systems replicate and how leader-based replication works.</li>
+      <li>Compare synchronous and asynchronous replication.</li>
+      <li>Recognize replication-lag anomalies and fix them with read-your-writes and monotonic reads.</li>
+      <li>Explain failover and the danger of two leaders.</li>
+      <li>Choose quorum sizes with R + W &gt; N.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#leader">Leaders and followers</a></li>
+      <li><a href="#sync">Synchronous or asynchronous</a></li>
+      <li><a href="#lag">Replication lag</a></li>
+      <li><a href="#failover">Failover</a></li>
+      <li><a href="#quorums">Leaderless replication and quorums</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="leader">Leaders and followers</h2>
+  <p>Replication buys several things at once: <strong>durability</strong> (a dead disk doesn't lose data), <strong>availability</strong> (another copy can take over, the redundancy math from <a href="56-architecture.html#qualities">lesson 56</a>), <strong>read capacity</strong> (many copies can serve reads), and <strong>latency</strong> (a copy near each group of users).</p>
+  <p>The most common design is <span class="hl">leader-based replication</span> (also called primary/backup). One replica, the leader, accepts all writes. It records each change in a log, the same kind of append-only log as the write-ahead log in <a href="42-transactions.html#recovery">lesson 42</a>, and streams the log to the other replicas, the followers. Each follower applies the entries in the same order, so it ends up with the same data. Reads can go to any replica. MySQL and PostgreSQL both work this way.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 170" role="img" aria-labelledby="lf-t" style="max-width:640px">
+      <title id="lf-t">A client sends writes to the leader. The leader appends them to its log, entries 1 to 4, and streams the log to two followers. Follower 1 has applied entries 1 to 4; follower 2 has applied 1 to 3 and is one entry behind. Reads can go to any replica.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <rect x="20" y="62" width="90" height="40" rx="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+      <rect x="180" y="55" width="150" height="54" rx="6" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5"/>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="420" y="15" width="160" height="54" rx="6"/><rect x="420" y="100" width="160" height="54" rx="6"/></g>
+      <g class="mono" style="font-size:13px"><text x="42" y="87">client</text><text x="194" y="77" fill="#1b2a41">leader</text><text x="194" y="98" fill="#1b2a41">log: 1 2 3 4</text><text x="434" y="37">follower 1</text><text x="434" y="58">applied: 1 2 3 4</text><text x="434" y="122">follower 2</text><text x="434" y="143">applied: 1 2 3</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M110,82 L178,82" marker-end="url(#arr)"/><path d="M330,72 L418,46" marker-end="url(#arr)"/><path d="M330,92 L418,122" marker-end="url(#arr)"/></g>
+      <g class="gsmall"><text x="122" y="74">writes</text><text x="345" y="45">log stream</text><text x="338" y="150">1 entry behind</text></g>
+    </svg>
+    <figcaption>Every follower applies the same log in the same order. A follower that's behind has the old data, not wrong data: it's in a state the leader was in a moment ago.</figcaption>
+  </figure>
+
+  <div class="mcq" data-id="repl-q1" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">In leader-based replication, why does every follower apply the log in the same order?</p>
+    <div class="choices">
+      <button type="button">So every replica passes through the same states and ends with the same data</button>
+      <button type="button" data-why="Order doesn't make applying faster; followers could apply in any order just as quickly. It's about getting the same result.">Because applying entries in order is faster</button>
+      <button type="button" data-why="Followers don't accept writes from clients in this design; only the leader does.">So followers can accept writes too</button>
+      <button type="button" data-why="Copies still help with durability and reads even if they're behind. Order is what keeps them correct.">Because otherwise followers aren't needed</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Think of "set x = 1" followed by "set x = 2." What would a follower end with if it applied them the other way around?</details>
+    <div class="solution" hidden><p><strong>So they pass through the same states.</strong> "x = 1" then "x = 2" ends at 2; the reverse ends at 1. Applying the same log in the same order makes each follower a copy of the leader as it was at some point in time.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="sync">Synchronous or asynchronous</h2>
+  <p>The key question is when the leader tells the client "OK":</p>
+  <ul>
+    <li><span class="hl">Synchronous</span>: after every follower confirms it has the entry. The write survives losing any machine, but each write waits for the slowest follower, and if one follower is down, writes stop.</li>
+    <li><span class="hl">Asynchronous</span>: right after writing its own log. Writes are fast and don't care about followers, but if the leader dies before an entry reaches anyone, a write the client was told succeeded is lost.</li>
+    <li><strong>Semi-synchronous</strong>: after one follower (or some number) confirms. A middle path: the write is on two machines, and one slow or dead follower doesn't block it. MySQL offers this as a mode.</li>
+  </ul>
+  <p>In the widget, a confirmation from F1 arrives at the leader 1 + 5 + 5 = 11 ms after the client sends (1 ms to reach the leader, 5 ms to F1, 5 ms back), and the client hears OK 1 ms later. Many production systems run asynchronous or semi-synchronous replication, accepting a small window of possible loss for much lower latency.</p>
+
+  <div class="problem" data-id="repl-p1" data-answer="82|82ms">
+    <span class="qtag">Practice 1</span>
+    <p class="q">With synchronous replication in the widget, at what time (in ms) does the client get "OK"?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The leader must hear from F2, the far one. Follow the semi-synchronous example above, but with 40 ms each way.</details>
+    <div class="solution" hidden><p><strong>82 ms</strong>: 1 ms to the leader, 40 ms to F2, 40 ms back, 1 ms to the client. The slowest follower sets the speed of every write, 41 times slower than asynchronous (2 ms).</p></div>
+  </div>
+
+  <div class="mcq" data-id="repl-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A team runs asynchronous replication. What's the risk they've accepted?</p>
+    <div class="choices">
+      <button type="button" data-why="That's synchronous replication's problem: it waits for every follower.">One dead follower stops all writes</button>
+      <button type="button" data-why="Asynchronous writes are the fastest of the three; they don't wait for followers.">Every write waits for the slowest follower</button>
+      <button type="button">A write the client was told succeeded can be lost if the leader dies</button>
+      <button type="button" data-why="Followers apply the same log in the same order, so they end up with the same data, just later.">Followers can end up with different data from the leader forever</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Try "Leader crashes" with "Right away" in the widget.</details>
+    <div class="solution" hidden><p><strong>Losing an acknowledged write.</strong> The leader says OK before any follower has the entry. If it dies in that window, the promoted follower never saw the write.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="lag">Replication lag</h2>
+  <p>With asynchronous followers, there's always some delay between a write on the leader and its arrival on a follower, called <span class="hl">replication lag</span>. Usually it's milliseconds. Under load, or after a failure, it can grow to minutes or hours. Reads from a lagging follower return old data, and users notice in specific ways:</p>
+  <ul>
+    <li><strong>Your own write vanishes.</strong> You post a comment, the page reloads from a follower that doesn't have it yet, and your comment is gone. The widget's "Read from F2" shows this. The guarantee that prevents it is <span class="hl">read-your-writes</span>: a user always sees their own earlier writes. One way to get it: for a short time after a user writes, send their reads to the leader.</li>
+    <li><strong>Time goes backward.</strong> You refresh twice; the first read hits an up-to-date follower and shows a new comment, the second hits a lagging one and the comment disappears. The guarantee that prevents it is <span class="hl">monotonic reads</span>: once you've seen some data, you never see older data. One way to get it: send each user's reads to the same replica.</li>
+  </ul>
+  <p>These are two of the "session guarantees" that Douglas Terry and colleagues described in 1994 for the Bayou project at Xerox PARC. They're cheap compared with making every read up to date, and they remove the anomalies users notice most.</p>
+
+  <div class="mcq" data-id="repl-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A user changes their display name, and the next page still shows the old name. A refresh fixes it. Which guarantee was missing?</p>
+    <div class="choices">
+      <button type="button" data-why="Monotonic reads is about never seeing older data than you saw before. Here the user never saw the new name at all; the problem is their own write.">Monotonic reads</button>
+      <button type="button">Read-your-writes</button>
+      <button type="button" data-why="The write wasn't lost; a refresh shows it. It just hadn't reached the replica yet.">Durability</button>
+      <button type="button" data-why="Nothing here involves two leaders. One write went to the leader and a read went to a lagging follower.">Protection against split brain</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Whose write did the user fail to see?</details>
+    <div class="solution" hidden><p><strong>Read-your-writes.</strong> The user's own write hadn't reached the follower that served the page. Routing that user's reads to the leader for a short while after a write fixes it.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="failover">Failover</h2>
+  <p>When the leader dies, a follower must take over: <span class="hl">failover</span>. It has three steps, and each is harder than it looks:</p>
+  <ol>
+    <li><strong>Decide the leader is dead.</strong> With timeouts, as in <a href="57-partial-failure.html#timeouts">lesson 57</a>, and with the same problem: no reply might mean dead, slow, or cut off by the network.</li>
+    <li><strong>Pick the new leader.</strong> Usually the follower with the most of the log, to lose as little as possible.</li>
+    <li><strong>Redirect everyone.</strong> Clients and the other followers must switch to the new leader, and the old one, if it comes back, must become a follower.</li>
+  </ol>
+  <p>The worst outcome is <span class="hl">split brain</span>: the old leader was only cut off, not dead, so now two replicas each think they're the leader and both accept writes. Their logs fork, and merging them may be impossible without losing something. The standard defense is a number that only goes up, often called an <em>epoch</em> or <em>term</em>: each new leader gets a higher one, every message carries it, and replicas reject anything from a lower one. Deciding safely who the leader is, and its number, is a consensus problem, the subject of <a href="61-consensus.html">lesson 61</a>.</p>
+
+  <div class="mcq" data-id="repl-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A network cable is cut between the leader and its followers for 30 seconds. The followers elect a new leader. When the cable is fixed, the old leader is still accepting writes. What's this called, and what prevents the damage?</p>
+    <div class="choices">
+      <button type="button" data-why="Lag is a follower being behind. Here two replicas both think they lead.">Replication lag; route reads to the leader</button>
+      <button type="button" data-why="Read-your-writes is about a user seeing their own writes. The problem is two leaders accepting writes.">A read-your-writes violation; sticky sessions</button>
+      <button type="button" data-why="Synchronous replication waits for followers but doesn't stop an old leader from thinking it's still in charge.">Asynchronous replication; switch to synchronous</button>
+      <button type="button">Split brain; a term number that makes replicas reject the old leader</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many replicas think they're the leader?</details>
+    <div class="solution" hidden><p><strong>Split brain, prevented by terms.</strong> The new leader has a higher term. When the old leader's messages arrive with the lower term, replicas reject them, and the old leader learns it has been replaced and steps down.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="quorums">Leaderless replication and quorums</h2>
+  <p>Some systems skip the leader. Amazon's Dynamo (2007), and systems it inspired such as Cassandra and Riak, send each write to several replicas and each read to several replicas, and let them overlap. With N replicas, a write succeeds once W of them confirm, and a read asks R of them and takes the newest version it gets. The Dynamo paper: "Setting R and W such that R + W &gt; N yields a quorum-like system."</p>
+  <p>Why R + W &gt; N works: if the write reached W replicas and the read asks R, and R + W is more than N, the two sets can't avoid each other. At least one replica is in both, so the read sees the newest version.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 150" role="img" aria-labelledby="q-t" style="max-width:640px">
+      <title id="q-t">Five replicas. A write with W = 3 reaches replicas 1, 2, and 3, which now hold version 2; replicas 4 and 5 still hold version 1. A read with R = 3 asks replicas 3, 4, and 5, the worst case. Replica 3 is in both sets, so the read sees version 2.</title>
+      <g stroke="var(--ink)" stroke-width="1.5"><rect x="60" y="55" width="80" height="44" rx="6" fill="var(--hl)"/><rect x="160" y="55" width="80" height="44" rx="6" fill="var(--hl)"/><rect x="260" y="55" width="80" height="44" rx="6" fill="var(--hl)"/><rect x="360" y="55" width="80" height="44" rx="6" fill="var(--panel)"/><rect x="460" y="55" width="80" height="44" rx="6" fill="var(--panel)"/></g>
+      <g class="mono" style="font-size:13px" text-anchor="middle"><text x="100" y="82" fill="#1b2a41">1: v2</text><text x="200" y="82" fill="#1b2a41">2: v2</text><text x="300" y="82" fill="#1b2a41">3: v2</text><text x="400" y="82">4: v1</text><text x="500" y="82">5: v1</text></g>
+      <path d="M55,45 L55,35 L345,35 L345,45" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+      <path d="M255,109 L255,119 L545,119 L545,109" fill="none" stroke="var(--good)" stroke-width="2"/>
+      <g class="gsmall" text-anchor="middle"><text x="200" y="26">write: W = 3</text><text x="400" y="137">read: R = 3 (worst case)</text></g>
+    </svg>
+    <figcaption>N = 5, W = 3, R = 3. Even the read that avoids as many written replicas as it can still includes replica 3, because 3 + 3 &gt; 5.</figcaption>
+  </figure>
+  <p>The sizes trade against each other. A write needs W replicas up, so writes survive N − W failures; reads survive N − R. Dynamo's paper says the common configuration was N = 3, R = 2, W = 2. Making W bigger slows writes and makes them fail more often; making R bigger does the same to reads.</p>
+
+  <div class="problem" data-id="repl-p2" data-answer="3|three">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A system has N = 5 replicas and writes with W = 3. What's the smallest R that guarantees every read sees the latest write?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>You need R + W &gt; N, so R + 3 &gt; 5.</details>
+    <div class="solution" hidden><p><strong>3.</strong> R + 3 must be more than 5, so R ≥ 3. With R = 2, a read could ask only replicas 4 and 5 in the diagram and miss the write entirely.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>43 seconds, 24 hours: GitHub, 2018</h3>
+    <p>GitHub stored its data in many MySQL clusters, each with a primary (leader) for writes and replicas for reads, managed by a tool called Orchestrator that handles automatic failover. At 22:52 UTC on October 21, 2018, maintenance on network equipment cut the link between GitHub's US East Coast network hub and its main East Coast data center. The link was back in 43 seconds.</p>
+    <p>That was long enough. Orchestrator's nodes on the other side of the cut, in the US West Coast data center and an East Coast public cloud, formed a majority and failed over: the West Coast databases became the primaries. When the link returned, applications started writing to the West Coast. But the East Coast primaries had taken a brief period of writes that hadn't been replicated west before the cut. Now each side had writes the other lacked, so GitHub "were unable to fail the primary back over to the US East Coast data center safely."</p>
+    <p>Engineers chose to protect data over a quick recovery. They restored from backups, which took hours because multiple terabytes had to come from remote storage, let replication catch up, and then failed back, while the service ran degraded, including read replicas "multiple hours delayed behind the primary" that showed users inconsistent data. The degradation lasted 24 hours and 11 minutes. The East Coast writes that never made it west were saved from MySQL's binary logs to reconcile later; one of the busiest clusters had 954 of them. Among the fixes: configure Orchestrator so it wouldn't promote primaries across regions, since the applications couldn't cope with cross-country latency on every write.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Leader-based replication: the leader takes writes and streams its log; followers apply it in the same order.</li>
+    <li>Synchronous: no acknowledged write is lost, but writes wait for the slowest follower and stop if one is down. Asynchronous: fast, but can lose acknowledged writes on failover.</li>
+    <li>Replication lag causes vanishing writes and time going backward. Read-your-writes and monotonic reads prevent them.</li>
+    <li>Failover: detect, pick, redirect. Split brain is two leaders; terms that only increase let replicas reject the old one.</li>
+    <li>Quorums: R + W &gt; N means every read overlaps every write. Writes survive N − W failures, reads N − R.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>quorum.py</code>. It tries every possible write set and read set and counts how many reads miss the latest write:</p>
+<pre><code>from itertools import combinations
+
+def stale_reads(n, w, r):
+    """Count (write set, read set) pairs that share no replica."""
+    nodes = range(n)
+    return sum(1 for ws in combinations(nodes, w)
+                 for rs in combinations(nodes, r)
+                 if not set(ws) &amp; set(rs))
+
+for w, r in [(3, 3), (3, 2), (2, 2), (5, 1)]:
+    print(f"N=5 W={w} R={r}: stale reads possible: {stale_reads(5, w, r)}")
+# N=5 W=3 R=3: 0, W=3 R=2: 10, W=2 R=2: 30, W=5 R=1: 0</code></pre>
+  <p>Then try N = 3, R = 2, W = 2, Dynamo's common setting, and check that R + W &gt; N always gives 0.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="repl-c1" data-answer="4|four">
+    <span class="qtag">Challenge</span>
+    <p class="q">A leaderless store has N = 7 replicas. Writes must keep succeeding with 2 replicas down, and every read must see the latest write. Choosing W and R to suit, what's the largest number of replicas that can be down while reads still succeed?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Writes survive N − W failures, so W can be at most 5. Then use R + W &gt; N to find the smallest R, and reads survive N − R failures.</details>
+    <div class="solution" hidden><p><strong>4.</strong> Writes surviving 2 failures means 7 − W ≥ 2, so W ≤ 5. To keep R as small as possible, take W = 5; then R + 5 &gt; 7 gives R ≥ 3. Reads survive 7 − 3 = 4 failures. A smaller W would force a bigger R and make reads more fragile; the two budgets trade one for one. Trying every W and R in a program confirms 4.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="repl-c2" data-answer="4|four">
+    <span class="qtag">Challenge</span>
+    <p class="q">A leader replicates asynchronously and has acknowledged writes 1 through 10. Follower F1 has applied up to write 8 and follower F2 up to write 6. The leader's machine dies. The failover tool is set to prefer followers in the same data center, which is F2, so it promotes F2 without comparing logs. How many acknowledged writes are missing from the new leader?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which writes does F2 have? Count the acknowledged writes it lacks. Would F1 have done better?</details>
+    <div class="solution" hidden><p><strong>4</strong>: writes 7, 8, 9, and 10. F2 only has 1 to 6. Promoting F1 would have lost only 9 and 10. Worse, F1 still holds 7 and 8, which the new leader doesn't have, so F1's log now conflicts with the leader's and must be rolled back to rejoin. That's a small version of what happened to GitHub: a failover rule (there, which region may lead) chose a replica that didn't have every write.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="replication">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://pdos.csail.mit.edu/6.824/schedule.html" target="_blank" rel="noopener">MIT 6.5840: Distributed Systems</a><span>Lectures on primary/backup replication, with the papers.</span></li>
+      <li><a href="https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf" target="_blank" rel="noopener">DeCandia et al.: Dynamo, Amazon's Highly Available Key-value Store (2007)</a><span>Leaderless replication, quorums, and R + W &gt; N.</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/warm-standby.html" target="_blank" rel="noopener">PostgreSQL docs: Log-shipping standby servers</a><span>How a real database streams its log to followers.</span></li>
+      <li><a href="https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html" target="_blank" rel="noopener">MySQL docs: Semisynchronous replication</a><span>The middle path between synchronous and asynchronous.</span></li>
+      <li><a href="https://github.blog/news-insights/company-news/oct21-post-incident-analysis/" target="_blank" rel="noopener">GitHub: October 21 post-incident analysis (2018)</a><span>The first-hand account behind the story above.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Leader with two followers (F1 5 ms away, F2 40 ms away; client 1 ms from all). Each (mode, event) pair maps to
+  // a timeline from a Python model in a scratch script; not hand-written.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const MODES = [['async', 'Right away'], ['semi', 'After one follower'], ['sync', 'After both followers']];
+    const EVENTS = [['none', 'Nothing'], ['read', 'Read from F2'], ['crash', 'Leader crashes'], ['f2down', 'F2 is down']];
+    const RUNS = {"async/none":{"log":["0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","1 ms Leader: replies OK without waiting.","2 ms Client: gets OK.","6 ms F1: applies x = 2 and acks.","41 ms F2: applies x = 2 and acks."],"ok":2,"read":null,"kept":true,"note":"none"},"async/read":{"log":["0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","1 ms Leader: replies OK without waiting.","2 ms Client: gets OK.","3 ms Client: reads x from F2 and gets x = 1.","6 ms F1: applies x = 2 and acks.","41 ms F2: applies x = 2 and acks."],"ok":2,"read":1,"kept":true,"note":"read"},"async/crash":{"log":["0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","1 ms Leader: replies OK, then crashes. Log entries still on the wire are lost.","2 ms Client: gets OK.","Failover: neither follower has x = 2. F1 is promoted with x = 1. The acknowledged write is gone."],"ok":2,"read":null,"kept":false,"note":"crash"},"async/f2down":{"log":["-- F2 is down.","0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","1 ms Leader: replies OK without waiting.","2 ms Client: gets OK.","6 ms F1: applies x = 2 and acks.","Later: F2 comes back and catches up from the leader's log."],"ok":2,"read":null,"kept":true,"note":"f2down"},"semi/none":{"log":["0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","6 ms F1: applies x = 2 and acks.","11 ms Leader: has 1 ack; replies OK.","12 ms Client: gets OK.","41 ms F2: applies x = 2 and acks."],"ok":12,"read":null,"kept":true,"note":"none"},"semi/read":{"log":["0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","6 ms F1: applies x = 2 and acks.","11 ms Leader: has 1 ack; replies OK.","12 ms Client: gets OK.","13 ms Client: reads x from F2 and gets x = 1.","41 ms F2: applies x = 2 and acks."],"ok":12,"read":1,"kept":true,"note":"read"},"semi/crash":{"log":["0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","6 ms F1: applies x = 2 and acks.","11 ms Leader: replies OK, then crashes. Log entries still on the wire are lost.","12 ms Client: gets OK.","Failover: F1 has x = 2, so it is promoted. The write survives."],"ok":12,"read":null,"kept":true,"note":"crash"},"semi/f2down":{"log":["-- F2 is down.","0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","6 ms F1: applies x = 2 and acks.","11 ms Leader: has 1 ack; replies OK.","12 ms Client: gets OK.","Later: F2 comes back and catches up from the leader's log."],"ok":12,"read":null,"kept":true,"note":"f2down"},"sync/none":{"log":["0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","6 ms F1: applies x = 2 and acks.","41 ms F2: applies x = 2 and acks.","81 ms Leader: has 2 acks; replies OK.","82 ms Client: gets OK."],"ok":82,"read":null,"kept":true,"note":"none"},"sync/read":{"log":["0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","6 ms F1: applies x = 2 and acks.","41 ms F2: applies x = 2 and acks.","81 ms Leader: has 2 acks; replies OK.","82 ms Client: gets OK.","83 ms Client: reads x from F2 and gets x = 2."],"ok":82,"read":2,"kept":true,"note":"read"},"sync/crash":{"log":["0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","6 ms F1: applies x = 2 and acks.","41 ms F2: applies x = 2 and acks.","81 ms Leader: replies OK, then crashes. Log entries still on the wire are lost.","82 ms Client: gets OK.","Failover: F1 has x = 2, so it is promoted. The write survives."],"ok":82,"read":null,"kept":true,"note":"crash"},"sync/f2down":{"log":["-- F2 is down.","0 ms Client: sends \"x = 2\" to the leader.","1 ms Leader: writes x = 2 to its log and sends it to F1 and F2.","6 ms F1: applies x = 2 and acks.","... Leader: waiting for 2 follower acks; only 1 can ever come. The client waits too."],"ok":null,"read":null,"kept":true,"note":"blocked"}};
+    let mode = 'async', ev = 'crash';
+    function seg(el, opts, cur, set) {
+      el.innerHTML = opts.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${t}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); render(); el.querySelector(`[data-v="${b.dataset.v}"]`).focus(); });
+    }
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function render() {
+      seg($('rp-mode'), MODES, mode, v => mode = v);
+      seg($('rp-ev'), EVENTS, ev, v => ev = v);
+      const r = RUNS[mode + '/' + ev];
+      $('rp-log').innerHTML = r.log.map(line => {
+        const m = line.match(/^(\d+ ms|\.\.\.|--|Later:|Failover:) (.*)$/);
+        const t = m && m[1] !== '--' ? m[1] : '', rest = m ? m[2] : line;
+        const bad = /gone|lost|waiting for|gets x = 1/.test(rest);
+        return `<li${bad ? ' class="bad"' : ''}><span class="t">${esc(t)}</span>${esc(rest)}</li>`;
+      }).join('');
+      let out = r.ok === null ? '<span class="warn">The write never completes: the leader waits for an ack that can\'t come.</span>' : `Client gets OK after <b>${r.ok} ms</b>.`;
+      if (r.read === 1) out += ' <span class="warn">The read returns the old value: the client can\'t see its own write.</span>';
+      if (r.read === 2) out += ' The read sees x = 2.';
+      if (!r.kept) out += ' <span class="warn">A write the client was told succeeded is lost.</span>';
+      else if (ev === 'crash') out += ' The write survives the crash.';
+      $('rp-out').innerHTML = out;
+    }
+    render();
+  })();
+</script>
+</body>
+</html>

@@ -139,7 +139,7 @@ window.CURRICULUM = [
     lessons: [
       { id: 'partial-failure', title: 'Partial failure, timeouts, and retries', href: 'lessons/57-partial-failure.html', minutes: 45 },
       { id: 'clocks', title: 'Time, clocks, and ordering', href: 'lessons/58-clocks.html', minutes: 45 },
-      { id: 'replication', title: 'Replication' },
+      { id: 'replication', title: 'Replication', href: 'lessons/59-replication.html', minutes: 45 },
       { id: 'consistency', title: 'Consistency models and CAP' },
       { id: 'consensus', title: 'Consensus and Raft' },
       { id: 'scaling', title: 'Sharding, load balancing, and caching' },
