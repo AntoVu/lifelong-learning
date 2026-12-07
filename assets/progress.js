@@ -26,7 +26,7 @@
     complexity: ['cx-c1', 'cx-c2'], specifications: ['sp-c1', 'sp-c2'], dependencies: ['dep-c1', 'dep-c2'],
     patterns: ['pat-c1', 'pat-c2'], refactoring: ['ref-c1', 'ref-c2'],
     architecture: ['arc-c1', 'arc-c2'],
-    'partial-failure': ['pf-c1', 'pf-c2'],
+    'partial-failure': ['pf-c1', 'pf-c2'], clocks: ['clk-c1', 'clk-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';

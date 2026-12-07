@@ -138,7 +138,7 @@ window.CURRICULUM = [
     sources: ['MIT 6.5840', 'CMU 15-440'],
     lessons: [
       { id: 'partial-failure', title: 'Partial failure, timeouts, and retries', href: 'lessons/57-partial-failure.html', minutes: 45 },
-      { id: 'clocks', title: 'Time, clocks, and ordering' },
+      { id: 'clocks', title: 'Time, clocks, and ordering', href: 'lessons/58-clocks.html', minutes: 45 },
       { id: 'replication', title: 'Replication' },
       { id: 'consistency', title: 'Consistency models and CAP' },
       { id: 'consensus', title: 'Consensus and Raft' },
