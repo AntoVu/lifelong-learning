@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptography basics | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .hx-in { display: grid; grid-template-columns: 4rem 1fr; gap: .4rem .6rem; align-items: center; margin: .6rem 0 0; font: 600 .85rem var(--sans); color: var(--ink-2); }
+  .hx-in input { font: .95rem var(--mono); padding: .35rem .5rem; border: 1.5px solid var(--ink); border-radius: 5px; background: var(--paper); color: var(--ink); }
+  .hx-bits { margin: .8rem 0 0; display: grid; grid-template-columns: repeat(64, 1fr); gap: 1px; max-width: 640px; }
+  .hx-bits i { height: 14px; background: var(--paper); border: 1px solid var(--rule); }
+  .hx-bits i.d { background: var(--hl); border-color: var(--ink-2); }
+  .hx-hex { font: .8rem/1.5 var(--mono); word-break: break-all; margin: .5rem 0 0; }
+  .hx-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .hx-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.2rem 0 0; }
+  .hx-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 11: Security, lesson 4 of 6</div>
+    <h1>Cryptography basics</h1>
+    <p class="lede">Cryptography is the math that lets you keep secrets and detect tampering over channels you don't control. You've used it every time a padlock appeared in your browser (<a href="35-http.html#tls">lesson 35</a>). This lesson explains the building blocks behind that padlock: hash functions, symmetric encryption, public-key cryptography, and randomness. It covers what each one guarantees, and the ways people get them wrong.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="hx-title">
+    <h2 id="hx-title" style="margin-top:0;font-size:1.25rem">Fingerprint some text</h2>
+    <div class="try">Type into either box to see its SHA-256 hash, a 256-bit fingerprint. Yellow squares are bits that differ between the two hashes. Then, below, search for two messages whose hashes start with the same bits. Nothing is graded. Start by changing one letter.</div>
+    <div class="hx-in"><label for="hx-a">Text A</label><input id="hx-a" value="hello" autocomplete="off" spellcheck="false"><label for="hx-b">Text B</label><input id="hx-b" value="Hello" autocomplete="off" spellcheck="false"></div>
+    <div class="hx-hex" id="hx-hex"></div>
+    <div class="hx-bits" id="hx-bits" aria-hidden="true"></div>
+    <div class="hx-out" id="hx-out" aria-live="polite"></div>
+    <div class="hx-row"><span>Find two of "msg-0", "msg-1", ... whose hashes share the first</span><div class="seg" id="hx-k" role="group" aria-label="Bits to match"></div></div>
+    <div class="hx-out" id="hx-col" aria-live="polite"></div>
+  </section>
+  <p>One changed letter flips about half of the 256 bits, with no visible pattern. And matching just the first 16 bits takes a couple of hundred tries, far fewer than the 65,536 possible values. Both facts are central to how hashes are used and attacked, as the sections below explain.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what cryptography can and can't guarantee, and why you shouldn't invent your own.</li>
+      <li>Explain the properties of a cryptographic hash, and estimate collisions with the birthday bound.</li>
+      <li>Explain symmetric encryption, why ECB mode leaks, and why to use authenticated encryption.</li>
+      <li>Explain public-key encryption, key exchange, and signatures, with a small RSA example.</li>
+      <li>Choose a secure random source.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#goals">What cryptography gives you</a></li>
+      <li><a href="#hashing">Hash functions</a></li>
+      <li><a href="#symmetric">Symmetric encryption</a></li>
+      <li><a href="#public">Public-key cryptography</a></li>
+      <li><a href="#random">Randomness</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="goals">What cryptography gives you</h2>
+  <p>Cryptography supplies three of the properties from <a href="63-threat-models.html#goals">lesson 63</a>, over channels anyone can read or modify: <strong>confidentiality</strong> (encryption), <strong>integrity</strong> (detecting changes), and <strong>authenticity</strong> (knowing who sent it). It does nothing for availability, and nothing for a compromised endpoint: if malware is on your laptop, it reads your messages after they're decrypted.</p>
+  <p>Two rules govern its use. First, open design: following Kerckhoffs, a good cipher stays secure even when the attacker knows exactly how it works; only the <span class="hl">key</span> is secret. Second, <span class="hl">don't roll your own</span>. Designing ciphers and protocols is a specialized field, and subtle mistakes are invisible to everyone except the attacker. Use well-reviewed libraries (such as libsodium, or Python's <code>cryptography</code> package) and their high-level functions.</p>
+
+  <div class="mcq" data-id="cry-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A startup encrypts user files with its own secret algorithm, reasoning that attackers can't break what they can't see. What's the main problem?</p>
+    <div class="choices">
+      <button type="button" data-why="Being custom doesn't make it fast or slow; the problem is that nobody has been able to find its flaws except, eventually, an attacker.">Custom algorithms are always slower</button>
+      <button type="button" data-why="Encryption isn't illegal to design. The problem is security, not law.">It's illegal to use unpublished algorithms</button>
+      <button type="button">Its security rests on secrecy of the design, which leaks eventually, and it hasn't had the public scrutiny that finds flaws</button>
+      <button type="button" data-why="A secret algorithm can still use a key; that doesn't fix the lack of review.">It doesn't use a key</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Recall open design from lesson 63. What should a system's security rest on?</details>
+    <div class="solution" hidden><p><strong>Secrecy of the design plus no review.</strong> Code gets reverse-engineered, employees leave, and binaries can be read. Public algorithms like AES have survived decades of attack by experts; a homemade one hasn't been tested by anyone.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="hashing">Hash functions</h2>
+  <p>A <span class="hl">cryptographic hash function</span> turns any input into a fixed-size output, 256 bits for SHA-256. Unlike the hash tables of <a href="13-hash-tables.html">lesson 13</a>, it must resist an attacker:</p>
+  <ul>
+    <li><strong>Preimage resistance</strong>: given a hash, you can't find an input that produces it.</li>
+    <li><strong>Second-preimage resistance</strong>: given an input, you can't find a different one with the same hash.</li>
+    <li><strong>Collision resistance</strong>: you can't find <em>any</em> two inputs with the same hash.</li>
+  </ul>
+  <p>The widget shows the <em>avalanche effect</em> that comes with these: a one-bit change in the input changes each output bit with probability one half, so similar inputs give unrelated hashes. Hashes are used to check downloads, identify Git commits, and, with a key mixed in (an <span class="hl">HMAC</span>), to prove a message wasn't modified by anyone without the key. A hash is not encryption: there's no key and no way back.</p>
+  <p>How many tries does a collision take? With N possible hash values, you'd expect to need about N tries to hit one particular value, but only about <span class="hl">1.18 × √N</span> tries for a 50% chance that <em>some</em> two match. This is the <span class="hl">birthday bound</span>, named for the surprise that 23 people have a better-than-even chance of sharing a birthday. The widget's 16-bit search found a match at try 172, against 1.18 × 256 ≈ 301 expected. For a 256-bit hash, √N is 2<sup>128</sup>, far beyond reach. That's why output sizes are large, and why older hashes died: researchers at CWI Amsterdam and Google published the first real SHA-1 collision, "SHAttered," on February 23, 2017. MD5 and SHA-1 are not to be used where collisions matter; SHA-256 and SHA-3 are current.</p>
+
+  <div class="problem" data-id="cry-p1" data-answer="125">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget, with the starting texts <code>hello</code> and <code>Hello</code>, how many of the 256 bits differ between the two hashes?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Read it from the widget (reset the boxes to hello and Hello if you changed them).</details>
+    <div class="solution" hidden><p><strong>125</strong>, close to half of 256. The inputs differ in a single bit (<code>h</code> is 0x68, <code>H</code> is 0x48), yet the outputs look unrelated. That's what makes a hash useful as a fingerprint.</p></div>
+  </div>
+
+  <div class="problem" data-id="cry-p2" data-answer="1200|1,200|1206|1205|1208">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Using the birthday bound, about how many random messages would you hash before a 50% chance that two share their first 20 bits? (Round to the nearest hundred.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>N = 2<sup>20</sup>, so √N = 2<sup>10</sup> = 1,024. Multiply by 1.18.</details>
+    <div class="solution" hidden><p><strong>About 1,200</strong>: 1.18 × 1,024 ≈ 1,208. Just over a thousand tries for a space of about a million values. In general, a b-bit hash gives only about b/2 bits of collision resistance.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="symmetric">Symmetric encryption</h2>
+  <p>In <span class="hl">symmetric encryption</span>, the same secret key encrypts and decrypts. The standard is AES, adopted by the US National Institute of Standards and Technology in 2001, with 128- or 256-bit keys. AES itself is a <em>block cipher</em>: it scrambles exactly 16 bytes. To encrypt longer messages, it's used in a <span class="hl">mode</span>, and the choice matters:</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 160" role="img" aria-labelledby="ecb-t" style="max-width:640px">
+      <title id="ecb-t">ECB mode encrypts each 16-byte block on its own with the same key, so the three identical plaintext blocks A produce identical ciphertext blocks X. A good mode mixes in a nonce, so every ciphertext block looks different.</title>
+      <g class="glabel" style="font-size:14px"><text x="10" y="30">Plaintext</text><text x="10" y="85">ECB</text><text x="10" y="140">GCM</text></g>
+      <g stroke="var(--ink)" stroke-width="1.5" fill="var(--panel)"><rect x="140" y="12" width="100" height="28" rx="4"/><rect x="250" y="12" width="100" height="28" rx="4"/><rect x="360" y="12" width="100" height="28" rx="4"/><rect x="470" y="12" width="100" height="28" rx="4"/></g>
+      <g stroke="var(--ink)" stroke-width="1.5"><rect x="140" y="67" width="100" height="28" rx="4" fill="var(--bad-bg)"/><rect x="250" y="67" width="100" height="28" rx="4" fill="var(--bad-bg)"/><rect x="360" y="67" width="100" height="28" rx="4" fill="var(--panel)"/><rect x="470" y="67" width="100" height="28" rx="4" fill="var(--bad-bg)"/></g>
+      <g stroke="var(--ink)" stroke-width="1.5" fill="var(--panel)"><rect x="140" y="122" width="100" height="28" rx="4"/><rect x="250" y="122" width="100" height="28" rx="4"/><rect x="360" y="122" width="100" height="28" rx="4"/><rect x="470" y="122" width="100" height="28" rx="4"/></g>
+      <g class="mono" style="font-size:13px" text-anchor="middle"><text x="190" y="31">A</text><text x="300" y="31">A</text><text x="410" y="31">B</text><text x="520" y="31">A</text><text x="190" y="86">X</text><text x="300" y="86">X</text><text x="410" y="86">Y</text><text x="520" y="86">X</text><text x="190" y="141">K</text><text x="300" y="141">Q</text><text x="410" y="141">M</text><text x="520" y="141">T</text></g>
+    </svg>
+    <figcaption>ECB encrypts each block on its own, so equal plaintext blocks give equal ciphertext blocks, and the pattern shows through. Modes like GCM make every block look different.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>ECB</strong> (electronic codebook) encrypts each block independently, so equal blocks encrypt equally. An attacker learns which parts repeat, and an encrypted image can still show its outline.</li>
+    <li><strong>Authenticated encryption</strong> modes such as <span class="hl">AES-GCM</span> or ChaCha20-Poly1305 mix in a <em>nonce</em> (a "number used once") so repeated plaintext looks different, and add a tag that detects any change to the ciphertext. Use these. Their one hard rule: never reuse a nonce with the same key; doing so can reveal plaintext and let attackers forge messages.</li>
+  </ul>
+  <p>Encryption without authentication is a trap: an attacker who can't read a message can sometimes still flip bits in it in useful ways, such as changing an amount. Authenticated encryption refuses to decrypt anything that was modified.</p>
+
+  <div class="mcq" data-id="cry-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A database encrypts each user's 16-byte "plan" field with AES in ECB mode and the same key. What can an attacker who steals the encrypted table learn without the key?</p>
+    <div class="choices">
+      <button type="button" data-why="Without the key they can't decrypt. But ECB still leaks something.">Each user's plan in plain text</button>
+      <button type="button">Which users have the same plan, since equal plaintexts give equal ciphertexts</button>
+      <button type="button" data-why="ECB leaks equality, not the key itself.">The encryption key</button>
+      <button type="button" data-why="ECB does leak: equal blocks are visible as equal.">Nothing at all</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look at the A blocks in the diagram.</details>
+    <div class="solution" hidden><p><strong>Which users share a plan.</strong> If they then learn one user's plan another way (say, their own), they know everyone else's who has the same ciphertext. A nonce-based mode makes every ciphertext different.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="public">Public-key cryptography</h2>
+  <p>Symmetric encryption needs both sides to share a key first. How do two strangers on the internet do that? In 1976 Whitfield Diffie and Martin Hellman published a way for two parties to agree on a shared secret over a public channel (<span class="hl">key exchange</span>), and in 1977 Ron Rivest, Adi Shamir, and Leonard Adleman described RSA. In <span class="hl">public-key cryptography</span>, each party has a key pair: a public key anyone may know, and a private key kept secret.</p>
+  <ul>
+    <li><strong>Encryption</strong>: anyone can encrypt with your public key; only your private key decrypts.</li>
+    <li><strong>Signatures</strong>: you sign with your private key; anyone can verify with your public key. A valid signature proves the message came from the private key's holder and wasn't changed. Certificates (<a href="35-http.html#tls">lesson 35</a>) are signatures by a certificate authority on a site's public key.</li>
+  </ul>
+  <p><strong>Worked example: RSA with tiny numbers.</strong> Pick primes p = 61 and q = 53. Then n = p × q = 3,233. Choose a public exponent e = 17, and compute the private exponent d = 2,753, chosen so that e × d leaves remainder 1 when divided by (p − 1)(q − 1) = 3,120. The public key is (n, e); the private key is d. To encrypt m = 65, compute 65<sup>17</sup> mod 3,233 = 2,790. To decrypt, 2,790<sup>2753</sup> mod 3,233 = 65. In Python: <code>pow(65, 17, 3233)</code> and <code>pow(2790, 2753, 3233)</code>. Security comes from the difficulty of factoring n: knowing p and q gives away d. Real keys use n of 2,048 bits or more, and real systems add padding; textbook RSA like this is insecure.</p>
+  <p>Public-key operations are slow, so real protocols combine both kinds. TLS uses key exchange and signatures to agree on a fresh symmetric key, then encrypts the data with something like AES-GCM.</p>
+
+  <div class="problem" data-id="cry-p3" data-answer="2557">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Using the worked example's public key (n = 3,233, e = 17), encrypt m = 42. (Use Python's <code>pow(42, 17, 3233)</code>.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The ciphertext is m<sup>e</sup> mod n.</details>
+    <div class="solution" hidden><p><strong>2,557.</strong> Check it by decrypting: <code>pow(2557, 2753, 3233)</code> gives back 42. Only someone who knows d = 2,753 can do that second step.</p></div>
+  </div>
+
+  <div class="mcq" data-id="cry-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Alice wants everyone to be able to check that a software release really came from her. What does she do?</p>
+    <div class="choices">
+      <button type="button" data-why="Anyone can encrypt with Alice's public key; that proves nothing about who sent it.">Encrypt the release with her public key</button>
+      <button type="button" data-why="A plain hash proves the file wasn't corrupted, but anyone can compute a hash of their own malicious file.">Publish a SHA-256 hash of the release next to it on the same server</button>
+      <button type="button" data-why="Sharing a symmetric key with everyone means everyone could create "valid" releases.">Encrypt it with AES and post the key</button>
+      <button type="button">Sign the release with her private key, so anyone with her public key can verify it</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which key does only Alice have?</details>
+    <div class="solution" hidden><p><strong>Sign with her private key.</strong> Only she can produce the signature, and anyone can verify it. A hash on the same server doesn't help if the attacker controls that server: they'd replace both.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="random">Randomness</h2>
+  <p>Keys, nonces, salts, and session tokens all need to be unpredictable. Ordinary random number generators, like Python's <code>random</code> module, are built for simulations: their output follows from a small internal state, and after seeing enough outputs an attacker can predict the rest. Use a <span class="hl">cryptographically secure</span> generator, which draws on the operating system's entropy: Python's <code>secrets</code> module, <code>os.urandom</code>, or <code>crypto.getRandomValues</code> in browsers. Python's documentation is explicit that <code>random</code> "should not be used for security purposes."</p>
+<pre><code>import secrets
+token = secrets.token_hex(16)   # 32 hex characters: 128 random bits, e.g. for a password-reset link</code></pre>
+
+  <div class="mcq" data-id="cry-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Which is the right way to make a password-reset token in Python?</p>
+    <div class="choices">
+      <button type="button"><code>secrets.token_urlsafe(32)</code></button>
+      <button type="button" data-why="random is predictable from its outputs; an attacker who sees a few tokens could predict the next.">str(random.randint(0, 10**12))</button>
+      <button type="button" data-why="The time is guessable to within seconds, so there are few possibilities to try.">str(time.time())</button>
+      <button type="button" data-why="Hashing a guessable input gives a guessable output; hashing adds no randomness.">sha256(user.email)</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which module is built for security?</details>
+    <div class="solution" hidden><p><strong><code>secrets.token_urlsafe(32)</code></strong>: 32 random bytes from the OS's secure source. Every other option has few enough possibilities, or enough structure, for an attacker to guess.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The two lines that made keys guessable, 2006 to 2008</h3>
+    <p>OpenSSL gathers unpredictable data from several sources to seed its random number generator. Part of that code made the memory-checking tool Valgrind print warnings, and in 2006 a Debian maintainer patched Debian's copy of OpenSSL to silence them. The patch also removed the generator's real source of entropy. The patched version, 0.9.8c-1, entered Debian in September 2006, and Ubuntu and other Debian-based systems inherited it.</p>
+    <p>Afterward, as Debian's own wiki explains, the generator "was being seeded only by process ID," which gave 32,767 possible random streams per architecture. So every SSH key, TLS key, and certificate key generated on those systems for about a year and a half came from a set of a few tens of thousands of possibilities per key type and size, small enough to generate them all. On May 13, 2008, Debian published advisory DSA-1571: "Luciano Bello discovered that the random number generator in Debian's openssl package is predictable." Lists of every possible weak key appeared quickly, and attackers could simply try them.</p>
+    <p>The fix was easy; the cleanup wasn't. Every affected key had to be regenerated, and Debian warned that "all DSA keys ever used on affected Debian systems for signing or authentication purposes should be considered compromised," even good keys, because DSA signatures also need a secret random number for each signature, and a predictable one exposes the private key. The algorithm was sound the whole time. The randomness wasn't.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Crypto gives confidentiality, integrity, and authenticity. Only the key is secret. Use vetted libraries; don't invent your own.</li>
+    <li>Cryptographic hashes resist preimages, second preimages, and collisions. Collisions take about 1.18 × √N tries (the birthday bound). Avoid MD5 and SHA-1.</li>
+    <li>AES is the symmetric standard. ECB leaks patterns; use authenticated encryption (AES-GCM, ChaCha20-Poly1305) and never reuse a nonce.</li>
+    <li>Public-key crypto: encrypt to a public key, sign with a private key. RSA rests on factoring; real protocols use it to set up a symmetric key.</li>
+    <li>Use <code>secrets</code> or <code>os.urandom</code> for anything security-related, never <code>random</code>.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Hashes and RSA need nothing but Python:</p>
+<pre><code>import hashlib, secrets
+
+print(hashlib.sha256(b"hello").hexdigest())
+print(hashlib.sha256(b"Hello").hexdigest())     # nothing alike
+
+n, e, d = 3233, 17, 2753                         # the worked example's toy keys
+c = pow(65, e, n)
+print(c, pow(c, d, n))                           # 2790 65
+
+print(secrets.token_hex(16))                     # a new 128-bit random token every run</code></pre>
+  <p>For real encryption, install the <code>cryptography</code> package and look at its <code>AESGCM</code> class, which handles the mode and the authentication tag for you.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="cry-c1" data-answer="2|two">
+    <span class="qtag">Challenge</span>
+    <p class="q">A 64-byte message is the 16-byte block <code>ATTACK AT DAWN!!</code> three times, followed by <code>RETREAT AT NOON!</code>. It's encrypted with AES in ECB mode. How many <em>distinct</em> 16-byte blocks does the ciphertext contain?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many distinct plaintext blocks are there? In ECB, what happens to equal blocks?</details>
+    <div class="solution" hidden><p><strong>2.</strong> Three equal plaintext blocks give three equal ciphertext blocks, plus one different one. An eavesdropper sees "the same order three times, then a different one" without the key. Encrypting the same message with AES-GCM (checked with Python's <code>cryptography</code> package) gives 4 distinct blocks.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="cry-c2" data-answer="77000|77,000|77162|77,162|77163|77,163|77k">
+    <span class="qtag">Challenge</span>
+    <p class="q">A system gives each uploaded file an ID made from the first 32 bits of its SHA-256 hash, and assumes no two files will share an ID. About how many files can it store before there's a 50% chance that two do? (Round to the nearest thousand.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>N = 2<sup>32</sup>, so √N = 2<sup>16</sup> = 65,536. Apply the birthday bound.</details>
+    <div class="solution" hidden><p><strong>About 77,000</strong>: 1.18 × 65,536 ≈ 77,000. Four billion possible IDs sounds like plenty, but collisions arrive after only tens of thousands of files. Git hit the same problem in a milder form: short commit IDs need more characters as repositories grow. Use the full hash, or check for collisions.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="crypto">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cryptopals.com/" target="_blank" rel="noopener">The Cryptopals crypto challenges</a><span>Break real (badly used) crypto yourself, starting from ECB.</span></li>
+      <li><a href="https://shattered.io/" target="_blank" rel="noopener">SHAttered: the first SHA-1 collision (2017)</a><span>Two PDFs with the same SHA-1 hash, and how it was done.</span></li>
+      <li><a href="https://cryptography.io/en/latest/hazmat/primitives/aead/" target="_blank" rel="noopener">Python cryptography: authenticated encryption</a><span>AES-GCM and ChaCha20-Poly1305, with the nonce rules.</span></li>
+      <li><a href="https://docs.python.org/3/library/secrets.html" target="_blank" rel="noopener">Python docs: secrets</a><span>Generating tokens and keys safely.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/RSA_cryptosystem" target="_blank" rel="noopener">RSA cryptosystem</a><span>The full math behind the worked example.</span></li>
+      <li><a href="https://www.debian.org/security/2008/dsa-1571" target="_blank" rel="noopener">Debian: DSA-1571-1 openssl, predictable random number generator (2008)</a><span>The advisory behind the story above.</span></li>
+      <li><a href="https://sp25.cs161.org/" target="_blank" rel="noopener">Berkeley CS161: Computer Security</a><span>Course notes on cryptography this lesson draws on.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // SHA-256 written out (FIPS 180-4); checked against Node's crypto on 2,009 inputs in a scratch script, and the
+  // collision search results against Python's hashlib.
+// SHA-256 (FIPS 180-4) over UTF-8 text; returns 32 bytes.
+function sha256(text) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const msg = Array.from(new TextEncoder().encode(text)), bits = msg.length * 8;
+  msg.push(0x80);
+  while (msg.length % 64 !== 56) msg.push(0);
+  for (let i = 7; i >= 0; i--) msg.push(i >= 4 ? 0 : (bits >>> (8 * i)) & 0xff);  // length fits in 32 bits here
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n)), W = new Array(64);
+  for (let off = 0; off < msg.length; off += 64) {
+    for (let t = 0; t < 16; t++) W[t] = (msg[off + 4 * t] << 24) | (msg[off + 4 * t + 1] << 16) | (msg[off + 4 * t + 2] << 8) | msg[off + 4 * t + 3];
+    for (let t = 16; t < 64; t++) {
+      const s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3), s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+      W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K[t] + W[t]) | 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), maj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  return H.flatMap(x => [(x >>> 24) & 0xff, (x >>> 16) & 0xff, (x >>> 8) & 0xff, x & 0xff]);
+}
+
+  (function () {
+    const $ = id => document.getElementById(id);
+    const hex = b => b.map(x => x.toString(16).padStart(2, '0')).join('');
+    const bitsOf = b => b.flatMap(x => Array.from({ length: 8 }, (_, i) => (x >> (7 - i)) & 1));
+    function update() {
+      const a = sha256($('hx-a').value), b = sha256($('hx-b').value), ba = bitsOf(a), bb = bitsOf(b);
+      const diff = ba.filter((v, i) => v !== bb[i]).length;
+      $('hx-hex').innerHTML = `A: ${hex(a)}<br>B: ${hex(b)}`;
+      $('hx-bits').innerHTML = ba.map((v, i) => `<i class="${v !== bb[i] ? 'd' : ''}"></i>`).join('');
+      $('hx-out').innerHTML = $('hx-a').value === $('hx-b').value ? 'Same text, same hash: every bit matches.' : `<b>${diff}</b> of 256 bits differ (${(diff / 2.56).toFixed(0)}%).`;
+    }
+    $('hx-a').oninput = $('hx-b').oninput = update;
+    let k = 16;
+    function search() {
+      $('hx-k').innerHTML = [8, 16, 24].map(v => `<button type="button" data-v="${v}" aria-pressed="${v === k}">${v} bits</button>`).join('');
+      $('hx-k').querySelectorAll('button').forEach(btn => btn.onclick = () => { k = +btn.dataset.v; search(); $('hx-k').querySelector(`[data-v="${k}"]`).focus(); });
+      const seen = new Map();
+      for (let i = 0; ; i++) {
+        const h = sha256('msg-' + i), v = ((h[0] << 16) | (h[1] << 8) | h[2]) >>> (24 - k);
+        if (seen.has(v)) {
+          const j = seen.get(v), pre = hex(h).slice(0, Math.ceil(k / 4));
+          $('hx-col').innerHTML = `Try <b>${i + 1}</b>: "msg-${j}" and "msg-${i}" both start with the same ${k} bits (hex <code>${pre}</code>...). ` +
+            `There are ${(2 ** k).toLocaleString('en-US')} possible values; the birthday bound predicts a 50% chance by about <b>${Math.round(1.1774 * Math.sqrt(2 ** k)).toLocaleString('en-US')}</b> tries.`;
+          break;
+        }
+        seen.set(v, i);
+      }
+    }
+    update(); search();
+  })();
+</script>
+</body>
+</html>
