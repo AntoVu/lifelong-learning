@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory-safety exploits and defenses | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sm-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .sm-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 5.5rem; }
+  .sm-mem { margin: 1rem 0 0; display: grid; gap: .35rem; }
+  .sm-line { display: grid; grid-template-columns: 7.5rem repeat(8, 1fr); gap: .25rem; align-items: center; }
+  .sm-line > span:first-child { font: 600 .8rem var(--sans); color: var(--ink-2); }
+  .sm-cell { font: .8rem var(--mono); text-align: center; padding: .3rem 0; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper); }
+  .sm-cell.w { background: var(--hl); color: var(--hl-ink); }
+  .sm-cell.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 600; }
+  .sm-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .sm-out .warn { color: var(--bad); font-weight: 700; }
+  .sm-out .ok { color: var(--good); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 11: Security, lesson 2 of 6</div>
+    <h1>Memory-safety exploits and defenses</h1>
+    <p class="lede"><a href="20-stack-and-heap.html#bugs">Lesson 20</a> listed C's memory bugs and noted that Microsoft and the Chrome team each found about 70% of their serious security bugs were of this kind. This lesson shows why those bugs are so dangerous: how writing past the end of an array lets an attacker take over a program, the defenses that compilers and operating systems added in response, how attackers got around them, and why the industry is moving to memory-safe languages.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sm-title">
+    <h2 id="sm-title" style="margin-top:0;font-size:1.25rem">Smash a stack</h2>
+    <div class="try">A C function copies its argument into a 16-byte array with <code>strcpy</code>, which doesn't check length. Pick an input and watch where its bytes land in the function's stack frame. Then turn on defenses one at a time. Nothing is graded. Try each attack with no defenses first.</div>
+<pre><code>void greet(const char *name) {
+    char buf[16];
+    strcpy(buf, name);     /* no length check */
+    printf("Hello, %s\n", buf);
+}                          /* returns to the saved address */</code></pre>
+    <div class="sm-row"><span>Input</span><div class="seg" id="sm-in" role="group" aria-label="Input"></div></div>
+    <div class="sm-row"><span>Defenses</span><div class="seg" id="sm-def" role="group" aria-label="Defenses"></div></div>
+    <div class="sm-mem" id="sm-mem" aria-label="Stack frame bytes, lowest address first"></div>
+    <div class="sm-out" id="sm-out" aria-live="polite"></div>
+  </section>
+  <p>The attack inputs never touch the code; they only supply data. But because the saved return address sits right after the array, data that's too long becomes the next instruction address. Each defense breaks a different link in that chain, and no single one stops everything. The sections below go through them.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain how a stack buffer overflow overwrites a return address and hijacks a program.</li>
+      <li>Say what stack canaries, non-executable memory, and ASLR each prevent, and what they don't.</li>
+      <li>Explain return-oriented programming and why defenses are an arms race.</li>
+      <li>Explain how memory-safe languages remove the bug class instead of mitigating it.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#smash">Smashing the stack</a></li>
+      <li><a href="#defenses">Defenses in the compiler and the OS</a></li>
+      <li><a href="#adapt">Attackers adapt</a></li>
+      <li><a href="#safe">Memory-safe languages</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="smash">Smashing the stack</h2>
+  <p>Recall from <a href="20-stack-and-heap.html#stack">lesson 20</a> that each function call gets a frame on the stack, and that <a href="22-assembly.html">lesson 22</a>'s <code>call</code> instruction pushes a <span class="hl">return address</span>, where to continue when the function returns. On x86-64 the stack grows toward lower addresses, but arrays fill toward higher ones. So in <code>greet</code>'s frame, the bytes just past the end of <code>buf</code> are the saved frame pointer and then the return address. The widget shows a typical layout; exact offsets depend on the compiler and its settings.</p>
+  <p><code>strcpy</code> copies until it finds a zero byte (<a href="19-c-and-pointers.html#strings">lesson 19</a>), no matter how big <code>buf</code> is. An input longer than 15 characters plus its terminator spills over:</p>
+  <ul>
+    <li>40 <code>A</code>s fill the return address with <code>0x41</code> bytes. When <code>greet</code> returns, the CPU jumps to <code>0x4141414141414141</code>, an address with nothing there, and the program crashes. That's a bug, and already a denial of service.</li>
+    <li>A crafted input puts a <em>chosen</em> address there instead, such as the address of an existing function the attacker wants to run, or the address of <code>buf</code> itself after filling <code>buf</code> with machine code (<span class="hl">shellcode</span>). Now the attacker decides what runs next, with the program's privileges.</li>
+  </ul>
+  <p>Addresses are stored little-endian on x86: lowest byte first. That's why the widget's address <code>0x401196</code> appears as <code>96 11 40</code>. And since <code>strcpy</code> stops at a zero byte, attack inputs must avoid zeros, except the final terminator, which here conveniently writes over a byte of the old address that was already zero. In 1996 a hacker writing as Aleph One explained the whole technique step by step in "Smashing the Stack for Fun and Profit" in the magazine <cite>Phrack</cite>, and it became the template for a decade of attacks.</p>
+
+  <div class="problem" data-id="ms-p1" data-answer="24|twenty-four">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget's layout with no defenses, how many bytes of input come before the first byte of the return address?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add up the rows above the return address in the widget.</details>
+    <div class="solution" hidden><p><strong>24</strong>: 16 for <code>buf</code> and 8 for the saved frame pointer. That's why both attacks start with 24 bytes of filler. Attackers find this offset by trying long patterns and reading the crash address.</p></div>
+  </div>
+
+  <div class="problem" data-id="ms-p2" data-answer="96|0x96">
+    <span class="qtag">Practice 2</span>
+    <p class="q">To write the address <code>0x401196</code>, which byte (in hex) must come first in the attacker's input, at the start of the return address?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Little-endian stores the lowest byte at the lowest address.</details>
+    <div class="solution" hidden><p><strong>0x96</strong>, the lowest byte of <code>0x401196</code>, followed by <code>0x11</code> and <code>0x40</code>. Getting the byte order backward is the most common mistake in writing exploits, and in reading memory dumps.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="defenses">Defenses in the compiler and the OS</h2>
+  <p>Fixing every overflow in every C program wasn't possible, so defenders added layers that make an overflow hard to <em>use</em>:</p>
+  <ul>
+    <li><span class="hl">Stack canaries</span>. The compiler puts a random value between local arrays and the saved addresses, and checks it just before the function returns. An overflow that reaches the return address must overwrite the canary first, so the check fails and the program aborts ("stack smashing detected") instead of jumping. StackGuard (1998) introduced the idea; GCC's <code>-fstack-protector</code> is a descendant.</li>
+    <li><span class="hl">Non-executable memory</span> (NX, or DEP on Windows). Pages are marked writable or executable, not both, so the CPU refuses to run code from the stack. Injected shellcode can't run. CPUs gained hardware support in the early 2000s, and Windows XP Service Pack 2 turned on DEP in 2004.</li>
+    <li><span class="hl">Address space layout randomization</span> (ASLR). The stack, heap, libraries, and (for position-independent executables) the program itself load at random addresses each run, so an attacker can't hard-code where anything is. The Linux PaX project published the first design and implementation in July 2001.</li>
+    <li><strong>Bounded copies.</strong> Not a mitigation but the actual fix: copy at most the buffer's size, for example with <code>snprintf(buf, sizeof buf, "%s", name)</code>, which truncates.</li>
+  </ul>
+  <p>In the widget, try each one. Canaries stop both attacks but turn them into crashes, so a determined attacker still gets a denial of service. NX stops injected code but not a jump to code that's already there. ASLR makes the hard-coded addresses wrong.</p>
+
+  <div class="mcq" data-id="ms-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which defense does <em>not</em> stop the widget's "jump to <code>admin_shell</code>" attack?</p>
+    <div class="choices">
+      <button type="button" data-why="The overflow has to pass through the canary to reach the return address, so the check catches it.">Stack canary</button>
+      <button type="button">Non-executable stack (NX)</button>
+      <button type="button" data-why="With ASLR the program loads at a random address, so 0x401196 no longer points to admin_shell.">ASLR</button>
+      <button type="button" data-why="A bounded copy never writes past buf, so the return address is untouched.">Bounded copy</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Does this attack run any code from the stack?</details>
+    <div class="solution" hidden><p><strong>NX.</strong> <code>admin_shell</code> is ordinary program code in an executable page. NX only stops code that sits in writable memory, such as shellcode on the stack.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="adapt">Attackers adapt</h2>
+  <p>Each defense led to a new technique. Against NX, attackers stopped injecting code and reused code already in memory. Taken to its limit, this is <span class="hl">return-oriented programming</span> (ROP), described by Hovav Shacham in 2007: the attacker overwrites the stack with a chain of addresses, each pointing to a short sequence of existing instructions that ends in <code>ret</code>, called a "gadget." Each <code>ret</code> pops the next address and jumps to the next gadget. With enough gadgets in a large program or library, the chain can compute anything.</p>
+  <p>Against ASLR, attackers look for a second bug that <em>leaks</em> an address, such as an over-read like Heartbleed from <a href="20-stack-and-heap.html">lesson 20</a>. One leaked pointer reveals where a whole library is, and the randomization is undone. Against canaries, they look for a way to read the canary, or overwrite something other than the return address, such as a function pointer in a heap object.</p>
+  <p>And the stack is only one place. A <span class="hl">use-after-free</span> (also from lesson 20) lets an attacker place their own data in memory the program still thinks holds an object, including its function pointers. An integer overflow in a size calculation can make a program allocate a tiny buffer and then copy a huge amount into it. Mitigations raise the cost of each exploit, often a lot, but they treat symptoms. As long as the language allows the bug, attackers keep finding new ways to use it.</p>
+
+  <div class="mcq" data-id="ms-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A program has NX enabled, so no memory is both writable and executable. How does a ROP attack still run the attacker's logic?</p>
+    <div class="choices">
+      <button type="button" data-why="That's what NX blocks. ROP doesn't need to.">It turns off NX by writing a special byte on the stack</button>
+      <button type="button" data-why="ROP runs code that's already executable; it doesn't need new pages.">It allocates a new executable page with the shellcode</button>
+      <button type="button">It chains together short pieces of the program's existing code, using return addresses it wrote on the stack</button>
+      <button type="button" data-why="ROP doesn't depend on the canary; it's about what code runs after the return address is controlled.">It guesses the stack canary</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>NX stops new code. What can the attacker use instead?</details>
+    <div class="solution" hidden><p><strong>Existing code, chained by return addresses.</strong> The stack holds only data (addresses), which NX allows. Every instruction that runs was already in an executable page.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="safe">Memory-safe languages</h2>
+  <p>The lasting fix is a language that won't let the bug happen. In a <span class="hl">memory-safe language</span>, every array access is checked against its length and memory can't be used after it's freed. Python, Java, C#, Go, and JavaScript do this with run-time checks and garbage collection; the out-of-bounds write in <code>greet</code> becomes an exception (Python's <code>IndexError</code>) instead of a silent overwrite. Rust gets the same guarantees without a garbage collector, by checking at compile time who owns each piece of memory and how long it lives, plus run-time checks on indexing.</p>
+  <p>Rewriting everything is impractical, so the realistic strategy is to write <em>new</em> code in memory-safe languages and harden the old. In December 2023, the US Cybersecurity and Infrastructure Security Agency (CISA) and partner agencies in several countries published "The Case for Memory Safe Roadmaps," urging software makers to publish plans for moving to memory-safe languages.</p>
+
+  <div class="mcq" data-id="ms-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">The same <code>greet</code> logic is written in Rust, indexing into a 16-element array with an index of 30. What happens?</p>
+    <div class="choices">
+      <button type="button">The bounds check fails and the program stops with an error (a panic) instead of writing</button>
+      <button type="button" data-why="That's C's undefined behavior. Rust checks the index before writing.">It silently overwrites the return address, as in C</button>
+      <button type="button" data-why="Rust arrays have a fixed size; they don't grow.">The array grows to 31 elements</button>
+      <button type="button" data-why="A stack canary is a C mitigation; Rust's protection comes from the bounds check itself.">The stack canary catches it when the function returns</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does a memory-safe language check on every array access?</details>
+    <div class="solution" hidden><p><strong>A panic.</strong> The bad write never happens. A crash is still a bug (and possibly a denial of service), but it can't be turned into code execution.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>376 bytes, 10 minutes: SQL Slammer, 2003</h3>
+    <p>Just before 05:30 UTC on Saturday, January 25, 2003, a worm began spreading through the internet, exploiting a buffer overflow in a component of Microsoft SQL Server that listened on UDP port 1434. The entire worm was 376 bytes, small enough to fit in one network packet, so it didn't need a connection: an infected machine simply sprayed copies at random addresses as fast as it could send them, and one packet to a vulnerable server was enough.</p>
+    <p>Researchers at CAIDA and other institutions analyzed it as "the fastest computer worm in history." In its first minute the infected population "doubled in size every 8.5 (±1) seconds" (the Code Red worm two years earlier had doubled about every 37 minutes). Slammer "infected more than 90 percent of vulnerable hosts within 10 minutes," at least 75,000 machines. The worm carried no destructive payload, but the traffic alone caused, in CAIDA's words, "network outages and such unforeseen consequences as canceled airline flights, interference with elections, and ATM failures."</p>
+    <p>Microsoft had released a patch, MS02-039, six months earlier. Many organizations hadn't applied it. A memory-safety bug made the attack possible, and an unpatched fleet made it a disaster, a theme that lesson 6 of this stage returns to.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Overflowing a stack array can overwrite the saved return address; whoever controls it controls what runs next.</li>
+    <li>Little-endian: lowest byte first. <code>strcpy</code> stops at a zero byte.</li>
+    <li>Canaries detect the overwrite before returning; NX blocks code on the stack; ASLR hides addresses; bounded copies fix the bug.</li>
+    <li>ROP reuses existing code to beat NX; leaked pointers beat ASLR. Mitigations raise the cost; they don't remove the bug.</li>
+    <li>Memory-safe languages (Rust, Go, Java, Python, ...) check bounds and lifetimes, removing the whole bug class. Write new code in them.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>If you have GCC on Linux (or WSL), compile this with and without the canary and run it with a long argument:</p>
+<pre><code>/* smash.c */
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+void greet(const char *name) {
+    char buf[16];
+    strcpy(buf, name);
+    printf("Hello, %s\n", buf);
+}
+
+int main(int argc, char **argv) {
+    greet(argc &gt; 1 ? argv[1] : "world");
+    return 0;
+}</code></pre>
+<pre><code>gcc -fstack-protector-all smash.c -o smash &amp;&amp; ./smash AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+# *** stack smashing detected ***: terminated
+gcc -fno-stack-protector smash.c -o smash &amp;&amp; ./smash AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+# Segmentation fault
+gcc -fsanitize=address -g smash.c -o smash &amp;&amp; ./smash AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+# AddressSanitizer: stack-buffer-overflow ... names the line with strcpy</code></pre>
+  <p>Exact messages vary by system. The third build is the one to use while testing: AddressSanitizer reports the overflow at the line where it happens.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="ms-c1" data-answer="2048|2,048">
+    <span class="qtag">Challenge</span>
+    <p class="q">A network server calls <code>fork()</code> (<a href="25-processes.html">lesson 25</a>) for each connection, so every child process has the same 8-byte canary as the parent. A child with a wrong canary crashes, but the parent keeps serving. The attacker overflows one byte past <code>buf</code> into the canary and watches whether the child crashes, learning that byte, then moves on to the next. Assuming all 8 bytes are random, what's the worst-case number of connections needed to learn the whole canary?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many values can one byte take? The attacker guesses one byte at a time, and each byte is confirmed before moving on.</details>
+    <div class="solution" hidden><p><strong>2,048</strong>: at most 256 guesses per byte, times 8 bytes. Guessing all 64 bits at once would take up to 2<sup>64</sup> tries; byte by byte, the attacker gets feedback after each byte and the cost adds instead of multiplying. This works because <code>fork()</code> copies the parent's memory, canary included. The same idea, reading the stack one byte at a time, was used to attack servers without even having their binary ("blind" ROP). The fix is to give each child a fresh canary or to use a fresh process image.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="ms-c2" data-answer="18.2|18|18.20">
+    <span class="qtag">Challenge</span>
+    <p class="q">An attack needs one address that ASLR places at one of 2<sup>16</sup> equally likely positions. Each wrong guess crashes the service, which restarts in 1 second with a <em>new</em> random layout. On average, how many hours until a guess succeeds? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Because each restart re-randomizes, every guess is a fresh 1-in-65,536 chance; the attacker can't cross guesses off a list. If each try succeeds with probability p, the average number of tries is 1/p.</details>
+    <div class="solution" hidden><p><strong>About 18.2 hours</strong>: 65,536 tries on average at 1 per second is 65,536 seconds, divided by 3,600. If the layout <em>didn't</em> change on restart (as with the forked children in the previous challenge), the attacker could rule out each wrong position and would need half as many on average. Either way, 16 bits is not much: a service that crashes 65,536 times should set off alarms long before, which is why crash monitoring is part of the defense.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="memory-safety">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="http://phrack.org/issues/49/14.html" target="_blank" rel="noopener">Aleph One: Smashing the Stack for Fun and Profit (1996)</a><span>The classic walkthrough, from the magazine where it first ran.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Return-oriented_programming" target="_blank" rel="noopener">Return-oriented programming</a><span>Gadgets, chains, and the defenses against them.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Address_space_layout_randomization" target="_blank" rel="noopener">Address space layout randomization</a><span>History from PaX (2001) to today's operating systems.</span></li>
+      <li><a href="https://www.cisa.gov/resources-tools/resources/case-memory-safe-roadmaps" target="_blank" rel="noopener">CISA and partners: The Case for Memory Safe Roadmaps (2023)</a><span>Why governments are urging a move to memory-safe languages.</span></li>
+      <li><a href="https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html" target="_blank" rel="noopener">The Rust Book: Understanding ownership</a><span>How Rust prevents use-after-free at compile time.</span></li>
+      <li><a href="https://www.caida.org/catalog/papers/2003_sapphire/" target="_blank" rel="noopener">CAIDA: The Spread of the Sapphire/Slammer Worm (2003)</a><span>The analysis behind the story above.</span></li>
+      <li><a href="https://css.csail.mit.edu/6.858/2023/" target="_blank" rel="noopener">MIT 6.5660: Computer Systems Security</a><span>Lectures and labs on buffer overflows and their defenses.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Simplified x86-64 frame for greet(): buf[16], [canary 8], saved frame pointer 8, return address 8 (lowest address first).
+  // The original return address is 0x0000000000401235 (back into main). Rules follow strcpy, canary, NX, and ASLR semantics.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const A = n => Array(n).fill(0x41);
+    const INPUTS = {
+      ada: ['"Ada"', [0x41, 0x64, 0x61]],
+      long: ['40 A\'s', A(40)],
+      win: ['Jump to admin_shell', [...A(24), 0x96, 0x11, 0x40]],
+      sc: ['Run shellcode', [0x31, 0xc0, 0x48, 0xbb, 0xd1, 0x9d, 0x96, 0x91, 0xd0, 0x8c, 0x97, 0xff, 0x48, 0xf7, 0xdb, 0x53, ...Array(8).fill(0x42), 0xc0, 0xe3, 0xff, 0xff, 0xff, 0x7f]],
+    };
+    const DEFS = [['canary', 'Stack canary'], ['nx', 'NX'], ['aslr', 'ASLR'], ['bounds', 'Bounded copy']];
+    const RET = [0x35, 0x12, 0x40, 0, 0, 0, 0, 0], FP = [0x10, 0xe4, 0xff, 0xff, 0xff, 0x7f, 0, 0], CAN = [0x00, 0x7b, 0x3a, 0x91, 0xc4, 0x5e, 0x12, 0xaf];
+    let input = 'win';
+    const on = new Set();
+    const hex = b => b.toString(16).padStart(2, '0');
+    function render(focus) {
+      $('sm-in').innerHTML = Object.entries(INPUTS).map(([k, [t]]) => `<button type="button" data-v="${k}" aria-pressed="${k === input}">${t}</button>`).join('');
+      $('sm-in').querySelectorAll('button').forEach(b => b.onclick = () => { input = b.dataset.v; render('in-' + input); });
+      $('sm-def').innerHTML = DEFS.map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${on.has(k)}">${on.has(k) ? '✓ ' : ''}${t}</button>`).join('');
+      $('sm-def').querySelectorAll('button').forEach(b => b.onclick = () => { on.has(b.dataset.v) ? on.delete(b.dataset.v) : on.add(b.dataset.v); render('def-' + b.dataset.v); });
+      const regions = [['buf[16]', 16, Array(16).fill(0)]];
+      if (on.has('canary')) regions.push(['canary', 8, CAN.slice()]);
+      regions.push(['saved frame ptr', 8, FP.slice()], ['return address', 8, RET.slice()]);
+      const mem = regions.flatMap(r => r[2]), orig = mem.slice();
+      const raw = INPUTS[input][1];                                    // strcpy copies the terminating zero too;
+      const bytes = (on.has('bounds') ? raw.slice(0, 15) : raw).concat([0]);  // snprintf: at most 15 chars + terminator
+      const written = bytes.length;
+      bytes.forEach((b, i) => { if (i < mem.length) mem[i] = b; });
+      let off = 0, rows = [];
+      const start = {};
+      regions.forEach(([t, n]) => { start[t] = off; for (let r = 0; r < n; r += 8) rows.push([r === 0 ? t : '', off + r]); off += n; });
+      $('sm-mem').innerHTML = rows.map(([t, o]) => `<div class="sm-line"><span>${t}</span>` + Array.from({ length: 8 }, (_, j) => {
+        const i = o + j, w = i < written, bad = w && i >= 16;
+        return `<span class="sm-cell ${bad ? 'bad' : w ? 'w' : ''}" title="offset ${i}">${hex(mem[i])}</span>`;
+      }).join('') + '</div>').join('');
+      // outcome
+      const r0 = start['return address'], retBig = mem.slice(r0, r0 + 8).reduce((a, b, i) => a + (BigInt(b) << BigInt(8 * i)), 0n);
+      const ret = Number(retBig), retHex = '0x' + retBig.toString(16), canOK = !on.has('canary') || mem.slice(16, 24).every((b, i) => b === CAN[i]);
+      let out;
+      if (written <= 16) out = `<span class="ok">Prints ${bytes.slice(0, -1).every(b => b >= 32 && b < 127) ? `"Hello, ${String.fromCharCode(...bytes.slice(0, -1))}"` : '"Hello, " and 15 unprintable shellcode bytes'} and returns normally.</span>` + (on.has('bounds') && raw.length > 15 ? ' The bounded copy truncated the input to 15 characters. The bug is fixed, not just mitigated.' : '');
+      else if (!canOK) out = '<span class="warn">*** stack smashing detected ***: terminated.</span> The canary changed, so the program aborts before using the return address. No takeover, but the program still crashed (a denial of service).';
+      else if (ret === 0x401235) out = 'The return address is intact, but the saved frame pointer was overwritten; the caller will likely crash soon after.';
+      else if (ret === 0x401196) out = on.has('aslr') ? `<span class="ok">Jumps to ${retHex}, but with ASLR the program was loaded at a random address, so nothing useful is there. It crashes instead of being taken over.</span>` : `<span class="warn">Jumps to ${retHex}, admin_shell(): the attacker now has a shell with the program's privileges.</span>` + (on.has('nx') ? ' NX didn\'t help: admin_shell is ordinary executable code.' : '');
+      else if (ret === 0x7fffffffe3c0) out = on.has('aslr') ? `<span class="ok">Jumps to ${retHex}, but ASLR moved the stack, so the shellcode isn't there. It crashes.</span>` : on.has('nx') ? `<span class="ok">Jumps to ${retHex}, the start of buf, but the stack isn't executable (NX). The CPU refuses, and it crashes.</span>` : `<span class="warn">Jumps to ${retHex}, the start of buf, and runs the attacker's machine code.</span>`;
+      else out = `<span class="warn">Returns to ${retHex}: there's no code there, so it crashes (segmentation fault).</span>`;
+      $('sm-out').innerHTML = `Wrote <b>${written}</b> bytes into a 16-byte buffer. ` + out;
+      if (focus) { const [g, v] = focus.split('-'); $(g === 'in' ? 'sm-in' : 'sm-def').querySelector(`[data-v="${v}"]`).focus(); }
+    }
+    render();
+  })();
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@
     'partial-failure': ['pf-c1', 'pf-c2'], clocks: ['clk-c1', 'clk-c2'],
     replication: ['repl-c1', 'repl-c2'], consistency: ['cons-c1', 'cons-c2'],
     consensus: ['raft-c1', 'raft-c2'], scaling: ['scl-c1', 'scl-c2'],
-    'threat-models': ['tm-c1', 'tm-c2'],
+    'threat-models': ['tm-c1', 'tm-c2'], 'memory-safety': ['ms-c1', 'ms-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';

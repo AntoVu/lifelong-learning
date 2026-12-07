@@ -151,7 +151,7 @@ window.CURRICULUM = [
     sources: ['MIT 6.5660', 'Stanford CS155', 'Berkeley CS161'],
     lessons: [
       { id: 'threat-models', title: 'Threat models and security principles', href: 'lessons/63-threat-models.html', minutes: 40 },
-      { id: 'memory-safety', title: 'Memory-safety exploits and defenses' },
+      { id: 'memory-safety', title: 'Memory-safety exploits and defenses', href: 'lessons/64-memory-safety.html', minutes: 45 },
       { id: 'web-attacks', title: 'Web attacks: injection, XSS, and CSRF' },
       { id: 'crypto', title: 'Cryptography basics' },
       { id: 'authentication', title: 'Passwords and authentication' },
