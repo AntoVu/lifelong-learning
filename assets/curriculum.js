@@ -152,7 +152,7 @@ window.CURRICULUM = [
     lessons: [
       { id: 'threat-models', title: 'Threat models and security principles', href: 'lessons/63-threat-models.html', minutes: 40 },
       { id: 'memory-safety', title: 'Memory-safety exploits and defenses', href: 'lessons/64-memory-safety.html', minutes: 45 },
-      { id: 'web-attacks', title: 'Web attacks: injection, XSS, and CSRF' },
+      { id: 'web-attacks', title: 'Web attacks: injection, XSS, and CSRF', href: 'lessons/65-web-attacks.html', minutes: 50 },
       { id: 'crypto', title: 'Cryptography basics' },
       { id: 'authentication', title: 'Passwords and authentication' },
       { id: 'secure-ops', title: 'Supply chains and secure operations' },

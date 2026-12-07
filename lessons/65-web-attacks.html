@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web attacks: injection, XSS, and CSRF | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sq-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .sq-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 6rem; }
+  .sq-form { display: grid; grid-template-columns: 6rem 1fr; gap: .3rem .6rem; margin: .8rem 0 0; font: .9rem var(--sans); }
+  .sq-form code { font-size: .9rem; }
+  .sq-q { margin: .8rem 0 0; padding: .6rem .8rem; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); font: .85rem/1.6 var(--mono); overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+  .sq-q mark { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+  .sq-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .sq-out .warn { color: var(--bad); font-weight: 700; }
+  .sq-out .ok { color: var(--good); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 11: Security, lesson 3 of 6</div>
+    <h1>Web attacks: injection, XSS, and CSRF</h1>
+    <p class="lede">Web applications take input from anyone on the internet and mix it with code: SQL for the database, HTML and JavaScript for the browser. Most famous web attacks come from that mixing, when data gets treated as code. This lesson covers the big three, SQL injection, cross-site scripting, and cross-site request forgery, plus the most common flaw of all, missing access checks, and the defenses that work against each.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sq-title">
+    <h2 id="sq-title" style="margin-top:0;font-size:1.25rem">Log in without the password</h2>
+    <div class="try">A login form checks a username and a password hash against a real SQLite database (users: admin, alice, bob). Pick an input, then switch between building the SQL by pasting strings together and passing the values as parameters. Nothing is graded; the results came from running each query.</div>
+    <div class="sq-row"><span>Input</span><div class="seg" id="sq-in" role="group" aria-label="Login input"></div></div>
+    <div class="sq-row"><span>Query built by</span><div class="seg" id="sq-mode" role="group" aria-label="How the query is built"></div></div>
+    <div class="sq-form" id="sq-form"></div>
+    <div class="sq-q" id="sq-q" aria-label="The SQL that runs"></div>
+    <div class="sq-out" id="sq-out" aria-live="polite"></div>
+  </section>
+  <p>When the input is pasted into the query, a quote mark in the username ends the string early, and whatever follows is read as SQL. With parameters, the same characters are just an odd username that matches no one. That one difference is most of what this lesson teaches: keep data and code apart.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain the browser's same-origin policy and why servers must not trust the client.</li>
+      <li>Exploit and fix SQL injection with parameterized queries.</li>
+      <li>Explain stored and reflected XSS, and prevent them by escaping output for its context.</li>
+      <li>Explain CSRF and defend with SameSite cookies and tokens.</li>
+      <li>Spot broken access control, the most common web flaw.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#model">The web's security model</a></li>
+      <li><a href="#injection">SQL injection</a></li>
+      <li><a href="#xss">Cross-site scripting</a></li>
+      <li><a href="#csrf">Cross-site request forgery</a></li>
+      <li><a href="#access">Broken access control</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="model">The web's security model</h2>
+  <p>Your browser runs code from every site you visit, side by side. What keeps <code>evil.example</code> from reading your email in another tab is the <span class="hl">same-origin policy</span>: JavaScript from one <em>origin</em> (scheme, host, and port, such as <code>https://mail.example:443</code>) can't read pages or responses from another. But it can still <em>send</em> requests to other origins, for example by submitting a form, and the browser attaches that site's cookies (<a href="35-http.html#state">lesson 35</a>). Two of this lesson's attacks live in those gaps.</p>
+  <p>On the server side, the rule is the trust boundary from <a href="63-threat-models.html#model">lesson 63</a>: everything in a request, from form fields and URLs to headers, cookies, and hidden inputs, is controlled by whoever sends it. Checks in the page's JavaScript are a convenience for honest users, not a defense, because an attacker can send requests with <code>curl</code> and skip the page entirely.</p>
+
+  <div class="mcq" data-id="web-q1" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A shop's checkout page disables the "Buy" button in JavaScript unless the quantity is between 1 and 10. The server doesn't check the quantity. What's wrong?</p>
+    <div class="choices">
+      <button type="button" data-why="JavaScript limits work fine for honest users. The issue is that attackers don't have to use the page.">Nothing; the button can't be clicked with a bad quantity</button>
+      <button type="button" data-why="The same-origin policy restricts what other sites' scripts can read; it doesn't stop a user from sending their own requests.">The same-origin policy blocks bad quantities anyway</button>
+      <button type="button" data-why="HTTPS protects the connection, not the values a user chooses to send.">It's fine as long as the site uses HTTPS</button>
+      <button type="button">Anyone can send the request directly, for example with curl and a quantity of -5, so the server must check too</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who controls the request that reaches the server?</details>
+    <div class="solution" hidden><p><strong>The server must check.</strong> The page is just one way to make the request. A negative quantity might even produce a refund. Validate every input on the server, which is the trust boundary.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="injection">SQL injection</h2>
+  <p>The widget's login builds its query with a Python f-string, pasting the username between quotes. Type <code>admin'--</code> and the query becomes:</p>
+<pre><code>SELECT name FROM users WHERE name = 'admin'--' AND pw_hash = '...'</code></pre>
+  <p>The quote closes the string, and <code>--</code> starts an SQL comment, so the password check is gone. That's <span class="hl">SQL injection</span>: input that changes the structure of a query (<a href="37-relational-model-and-sql.html#sql">lesson 37</a>). With <code>' OR 1=1 --</code>, the condition is true for every row, and the app logs you in as whoever comes first, here the admin. Note that <code>' OR '1'='1</code> fails in this query: <code>AND</code> binds tighter than <code>OR</code>, so the password check still applies. Attackers try variations until one fits the query's shape.</p>
+  <p>The fix is a <span class="hl">parameterized query</span> (also called a prepared statement): write the SQL with placeholders, <code>WHERE name = ?</code>, and pass the values separately. The database parses the SQL first and only then plugs in the values, so they can never become code. Escaping quotes by hand is fragile; parameters are the reliable fix, and every database library supports them. The same idea applies to every interpreter: building a shell command from user input invites <em>command injection</em>, so pass arguments as a list instead (for example <code>subprocess.run(["convert", filename])</code>, not a string with <code>shell=True</code>). Injection is still in the OWASP Top 10, the industry's list of the most critical web application risks, at number 5 in its 2025 edition.</p>
+
+  <div class="problem" data-id="web-p1" data-answer="3|three">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget, with the query built by pasting strings, how many of the six inputs log in as somebody?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Click through all six. One of them is the legitimate login.</details>
+    <div class="solution" hidden><p><strong>3</strong>: alice with the right password, <code>admin'--</code>, and <code>' OR 1=1 --</code>. Two of the three are attacks. With parameters, only the legitimate login works.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="xss">Cross-site scripting</h2>
+  <p><span class="hl">Cross-site scripting</span> (XSS) is injection into HTML. A site shows user content, such as a comment, a name, or a search term, inside a page. If that content contains <code>&lt;script&gt;...&lt;/script&gt;</code> and the site doesn't neutralize it, the browser runs the attacker's script <em>as part of the site</em>, inside its origin. The same-origin policy no longer helps: the script can read the page, act as the user, and send their data anywhere.</p>
+  <ul>
+    <li><strong>Stored XSS</strong>: the script is saved (in a comment or profile) and runs for everyone who views it.</li>
+    <li><strong>Reflected XSS</strong>: the script is in a link, such as <code>/search?q=&lt;script&gt;...</code>, and the page echoes it back to whoever clicks.</li>
+  </ul>
+  <p>The defense is to <span class="hl">escape output for its context</span>: when inserting text into HTML, turn <code>&lt;</code> into <code>&amp;lt;</code>, <code>&gt;</code> into <code>&amp;gt;</code>, <code>&amp;</code> into <code>&amp;amp;</code>, and quotes into <code>&amp;quot;</code> and <code>&amp;#x27;</code>, so the browser displays the characters instead of parsing them. Python's <code>html.escape</code> does exactly this:</p>
+<pre><code>&gt;&gt;&gt; import html
+&gt;&gt;&gt; html.escape("&lt;script&gt;alert(1)&lt;/script&gt;")
+'&amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt;'</code></pre>
+  <p>Template engines such as Jinja and React's JSX escape by default; the danger is the escape hatch (<code>|safe</code>, <code>dangerouslySetInnerHTML</code>, <code>innerHTML</code>). Context matters: text inside an HTML attribute, a URL, or a <code>&lt;script&gt;</code> block needs different handling. As a second layer, a <span class="hl">Content Security Policy</span> header tells the browser which scripts the page may run, so an injected inline script is refused even if escaping was missed. And marking the session cookie <code>HttpOnly</code> keeps scripts from reading it.</p>
+
+  <div class="mcq" data-id="web-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A comment containing <code>&lt;b&gt;hi&lt;/b&gt;</code> is inserted into a page after HTML escaping. What does a visitor see?</p>
+    <div class="choices">
+      <button type="button" data-why="That would happen without escaping: the browser would parse the tags.">The word "hi" in bold</button>
+      <button type="button" data-why="Escaping doesn't remove anything; it changes how characters are written so they display as text.">Nothing; escaping deletes the tags</button>
+      <button type="button">The literal text &lt;b&gt;hi&lt;/b&gt;, angle brackets and all</button>
+      <button type="button" data-why="The browser decodes &amp;lt; back to < when displaying, so the visitor sees the characters, not the entity codes.">The text &amp;lt;b&amp;gt;hi&amp;lt;/b&amp;gt;</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Escaping makes the browser show characters instead of treating them as markup.</details>
+    <div class="solution" hidden><p><strong>The literal text, brackets included.</strong> The page source contains <code>&amp;lt;b&amp;gt;</code>, which the browser displays as <code>&lt;b&gt;</code>. A script tag would likewise show up as harmless text.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="csrf">Cross-site request forgery</h2>
+  <p>Remember that the browser attaches a site's cookies to requests <em>to</em> that site, no matter which site started them. In <span class="hl">cross-site request forgery</span> (CSRF), a malicious page makes your browser send a request to a site where you're logged in, such as a hidden form that posts to your bank's transfer endpoint. Your session cookie rides along, so the bank sees a valid request from you.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 180" role="img" aria-labelledby="csrf-t" style="max-width:640px">
+      <title id="csrf-t">The user, logged in to bank.example, visits evil.example. The evil page contains a hidden form that posts to bank.example/transfer. The browser sends the request with the bank's session cookie, and the bank, seeing a valid cookie, makes the transfer.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="20" y="70" width="130" height="50" rx="6"/><rect x="440" y="15" width="140" height="44" rx="6"/></g>
+      <rect x="440" y="125" width="140" height="44" rx="6" fill="var(--bad-bg)" stroke="var(--bad)" stroke-width="1.5"/>
+      <g class="mono" style="font-size:13px"><text x="34" y="92">your browser</text><text x="34" y="110">(logged in)</text><text x="452" y="42">bank.example</text><text x="452" y="152">evil.example</text></g>
+      <g fill="none" stroke-width="1.6"><path d="M438,147 L152,108" stroke="var(--ink)" marker-end="url(#arr)"/><path d="M152,85 L438,40" stroke="var(--bad)" marker-end="url(#arrb)"/></g>
+      <g class="gsmall"><text x="230" y="150">1. page with a hidden form</text><text x="190" y="48">2. POST /transfer + bank's cookie</text></g>
+    </svg>
+    <figcaption>The attacker never sees your cookie. They don't need to: your browser sends it for them.</figcaption>
+  </figure>
+  <p>Two defenses, usually used together:</p>
+  <ul>
+    <li><span class="hl">SameSite cookies</span>. A cookie marked <code>SameSite=Strict</code> is only sent on requests that start from the same site. <code>SameSite=Lax</code> is also sent on cross-site requests that are top-level navigations using a safe method, such as clicking a link (a GET), but not on cross-site POSTs or background requests. Some browsers apply a form of Lax by default when a cookie doesn't say.</li>
+    <li><strong>CSRF tokens</strong>. Each form includes a random value that the server issued to this session and checks on submit. The attacker's page can't read it (same-origin policy), so it can't forge a valid form.</li>
+  </ul>
+  <p>And never let a GET request change anything. HTTP defines GET as safe (<a href="35-http.html#methods">lesson 35</a>), and Lax cookies rely on that.</p>
+
+  <div class="mcq" data-id="web-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Why can't an attacker's page simply include the correct CSRF token in its forged form?</p>
+    <div class="choices">
+      <button type="button">It's random per session, and the same-origin policy stops the attacker's page from reading the bank's pages to learn it</button>
+      <button type="button" data-why="Tokens aren't encrypted for secrecy in transit; they're secret because only the bank's own pages contain them.">The token is encrypted with the user's password</button>
+      <button type="button" data-why="Cookies are sent automatically, which is exactly the problem; the token is useful because it isn't sent automatically.">The browser attaches the token automatically, just like the cookie</button>
+      <button type="button" data-why="HTTPS protects against network eavesdroppers. The attacker here is a web page in the same browser.">HTTPS hides the token from the attacker</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which part of the web's security model keeps one site from reading another's pages?</details>
+    <div class="solution" hidden><p><strong>It can't read it.</strong> The token is in the bank's page, which the attacker's script can't read. The cookie goes along automatically; the token doesn't, which is what makes it proof that the request came from the bank's own form.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="access">Broken access control</h2>
+  <p>The number 1 risk in the OWASP Top 10 (2025) isn't clever at all: <span class="hl">broken access control</span>. The server checks that you're logged in, but not that the thing you asked for is <em>yours</em>:</p>
+<pre><code>@app.get("/invoices/&lt;int:invoice_id&gt;")
+def show_invoice(invoice_id):
+    require_login()
+    invoice = db.get_invoice(invoice_id)          # whose invoice is this?
+    return render(invoice)
+
+# Fixed: check ownership on every access (complete mediation, lesson 63)
+    if invoice.customer_id != current_user().id:
+        abort(404)</code></pre>
+  <p>Change <code>/invoices/1042</code> to <code>/invoices/1043</code> and you're reading a stranger's invoice. This is often called an insecure direct object reference (IDOR). Scanners rarely find it, because the response looks perfectly normal; only a check that knows who owns what can.</p>
+
+  <div class="mcq" data-id="web-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A photo app hides the "Delete" button on other people's photos. Its API is <code>DELETE /photos/&lt;id&gt;</code>, which checks only that the caller is logged in. What's the right fix?</p>
+    <div class="choices">
+      <button type="button" data-why="Hiding the button doesn't stop anyone from sending the request directly.">Also hide the photo IDs in the page</button>
+      <button type="button">On the server, check that the photo belongs to the caller before deleting it</button>
+      <button type="button" data-why="Random IDs make guessing harder, but anyone who sees a photo's URL learns its ID. The check is still missing.">Use random photo IDs instead of numbers</button>
+      <button type="button" data-why="CSRF tokens stop other sites from forging requests; this is the user's own request for someone else's photo.">Add a CSRF token</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where must every authorization decision be made?</details>
+    <div class="solution" hidden><p><strong>Check ownership on the server.</strong> The UI hiding the button is a convenience. Random IDs are a reasonable extra layer, but the server must still check, on every request.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>"But most of all, Samy is my hero," 2005</h3>
+    <p>MySpace let users decorate their profile pages with some HTML, and it filtered out the dangerous parts. Its author later wrote that MySpace wouldn't allow "&lt;script&gt;s, &lt;body&gt;s, onClicks, onAnythings, href's with javascript, etc." But 19-year-old Samy Kamkar found that some browsers, including Internet Explorer, would run JavaScript placed inside CSS, as in a <code>background:url('javascript:...')</code> style. With a chain of further tricks to dodge the filter, he built a profile that ran his script on every visitor's browser.</p>
+    <p>The script was stored XSS that copied itself. When you viewed an infected profile, it ran as you, inside MySpace's origin: it added Samy as your friend, added "but most of all, samy is my hero" to your profile, and copied itself there, so everyone who viewed <em>your</em> profile was infected too. Released on October 4, 2005, it reached over a million users within 20 hours, making it one of the fastest-spreading pieces of malware ever.</p>
+    <p>The payload was harmless, but the consequences weren't. MySpace temporarily shut the site down to fix the hole. Kamkar was raided by the US Secret Service and in January 2007 pleaded guilty to a felony charge, with three years' probation and restrictions on his computer use. The lesson for defenders was that filtering out "bad" HTML is a losing game: there are too many ways to run script. Escaping by default and allowing only known-safe markup, the fail-safe default from <a href="63-threat-models.html#principles">lesson 63</a>, is what works.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Same-origin policy: one origin's script can't read another's pages, but browsers still send cross-site requests with cookies.</li>
+    <li>Never trust the client. Validate and authorize every request on the server.</li>
+    <li>SQL injection: input changes the query's structure. Use parameterized queries; for shells, pass argument lists.</li>
+    <li>XSS: input becomes script in your origin. Escape output for its context; add CSP and HttpOnly cookies.</li>
+    <li>CSRF: another site makes the user's browser send a request with their cookie. Use SameSite cookies, CSRF tokens, and never change state on GET.</li>
+    <li>Broken access control: check that the object belongs to the caller, on every access.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>inject.py</code> and run it. It's the widget's bug in eight lines:</p>
+<pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE users (name TEXT, role TEXT)")
+db.executemany("INSERT INTO users VALUES (?, ?)", [("admin", "admin"), ("alice", "user")])
+
+name = "nobody' OR 1=1 --"          # what an attacker types into a search box
+
+unsafe = f"SELECT name, role FROM users WHERE name = '{name}'"
+print(unsafe)
+print("built by hand:", db.execute(unsafe).fetchall())      # every row
+
+safe = "SELECT name, role FROM users WHERE name = ?"
+print("parameterized:", db.execute(safe, (name,)).fetchall())  # [] : it's just a strange name</code></pre>
+  <p>Then try the widget's other inputs as <code>name</code>. Python's <code>execute</code> refuses to run two statements at once, which is why the <code>DROP TABLE</code> input fails there; <code>executescript</code> has no such limit.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="web-c1" data-answer="&quot;|double quote|quote|quotation mark|&amp;quot;">
+    <span class="qtag">Challenge</span>
+    <p class="q">A search page shows the search term back inside an input box: <code>&lt;input value="TERM"&gt;</code>. It escapes the term with <code>html.escape(term, quote=False)</code>, which converts only <code>&amp;</code>, <code>&lt;</code>, and <code>&gt;</code>. An attacker can still run script without using any angle brackets. Which single character makes that possible?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The term sits inside an attribute value. What ends an attribute value, letting the attacker add a new attribute such as an event handler?</details>
+    <div class="solution" hidden><p><strong>The double quote, <code>"</code>.</strong> The term <code>" autofocus onfocus="alert(1)</code> produces <code>&lt;input value="" autofocus onfocus="alert(1)"&gt;</code>: the quote closes the value, and the browser runs the new event handler when the box gets focus. Plain <code>html.escape(term)</code> (with its default <code>quote=True</code>) turns quotes into <code>&amp;quot;</code> and blocks it. Escaping has to match the context, and attributes need quotes escaped.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="web-c2" data-answer="2|two">
+    <span class="qtag">Challenge</span>
+    <p class="q">A bank marks its session cookie <code>SameSite=Lax</code> and uses no CSRF tokens. It has four endpoints that change things: <code>POST /transfer</code>, <code>GET /transfer?to=...&amp;amount=...</code> (an old shortcut), <code>POST /email</code>, and <code>GET /logout</code>. An attacker's site can show links and forms to logged-in customers. How many of the four endpoints can it still trigger with the customer's cookie?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Lax cookies go along on cross-site requests only if they're top-level navigations with a safe method. Which endpoints can be reached by just following a link?</details>
+    <div class="solution" hidden><p><strong>2</strong>: the two GET endpoints. A link to <code>bank.example/transfer?to=attacker&amp;amount=500</code> is a top-level navigation with GET, so the Lax cookie is sent and the transfer happens. <code>GET /logout</code> works the same way (a nuisance rather than a theft). The two POSTs are cross-site POSTs, so the cookie stays home. Lax only protects you if GET really is safe, which is why changing state on GET is a bug in its own right.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="web-attacks">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://owasp.org/Top10/" target="_blank" rel="noopener">OWASP Top 10</a><span>The industry's list of the most critical web application risks (2025 edition).</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP: SQL Injection Prevention Cheat Sheet</a><span>Parameterized queries, and the rare cases they don't cover.</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP: Cross Site Scripting Prevention Cheat Sheet</a><span>Output encoding rules for each context.</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP: Cross-Site Request Forgery Prevention Cheat Sheet</a><span>Tokens, SameSite, and what doesn't work.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie" target="_blank" rel="noopener">MDN: Set-Cookie</a><span>SameSite, HttpOnly, and Secure, precisely defined.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy" target="_blank" rel="noopener">MDN: Same-origin policy</a><span>What counts as an origin, and what's blocked.</span></li>
+      <li><a href="https://samy.pl/myspace/tech.html" target="_blank" rel="noopener">Samy Kamkar: Technical explanation of the MySpace worm</a><span>The author's own walkthrough of the story above.</span></li>
+      <li><a href="https://cs155.stanford.edu/" target="_blank" rel="noopener">Stanford CS155: Computer and Network Security</a><span>Lectures on web security this lesson draws on.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Login check against a real SQLite database. Every query and result below came from running it in Python's sqlite3
+  // (scratch script); passwords are compared as SHA-256 hashes, shortened for display.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const DATA = {"inputs": [["ok", "alice", "correct horse"], ["bad", "alice", "guess"], ["comment", "admin'--", "anything"], ["or1", "' OR 1=1 --", "anything"], ["orq", "' OR '1'='1", "anything"], ["drop", "x'; DROP TABLE users; --", "anything"]], "runs": {"ok/concat": {"query": "SELECT name FROM users WHERE name = 'alice' AND pw_hash = '4104d36f8d…'", "rows": ["alice"], "err": null, "table": true}, "ok/param": {"query": "SELECT name FROM users WHERE name = ? AND pw_hash = ?   with values ('alice', '4104d36f8d'…)", "rows": ["alice"], "err": null, "table": true}, "bad/concat": {"query": "SELECT name FROM users WHERE name = 'alice' AND pw_hash = 'f1abe1b083…'", "rows": [], "err": null, "table": true}, "bad/param": {"query": "SELECT name FROM users WHERE name = ? AND pw_hash = ?   with values ('alice', 'f1abe1b083'…)", "rows": [], "err": null, "table": true}, "comment/concat": {"query": "SELECT name FROM users WHERE name = 'admin'--' AND pw_hash = 'ee0874170b…'", "rows": ["admin"], "err": null, "table": true}, "comment/param": {"query": "SELECT name FROM users WHERE name = ? AND pw_hash = ?   with values (\"admin'--\", 'ee0874170b'…)", "rows": [], "err": null, "table": true}, "or1/concat": {"query": "SELECT name FROM users WHERE name = '' OR 1=1 --' AND pw_hash = 'ee0874170b…'", "rows": ["admin", "alice", "bob"], "err": null, "table": true}, "or1/param": {"query": "SELECT name FROM users WHERE name = ? AND pw_hash = ?   with values (\"' OR 1=1 --\", 'ee0874170b'…)", "rows": [], "err": null, "table": true}, "orq/concat": {"query": "SELECT name FROM users WHERE name = '' OR '1'='1' AND pw_hash = 'ee0874170b…'", "rows": [], "err": null, "table": true}, "orq/param": {"query": "SELECT name FROM users WHERE name = ? AND pw_hash = ?   with values (\"' OR '1'='1\", 'ee0874170b'…)", "rows": [], "err": null, "table": true}, "drop/concat": {"query": "SELECT name FROM users WHERE name = 'x'; DROP TABLE users; --' AND pw_hash = 'ee0874170b…'", "rows": [], "err": "ProgrammingError: You can only execute one statement at a time.", "table": true}, "drop/param": {"query": "SELECT name FROM users WHERE name = ? AND pw_hash = ?   with values (\"x'; DROP TABLE users; --\", 'ee0874170b'…)", "rows": [], "err": null, "table": true}}};
+    const LABEL = { ok: 'alice, right password', bad: 'alice, wrong password', comment: "admin'--", or1: "' OR 1=1 --", orq: "' OR '1'='1", drop: 'DROP TABLE' };
+    let key = 'comment', mode = 'concat';
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function seg(el, opts, cur, set) {
+      el.innerHTML = opts.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${esc(t)}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); render(); el.querySelector(`[data-v="${b.dataset.v}"]`).focus(); });
+    }
+    function render() {
+      seg($('sq-in'), DATA.inputs.map(([k]) => [k, LABEL[k]]), key, v => key = v);
+      seg($('sq-mode'), [['concat', 'Pasting strings'], ['param', 'Parameters']], mode, v => mode = v);
+      const [, user, pw] = DATA.inputs.find(i => i[0] === key), r = DATA.runs[`${key}/${mode}`];
+      $('sq-form').innerHTML = `<span>Username</span><code>${esc(user)}</code><span>Password</span><code>${esc(pw)}</code>`;
+      let q = esc(r.query);
+      if (mode === 'concat' && !['ok', 'bad'].includes(key)) q = q.replace(esc(user), `<mark>${esc(user)}</mark>`);
+      $('sq-q').innerHTML = q;
+      let out;
+      if (r.err) out = `<span class="warn">${esc(r.err)}</span> The input broke out of the string, but Python's <code>execute</code> runs only one statement, so the <code>DROP</code> never ran. A driver that allows several statements would have deleted the table.`;
+      else if (r.rows.length) out = `Rows returned: <b>${r.rows.join(', ')}</b>. <span class="${key === 'ok' ? 'ok' : 'warn'}">Logged in as ${r.rows[0]}.</span>` + (key !== 'ok' ? ' No password was needed.' : '');
+      else out = `No rows. <span class="ok">Login refused.</span>` + (mode === 'param' && key !== 'bad' ? ' The input is treated as a (strange) username, and nobody has that name.' : key === 'orq' ? ' AND binds tighter than OR, so the password check still applied.' : '');
+      $('sq-out').innerHTML = out;
+    }
+    render();
+  })();
+</script>
+</body>
+</html>
