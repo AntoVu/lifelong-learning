@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear systems and least squares | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ls-ctl { display: grid; grid-template-columns: 6rem 1fr 3.5rem; gap: .35rem .6rem; align-items: center; font: .85rem var(--sans); max-width: 560px; margin: .6rem 0 0; }
+  .ls-ctl input { width: 100%; }
+  .ls-ctl span:last-child { font-family: var(--mono); }
+  .ls-btns { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 0; }
+  .ls-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 12: Math for machine learning, lesson 3 of 6</div>
+    <h1>Linear systems and least squares</h1>
+    <p class="lede">Fitting a line to data is the simplest machine learning model there is, and the math behind it is two hundred years old. This lesson starts with solving systems of equations using the matrices from <a href="70-matrices.html">lesson 70</a>, then asks what to do when there are more equations than unknowns and no exact answer exists. The answer, least squares, is still the workhorse of statistics and the starting point for training most models.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="ls-title">
+    <h2 id="ls-title" style="margin-top:0;font-size:1.25rem">Fit a line by hand</h2>
+    <div class="try">Six students report hours studied and their exam score. Drag the sliders to fit a line; the red segments are the errors (residuals), and the number to beat is the sum of their squares. Then press "Best fit." Nothing is graded. Afterward, add the seventh student and fit again.</div>
+    <div id="ls-svg"></div>
+    <div class="ls-ctl"><label for="ls-m">Slope</label><input type="range" id="ls-m" min="0" max="8" step="0.05" value="2"><span id="ls-m-v"></span><label for="ls-b">Intercept</label><input type="range" id="ls-b" min="35" max="65" step="0.1" value="50"><span id="ls-b-v"></span></div>
+    <div class="ls-btns"><button type="button" class="btn" id="ls-best">Best fit</button><button type="button" class="btn" id="ls-out-btn" aria-pressed="false">Add the seventh student</button></div>
+    <div class="ls-out" id="ls-out" aria-live="polite"></div>
+  </section>
+  <p>No line passes through all six points, yet one line has the smallest total squared error, and a formula finds it exactly. Notice also what one unusual point does to it. The sections below explain both: how to solve equations exactly when you can, and how to find the best compromise when you can't.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Write a system of linear equations as Ax = b and say when it has one, none, or many solutions.</li>
+      <li>Explain residuals and why data almost never fits exactly.</li>
+      <li>Find the least-squares line with the normal equations, and see it as a projection.</li>
+      <li>Recognize the effect of outliers and of too many parameters.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#systems">Systems of equations</a></li>
+      <li><a href="#residuals">More equations than unknowns</a></li>
+      <li><a href="#least">Least squares</a></li>
+      <li><a href="#pitfalls">Outliers and overfitting</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="systems">Systems of equations</h2>
+  <p>The equations 2x + y = 5 and x − y = 1 can be written as one matrix equation, A<b>x</b> = <b>b</b>:</p>
+  <p style="text-align:center;font-family:var(--mono)">[[2, 1], [1, −1]] [x, y] = [5, 1]</p>
+  <p>In <a href="70-matrices.html#columns">lesson 70</a>'s terms, you're asking which input A sends to <b>b</b>. If A is invertible (determinant not zero), there's exactly one answer, <b>x</b> = A⁻¹<b>b</b>: here x = 2, y = 1. If A is singular, it flattens space, so either <b>b</b> isn't on the flattened line and there's <em>no</em> solution, or it is and there are <em>infinitely many</em>. Computers solve such systems by elimination (the method you learned in school, organized as LU factorization), not by computing A⁻¹, which is slower and less accurate: in NumPy, <code>np.linalg.solve(A, b)</code>.</p>
+
+  <div class="problem" data-id="lsq-p1" data-answer="5,2|(5,2)|[5,2]|x=5,y=2">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Solve x + y = 7 and x − y = 3. (Write it as x, y.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add the two equations to eliminate y.</details>
+    <div class="solution" hidden><p><strong>x = 5, y = 2</strong>: adding gives 2x = 10. The matrix [[1, 1], [1, −1]] has determinant −2, not 0, so this is the only solution.</p></div>
+  </div>
+
+  <div class="mcq" data-id="lsq-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">The system x + 2y = 3, 2x + 4y = 7 has a coefficient matrix with determinant 0. How many solutions does it have?</p>
+    <div class="choices">
+      <button type="button" data-why="A unique solution needs a nonzero determinant.">Exactly one</button>
+      <button type="button">None: the second equation's left side is twice the first's, but 7 isn't twice 3</button>
+      <button type="button" data-why="Infinitely many would need the right sides to agree too, as in 2x + 4y = 6.">Infinitely many</button>
+      <button type="button" data-why="Linear systems have zero, one, or infinitely many solutions; exactly two is impossible.">Exactly two</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Double the first equation and compare it with the second.</details>
+    <div class="solution" hidden><p><strong>None.</strong> Doubling the first gives 2x + 4y = 6, which contradicts 2x + 4y = 7. The two lines are parallel. Had the second been 2x + 4y = 6, they'd be the same line, with infinitely many solutions.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="residuals">More equations than unknowns</h2>
+  <p>A line has two unknowns, slope m and intercept c. Each data point (x<sub>i</sub>, y<sub>i</sub>) asks for m x<sub>i</sub> + c = y<sub>i</sub>: one equation per point. With six points that's six equations and two unknowns, and real measurements are noisy, so no line satisfies them all. The system is <span class="hl">overdetermined</span>. For any proposed line, the gap between the data and the line at each point, y<sub>i</sub> − (m x<sub>i</sub> + c), is its <span class="hl">residual</span>, drawn in red in the widget. The question becomes: which line makes the residuals smallest overall?</p>
+
+  <!-- 3 -->
+  <h2 id="least">Least squares</h2>
+  <p><span class="hl">Least squares</span> picks the line that minimizes the sum of the squared residuals. Squaring makes every error count as positive, punishes big errors more than small ones, and, crucially, gives a smooth function of m and c whose minimum has a formula. Stack the equations as A<b>w</b> ≈ <b>y</b>, where each row of A is [x<sub>i</sub>, 1] and <b>w</b> = [m, c]. The best <b>w</b> solves the <span class="hl">normal equations</span>:</p>
+  <p style="text-align:center;font-family:var(--mono)">AᵀA w = Aᵀy</p>
+  <p>Here Aᵀ is the <em>transpose</em> of A, its rows turned into columns. AᵀA is a small 2 × 2 matrix, so this is an ordinary system like those in the first section. Why does it work? All the vectors A<b>w</b> can produce form a flat plane inside the space of possible outputs. The closest point on that plane to <b>y</b> is the <em>projection</em> of <b>y</b> onto it (<a href="69-vectors.html#projection">lesson 69</a>), and at that point the leftover residual is perpendicular to the plane: Aᵀ(<b>y</b> − A<b>w</b>) = 0, which rearranges to the normal equations.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 170" role="img" aria-labelledby="pj-t" style="max-width:640px">
+      <title id="pj-t">A tilted plane represents every output Aw can produce. The data vector y sticks out above it. The best fit is the point on the plane directly below y, and the residual from that point up to y is perpendicular to the plane.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker></defs>
+      <path d="M60,140 L360,140 L460,80 L160,80 Z" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+      <path d="M140,125 L300,25" stroke="var(--ink)" stroke-width="2" marker-end="url(#arr)"/>
+      <path d="M140,125 L300,108" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+      <path d="M300,106 L300,30" stroke="var(--bad)" stroke-width="2" marker-end="url(#arrb)"/>
+      <path d="M300,96 L310,96 L310,106" fill="none" stroke="var(--ink)" stroke-width="1"/>
+      <g class="gsmall"><text x="240" y="20">y (the data)</text><text x="170" y="155">all possible outputs Aw</text><text x="200" y="102">Aw (best fit)</text><text x="316" y="48">residual: perpendicular</text><text x="316" y="64">to the plane</text></g>
+    </svg>
+    <figcaption>Least squares projects the data vector onto everything the model can produce. The residual that's left over is at a right angle to all of it.</figcaption>
+  </figure>
+  <p>In code, use <code>np.linalg.lstsq(A, y)</code>, which solves the same problem more stably. For a straight line, the result simplifies to a familiar form: slope = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)², and the line passes through the point of averages (x̄, ȳ). Linear regression with many features is the same computation with more columns in A, and "train a model by minimizing squared error" is where the next stages begin.</p>
+
+  <div class="problem" data-id="lsq-p2" data-answer="3.91|3.914|3.9">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Press "Best fit" in the widget (without the seventh student). What's the slope of the least-squares line? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The widget shows the slope next to its slider.</details>
+    <div class="solution" hidden><p><strong>3.91</strong>: each extra hour of study goes with about 3.9 more points. The exact value, 3.914..., matches <code>np.linalg.lstsq</code> on the same data, with intercept 48.13 and a sum of squared residuals of about 2.70.</p></div>
+  </div>
+
+  <div class="mcq" data-id="lsq-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Why minimize the sum of <em>squared</em> residuals rather than just the sum of residuals?</p>
+    <div class="choices">
+      <button type="button" data-why="Squares do make big errors count more, but the more basic problem is the one in the right answer.">Because squares are easier to type</button>
+      <button type="button" data-why="Squared errors are larger than the errors when they're over 1, so this has it backward; and size isn't the point.">Because it makes errors smaller</button>
+      <button type="button">Because positive and negative residuals would cancel, so a terrible line could have a sum of zero</button>
+      <button type="button" data-why="Least squares doesn't require that; it's just the line with the smallest squared error.">Because the line must pass through every point</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Imagine a line far above half the points and far below the other half.</details>
+    <div class="solution" hidden><p><strong>Cancellation.</strong> Big errors above and below would add to zero. Squaring makes every error positive (absolute values would too), and squares also give the smooth minimum that the normal equations solve.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="pitfalls">Outliers and overfitting</h2>
+  <p>Squaring has a cost: a point far from the line contributes enormously, so a single <span class="hl">outlier</span> can drag the whole fit toward it. In the widget, the seventh student studied 7 hours and scored 45 (perhaps they were ill on exam day). Their one residual dominates the sum, and the best-fit slope collapses from 3.91 to 0.64. Before fitting, look at your data; robust methods that square less aggressively exist for when outliers are expected.</p>
+  <p>The opposite danger is too much flexibility. A line has 2 parameters; a polynomial of degree 5 has 6, enough to pass through any 6 points exactly, with zero error. That curve fits the noise, not the trend, and predicts new students badly. This is <span class="hl">overfitting</span>, and stage 13 is largely about detecting and preventing it: a model's error on the data it was fit to says little about its error on new data.</p>
+
+  <div class="mcq" data-id="lsq-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">After adding the seventh student, the best-fit slope drops from 3.91 to 0.64. What does that tell you?</p>
+    <div class="choices">
+      <button type="button">One point far from the trend has a large pull on a least-squares fit, because its error is squared</button>
+      <button type="button" data-why="Studying didn't stop mattering for the first six students; one unusual point changed the fit.">Studying matters much less than we thought</button>
+      <button type="button" data-why="The method found the true minimum for the data it was given; the data changed.">Least squares made a calculation error</button>
+      <button type="button" data-why="Seven points is still a small, ordinary dataset. The issue is one point's influence.">Seven points is too many for least squares</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look at the size of the seventh student's red residual compared with the others.</details>
+    <div class="solution" hidden><p><strong>Outliers pull hard.</strong> A residual of 20 contributes 400 to the sum, as much as hundreds of small ones. Plot the data, investigate unusual points, and consider whether they belong.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Finding a lost planet, 1801</h3>
+    <p>On January 1, 1801, the Italian astronomer Giuseppe Piazzi discovered a new object in the sky, Ceres, which we now call a dwarf planet. He tracked it for about 40 days before it moved too close to the Sun's glare to see. Astronomers wanted to find it again when it re-emerged, but predicting where it would be from a few weeks of imprecise observations was hard.</p>
+    <p>The 24-year-old mathematician Carl Friedrich Gauss took it on. He developed an efficient method for determining an orbit and fit it to Piazzi's noisy observations by what we now call least squares: the orbit that minimized the squared disagreement with all the measurements at once. He sent his predicted path to Franz Xaver von Zach, and on December 31, 1801, von Zach and Heinrich Olbers found Ceres near the predicted position. Gauss's least-squares predictions were the only ones that allowed it to be found again.</p>
+    <p>Adrien-Marie Legendre was the first to publish the method, in 1805. Gauss published his in 1809, which led to a famous priority dispute; Gauss went further by connecting the method to probability and the normal distribution. Within ten years least squares was standard in astronomy and surveying across Europe. Two centuries later, it's still the first thing tried on nearly any fitting problem.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A system Ax = b has one solution if A is invertible; otherwise none or infinitely many. Solve with <code>np.linalg.solve</code>, not by inverting.</li>
+    <li>Real data gives overdetermined systems: more equations than unknowns, no exact solution. Residuals measure the misfit.</li>
+    <li>Least squares minimizes the sum of squared residuals: solve AᵀAw = Aᵀy (or use <code>lstsq</code>). It's a projection of y onto everything the model can produce.</li>
+    <li>Squared error makes outliers pull hard. Too many parameters fit noise: overfitting.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+<pre><code>import numpy as np
+
+x = np.array([1, 2, 3, 4, 5, 6.])
+y = np.array([52, 55, 61, 64, 68, 71.])
+A = np.column_stack([x, np.ones_like(x)])     # rows [x_i, 1]
+
+w, *_ = np.linalg.lstsq(A, y, rcond=None)
+print(w)                                      # [ 3.914 48.133]: slope, intercept
+print(np.linalg.solve(A.T @ A, A.T @ y))      # the normal equations give the same
+print(A.T @ (y - A @ w))                      # ~[0 0]: residual is perpendicular to A's columns</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="lsq-c1" data-answer="1.5|3/2">
+    <span class="qtag">Challenge</span>
+    <p class="q">Find, by hand, the slope of the least-squares line through the three points (0, 1), (1, 3), and (2, 4).</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>x̄ = 1 and ȳ = 8/3. Use slope = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)². The middle point's x − x̄ is 0.</details>
+    <div class="solution" hidden><p><strong>1.5.</strong> The x deviations are −1, 0, 1 and the y deviations are −5/3, 1/3, 4/3. The numerator is 5/3 + 0 + 4/3 = 3, the denominator 1 + 0 + 1 = 2. The intercept is ȳ − 1.5 x̄ = 1.17, since the line passes through (x̄, ȳ). <code>np.polyfit</code> gives [1.5, 1.167].</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="lsq-c2" data-answer="0|zero">
+    <span class="qtag">Challenge</span>
+    <p class="q">Instead of a line, you fit a polynomial of degree 5 to the widget's six students by least squares. What's the smallest possible sum of squared residuals?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Count the parameters of a degree-5 polynomial and the equations the data gives. Is the system still overdetermined?</details>
+    <div class="solution" hidden><p><strong>0.</strong> A degree-5 polynomial has 6 coefficients, and 6 points give 6 equations with distinct x values, so the system has an exact solution: the curve passes through every point (<code>np.polyfit(x, y, 5)</code> leaves a residual around 10<sup>−24</sup>, rounding error). Zero training error, and a wiggly curve that would predict new students worse than the line. That's overfitting in its purest form.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="least-squares">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/" target="_blank" rel="noopener">MIT 18.06SC: Linear Algebra</a><span>Elimination, projections, and least squares (unit 2).</span></li>
+      <li><a href="https://cs229.stanford.edu/main_notes.pdf" target="_blank" rel="noopener">Stanford CS229 lecture notes</a><span>Linear regression and the normal equations, the way the ML course teaches them.</span></li>
+      <li><a href="https://mml-book.github.io/" target="_blank" rel="noopener">Mathematics for Machine Learning, chapter 9</a><span>Linear regression from several angles.</span></li>
+      <li><a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html" target="_blank" rel="noopener">NumPy: linalg.lstsq</a><span>The function the snippet uses.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Least_squares" target="_blank" rel="noopener">Least squares</a><span>The method's history, including Gauss, Legendre, and Ceres.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Least-squares line fit. "Best fit" solves the 2 x 2 normal equations; NumPy's lstsq gives the same numbers.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const BASE = [[1, 52], [2, 55], [3, 61], [4, 64], [5, 68], [6, 71]], EXTRA = [7, 45];
+    let pts = BASE.slice(), m = 2, c = 50;
+    const X = x => 50 + x * 62, Y = y => 270 - (y - 35) * 6.25;   // x in [0, 8], y in [35, 75]
+    function best() {
+      const n = pts.length, sx = pts.reduce((a, p) => a + p[0], 0), sy = pts.reduce((a, p) => a + p[1], 0);
+      const sxx = pts.reduce((a, p) => a + p[0] * p[0], 0), sxy = pts.reduce((a, p) => a + p[0] * p[1], 0);
+      const det = n * sxx - sx * sx;   // normal equations [[sxx, sx], [sx, n]] [m, c] = [sxy, sy]
+      return [(n * sxy - sx * sy) / det, (sxx * sy - sx * sxy) / det];
+    }
+    function render() {
+      const sse = pts.reduce((a, [x, y]) => a + (y - (m * x + c)) ** 2, 0);
+      let s = `<svg viewBox="0 0 560 305" role="img" aria-label="Scatter plot of ${pts.length} students with the line score = ${m.toFixed(2)} × hours + ${c.toFixed(2)}." style="width:100%;max-width:600px;display:block;margin:.6rem 0 0">`;
+      for (let x = 0; x <= 8; x++) s += `<path d="M${X(x)},${Y(35)} L${X(x)},${Y(75)}" stroke="var(--rule)"/><text class="gsmall" x="${X(x)}" y="${Y(35) + 16}" text-anchor="middle">${x}</text>`;
+      for (let y = 35; y <= 75; y += 10) s += `<path d="M${X(0)},${Y(y)} L${X(8)},${Y(y)}" stroke="var(--rule)"/><text class="gsmall" x="${X(0) - 6}" y="${Y(y) + 4}" text-anchor="end">${y}</text>`;
+      s += `<text class="gsmall" x="${X(4)}" y="${Y(35) + 32}" text-anchor="middle">hours studied</text>`;
+      s += pts.map(([x, y]) => `<path d="M${X(x)},${Y(y)} L${X(x)},${Y(m * x + c)}" stroke="var(--bad)" stroke-width="2"/>`).join('');
+      s += `<path d="M${X(0)},${Y(c)} L${X(8)},${Y(m * 8 + c)}" stroke="var(--ink)" stroke-width="2.5"/>`;
+      s += pts.map(([x, y], i) => `<circle cx="${X(x)}" cy="${Y(y)}" r="5.5" fill="${i === 6 ? 'var(--bad-bg)' : 'var(--hl)'}" stroke="var(--ink)" stroke-width="1.5"/>`).join('') + '</svg>';
+      $('ls-svg').innerHTML = s;
+      $('ls-m-v').textContent = m.toFixed(2); $('ls-b-v').textContent = c.toFixed(2);
+      const [bm, bc] = best(), bsse = pts.reduce((a, [x, y]) => a + (y - (bm * x + bc)) ** 2, 0);
+      $('ls-out').innerHTML = `Line: score = ${m.toFixed(2)} × hours + ${c.toFixed(2)}. Sum of squared residuals: <b>${sse.toFixed(2)}</b>. ` +
+        (Math.abs(sse - bsse) < 1e-6 ? 'This is the least-squares line: no other line does better.' : `The best possible is ${bsse.toFixed(2)}.`);
+    }
+    $('ls-m').oninput = e => { m = +e.target.value; render(); };
+    $('ls-b').oninput = e => { c = +e.target.value; render(); };
+    $('ls-best').onclick = () => { [m, c] = best(); $('ls-m').value = m; $('ls-b').value = c; render(); };
+    $('ls-out-btn').onclick = e => {
+      const on = pts.length === 6;
+      pts = on ? BASE.concat([EXTRA]) : BASE.slice();
+      e.target.setAttribute('aria-pressed', on);
+      e.target.textContent = on ? 'Remove the seventh student' : 'Add the seventh student';
+      render();
+    };
+    render();
+  })();
+</script>
+</body>
+</html>
