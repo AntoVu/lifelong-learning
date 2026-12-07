@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derivatives, gradients, and gradient descent | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .gd-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .gd-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 7rem; }
+  .gd-btns { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 0; }
+  .gd-out { font: .95rem/1.55 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .gd-out .warn { color: var(--bad); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 12: Math for machine learning, lesson 5 of 6</div>
+    <h1>Derivatives, gradients, and gradient descent</h1>
+    <p class="lede">Least squares (<a href="71-least-squares.html">lesson 71</a>) had a formula for the best answer. Most models don't: a neural network with millions of weights has no equation you can solve in one step. Instead it improves a little at a time, always moving downhill on its error. This lesson covers the calculus that tells you which way is downhill: derivatives, the chain rule, and gradients. Then it covers gradient descent, the algorithm that trains nearly every modern model.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="gd-title">
+    <h2 id="gd-title" style="margin-top:0;font-size:1.25rem">Roll downhill</h2>
+    <div class="try">The ovals are contour lines of a bowl-shaped error function, f(x, y) = x² + 10y², lowest at the center. Each step moves the point against the gradient, scaled by the learning rate. Pick a learning rate and press Step a few times, or Run 20. Nothing is graded. Try every learning rate, especially the last one.</div>
+    <div class="gd-row"><span>Learning rate</span><div class="seg" id="gd-lr" role="group" aria-label="Learning rate"></div></div>
+    <div class="gd-btns"><button type="button" class="btn" id="gd-step">Step</button><button type="button" class="btn" id="gd-run">Run 20</button><button type="button" class="btn" id="gd-reset">Reset</button></div>
+    <div id="gd-svg"></div>
+    <div class="gd-out" id="gd-out" aria-live="polite"></div>
+  </section>
+  <p>Too small, and it crawls. Just right, and it slides into the minimum. A little too large, and it zigzags across the narrow direction; slightly larger still, and it flies off and the error explodes. All of that comes from one update rule and one number, and the sections below build up to both.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Compute and estimate derivatives, and say what they mean.</li>
+      <li>Apply the chain rule to a composition, and say why it's the heart of backpropagation.</li>
+      <li>Compute a gradient and say which way it points.</li>
+      <li>Run gradient descent, and explain the effect of the learning rate.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#derivative">Derivatives</a></li>
+      <li><a href="#chain">The chain rule</a></li>
+      <li><a href="#gradient">Gradients</a></li>
+      <li><a href="#descent">Gradient descent</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="derivative">Derivatives</h2>
+  <p>The <span class="hl">derivative</span> f′(x) is the slope of f at x: how fast f changes per unit change in x. Formally it's the limit of (f(x + h) − f(x)) / h as h shrinks to 0. A few rules cover most of what models use: the derivative of xⁿ is n xⁿ⁻¹, of a constant is 0, of a sum is the sum of derivatives, and of eˣ is eˣ. So for f(x) = x³, f′(x) = 3x², and at x = 2 the slope is 12.</p>
+  <p>Where the derivative is zero, the function is flat: at a minimum, a maximum, or a flat spot in between. When you can't work out a derivative by hand, or want to check one, estimate it numerically with a tiny h: (f(x + h) − f(x − h)) / 2h. Programmers use this <em>gradient check</em> to test code that computes derivatives.</p>
+<pre><code>f = lambda x: x ** 3
+h = 1e-5
+print((f(2 + h) - f(2 - h)) / (2 * h))   # 12.0000000002: matches 3 * 2**2</code></pre>
+
+  <div class="problem" data-id="grad-p1" data-answer="27">
+    <span class="qtag">Practice 1</span>
+    <p class="q">f(x) = x³. What is f′(3)?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>f′(x) = 3x². Plug in 3.</details>
+    <div class="solution" hidden><p><strong>27</strong>: 3 × 3². Near x = 3, nudging x up by 0.01 raises f by about 0.27.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="chain">The chain rule</h2>
+  <p>Models are compositions: the output of one step feeds the next. The <span class="hl">chain rule</span> says how slopes compose: if y = f(g(x)), then dy/dx = f′(g(x)) × g′(x). The rates multiply, like gears: if g turns 3 times as fast as x, and f turns 2 times as fast as g, then f turns 6 times as fast as x. For y = (3x + 1)², the outer function is u² (derivative 2u) and the inner is 3x + 1 (derivative 3), so dy/dx = 2(3x + 1) × 3 = 6(3x + 1). At x = 1 that's 24.</p>
+  <p>A neural network is a long chain: layer after layer, then the error at the end. To know how the error changes with a weight deep inside, you multiply the slopes along the chain from that weight to the output. <span class="hl">Backpropagation</span> does exactly this, efficiently: it computes the derivative of the error with respect to the last layer, then reuses that result to get the layer before, and so on backward, so every weight's derivative costs about as much as one extra pass through the network.</p>
+
+  <div class="problem" data-id="grad-p2" data-answer="24">
+    <span class="qtag">Practice 2</span>
+    <p class="q">y = (2x + 1)³. What is dy/dx at x = 0.5?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Outer: u³, derivative 3u². Inner: 2x + 1, derivative 2. At x = 0.5, u = 2.</details>
+    <div class="solution" hidden><p><strong>24</strong>: 3 × 2² × 2. The outer slope (12) times the inner slope (2), as the chain rule says.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="gradient">Gradients</h2>
+  <p>A model's error depends on many weights at once. A <span class="hl">partial derivative</span> ∂f/∂x is the slope in one variable with the others held fixed. Collect them into a vector and you have the <span class="hl">gradient</span>, ∇f. For the widget's f(x, y) = x² + 10y², ∇f = [2x, 20y]; at (1, 1) it's [2, 20].</p>
+  <p>The gradient has a geometric meaning (via the dot product of <a href="69-vectors.html#dot">lesson 69</a>): it points in the direction of <span class="hl">steepest increase</span>, its length is how steep that is, and it's perpendicular to the contour line through the point. So −∇f points steepest downhill. In the widget, notice that the gradient at most points aims mostly in the y direction, because the bowl is ten times steeper that way; it doesn't point at the minimum.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 185" role="img" aria-labelledby="gr-t" style="max-width:640px">
+      <title id="gr-t">Elliptical contour lines of a bowl, wide left to right. At a point on a contour, the negative gradient arrow points perpendicular to the contour, mostly down toward the long axis, not directly at the center.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker></defs>
+      <g fill="none" stroke="var(--ink-2)" stroke-width="1.2"><ellipse cx="300" cy="90" rx="60" ry="19"/><ellipse cx="300" cy="90" rx="130" ry="41"/><ellipse cx="300" cy="90" rx="220" ry="70"/></g>
+      <circle cx="300" cy="90" r="4" fill="var(--ink)"/>
+      <circle cx="190" cy="68" r="5" fill="var(--hl)" stroke="var(--ink)"/>
+      <path d="M190,68 L210,108" stroke="var(--bad)" stroke-width="2.5" marker-end="url(#arr)"/>
+      <path d="M190,68 L292,88" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 4"/>
+      <g class="gsmall"><text x="10" y="14">−∇f (red): steepest downhill, perpendicular to the contour</text><text x="10" y="176">dashed: the straight way to the minimum</text><text x="306" y="86">minimum</text></g>
+    </svg>
+    <figcaption>Steepest downhill isn't straight toward the minimum when the bowl is stretched. That's why gradient descent zigzags on such functions.</figcaption>
+  </figure>
+
+  <div class="problem" data-id="grad-p3" data-answer="4,40|[4,40]|(4,40)">
+    <span class="qtag">Practice 3</span>
+    <p class="q">For f(x, y) = x² + 10y², what is the gradient at (2, 2)? (Write it like [a, b].)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>∇f = [2x, 20y].</details>
+    <div class="solution" hidden><p><strong>[4, 40]</strong>. At a point where x and y are equal, the gradient is still ten times larger in y, because f changes ten times faster that way.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="descent">Gradient descent</h2>
+  <p><span class="hl">Gradient descent</span> repeats one step: move the parameters a little in the downhill direction.</p>
+  <p style="text-align:center"><b>w</b> ← <b>w</b> − η ∇f(<b>w</b>)</p>
+  <p>η (eta) is the <span class="hl">learning rate</span>, the most important setting in training. Too small and progress is slow (the widget's 0.01 is still far from the minimum after 20 steps). Too large and steps overshoot: in the widget, the y part of each step multiplies y by (1 − 20η), so with η = 0.09 it flips sign every step but shrinks (×−0.8), and with η = 0.11 it flips and grows (×−1.2) until the numbers explode. Stretched bowls like this one, steep in one direction and shallow in another, are common in practice, and they're why optimizers such as momentum and Adam, which adapt the step to each direction, are used in deep learning.</p>
+  <p>For a model, f is the average error over the training data and <b>w</b> is all the weights. Computing the exact gradient over millions of examples for every step is slow, so <span class="hl">stochastic gradient descent</span> (SGD) estimates it from a small random batch of examples each step: noisier steps, far more of them, and in practice much faster training. Unlike the widget's bowl, a neural network's error surface isn't a single bowl, so gradient descent finds a good low point, not provably the lowest one.</p>
+
+  <div class="mcq" data-id="grad-q1" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">During training, the loss goes up and down wildly and then shoots to huge values (or "NaN"). What's the most likely fix?</p>
+    <div class="choices">
+      <button type="button" data-why="More steps of the same diverging process make it worse.">Train for more steps</button>
+      <button type="button" data-why="A larger rate makes overshooting worse.">Increase the learning rate</button>
+      <button type="button" data-why="The gradient still points uphill; flipping the sign would climb the error.">Move in the direction of the gradient instead of against it</button>
+      <button type="button">Lower the learning rate</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare with the widget's η = 0.11.</details>
+    <div class="solution" hidden><p><strong>Lower the learning rate.</strong> Wild swings followed by explosion are the signature of steps that overshoot further each time. A smaller η makes each step undershoot instead.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Teaching the hidden units, 1986</h3>
+    <p>Neural networks with a single layer of adjustable weights, like the perceptron of the late 1950s, had a learning rule but limited power. Networks with "hidden" layers between input and output could represent much more, but there was no widely known way to train them: when the output was wrong, which of thousands of inner weights deserved the blame? This was called the credit assignment problem.</p>
+    <p>The chain rule held the answer, and several people found it. Seppo Linnainmaa published reverse-mode automatic differentiation, the general algorithm, in 1976, and Paul Werbos applied it to multi-layer networks in 1982. But the version that changed the field was a short paper in <cite>Nature</cite> in October 1986 by David Rumelhart, Geoffrey Hinton, and Ronald Williams, "Learning representations by back-propagating errors." Its abstract describes a procedure that "repeatedly adjusts the weights of the connections in the network so as to minimize a measure of the difference between the actual output vector of the net and the desired output vector," that is, gradient descent, with the gradient computed backward through the layers.</p>
+    <p>What made it matter was the result: "internal 'hidden' units which are not part of the input or output come to represent important features of the task domain." Nobody told the hidden units what to detect; gradient descent discovered useful features on its own. It took another quarter-century of faster hardware and more data before deep networks took over, but every one of them is still trained this way: the chain rule, run backward, and a step downhill.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>The derivative is the slope; d(xⁿ)/dx = n xⁿ⁻¹. Check derivatives numerically with (f(x + h) − f(x − h)) / 2h.</li>
+    <li>Chain rule: slopes along a composition multiply. Backpropagation applies it backward through a network.</li>
+    <li>The gradient collects partial derivatives; it points steepest uphill and is perpendicular to contours.</li>
+    <li>Gradient descent: w ← w − η∇f. Too small η crawls; too large η oscillates or diverges.</li>
+    <li>SGD estimates the gradient from small random batches; real loss surfaces have many low points.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>This fits the line from <a href="71-least-squares.html">lesson 71</a> by gradient descent instead of the formula, and lands on the same answer:</p>
+<pre><code>import numpy as np
+
+x = np.array([1, 2, 3, 4, 5, 6.])
+y = np.array([52, 55, 61, 64, 68, 71.])
+m, c, lr = 0.0, 0.0, 0.02
+
+for step in range(20000):
+    err = (m * x + c) - y
+    grad_m = 2 * np.mean(err * x)       # derivative of the mean squared error with respect to m
+    grad_c = 2 * np.mean(err)           # ... and with respect to c
+    m -= lr * grad_m
+    c -= lr * grad_c
+
+print(round(m, 3), round(c, 3))          # 3.914 48.133, matching least squares</code></pre>
+  <p>Then try <code>lr = 0.1</code>: m and c blow up until NumPy prints <code>nan</code>, "not a number."</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="grad-c1" data-answer="-3.6,0|[-3.6,0]|(-3.6,0)">
+    <span class="qtag">Challenge</span>
+    <p class="q">On f(x, y) = x² + 10y², start at (−4, 1) and take one gradient descent step with learning rate 0.05. Where do you land? (Write it like [a, b].)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The gradient at (−4, 1) is [2 × −4, 20 × 1]. Subtract 0.05 times it.</details>
+    <div class="solution" hidden><p><strong>[−3.6, 0]</strong>. The gradient is [−8, 20]; 0.05 × that is [−0.4, 1]; subtracting gives [−3.6, 0]. With η = 0.05, the y step multiplies y by 1 − 20 × 0.05 = 0, so y is solved in one step, while x only shrinks by 10% per step. f drops from 26 to 12.96. The two directions need different step sizes, which one learning rate can't give them both.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="grad-c2" data-answer="0.1|.1|1/10">
+    <span class="qtag">Challenge</span>
+    <p class="q">For gradient descent on f(x, y) = x² + 10y², what's the largest learning rate below which it converges from every starting point? (The widget's 0.09 converges and 0.11 doesn't.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each step multiplies x by (1 − 2η) and y by (1 − 20η). Both factors must have absolute value below 1. Which one fails first as η grows?</details>
+    <div class="solution" hidden><p><strong>0.1.</strong> |1 − 20η| &lt; 1 means 0 &lt; η &lt; 0.1; the x condition, |1 − 2η| &lt; 1, allows up to 1. So the steepest direction sets the limit, and at that limit the shallow x direction shrinks by only 20% per step. In general the safe learning rate is limited by the steepest curvature, while progress is limited by the shallowest; their ratio (here 10) is why stretched problems are slow.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="gradients">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs229.stanford.edu/main_notes.pdf" target="_blank" rel="noopener">Stanford CS229 lecture notes</a><span>Gradient descent and stochastic gradient descent for linear regression.</span></li>
+      <li><a href="https://mml-book.github.io/" target="_blank" rel="noopener">Mathematics for Machine Learning, chapters 5 and 7</a><span>Vector calculus, then continuous optimization.</span></li>
+      <li><a href="https://www.3blue1brown.com/topics/neural-networks" target="_blank" rel="noopener">3Blue1Brown: Neural networks</a><span>Gradient descent and backpropagation, visualized.</span></li>
+      <li><a href="https://distill.pub/2017/momentum/" target="_blank" rel="noopener">Gabriel Goh: Why Momentum Really Works (Distill, 2017)</a><span>Interactive look at learning rates on stretched bowls like the widget's.</span></li>
+      <li><a href="https://www.nature.com/articles/323533a0" target="_blank" rel="noopener">Rumelhart, Hinton, Williams: Learning representations by back-propagating errors (1986)</a><span>The paper behind the story above.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Gradient descent on f(x, y) = x^2 + 10y^2 from (-4, 1.5): each step multiplies x by (1 - 2*lr) and y by (1 - 20*lr).
+  (function () {
+    const $ = id => document.getElementById(id);
+    const LRS = [0.01, 0.05, 0.09, 0.11];
+    let lr = 0.05, path = [[-4, 1.5]];
+    const f = ([x, y]) => x * x + 10 * y * y;
+    const X = x => 280 + x * 55, Y = y => 140 - y * 55;
+    function step() { const [x, y] = path[path.length - 1]; if (Math.abs(x) + Math.abs(y) < 1e6) path.push([x - lr * 2 * x, y - lr * 20 * y]); }
+    function render(focus) {
+      $('gd-lr').innerHTML = LRS.map(v => `<button type="button" data-v="${v}" aria-pressed="${v === lr}">${v}</button>`).join('');
+      $('gd-lr').querySelectorAll('button').forEach(b => b.onclick = () => { lr = +b.dataset.v; path = [[-4, 1.5]]; render(b.dataset.v); });
+      let s = `<svg viewBox="0 0 560 280" role="img" aria-label="Contours of x squared plus 10 y squared, with a gradient descent path of ${path.length - 1} steps." style="width:100%;max-width:600px;display:block;margin:.6rem 0 0"><defs><clipPath id="gdc"><rect width="560" height="280"/></clipPath></defs><g clip-path="url(#gdc)">`;
+      s += `<path d="M0,${Y(0)} L560,${Y(0)} M${X(0)},0 L${X(0)},280" stroke="var(--rule)"/>`;
+      [1, 4, 9, 16, 25, 38.5].forEach(c => s += `<ellipse cx="${X(0)}" cy="${Y(0)}" rx="${Math.sqrt(c) * 55}" ry="${Math.sqrt(c / 10) * 55}" fill="none" stroke="var(--ink-2)" stroke-width="1" opacity=".55"/>`);
+      s += `<polyline points="${path.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--bad)" stroke-width="1.8"/>`;
+      s += path.map(([x, y], i) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${i === path.length - 1 ? 6 : 3}" fill="${i === path.length - 1 ? 'var(--hl)' : 'var(--bad)'}" stroke="var(--ink)" stroke-width="${i === path.length - 1 ? 1.5 : 0}"/>`).join('');
+      s += `<circle cx="${X(0)}" cy="${Y(0)}" r="3.5" fill="var(--ink)"/></g></svg>`;
+      $('gd-svg').innerHTML = s;
+      const p = path[path.length - 1], g = [2 * p[0], 20 * p[1]], val = f(p);
+      const fmt = v => Math.abs(v) >= 1e4 ? v.toExponential(2) : v.toFixed(4);
+      let out = `Step <b>${path.length - 1}</b>. Point (${fmt(p[0])}, ${fmt(p[1])}), f = <b>${fmt(val)}</b>, gradient [${fmt(g[0])}, ${fmt(g[1])}]. ` +
+        `Each step multiplies x by ${(1 - 2 * lr).toFixed(2)} and y by ${(1 - 20 * lr).toFixed(2)}.`;
+      if (Math.abs(1 - 20 * lr) > 1 && path.length > 3) out += ' <span class="warn">Diverging: each step overshoots further than the last.</span>';
+      $('gd-out').innerHTML = out;
+      if (focus) $('gd-lr').querySelector(`[data-v="${focus}"]`).focus();
+    }
+    $('gd-step').onclick = () => { step(); render(); };
+    $('gd-run').onclick = () => { for (let i = 0; i < 20; i++) step(); render(); };
+    $('gd-reset').onclick = () => { path = [[-4, 1.5]]; render(); };
+    render();
+  })();
+</script>
+</body>
+</html>
