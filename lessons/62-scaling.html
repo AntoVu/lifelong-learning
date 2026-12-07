@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharding, load balancing, and caching | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sh-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .sh-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 5.5rem; }
+  .sh-row .seg button { min-width: 2.1rem; }
+  .sh-bars { margin: 1rem 0 0; display: grid; grid-template-columns: 2.4rem 1fr 4rem; gap: .3rem .6rem; align-items: center; font: .85rem var(--mono); }
+  .sh-bar { height: 1.1rem; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; }
+  .sh-bar i { display: block; height: 100%; background: var(--ink-2); }
+  .sh-bar i.new { background: var(--hl); }
+  .sh-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 10: Distributed systems and the cloud, lesson 6 of 6</div>
+    <h1>Sharding, load balancing, and caching</h1>
+    <p class="lede">Replication copies the same data to many machines. When the data or the traffic outgrows one machine, you also have to split it up. This last lesson of the stage covers the everyday tools of large services: splitting data into shards, spreading requests with load balancers, answering from caches, and processing huge datasets in parallel with MapReduce.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sh-title">
+    <h2 id="sh-title" style="margin-top:0;font-size:1.25rem">Add a server, move the data</h2>
+    <div class="try">10,000 user records are split across servers by hashing each user's ID. Pick a scheme and a number of servers. The bars show how many records each server holds; the yellow bar is the newest server. Below, see how many records had to move when that server was added. Nothing is graded. Step from 4 to 5 servers in each scheme.</div>
+    <div class="sh-row"><span>Scheme</span><div class="seg" id="sh-scheme" role="group" aria-label="Sharding scheme"></div></div>
+    <div class="sh-row"><span>Servers</span><div class="seg" id="sh-n" role="group" aria-label="Number of servers"></div></div>
+    <div class="sh-bars" id="sh-bars" aria-label="Records per server"></div>
+    <div class="sh-out" id="sh-out" aria-live="polite"></div>
+  </section>
+  <p>With "hash mod N," adding one server moves about four out of five records, so growing the cluster means copying almost everything. Consistent hashing moves only the records the new server takes over, but with one point per server the split is badly uneven. Many points per server fixes that. The sections below explain each scheme.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Split data into shards by range or by hash, and spot hot spots.</li>
+      <li>Explain why consistent hashing moves less data than hash mod N.</li>
+      <li>Choose a load-balancing strategy.</li>
+      <li>Compute a cache's effect on latency, and prevent a cache stampede.</li>
+      <li>Describe how MapReduce processes data in parallel and survives failures.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#sharding">Sharding</a></li>
+      <li><a href="#hashing">Consistent hashing</a></li>
+      <li><a href="#balancing">Load balancing</a></li>
+      <li><a href="#caching">Caching</a></li>
+      <li><a href="#mapreduce">Batch processing with MapReduce</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="sharding">Sharding</h2>
+  <p><span class="hl">Sharding</span> (also called partitioning) splits a dataset into pieces, shards, each stored on a different machine, so that each machine holds and serves only part of the data. Combined with replication, each shard typically has its own leader and followers, or its own Raft group (<a href="61-consensus.html#use">lesson 61</a>). The question is which records go to which shard:</p>
+  <ul>
+    <li><strong>By range</strong>: users A to F on shard 1, G to M on shard 2, and so on. Range queries ("all orders from March") touch few shards, but the split can be uneven, and a key that only grows, such as a timestamp, sends every new write to the last shard.</li>
+    <li><strong>By hash</strong>: compute a hash of the key and pick the shard from that, as with the hash tables of <a href="13-hash-tables.html">lesson 13</a>. Keys spread evenly, but a range query has to ask every shard.</li>
+  </ul>
+  <p>Either way, one very popular key, such as a celebrity's profile, sends all its traffic to one shard. That's a <span class="hl">hot spot</span>. Hashing can't fix it, because the same key always goes to the same place; fixes include caching that key or splitting it further by hand.</p>
+
+  <div class="mcq" data-id="scl-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A logging service shards its events by range on their timestamp. Engineers notice one shard is overloaded while the others are idle. Why?</p>
+    <div class="choices">
+      <button type="button" data-why="A hash function isn't involved in range sharding; the problem is the key itself.">The hash function is weak</button>
+      <button type="button">New events all have the latest timestamps, so every write lands on the last range</button>
+      <button type="button" data-why="More replicas copy the same shard; they don't spread writes across shards.">The shards have too few replicas</button>
+      <button type="button" data-why="Range sharding keeps nearby keys together, which is why the newest events all pile up in one place.">Range sharding scatters related events across shards</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which range does a new event's timestamp fall into?</details>
+    <div class="solution" hidden><p><strong>Every new event goes to the last range.</strong> Timestamps only grow, so all current writes hit one shard. Hashing the key, or putting something like the source ID before the timestamp, spreads them out.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="hashing">Consistent hashing</h2>
+  <p>The obvious hash scheme is <code>shard = hash(key) mod N</code>. It spreads keys evenly, but changing N reshuffles almost everything: a key stays put only if <code>hash mod N</code> equals <code>hash mod (N + 1)</code>, which happens for about 1 key in N + 1. Going from 4 to 5 servers, about 80% of keys move; the widget moved 7,961 of 10,000.</p>
+  <p><span class="hl">Consistent hashing</span>, introduced by David Karger and colleagues in 1997, avoids that. Picture the hash values as a ring. Each server is hashed to a point on the ring, and each key belongs to the first server point clockwise from the key's hash. Adding a server inserts one new point, and only the keys between it and the previous point change owner, all of them moving to the new server. On average that's 1 key in N + 1, the fair share the new server should hold anyway.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 220" role="img" aria-labelledby="ring-t" style="max-width:640px">
+      <title id="ring-t">A ring of hash values with servers A, B, and C as points. Each key belongs to the next server point clockwise. A new server D is inserted between A and B; only the keys between A and D move, all to D.</title>
+      <circle cx="160" cy="110" r="80" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+      <path d="M160,110 m0,-80 a80,80 0 0,1 69.3,40" fill="none" stroke="var(--hl)" stroke-width="10" opacity=".9"/>
+      <g stroke="var(--ink)" stroke-width="1.5"><circle cx="160" cy="30" r="12" fill="var(--panel)"/><circle cx="229.3" cy="150" r="12" fill="var(--panel)"/><circle cx="90.7" cy="150" r="12" fill="var(--panel)"/><circle cx="229.3" cy="70" r="12" fill="var(--hl)"/></g>
+      <g class="mono" style="font-size:13px" text-anchor="middle"><text x="160" y="35">A</text><text x="229.3" y="155">B</text><text x="90.7" y="155">C</text><text x="229.3" y="75" fill="#1b2a41">D</text></g>
+      <g fill="var(--ink)"><circle cx="196" cy="38.6" r="3.5"/><circle cx="216" cy="52" r="3.5"/><circle cx="240" cy="110" r="3.5"/><circle cx="160" cy="190" r="3.5"/><circle cx="80" cy="110" r="3.5"/></g>
+      <g class="gsmall"><text x="300" y="50">Keys go clockwise to the next server.</text><text x="300" y="72">Add D between A and B: only the keys</text><text x="300" y="88">on the yellow arc (A to D) move, all to D.</text><text x="300" y="110">Keys anywhere else stay where they were.</text><text x="300" y="146">With one point per server, arcs are uneven;</text><text x="300" y="162">give each server many points ("virtual</text><text x="300" y="178">nodes") and every server's share evens out.</text></g>
+    </svg>
+    <figcaption>Consistent hashing: the ring of hash values. Only the arc that the new server takes over changes hands.</figcaption>
+  </figure>
+  <p>With one point per server, the arcs have random lengths, so shares are lopsided; in the widget, one server holds 19 records while another holds thousands. The fix is to give each server many points, often called <span class="hl">virtual nodes</span>. Amazon's Dynamo partitions data this way: "Dynamo's partitioning scheme relies on consistent hashing to distribute the load across multiple storage hosts," with virtual nodes for balance.</p>
+
+  <div class="problem" data-id="scl-p1" data-answer="90|90%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A cache cluster uses <code>hash(key) mod N</code>. It grows from 9 to 10 servers. Roughly what percent of keys now map to a different server?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A key stays put for about 1 in N + 1 keys. Here N + 1 is 10.</details>
+    <div class="solution" hidden><p><strong>About 90%.</strong> Only about 1 key in 10 keeps its server. For a cache, that means 90% of lookups miss right after the change, and the database behind it gets hit with almost all the traffic. With consistent hashing, about 10% would move.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="balancing">Load balancing</h2>
+  <p>A <span class="hl">load balancer</span> sits in front of a group of identical servers and spreads incoming requests among them. It may work at the transport layer, forwarding TCP connections without reading them, or at the application layer, reading each HTTP request and routing by its path or headers (the layers from <a href="31-layers-and-packets.html">lesson 31</a>). Common strategies:</p>
+  <ul>
+    <li><strong>Round robin</strong>: each server in turn. Simple and fair when requests cost about the same.</li>
+    <li><strong>Least connections</strong>: send to the server with the fewest requests in progress. Better when some requests take much longer than others.</li>
+    <li><strong>Power of two choices</strong>: pick two servers at random and send to the less busy one. Nearly as good as checking every server, at a fraction of the cost.</li>
+    <li><strong>Hashing</strong>: send each user to the same server, for instance to keep a session's data warm in its memory; consistent hashing keeps most users in place when servers change.</li>
+  </ul>
+  <p>Load balancers also run <span class="hl">health checks</span>, asking each server regularly whether it's alive, and stop sending traffic to servers that fail. That turns a dead server into a short blip instead of a stream of errors, using the timeouts from <a href="57-partial-failure.html#timeouts">lesson 57</a>.</p>
+
+  <div class="mcq" data-id="scl-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A service handles a mix of 5 ms requests and 5-second report requests. With round robin, some servers pile up queues while others sit idle. What should the load balancer use instead?</p>
+    <div class="choices">
+      <button type="button" data-why="Round robin by a fixed order is exactly what's failing: it ignores how long each request takes.">Round robin with more servers in the rotation</button>
+      <button type="button" data-why="Hashing by user ties each user to one server regardless of load, so a user with many reports overloads theirs.">Hashing each user to a fixed server</button>
+      <button type="button">Least connections, so new requests avoid servers that are busy</button>
+      <button type="button" data-why="Health checks remove dead servers; these servers are alive, just unevenly loaded.">More frequent health checks</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which strategy looks at how much work each server currently has?</details>
+    <div class="solution" hidden><p><strong>Least connections.</strong> A server stuck on a 5-second report has requests in progress, so new requests go elsewhere. Round robin assumes every request costs the same, which isn't true here.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="caching">Caching</h2>
+  <p>The same idea as the CPU caches of <a href="21-caches.html">lesson 21</a>, one level up: keep a copy of frequently read data somewhere faster than its source. A common pattern is <span class="hl">cache-aside</span>: on a read, check the cache (often an in-memory store such as Redis or Memcached); on a miss, read the database and store the result in the cache with a <em>time to live</em> (TTL) after which it expires. On a write, update the database and delete the cached copy.</p>
+  <p><strong>Worked example.</strong> A cache answers in 1 ms and the database in 20 ms. A miss costs both: 1 + 20 = 21 ms. With a hit rate of 90%, the average read takes 0.9 × 1 + 0.1 × 21 = 3 ms, almost 7 times faster than the database alone. The hit rate matters most: the database is now serving only a tenth of the reads, so the cache is also protecting it.</p>
+  <p>That protection is a danger. The database may be sized for the 10% that misses, not for everything. When a popular key expires, every request that misses at that moment goes to the database at once, a <span class="hl">cache stampede</span> (or thundering herd). Fixes: let one request refill the key while the others wait for it (request coalescing), keep serving the old value while refreshing it, and add jitter to TTLs (<a href="57-partial-failure.html#backoff">lesson 57</a>) so keys don't all expire together.</p>
+
+  <div class="problem" data-id="scl-p2" data-answer="2|2ms|2.0">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Using the worked example's numbers (cache 1 ms, a miss 21 ms in total), what's the average read time in ms with a 95% hit rate?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>0.95 × 1 + 0.05 × 21.</details>
+    <div class="solution" hidden><p><strong>2 ms</strong>: 0.95 + 1.05. Going from 90% to 95% hits cut the average from 3 ms to 2 ms and halved the database's share of reads, from 10% to 5%.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="mapreduce">Batch processing with MapReduce</h2>
+  <p>Some jobs read a whole dataset: count every word on the web, build a search index, total last year's sales. In 2004 Jeffrey Dean and Sanjay Ghemawat described how Google ran such jobs on thousands of machines with <span class="hl">MapReduce</span>: "Users specify a map function that processes a key/value pair to generate a set of intermediate key/value pairs, and a reduce function that merges all intermediate values associated with the same intermediate key."</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="mr-t" style="max-width:640px">
+      <title id="mr-t">Word count. Two input lines, "to be or" and "not to be", go to two map tasks, which emit pairs such as (to, 1) and (be, 1). The shuffle groups pairs by word, so one reducer gets to: 1, 1 and outputs to 2.</title>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g class="glabel" text-anchor="middle"><text x="70" y="18">Input</text><text x="235" y="18">Map</text><text x="395" y="18">Shuffle</text><text x="535" y="18">Reduce</text></g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="15" y="40" width="110" height="34" rx="5"/><rect x="15" y="120" width="110" height="34" rx="5"/><rect x="165" y="30" width="140" height="54" rx="5"/><rect x="165" y="110" width="140" height="54" rx="5"/><rect x="340" y="30" width="110" height="134" rx="5"/><rect x="480" y="40" width="110" height="114" rx="5" fill="var(--hl)"/></g>
+      <g class="mono" style="font-size:12px"><text x="27" y="62">to be or</text><text x="27" y="142">not to be</text><text x="175" y="52">(to,1) (be,1)</text><text x="175" y="72">(or,1)</text><text x="175" y="132">(not,1) (to,1)</text><text x="175" y="152">(be,1)</text><text x="350" y="56">to: 1, 1</text><text x="350" y="82">be: 1, 1</text><text x="350" y="108">or: 1</text><text x="350" y="134">not: 1</text><text x="492" y="66" fill="#1b2a41">to 2</text><text x="492" y="88" fill="#1b2a41">be 2</text><text x="492" y="110" fill="#1b2a41">or 1</text><text x="492" y="132" fill="#1b2a41">not 1</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.5"><path d="M125,57 L163,57" marker-end="url(#arr2)"/><path d="M125,137 L163,137" marker-end="url(#arr2)"/><path d="M305,57 L338,80" marker-end="url(#arr2)"/><path d="M305,137 L338,114" marker-end="url(#arr2)"/><path d="M450,97 L478,97" marker-end="url(#arr2)"/></g>
+    </svg>
+    <figcaption>Map tasks work on separate pieces of input in parallel. The shuffle sends every pair with the same key to the same reducer.</figcaption>
+  </figure>
+  <p>The framework does the distributed-systems work: splitting the input, running thousands of map and reduce tasks, moving the intermediate data, and handling failures. Because map and reduce are plain functions of their input, a failed task can simply run again on another machine; the paper calls re-execution "the primary mechanism for fault tolerance." It also handles <em>stragglers</em>, machines that are unusually slow at the end of a job, by starting backup copies of the last tasks and taking whichever finishes first. The paper reports that its sort benchmark "takes 44% longer to complete when the backup task mechanism is disabled." Hadoop reimplemented the design in open source, and later systems such as Spark generalized it.</p>
+
+  <div class="problem" data-id="scl-p3" data-answer="1,1|[1,1]|(1,1)">
+    <span class="qtag">Practice 3</span>
+    <p class="q">In the word count diagram, the reducer for <code>be</code> receives a list of values after the shuffle. What is it?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Find every pair whose key is <code>be</code>, across both map tasks.</details>
+    <div class="solution" hidden><p><strong>[1, 1]</strong>: one from each line. The reducer adds them and outputs <code>be 2</code>. The two 1s came from different machines; the shuffle brought them together because they share a key.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The cache that kept emptying itself, 2010</h3>
+    <p>On September 23, 2010, Facebook was down or unreachable for many users for about 2.5 hours, which the company called "the worst outage we've had in over four years." The cause was an automated system meant to fix bad data in a cache. It checked configuration values in the cache, and if one looked invalid, it replaced it with a fresh copy from the database.</p>
+    <p>That day, engineers changed the database's copy of a configuration value, and the new value was interpreted as invalid. So every client saw an invalid value and tried to fix it, and "that cluster was quickly overwhelmed by hundreds of thousands of queries a second." Then it got worse: "every time a client got an error attempting to query one of the databases it interpreted it as an invalid value, and deleted the corresponding cache key." Failed database queries emptied the cache, which sent more queries to the database, which failed more. As Facebook's Robert Johnson wrote, "We had entered a feedback loop that didn't allow the databases to recover."</p>
+    <p>Retrying didn't help, and neither did fixing the original value; the loop kept itself going. The only way out was to stop all traffic to that database cluster, "which meant turning off the site," and let people back in slowly. Facebook turned off the automatic correction system. It's a cache stampede with a twist: the system's own error handling kept refilling the herd, like the retries in <a href="57-partial-failure.html">lesson 57</a>'s DynamoDB story.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Sharding splits data across machines. By range: good for range queries, prone to hot spots on growing keys. By hash: even, but range queries touch every shard.</li>
+    <li>hash mod N moves about N/(N + 1) of keys when a server is added. Consistent hashing moves about 1/(N + 1), with many points per server for balance.</li>
+    <li>Load balancers spread requests (round robin, least connections, two choices, hashing) and drop servers that fail health checks.</li>
+    <li>Average latency = hit rate × hit time + miss rate × miss time. The cache also shields the database, so plan for stampedes: coalesce, serve stale, jitter TTLs.</li>
+    <li>MapReduce: map emits key/value pairs, the shuffle groups them by key, reduce combines each group. Failures are handled by re-running tasks.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>ring.py</code>. It builds a consistent-hashing ring with 100 points per server and counts how many of 10,000 keys move when a fifth server joins:</p>
+<pre><code>import bisect, hashlib
+
+def h(s):
+    return int(hashlib.md5(s.encode()).hexdigest(), 16)
+
+class Ring:
+    def __init__(self, servers, points=100):
+        self.ring = sorted((h(f"{s}#{i}"), s) for s in servers for i in range(points))
+        self.hashes = [p[0] for p in self.ring]
+
+    def owner(self, key):
+        i = bisect.bisect(self.hashes, h(key)) % len(self.ring)   # first point clockwise
+        return self.ring[i][1]
+
+keys = [f"user:{i}" for i in range(10_000)]
+before = Ring(["a", "b", "c", "d"])
+after = Ring(["a", "b", "c", "d", "e"])
+moved = sum(before.owner(k) != after.owner(k) for k in keys)
+print(f"consistent hashing: {moved} of {len(keys)} keys moved")       # 2116
+print(f"hash mod N:         {sum(h(k) % 4 != h(k) % 5 for k in keys)} of {len(keys)} keys moved")  # 7960</code></pre>
+  <p>Then try <code>points=1</code> and print how many keys each server owns.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="scl-c1" data-answer="200|two hundred">
+    <span class="qtag">Challenge</span>
+    <p class="q">A popular key gets 1,000 reads per second, spread evenly, all served from a cache. Its TTL expires. Every read that misses queries the database and refills the cache when the answer comes back, and the query takes 200 ms. With no stampede protection, how many reads go to the database before the cache is refilled?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The cache stays empty until the first query returns. How many reads arrive in that time?</details>
+    <div class="solution" hidden><p><strong>200.</strong> The first miss's query takes 200 ms, and reads keep arriving at 1 per ms, all missing, all querying: 1,000 × 0.2 = 200. With request coalescing, the first miss queries and the other 199 wait for its answer: 1 query instead of 200. If the database slows down under the burst, the window grows and so does the herd, the start of a feedback loop like Facebook's.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="scl-c2" data-answer="430|430.1|430.06|430.0">
+    <span class="qtag">Challenge</span>
+    <p class="q">Users are sharded by hash across 10 shards, each a single server up 99.9% of the time, failing independently. Showing one user's profile reads one shard. A "search all users by name" query must read all 10 shards. Roughly how many minutes per 30-day month is that search down? (Round to the nearest minute.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Use <a href="56-architecture.html#qualities">lesson 56</a>'s rule: a request that needs k services in a row is up 0.999<sup>k</sup> of the time. A month has 43,200 minutes.</details>
+    <div class="solution" hidden><p><strong>About 430 minutes</strong>, over 7 hours. The search needs all 10 shards: up 0.999<sup>10</sup> ≈ 0.99004 of the time, so down 0.00996 × 43,200 ≈ 430. A single profile read needs only its shard: 43.2 minutes. Hash sharding made point lookups cheap and robust but made "ask everyone" queries ten times more fragile, which is one reason real systems replicate each shard and keep separate search indexes.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="scaling">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://research.google.com/archive/mapreduce-osdi04.pdf" target="_blank" rel="noopener">Dean and Ghemawat: MapReduce: Simplified Data Processing on Large Clusters (2004)</a><span>The paper, with the word count example and backup tasks.</span></li>
+      <li><a href="https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf" target="_blank" rel="noopener">DeCandia et al.: Dynamo (2007)</a><span>Consistent hashing with virtual nodes in a real system (section 4.2).</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Consistent_hashing" target="_blank" rel="noopener">Consistent hashing</a><span>The ring, virtual nodes, and the 1997 paper by Karger et al.</span></li>
+      <li><a href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/" target="_blank" rel="noopener">Amazon Builders' Library: Using load shedding to avoid overload</a><span>What to do when a fleet gets more traffic than it can serve.</span></li>
+      <li><a href="https://redis.io/docs/latest/develop/" target="_blank" rel="noopener">Redis documentation</a><span>A widely used in-memory store for caching.</span></li>
+      <li><a href="https://engineering.fb.com/2010/09/23/uncategorized/more-details-on-today-s-outage/" target="_blank" rel="noopener">Facebook: More details on today's outage (2010)</a><span>The first-hand account behind the story above.</span></li>
+      <li><a href="https://www.andrew.cmu.edu/course/15-440/" target="_blank" rel="noopener">CMU 15-440: Distributed Systems</a><span>The other course this stage draws on.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // 10,000 keys ("user:0".."user:9999") assigned to servers by FNV-1a + murmur3 finalizer, the same hash a Python
+  // scratch script used to check the numbers quoted in the lesson.
+  (function () {
+    const $ = id => document.getElementById(id);
+    function h(s) {
+      let x = 2166136261 >>> 0;
+      for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619) >>> 0;
+      x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b) >>> 0; x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35) >>> 0; x ^= x >>> 16;
+      return x >>> 0;
+    }
+    const HK = Array.from({ length: 10000 }, (_, i) => h('user:' + i));
+    function assign(scheme, n) {
+      if (scheme === 'mod') return HK.map(x => x % n);
+      const v = scheme === 'ring1' ? 1 : 100, pts = [];
+      for (let s = 0; s < n; s++) for (let j = 0; j < v; j++) pts.push([h(`S${s + 1}#${j}`), s]);
+      pts.sort((a, b) => a[0] - b[0]);
+      return HK.map(x => {          // first point clockwise: binary search for the first point >= x
+        let lo = 0, hi = pts.length;
+        while (lo < hi) { const m = (lo + hi) >> 1; if (pts[m][0] < x) lo = m + 1; else hi = m; }
+        return pts[lo % pts.length][1];
+      });
+    }
+    const SCHEMES = [['mod', 'Hash mod N'], ['ring1', 'Consistent hashing, 1 point each'], ['ring100', 'Consistent hashing, 100 points each']];
+    let scheme = 'mod', n = 4;
+    function seg(el, opts, cur, set) {
+      el.innerHTML = opts.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); render(); el.querySelector(`[data-v="${b.dataset.v}"]`).focus(); });
+    }
+    function render() {
+      seg($('sh-scheme'), SCHEMES, scheme, v => scheme = v);
+      seg($('sh-n'), [3, 4, 5, 6, 7, 8].map(k => [k, k]), n, v => n = +v);
+      const now = assign(scheme, n), prev = assign(scheme, n - 1);
+      const counts = Array(n).fill(0); now.forEach(s => counts[s]++);
+      const max = Math.max(...counts);
+      $('sh-bars').innerHTML = counts.map((c, s) => `<span>S${s + 1}</span><div class="sh-bar"><i class="${s === n - 1 ? 'new' : ''}" style="width:${(c / max * 100).toFixed(1)}%"></i></div><span style="text-align:right">${c.toLocaleString('en-US')}</span>`).join('');
+      const moved = now.reduce((a, s, i) => a + (s !== prev[i]), 0), toNew = now.reduce((a, s, i) => a + (s !== prev[i] && s === n - 1), 0);
+      $('sh-out').innerHTML = `Adding S${n} (going from ${n - 1} to ${n} servers) moved <b>${moved.toLocaleString('en-US')}</b> of 10,000 records (${(moved / 100).toFixed(1)}%). ` +
+        (moved === toNew ? 'Every one of them moved to the new server; nothing moved between old servers.' : `Only ${toNew.toLocaleString('en-US')} went to the new server; the rest moved between old servers.`) +
+        ` A fair share for ${n} servers is ${Math.round(10000 / n).toLocaleString('en-US')} each.`;
+    }
+    render();
+  })();
+</script>
+</body>
+</html>

@@ -142,7 +142,7 @@ window.CURRICULUM = [
       { id: 'replication', title: 'Replication', href: 'lessons/59-replication.html', minutes: 45 },
       { id: 'consistency', title: 'Consistency models and CAP', href: 'lessons/60-consistency.html', minutes: 45 },
       { id: 'consensus', title: 'Consensus and Raft', href: 'lessons/61-consensus.html', minutes: 50 },
-      { id: 'scaling', title: 'Sharding, load balancing, and caching' },
+      { id: 'scaling', title: 'Sharding, load balancing, and caching', href: 'lessons/62-scaling.html', minutes: 45 },
     ],
   },
   { title: 'Security', summary: 'Threat models, memory-safety bugs, web attacks, cryptography basics, and defense.', sources: ['MIT 6.5660', 'Stanford CS155', 'Berkeley CS161'] },

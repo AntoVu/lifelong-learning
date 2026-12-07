@@ -129,6 +129,14 @@ test('stage-9 achievement needs every stage 9 lesson finished', () => {
   assert.ok(P.checkAchievements(s, '2026-12-05').includes('stage-9'));
 });
 
+test('stage-10 achievement needs every stage 10 lesson finished', () => {
+  const s = P.fresh();
+  ['partial-failure', 'clocks', 'replication', 'consistency', 'consensus'].forEach(id => P.completeLesson(s, id, false, '2026-12-07'));
+  assert.ok(!P.checkAchievements(s, '2026-12-07').includes('stage-10'));
+  P.completeLesson(s, 'scaling', false, '2026-12-07');
+  assert.ok(P.checkAchievements(s, '2026-12-07').includes('stage-10'));
+});
+
 const stageChallenges = n => P.STAGES[n].flatMap(l => P.CHALLENGES[l] || []);
 
 test('stage challenge achievement needs every challenge in the stage solved without revealing', () => {
