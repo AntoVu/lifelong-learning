@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passwords and authentication | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pw-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .pw-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 6.5rem; }
+  .pw-table { width: 100%; border-collapse: collapse; margin: .9rem 0 0; font: .92rem var(--sans); }
+  .pw-table th { text-align: left; color: var(--ink-2); font-weight: 600; padding: .3rem .4rem; border-bottom: 1.5px solid var(--ink); }
+  .pw-table td { padding: .4rem; border-bottom: 1px solid var(--rule); }
+  .pw-table td.n { font-family: var(--mono); white-space: nowrap; }
+  .pw-table tr.on td { background: var(--paper); font-weight: 600; }
+  .pw-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 11: Security, lesson 5 of 6</div>
+    <h1>Passwords and authentication</h1>
+    <p class="lede">Authentication answers "who are you?" Most systems still start with a password, and most breaches eventually involve one, stolen, guessed, or reused. This lesson covers how to store passwords so a database leak doesn't hand them over, what actually makes a password strong, why a second factor matters and which ones resist phishing, and what happens after login, when a session stands in for the password.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pw-title">
+    <h2 id="pw-title" style="margin-top:0;font-size:1.25rem">Crack a leaked database</h2>
+    <div class="try">An attacker has stolen a database of 1,000,000 accounts. Pick the kind of password and see how long it takes to try every candidate, for each way the site might have stored passwords. Nothing is graded. Compare the bottom two rows, then switch the password.</div>
+    <div class="pw-row"><span>Password type</span><div class="seg" id="pw-type" role="group" aria-label="Password type"></div></div>
+    <div class="table-scroll"><table class="pw-table"><thead><tr><th>How the site stored it</th><th>One account</th><th>All 1,000,000 accounts</th></tr></thead><tbody id="pw-rows"></tbody></table></div>
+    <div class="pw-out" id="pw-out" aria-live="polite"></div>
+  </section>
+  <p>The times are illustrative: they assume an attacker with hardware that tries 10 billion fast hashes per second, or 10,000 per second of a deliberately slow password hash. Real numbers vary with hardware and settings, but the shape doesn't. Salt turns "crack once" into "crack each account," a slow hash multiplies every attempt's cost, and neither saves a password that's first on every guessing list.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Store passwords with a salted, slow hash, and explain why each part matters.</li>
+      <li>Measure password strength in bits, and apply current NIST guidance.</li>
+      <li>Explain multi-factor authentication and why phishing-resistant factors are better.</li>
+      <li>Handle sessions and tokens safely after login.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#storing">Storing passwords</a></li>
+      <li><a href="#strength">What makes a password strong</a></li>
+      <li><a href="#mfa">More than one factor</a></li>
+      <li><a href="#sessions">Sessions and tokens</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="storing">Storing passwords</h2>
+  <p>A server needs to check a password, not know it. So it should never store the password itself, or an encrypted copy (anyone who steals the key gets every password back). It stores a one-way <span class="hl">hash</span> (<a href="66-crypto.html#hashing">lesson 66</a>) and, at login, hashes what the user typed and compares. Two more ingredients make that safe:</p>
+  <ul>
+    <li><strong>A salt</strong>: a random value, different for each user, mixed into the hash and stored next to it. Without salt, everyone with the password <code>123456</code> has the same hash, so an attacker hashes each guess once and checks it against every account, or looks it up in a precomputed table. With salt, each account must be attacked separately. The widget's "All accounts" column shows the difference.</li>
+    <li><strong>A slow hash</strong>: SHA-256 is designed to be fast, which helps attackers try billions of guesses per second. Password hashes such as <span class="hl">bcrypt</span>, scrypt, and <span class="hl">Argon2</span> are deliberately slow and memory-hungry, with a tunable cost. A login that takes a few hundredths of a second is unnoticeable to a user and crippling for a cracker. OWASP's current recommendation: "Use Argon2id with a minimum configuration of 19 MiB of memory, an iteration count of 2, and 1 degree of parallelism."</li>
+  </ul>
+<pre><code>import secrets, hashlib
+
+salt = secrets.token_bytes(16)
+stored = hashlib.scrypt(b"correct horse", salt=salt, n=2**14, r=8, p=1)   # slow, salted
+# Save (salt, stored). At login, recompute with the same salt and compare with secrets.compare_digest.</code></pre>
+  <p>In real code, use a library that handles the format for you, such as <code>argon2-cffi</code> or your web framework's password helpers.</p>
+
+  <div class="mcq" data-id="auth-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A site hashes passwords with SHA-256 but no salt. Its database leaks. Why is that much worse than if each hash had a salt?</p>
+    <div class="choices">
+      <button type="button" data-why="SHA-256 itself isn't broken; the problem is how it's used here.">SHA-256 can be reversed</button>
+      <button type="button">Identical passwords have identical hashes, so each guess is hashed once and checked against every account at the same time</button>
+      <button type="button" data-why="Salt isn't a secret key; it's stored right next to the hash. It works by making each account different, not by being hidden.">Without salt, the attacker can decrypt the hashes with the site's key</button>
+      <button type="button" data-why="Salting doesn't make one guess slower. That's what a slow hash does; salt stops one guess from covering every account.">Salt makes each individual hash slower to compute</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare the widget's two fast-hash rows in the "All accounts" column.</details>
+    <div class="solution" hidden><p><strong>One guess covers every account.</strong> The attacker computes SHA-256 of "123456" once and finds everyone who used it. With a per-user salt, the guess has to be recomputed for each account, multiplying the work by the number of users.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="strength">What makes a password strong</h2>
+  <p>Strength is how many guesses an attacker needs, which depends on how the password was <em>chosen</em>, not how it looks. If it was picked uniformly at random from N possibilities, it has log<sub>2</sub>(N) bits of entropy. Eight random characters from 62 letters and digits: 62<sup>8</sup> ≈ 2.2 × 10<sup>14</sup>, about 47.6 bits. Four words picked at random from a list of 7,776 (the diceware method, using dice): 7,776<sup>4</sup> ≈ 3.7 × 10<sup>15</sup>, about 51.7 bits, and easier to remember. But "Password1!" has letters, a digit, a symbol, and a capital, and is near the top of every cracking list, because people choose it.</p>
+  <p>US guidance changed to match this. NIST's Special Publication 800-63B (revision 4) says verifiers "SHALL require passwords that are used as a single-factor authentication mechanism to be a minimum of 15 characters in length," "SHALL NOT impose other composition rules" (like "must contain a symbol"), "SHALL NOT require subscribers to change passwords periodically," and must check new passwords against a blocklist of "commonly used, expected, or compromised" ones. Forced complexity and rotation pushed people toward predictable patterns like <code>Summer2025!</code>; length and a blocklist work better. For users, the best advice is a password manager generating a unique random password per site, because <span class="hl">credential stuffing</span>, trying one site's leaked passwords on other sites, works whenever people reuse them.</p>
+
+  <div class="problem" data-id="auth-p1" data-answer="6.1|6|6.07|6.06">
+    <span class="qtag">Practice 1</span>
+    <p class="q">At the widget's fast-hash rate of 10 billion guesses per second, how many hours does it take to try every 8-character password made of letters and digits (62<sup>8</sup> ≈ 2.18 × 10<sup>14</sup>)? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide the count by 10<sup>10</sup> to get seconds, then by 3,600.</details>
+    <div class="solution" hidden><p><strong>About 6.1 hours</strong>: 2.18 × 10<sup>14</sup> / 10<sup>10</sup> ≈ 21,800 seconds. Against an unsalted fast hash, that one afternoon cracks every such password in the database. The widget's slow-hash row shows the same job taking hundreds of years.</p></div>
+  </div>
+
+  <div class="problem" data-id="auth-p2" data-answer="51.7|52|51.70">
+    <span class="qtag">Practice 2</span>
+    <p class="q">How many bits of entropy does a passphrase of 4 words chosen at random from a 7,776-word list have? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>log<sub>2</sub>(7,776<sup>4</sup>) = 4 × log<sub>2</sub>(7,776), and log<sub>2</sub>(7,776) ≈ 12.92.</details>
+    <div class="solution" hidden><p><strong>51.7 bits.</strong> Each word adds about 12.9 bits; a fifth word would bring it to about 64.6. Entropy only counts if the words are really chosen at random, by dice or a computer, not picked because they feel random.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="mfa">More than one factor</h2>
+  <p>Factors come in three kinds: something you <strong>know</strong> (a password), something you <strong>have</strong> (a phone or security key), and something you <strong>are</strong> (a fingerprint). <span class="hl">Multi-factor authentication</span> (MFA) requires two different kinds, so a stolen password alone isn't enough, which is what Target's vendor login lacked in <a href="63-threat-models.html">lesson 63</a>'s story.</p>
+  <p>Not all second factors are equal:</p>
+  <ul>
+    <li><strong>SMS codes</strong> are better than nothing, but texts can be redirected, for example by talking a phone carrier into moving your number to a new SIM.</li>
+    <li><strong>Authenticator apps</strong> (TOTP, RFC 6238) compute a 6-digit code from a shared secret and the current 30-second time window. No phone network involved, but a convincing fake login page can still ask for the code and relay it within seconds.</li>
+    <li><strong>Security keys and passkeys</strong> (WebAuthn / FIDO2) use public-key signatures (<a href="66-crypto.html#public">lesson 66</a>). The browser tells the authenticator which site is asking, and it only signs for the site the key was registered with. A phishing site at a lookalike address gets nothing usable. These are called <span class="hl">phishing-resistant</span>.</li>
+  </ul>
+  <figure class="figure">
+    <svg viewBox="0 0 600 150" role="img" aria-labelledby="ph-t" style="max-width:640px">
+      <title id="ph-t">A phishing site at examp1e.com asks for a password and a TOTP code and relays both to the real example.com, which accepts them. With a passkey, the browser asks the key to sign for examp1e.com, which it has no key for, so nothing usable is produced.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="20" y="50" width="100" height="44" rx="6"/><rect x="460" y="50" width="120" height="44" rx="6"/></g>
+      <rect x="240" y="50" width="120" height="44" rx="6" fill="var(--bad-bg)" stroke="var(--bad)" stroke-width="1.5"/>
+      <g class="mono" style="font-size:13px" text-anchor="middle"><text x="70" y="77">you</text><text x="300" y="77">examp1e.com</text><text x="520" y="77">example.com</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M120,72 L238,72" marker-end="url(#arr)"/><path d="M360,72 L458,72" marker-end="url(#arr)"/></g>
+      <g class="gsmall"><text x="128" y="62">password + code</text><text x="378" y="62">relayed</text><text x="20" y="125">TOTP code: works on any site you type it into, so it can be relayed.</text><text x="20" y="143">Passkey: signs only for the registered site, so examp1e.com gets nothing.</text></g>
+    </svg>
+    <figcaption>A code you type is only as safe as the page you type it into. A passkey checks the page for you.</figcaption>
+  </figure>
+
+  <div class="mcq" data-id="auth-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">An attacker sends a convincing fake login page and relays whatever the victim enters to the real site in real time. Which second factor still stops the login?</p>
+    <div class="choices">
+      <button type="button" data-why="The victim types the code into the fake page, and the attacker relays it before it expires.">A 6-digit TOTP code from an authenticator app</button>
+      <button type="button" data-why="An SMS code is typed into the page just like a TOTP code, so it can be relayed too.">A code sent by SMS</button>
+      <button type="button" data-why="A security question is just a second password the victim types into the fake page.">A security question</button>
+      <button type="button">A passkey or security key (WebAuthn)</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which factor checks which site is asking, rather than relying on the user to notice?</details>
+    <div class="solution" hidden><p><strong>A passkey or security key.</strong> The browser reports the real origin, the fake site's address, and the key won't sign for it. Every factor that the user types can be typed into the wrong page.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="sessions">Sessions and tokens</h2>
+  <p>After a successful login, the server doesn't ask for the password on every request. It issues a <span class="hl">session ID</span>, a long random value from a secure generator (<a href="66-crypto.html#random">lesson 66</a>), stores it with the user's ID, and sends it as a cookie (<a href="35-http.html#state">lesson 35</a>). From then on, that cookie <em>is</em> the user, so protect it like a password:</p>
+  <ul>
+    <li>Set <code>Secure</code> (HTTPS only), <code>HttpOnly</code> (no JavaScript access, which limits XSS), and <code>SameSite</code> (CSRF, from <a href="65-web-attacks.html#csrf">lesson 65</a>).</li>
+    <li>Make it expire, and issue a new ID at login and on any privilege change, so an ID planted or seen before login is useless after.</li>
+    <li>On logout or password change, delete it on the server, not just in the browser.</li>
+  </ul>
+  <p>Some systems use self-contained signed tokens instead, such as JSON Web Tokens (JWTs): the server signs the user's ID and an expiry time, and any server holding the key can check it without a database lookup. The cost is revocation: a valid signed token stays valid until it expires, even after logout, unless the server keeps a revocation list, which brings the lookup back. So such tokens are usually short-lived. Finally, limit <em>online</em> guessing: rate-limit login attempts per account and per address, so an attacker can't try thousands of passwords against the live site.</p>
+
+  <div class="mcq" data-id="auth-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A user clicks "Log out." The app deletes the session cookie in the browser but leaves the session in the server's table. What's the risk?</p>
+    <div class="choices">
+      <button type="button">Anyone who copied the session ID earlier can keep using it, since the server still accepts it</button>
+      <button type="button" data-why="The user's password isn't involved; it was never stored in the session.">The user's password leaks</button>
+      <button type="button" data-why="Deleting the cookie in the browser does log this browser out. The problem is other copies of the ID.">The user stays logged in on this browser</button>
+      <button type="button" data-why="Nothing here involves SQL.">It enables SQL injection</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where is the session really checked: the browser or the server?</details>
+    <div class="solution" hidden><p><strong>A stolen session ID keeps working.</strong> If malware, a shared computer, or an XSS bug ever exposed the ID, logging out did nothing to stop it. Logout must invalidate the session on the server.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Encrypted, unsalted, and helpfully hinted: Adobe, 2013</h3>
+    <p>In October 2013, Adobe disclosed that attackers had broken into its network. By the end of the month the company said the attackers had obtained Adobe IDs and "encrypted passwords for approximately 38 million active users." Soon after, a file appeared online that, as Brian Krebs reported, appeared to include "more than 150 million username and hashed password pairs taken from Adobe," along with many inactive and test accounts.</p>
+    <p>The passwords weren't hashed at all, despite that description. They were reversibly encrypted, and, as the password company LastPass and others pointed out, not salted. Without a per-user salt, identical passwords produced identical stored values, so the file sorted itself into groups of users who shared a password, and the biggest groups were bound to be the most common passwords. Worse, Adobe had stored users' <em>password hints</em> unencrypted, right next to them. Pool the hints of everyone in a group and the shared password could often be guessed, without breaking any encryption at all.</p>
+    <p>Every mistake in this lesson's first section appears here: reversible encryption instead of a one-way hash, no salt, and extra information stored next to the secret. Adobe reset the passwords of affected users. But because people reuse passwords, every recovered password was also a working login somewhere else, which is why credential stuffing exists and why a password manager is the best defense users have.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Store a salted, slow hash (Argon2id, scrypt, bcrypt). Never plain text, never reversible encryption.</li>
+    <li>Salt stops one guess from cracking every account; a slow hash makes every guess expensive.</li>
+    <li>Strength is log<sub>2</sub>(choices) for randomly chosen passwords. Prefer length and a blocklist over composition rules and forced rotation (NIST 800-63B).</li>
+    <li>MFA: two kinds of factor. Passkeys and security keys resist phishing; typed codes can be relayed.</li>
+    <li>Sessions: random IDs, Secure + HttpOnly + SameSite cookies, rotation at login, server-side logout. Signed tokens trade revocation for fewer lookups.</li>
+    <li>Rate-limit logins, and use a password manager to stop reuse.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>passwords.py</code>. It stores and checks a password with a salted, slow hash, and times the difference between a fast and a slow hash:</p>
+<pre><code>import hashlib, secrets, time
+
+def hash_password(password):
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+    return salt, digest
+
+def check_password(password, salt, digest):
+    candidate = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+    return secrets.compare_digest(candidate, digest)     # constant-time comparison
+
+salt, digest = hash_password("correct horse battery staple")
+print(check_password("correct horse battery staple", salt, digest))   # True
+print(check_password("Password1!", salt, digest))                     # False
+
+start = time.perf_counter(); hashlib.sha256(b"guess").digest(); fast = time.perf_counter() - start
+start = time.perf_counter(); hashlib.scrypt(b"guess", salt=salt, n=2**14, r=8, p=1); slow = time.perf_counter() - start
+print(f"scrypt is about {slow / fast:,.0f} times slower per guess")</code></pre>
+  <p>Hash the same password twice with <code>hash_password</code> and compare the digests: the salts make them different.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="auth-c1" data-answer="11.6|11.57|12">
+    <span class="qtag">Challenge</span>
+    <p class="q">An attacker with a stolen database of 1,000,000 accounts tries only the 10,000 most common passwords against every account. The site uses a salted slow hash that the attacker can compute 10,000 times per second. How many days does the full attack take? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>With salt, every (guess, account) pair needs its own hash. Count the pairs, divide by the rate, then convert seconds to days (86,400 per day).</details>
+    <div class="solution" hidden><p><strong>About 11.6 days</strong>: 10,000 × 1,000,000 = 10<sup>10</sup> hashes, at 10<sup>4</sup> per second is 10<sup>6</sup> seconds. Without salt, the same attack is 10,000 hashes, about one second; with an unsalted fast hash, about a microsecond. Even this well-protected site loses every account whose password is on the list, just more slowly, which is why NIST requires a blocklist of common passwords at sign-up.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="auth-c2" data-answer="4.7|4.69|4.70">
+    <span class="qtag">Challenge</span>
+    <p class="q">Which is stronger, and by how many bits: a passphrase of 4 random words from a 7,776-word list, or 10 random lowercase letters? Give the difference in bits. (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>You found the passphrase's bits in Practice 2. For the letters, compute 10 × log<sub>2</sub>(26).</details>
+    <div class="solution" hidden><p><strong>4.7 bits, in favor of the passphrase</strong>: 51.7 against 10 × 4.70 = 47.0. That's about 2<sup>4.7</sup> ≈ 26 times as many guesses, and the 4 words are far easier to remember and type than <code>qzkbtwmvfe</code>. Length beats cleverness, as long as the choice is random.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="authentication">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP: Password Storage Cheat Sheet</a><span>Argon2id, scrypt, bcrypt, and their settings.</span></li>
+      <li><a href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener">NIST SP 800-63B: Authentication and Authenticator Management</a><span>The current US rules on passwords, MFA, and sessions.</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP: Session Management Cheat Sheet</a><span>Session IDs, cookies, expiry, and rotation.</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc6238" target="_blank" rel="noopener">RFC 6238: TOTP</a><span>How authenticator apps compute their codes.</span></li>
+      <li><a href="https://fidoalliance.org/passkeys/" target="_blank" rel="noopener">FIDO Alliance: Passkeys</a><span>Phishing-resistant sign-in, explained by the group that defines it.</span></li>
+      <li><a href="https://krebsonsecurity.com/2013/10/adobe-breach-impacted-at-least-38-million-users/" target="_blank" rel="noopener">Brian Krebs: Adobe Breach Impacted At Least 38 Million Users (2013)</a><span>The reporting behind the story above.</span></li>
+      <li><a href="https://sp25.cs161.org/" target="_blank" rel="noopener">Berkeley CS161: Computer Security</a><span>Course notes on authentication and web sessions.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Worst-case cracking time = candidates / guesses per second. Assumed rates (illustrative): 1e10/s for a fast hash
+  // such as SHA-256, 1e4/s for a slow password hash. Unsalted hashes are attacked once for all accounts.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const TYPES = [['top', '123456', 1], ['word', 'common word + 2 digits', 1e7], ['eight', '8 random letters and digits', Math.pow(62, 8)],
+      ['dice', '4 random words', Math.pow(7776, 4)], ['twelve', '12 random characters', Math.pow(94, 12)]];
+    const USERS = 1e6;
+    const SCHEMES = [['Plain text', null, false], ['SHA-256, no salt', 1e10, false], ['SHA-256, salted', 1e10, true], ['Slow hash (Argon2id-like), salted', 1e4, true]];
+    let type = 'eight';
+    const sci = (x, d) => { const [m, e] = x.toExponential(d).split('e+'); return `${m} × 10<sup>${e}</sup>`; };
+    function dur(s) {
+      if (s === 0) return 'instant';
+      if (s < 1e-3) return 'under a millisecond';
+      const units = [['year', 31557600], ['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]];
+      if (s < 1) return `${(s * 1000).toPrecision(2)} ms`;
+      for (const [u, n] of units) if (s >= n) {
+        const v = s / n;
+        if (u === 'year' && v >= 1e6) return `${sci(v, 1)} years`;
+        const r = v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toPrecision(2);
+        return `${r} ${u}${r === '1' ? '' : 's'}`;
+      }
+    }
+    function render(focus) {
+      $('pw-type').innerHTML = TYPES.map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${k === type}">${t}</button>`).join('');
+      $('pw-type').querySelectorAll('button').forEach(b => b.onclick = () => { type = b.dataset.v; render(true); });
+      const N = TYPES.find(t => t[0] === type)[2];
+      $('pw-rows').innerHTML = SCHEMES.map(([t, rate, salted], i) => {
+        const one = rate ? N / rate : 0, all = rate ? (salted ? one * USERS : one) : 0;
+        return `<tr class="${i === 3 ? 'on' : ''}"><td>${t}</td><td class="n">${dur(one)}</td><td class="n">${dur(all)}</td></tr>`;
+      }).join('');
+      $('pw-out').innerHTML = (N === 1 ? 'Candidates to try: <b>1</b>.' : `Candidates to try: <b>${N >= 1e6 ? sci(N, 2) : N.toLocaleString('en-US')}</b>, about <b>${Math.log2(N).toFixed(1)}</b> bits.`) +
+        (type === 'top' ? ' It\'s the first guess on every list, so no storage scheme saves it. Only a blocklist at sign-up does.' : '');
+      if (focus) $('pw-type').querySelector(`[data-v="${type}"]`).focus();
+    }
+    render();
+  })();
+</script>
+</body>
+</html>
