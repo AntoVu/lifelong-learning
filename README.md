@@ -37,7 +37,7 @@ Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 | 7 | Databases | 6 lessons |
 | 8 | The engineer's toolkit | 8 lessons |
 | 9 | Software design and architecture | 6 lessons |
-| 10 | Distributed systems and the cloud | 4 of 6 lessons |
+| 10 | Distributed systems and the cloud | 5 of 6 lessons |
 | 11 | Security | Coming soon |
 | 12 | Math for machine learning | Coming soon |
 | 13 | Machine learning | Coming soon |

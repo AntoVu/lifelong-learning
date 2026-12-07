@@ -28,6 +28,7 @@
     architecture: ['arc-c1', 'arc-c2'],
     'partial-failure': ['pf-c1', 'pf-c2'], clocks: ['clk-c1', 'clk-c2'],
     replication: ['repl-c1', 'repl-c2'], consistency: ['cons-c1', 'cons-c2'],
+    consensus: ['raft-c1', 'raft-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';

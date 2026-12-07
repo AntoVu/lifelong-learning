@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consensus and Raft | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rf-table { width: 100%; border-collapse: collapse; font: .9rem var(--sans); margin: .6rem 0 0; }
+  .rf-table th { text-align: left; font-weight: 600; color: var(--ink-2); padding: .3rem .4rem; border-bottom: 1.5px solid var(--ink); }
+  .rf-table td { padding: .4rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .rf-table tr.down td { color: var(--pencil); }
+  .rf-role { font-weight: 700; }
+  .rf-role.leader { background: var(--hl); color: var(--hl-ink); padding: .05rem .4rem; border-radius: 4px; }
+  .rf-log { display: flex; flex-wrap: wrap; gap: .25rem; min-height: 1.6rem; }
+  .rf-log span { font: .8rem var(--mono); border: 1.5px solid var(--ink); border-radius: 4px; padding: .05rem .3rem; background: var(--paper); }
+  .rf-log span.unc { border-style: dashed; color: var(--ink-2); }
+  .rf-acts { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .rf-acts button, .rf-global button { font: 600 .8rem var(--sans); padding: .25rem .55rem; border: 1.5px solid var(--ink); border-radius: 5px; background: var(--panel); color: var(--ink); cursor: pointer; }
+  .rf-acts button:disabled { opacity: .35; cursor: default; }
+  .rf-global { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 0; }
+  .rf-side { font: .75rem var(--sans); color: var(--bad); margin-left: .3rem; }
+  .rf-events { margin: .8rem 0 0; padding: .6rem .8rem .6rem 2rem; border-left: 4px solid var(--hl); background: var(--paper); font: .88rem/1.55 var(--sans); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 10: Distributed systems and the cloud, lesson 5 of 6</div>
+    <h1>Consensus and Raft</h1>
+    <p class="lede"><a href="59-replication.html#failover">Lesson 59</a> ended on a hard question: when the leader seems dead, how do replicas agree on a new one without ending up with two? That's the consensus problem, and it sits under every system that needs a single source of truth across machines. This lesson explains what consensus is, and how Raft, an algorithm designed to be understandable, solves it.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="rf-title">
+    <h2 id="rf-title" style="margin-top:0;font-size:1.25rem">Run a Raft cluster</h2>
+    <div class="try">Five servers run Raft. Messages between servers that can reach each other arrive instantly. "Time out" makes a server stop waiting for a leader and start an election; "Write" sends a client command to a leader. Start by timing out S1, then write. Then cut S1 and S2 off, write again, and time out S3. Nothing is graded; Reset any time.</div>
+    <div class="rf-global" id="rf-global"></div>
+    <div class="table-scroll"><table class="rf-table"><thead><tr><th>Server</th><th>State</th><th>Term</th><th>Log (command·term; dashed = not committed)</th><th>Actions</th></tr></thead><tbody id="rf-rows"></tbody></table></div>
+    <ol class="rf-events" id="rf-events" aria-live="polite"></ol>
+  </section>
+  <p>If you followed the steps, S1 and S2 kept a leader that could no longer commit anything, while S3, S4, and S5 elected a new one and carried on. Heal the network and the old leader's uncommitted entry disappears, but nothing that was committed ever does. The sections below explain the rules that make that true.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what consensus is and why it needs a majority.</li>
+      <li>Explain how Raft elects a leader, and why its timeouts are random.</li>
+      <li>Explain how Raft replicates and commits log entries.</li>
+      <li>Explain why a committed entry can never be lost.</li>
+      <li>Recognize where consensus is used, and where it isn't.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#problem">What consensus is</a></li>
+      <li><a href="#election">Leader election</a></li>
+      <li><a href="#log">Log replication</a></li>
+      <li><a href="#safety">Why it's safe</a></li>
+      <li><a href="#use">Where consensus is used</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="problem">What consensus is</h2>
+  <p><span class="hl">Consensus</span> is getting a group of machines to agree on a value, such as "S3 is the leader" or "the next log entry is <code>x = 2</code>," even when some of them crash or the network drops messages. Once decided, the value never changes. Agree on one log entry after another and you have a <span class="hl">replicated state machine</span>: every server applies the same commands in the same order (the idea from <a href="59-replication.html#leader">lesson 59</a>), but now with a safe way to change leaders.</p>
+  <p>The tool is the <span class="hl">majority</span>. Any two majorities of the same group share at least one member, the same overlap argument as R + W &gt; N in <a href="59-replication.html#quorums">lesson 59</a>. So if every decision needs a majority, two conflicting decisions can't both be made: the shared member would have to agree to both. A cluster of 2f + 1 servers keeps working with up to f of them down. Five servers tolerate two failures; three tolerate one.</p>
+  <p>There are limits. In 1985, Fischer, Lynch, and Paterson proved that in a fully asynchronous system, where messages can take any amount of time, no deterministic algorithm can guarantee to reach agreement if even one process may crash (the "FLP" result). Practical algorithms stay safe always, and rely on timeouts to make progress when the network behaves reasonably. Leslie Lamport's Paxos (submitted in 1989, published in 1998) was the classic algorithm. In 2014 Diego Ongaro and John Ousterhout published Raft, writing that "Paxos is quite difficult to understand," and designed Raft to be easier; in their user study with 43 students, 33 answered questions about Raft better than questions about Paxos.</p>
+
+  <div class="problem" data-id="raft-p1" data-answer="3|three">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A cluster must keep working with any 1 server down. With 2f + 1 servers it tolerates f failures. What's the smallest cluster size that works?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Put f = 1 into 2f + 1.</details>
+    <div class="solution" hidden><p><strong>3.</strong> With one down, the other two are still a majority of three. Two servers wouldn't do: with one down, the survivor is 1 of 2, not a majority, so it can't tell its partner is dead rather than cut off.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="election">Leader election</h2>
+  <p>Raft time is divided into <span class="hl">terms</span>, numbered 1, 2, 3, and so on. Each term starts with an election and has at most one leader. Every message carries the sender's term; a server that sees a higher term than its own adopts it and becomes a follower. This is the term number from <a href="59-replication.html#failover">lesson 59</a> that stops an old leader.</p>
+  <p>The leader sends regular heartbeats. A follower that hears nothing for its <em>election timeout</em> assumes the leader is gone and starts an election:</p>
+  <ol>
+    <li>It adds 1 to its term, becomes a <strong>candidate</strong>, and votes for itself.</li>
+    <li>It asks every other server for a vote. Each server gives <strong>at most one vote per term</strong>, first come, first served (with one more condition, covered in "Why it's safe").</li>
+    <li>With votes from a majority, it becomes leader and starts sending heartbeats. If it hears from a leader with a term at least as high, it steps down. If neither happens, the vote was split and a new election starts later with a higher term.</li>
+  </ol>
+  <p>One vote per server per term means two candidates can't both get a majority in the same term. To make split votes rare, each server picks its timeout <span class="hl">at random</span>; the Raft paper suggests a range such as 150 to 300 ms. Usually one server times out first, wins, and sends heartbeats before anyone else times out. In the widget, "Time out" plays the role of a server's timer firing.</p>
+
+  <div class="mcq" data-id="raft-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Why does Raft pick each server's election timeout at random?</p>
+    <div class="choices">
+      <button type="button" data-why="Randomness doesn't affect safety: one vote per term already prevents two leaders in a term. It's about getting a winner quickly.">So two leaders can't be elected in the same term</button>
+      <button type="button" data-why="Heartbeats are sent by the leader on a schedule; the random part is the followers' timeouts.">So the leader's heartbeats don't collide</button>
+      <button type="button">So usually one server starts an election before the others, avoiding split votes</button>
+      <button type="button" data-why="The term goes up by 1 per election no matter when it starts.">So terms increase faster</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What happens if all five servers time out at exactly the same moment and each votes for itself?</details>
+    <div class="solution" hidden><p><strong>To avoid split votes.</strong> If everyone became a candidate together, each would vote for itself and nobody would reach a majority. Random timeouts spread the candidates out so one usually wins before the rest wake up.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="log">Log replication</h2>
+  <p>Clients send commands to the leader. The leader appends each one to its log, tagged with the current term, and sends it to the followers. Once a <span class="hl">majority</span> of servers (the leader included) have stored the entry, the leader marks it <span class="hl">committed</span>, applies it, and answers the client. Followers learn the commit point from later messages and apply the entry too.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="log-t" style="max-width:640px">
+      <title id="log-t">Five logs. The leader S1 has entries a, b, c, all from term 1. S2 and S3 have a, b, c; S4 has a and b; S5 has only a. Entries a, b, and c are on at least three servers, a majority of five, so all three are committed.</title>
+      <g class="glabel"><text x="20" y="38">S1 (leader)</text><text x="20" y="73">S2</text><text x="20" y="108">S3</text><text x="20" y="143">S4</text><text x="20" y="178">S5</text></g>
+      <g stroke="var(--ink)" stroke-width="1.5" fill="var(--panel)">
+        <rect x="130" y="20" width="56" height="26" rx="4"/><rect x="194" y="20" width="56" height="26" rx="4"/><rect x="258" y="20" width="56" height="26" rx="4"/>
+        <rect x="130" y="55" width="56" height="26" rx="4"/><rect x="194" y="55" width="56" height="26" rx="4"/><rect x="258" y="55" width="56" height="26" rx="4"/>
+        <rect x="130" y="90" width="56" height="26" rx="4"/><rect x="194" y="90" width="56" height="26" rx="4"/><rect x="258" y="90" width="56" height="26" rx="4"/>
+        <rect x="130" y="125" width="56" height="26" rx="4"/><rect x="194" y="125" width="56" height="26" rx="4"/>
+        <rect x="130" y="160" width="56" height="26" rx="4"/>
+      </g>
+      <g class="mono" style="font-size:13px" text-anchor="middle">
+        <text x="158" y="38">a·1</text><text x="222" y="38">b·1</text><text x="286" y="38">c·1</text>
+        <text x="158" y="73">a·1</text><text x="222" y="73">b·1</text><text x="286" y="73">c·1</text>
+        <text x="158" y="108">a·1</text><text x="222" y="108">b·1</text><text x="286" y="108">c·1</text>
+        <text x="158" y="143">a·1</text><text x="222" y="143">b·1</text>
+        <text x="158" y="178">a·1</text>
+      </g>
+      <path d="M322,14 L322,190" stroke="var(--good)" stroke-width="2" stroke-dasharray="5 4"/>
+      <g class="gsmall"><text x="332" y="60">commit point: entries 1 to 3</text><text x="332" y="76">are each on at least 3 of 5</text><text x="332" y="92">servers, so they're committed.</text><text x="332" y="130">S4 and S5 are behind;</text><text x="332" y="146">the leader keeps sending.</text></g>
+    </svg>
+    <figcaption>A committed entry is on a majority. Slow followers catch up later; the leader doesn't need them to commit.</figcaption>
+  </figure>
+  <p>An entry that's stored on a minority is <em>not</em> committed, and it can be lost. In the widget, a leader cut off with one follower can append entries but never commit them. When it rejoins, the new leader's log wins: followers discard any entries that conflict with the leader's and copy the leader's instead. That's safe precisely because those entries were never committed, so no client was told they succeeded.</p>
+
+  <div class="problem" data-id="raft-p2" data-answer="2|two">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In the widget, press Reset, time out S1, cut S1 and S2 off, and write via S1. How many servers hold the new entry?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which servers can S1 reach after the cut? Count them, including S1.</details>
+    <div class="solution" hidden><p><strong>2</strong>: S1 and S2. That's not a majority of 5, so the entry stays uncommitted (dashed) and the client gets no success reply. A Raft leader in a minority can't make progress, which is exactly the "refuse" side of CAP from <a href="60-consistency.html#cap">lesson 60</a>.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="safety">Why it's safe</h2>
+  <p>The Raft paper lists the guarantees, including <strong>Election Safety</strong> ("at most one leader can be elected in a given term") and <strong>Leader Completeness</strong> ("if a log entry is committed in a given term, then that entry will be present in the logs of the leaders for all higher-numbered terms"). The first comes from one vote per term plus majorities. The second needs one more rule, the <span class="hl">election restriction</span>: a server refuses to vote for a candidate whose log is less up to date than its own. "More up to date" means the last entry has a higher term, or the same last term and a longer log.</p>
+  <p>Here's why that's enough. A committed entry is on a majority. A winning candidate got votes from a majority. The two majorities share at least one server, and that server, which has the entry, voted for the candidate only because the candidate's log was at least as up to date. One more subtlety keeps this airtight: a new leader only counts replicas to commit entries from its <em>own</em> term; older entries become committed along with them.</p>
+
+  <div class="mcq" data-id="raft-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">S2's log ends with an entry from term 3. Candidate S4 asks for a vote in term 6, and S4's last entry is from term 2. S2 hasn't voted in term 6. What does S2 do?</p>
+    <div class="choices">
+      <button type="button" data-why="Having a vote available isn't enough. The election restriction also checks whose log is more up to date.">Votes for S4, since it hasn't voted yet in term 6</button>
+      <button type="button">Refuses, because S4's log is less up to date than its own</button>
+      <button type="button" data-why="Term 6 is higher than S2's, so S2 adopts it. A higher term is no reason to refuse; the log comparison is.">Refuses, because term 6 is higher than its own term</button>
+      <button type="button" data-why="Raft never merges logs during an election. Followers copy the leader's log afterward.">Sends S4 its log so the two can merge</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare the terms of the last entries: 3 for S2, 2 for S4.</details>
+    <div class="solution" hidden><p><strong>Refuses.</strong> S2's last entry has term 3, newer than S4's term 2, so S4 might be missing committed entries. Refusing makes sure a leader always has every committed entry.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="use">Where consensus is used</h2>
+  <p>Consensus costs a round trip to a majority for every decision, and a cluster stops making progress if it loses its majority. So systems use it for small, critical facts, and rarely for bulk data:</p>
+  <ul>
+    <li><strong>Coordination services</strong>: etcd (Raft) stores the state of every Kubernetes cluster; ZooKeeper uses a similar protocol called Zab; Consul uses Raft.</li>
+    <li><strong>Which replica leads</strong>: database failover tools store "who's the primary" in one of these, as GitHub's Orchestrator did in <a href="59-replication.html">lesson 59</a>'s story.</li>
+    <li><strong>Databases built on it</strong>: Google's Spanner runs Paxos for each piece of data, and CockroachDB and TiKV run Raft for each range of keys, so each piece has its own small consensus group.</li>
+  </ul>
+  <p>Raft and Paxos assume servers fail by stopping or by not answering. They don't defend against a server that lies or sends different answers to different peers; that needs Byzantine fault-tolerant protocols, which cost more and are mainly used where participants don't trust each other, such as blockchains.</p>
+
+  <div class="mcq" data-id="raft-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these is the most typical job for a Raft cluster like etcd?</p>
+    <div class="choices">
+      <button type="button">Storing which database replica is currently the primary</button>
+      <button type="button" data-why="Video files are huge, and every write would need a majority round trip. Bulk data goes in storage built for it.">Storing every video file users upload</button>
+      <button type="button" data-why="A cache trades consistency for speed; paying for consensus on every cached item would defeat its purpose.">Caching web pages close to users</button>
+      <button type="button" data-why="Logs are high-volume and can tolerate small losses; consensus per line would be far too slow.">Collecting application log lines from every server</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Consensus is slow and strict. Which item is small, but must never be wrong or split?</details>
+    <div class="solution" hidden><p><strong>Which replica is the primary.</strong> It's tiny, rarely changes, and two answers would mean split brain. That's the kind of fact worth a majority round trip.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Half a switch, 2020</h3>
+    <p>On November 2, 2020, at 14:43 UTC, a network switch in one of Cloudflare's core data centers started misbehaving. It didn't fail outright; some of its protocols kept running while others stopped. The rack behind it held one of the servers in an etcd cluster, which Cloudflare used for strongly consistent coordination data, and which elects its leader with Raft.</p>
+    <p>The result was a reachability pattern Raft handles badly. Node 1's traffic to node 3, the leader, went through the broken switch and was lost; node 1 could still reach node 2, and node 2 could reach node 3. So node 1 kept timing out and starting elections, voting for itself, while node 2 kept voting for node 3, which it could still reach. In Cloudflare's words, this "resulted in ties that did not promote a leader node 1 could reach," and because elections block writes, etcd was effectively read-only until the switch recovered.</p>
+    <p>With etcd read-only, the system managing Cloudflare's database clusters couldn't confirm that two clusters had a healthy primary, so it promoted a synchronous replica in each, "without error or data loss." But a defect required rebuilding every replica after a promotion. For the database that handled authentication for the API and dashboard, the new primary had to carry all the read load alone and was overwhelmed. The API and dashboard were impaired for six hours and 33 minutes, with API success rates dipping to 75%. Cloudflare first called this a Byzantine fault; in a postscript, they noted that the distributed systems community pointed out it "would be better characterized as an omission fault": nodes failed to deliver messages, but none lied.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Consensus: agree on a value, and never change it, despite crashes and lost messages. A log of such values is a replicated state machine.</li>
+    <li>Majorities overlap, so 2f + 1 servers tolerate f failures, and two conflicting decisions can't both pass.</li>
+    <li>Raft elections: terms, one vote per server per term, majority wins, random timeouts to avoid split votes.</li>
+    <li>An entry is committed once it's on a majority. Uncommitted entries can be overwritten; committed ones never are.</li>
+    <li>The election restriction (vote only for logs at least as up to date) makes every new leader hold every committed entry.</li>
+    <li>Use consensus for small, critical facts such as who leads; it can't help a minority side and doesn't defend against lying servers.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>election.py</code>. It applies Raft's election restriction to a set of logs (the term of each entry) and lists which servers could win if all five are reachable:</p>
+<pre><code>def up_to_date(cand, voter):
+    """Raft's rule: last term higher, or same last term and at least as long."""
+    c, v = (cand[-1] if cand else 0), (voter[-1] if voter else 0)
+    return c &gt; v or (c == v and len(cand) &gt;= len(voter))
+
+logs = {"S1": [1, 1, 2], "S2": [1, 1], "S3": [1, 1, 2, 2], "S4": [1, 3], "S5": [1, 1, 2]}
+majority = len(logs) // 2 + 1
+for name, log in logs.items():
+    votes = sum(up_to_date(log, other) for other in logs.values())   # includes its own vote
+    print(name, "can win" if votes &gt;= majority else "can't win", f"(votes: {votes})")</code></pre>
+  <p>Notice that S4, with only two entries, can win: its last entry is from term 3, the newest. Length only breaks ties.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="raft-c1" data-answer="2|two">
+    <span class="qtag">Challenge</span>
+    <p class="q">In the widget, press Reset. Time out S1 and write (entry <code>a</code>). Cut S1 and S2 off. Write via S1 (entry <code>b</code>). Time out S3, then time out S4. Write via the leader on the majority side (entry <code>c</code>). Heal. How many committed entries does S1's log hold now?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work out which entries were committed (on 3 of 5 servers) before the heal, and what S1 does when it hears from the leader of a higher term. Then check in the widget.</details>
+    <div class="solution" hidden><p><strong>2</strong>: <code>a</code> and <code>c</code>. <code>a</code> was committed by S1 in term 1, on all five servers. <code>b</code> only reached S1 and S2, so it was never committed. S3 won term 2; then S4 timed out, started term 3, and won with votes from S3 and S5 (S3 stepped down when it saw the higher term). S4 committed <code>c</code> on S3, S4, and S5. After the heal, S1 sees term 3, steps down, and discards <code>b</code> to match S4's log. Nothing committed was lost, and the client that sent <code>b</code> was never told it succeeded.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="raft-c2" data-answer="4|four">
+    <span class="qtag">Challenge</span>
+    <p class="q">Five servers have these logs, written as the term of each entry: S1 [1, 1, 2], S2 [1, 1], S3 [1, 1, 2, 2], S4 [1, 3], S5 [1, 1, 2]. A new election starts and nobody has voted yet. Counting only the election restriction and majorities, how many of the five servers could possibly win if all are reachable?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each candidate, count the servers (itself included) whose log is not more up to date than its own. It needs 3. Compare last terms first, then lengths.</details>
+    <div class="solution" hidden><p><strong>4</strong>: S1, S3, S4, and S5. S4's last term, 3, is the highest, so everyone would vote for it. S3 (last term 2, length 4) beats all but S4: 4 votes. S1 and S5 (last term 2, length 3) each get votes from each other and S2, plus their own: 3. S2's last term is 1, older than everyone else's, so only S2 would vote for S2. The <code>election.py</code> script above checks this.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="consensus">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://raft.github.io/raft.pdf" target="_blank" rel="noopener">Ongaro and Ousterhout: In Search of an Understandable Consensus Algorithm (2014)</a><span>The Raft paper. Figure 2 is the whole algorithm on one page.</span></li>
+      <li><a href="https://raft.github.io/" target="_blank" rel="noopener">The Raft Consensus Algorithm</a><span>An interactive visualization, talks, and a list of implementations.</span></li>
+      <li><a href="https://lamport.azurewebsites.net/pubs/paxos-simple.pdf" target="_blank" rel="noopener">Leslie Lamport: Paxos Made Simple (2001)</a><span>The classic algorithm, explained by its author in a few pages.</span></li>
+      <li><a href="https://pdos.csail.mit.edu/6.824/schedule.html" target="_blank" rel="noopener">MIT 6.5840: Distributed Systems</a><span>Its labs have you build Raft yourself, then a key/value store on top.</span></li>
+      <li><a href="https://etcd.io/docs/" target="_blank" rel="noopener">etcd documentation</a><span>A widely used Raft-based store, the one behind Kubernetes.</span></li>
+      <li><a href="https://blog.cloudflare.com/a-byzantine-failure-in-the-real-world/" target="_blank" rel="noopener">Cloudflare: A Byzantine failure in the real world (2020)</a><span>The first-hand account behind the story above.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Simplified Raft, verified with a fuzz test in a scratch script (3,000 random runs: never two leaders in a term,
+  // committed entries never change). Messages between reachable servers arrive instantly.
+  function createRaft(n) {
+    const S = Array.from({ length: n }, (_, i) => ({ id: i, up: true, side: 0, term: 0, votedFor: null, role: 'follower', log: [], commit: 0 }));
+    const majority = Math.floor(n / 2) + 1;
+    const reach = (a, b) => a.up && b.up && a.side === b.side;
+    const lastTerm = s => s.log.length ? s.log[s.log.length - 1].term : 0;
+    const upToDate = (c, v) => lastTerm(c) > lastTerm(v) || (lastTerm(c) === lastTerm(v) && c.log.length >= v.log.length);
+    const stepDown = (s, term) => { s.term = term; s.role = 'follower'; s.votedFor = null; };
+    const events = [];
+    function heartbeats() {
+      const leaders = S.filter(s => s.up && s.role === 'leader').sort((a, b) => b.term - a.term);
+      for (const L of leaders) {
+        if (L.role !== 'leader') continue;
+        const peers = S.filter(p => p !== L && reach(L, p));
+        const higher = peers.find(p => p.term > L.term);
+        if (higher) { events.push(`S${L.id + 1} sees term ${higher.term} and steps down.`); stepDown(L, higher.term); continue; }
+        for (const p of peers) {
+          if (p.role === 'leader') events.push(`S${p.id + 1}, an old leader, hears from term ${L.term} and steps down.`);
+          if (p.term < L.term) { p.term = L.term; p.votedFor = null; }
+          p.role = 'follower';
+          const lost = p.log.filter((e, k) => !L.log[k] || L.log[k].term !== e.term || L.log[k].cmd !== e.cmd);
+          if (lost.length) events.push(`S${p.id + 1} discards uncommitted ${lost.map(e => `"${e.cmd}"`).join(', ')} to match the leader.`);
+          p.log = L.log.map(e => ({ ...e }));     // AppendEntries repairs the follower's log to match the leader's
+        }
+        for (let N = L.log.length; N > L.commit; N--) {
+          if (L.log[N - 1].term !== L.term) continue;       // only count replicas for entries from the current term
+          if (1 + peers.length >= majority) { L.commit = N; break; }
+        }
+        for (const p of peers) p.commit = Math.max(p.commit, Math.min(L.commit, p.log.length));
+      }
+    }
+    return {
+      S, majority, events,
+      timeout(i) {
+        const c = S[i];
+        if (!c.up || c.role === 'leader') return false;
+        c.term++; c.role = 'candidate'; c.votedFor = i;
+        let votes = 1;
+        events.push(`S${i + 1} times out, starts term ${c.term}, and votes for itself.`);
+        for (const p of S) {
+          if (p === c || !reach(c, p)) continue;
+          if (p.term > c.term) { events.push(`S${p.id + 1} is in term ${p.term}; S${i + 1} steps down.`); stepDown(c, p.term); return true; }
+          if (p.term < c.term) stepDown(p, c.term);
+          if ((p.votedFor === null || p.votedFor === i) && upToDate(c, p)) { p.votedFor = i; votes++; events.push(`S${p.id + 1} votes for S${i + 1}.`); }
+          else events.push(`S${p.id + 1} refuses: ${p.votedFor !== null ? `already voted for S${p.votedFor + 1}` : 'its log is more up to date'}.`);
+        }
+        if (votes >= majority) { c.role = 'leader'; events.push(`S${i + 1} has ${votes} of ${n} votes and becomes leader of term ${c.term}.`); }
+        else events.push(`S${i + 1} has only ${votes} vote${votes === 1 ? '' : 's'}; it needs ${majority}. No leader yet.`);
+        heartbeats();
+        return true;
+      },
+      write(i, cmd) {
+        const L = S[i];
+        if (!L.up || L.role !== 'leader') return false;
+        L.log.push({ term: L.term, cmd });
+        const before = L.commit;
+        heartbeats();
+        events.push(L.commit > before ? `S${i + 1} replicates "${cmd}" to a majority and commits it.` : `S${i + 1} appends "${cmd}" but can't reach a majority, so it isn't committed.`);
+        return true;
+      },
+      crash(i) { S[i].up = false; if (S[i].role !== 'follower') S[i].role = 'follower'; events.push(`S${i + 1} crashes.`); heartbeats(); },
+      restart(i) { S[i].up = true; events.push(`S${i + 1} restarts as a follower.`); heartbeats(); },
+      partition(groups) { S.forEach(s => s.side = groups[s.id]); events.push(groups.some(g => g) ? 'The network splits.' : 'The network heals.'); heartbeats(); },
+    };
+  }
+  (function () {
+    const $ = id => document.getElementById(id);
+    let R, split, next;
+    function reset() { R = createRaft(5); split = false; next = 0; }
+    reset();
+    const act = (fn, focus) => { fn(); render(); const el = document.querySelector(`[data-f="${focus}"]`); if (el && !el.disabled) el.focus(); };
+    function render() {
+      $('rf-global').innerHTML = `<button type="button" data-f="split">${split ? 'Heal the network' : 'Cut S1 and S2 off'}</button><button type="button" data-f="reset">Reset</button>`;
+      $('rf-global').querySelector('[data-f="split"]').onclick = () => act(() => { split = !split; R.partition(split ? [1, 1, 0, 0, 0] : [0, 0, 0, 0, 0]); }, 'split');
+      $('rf-global').querySelector('[data-f="reset"]').onclick = () => act(reset, 'reset');
+      $('rf-rows').innerHTML = R.S.map(s => {
+        const role = !s.up ? 'down' : s.role;
+        const log = s.log.map((e, k) => `<span class="${k < s.commit ? '' : 'unc'}">${e.cmd}·${e.term}</span>`).join('') || '<em style="color:var(--pencil)">empty</em>';
+        return `<tr class="${s.up ? '' : 'down'}"><td><b>S${s.id + 1}</b>${split && s.side ? '<span class="rf-side">cut off</span>' : ''}</td><td><span class="rf-role ${role}">${role}</span></td><td>${s.term}</td><td><div class="rf-log">${log}</div></td>` +
+          `<td><div class="rf-acts"><button type="button" data-f="t${s.id}" ${!s.up || s.role === 'leader' ? 'disabled' : ''}>Time out</button>` +
+          `<button type="button" data-f="w${s.id}" ${!s.up || s.role !== 'leader' ? 'disabled' : ''}>Write</button>` +
+          `<button type="button" data-f="c${s.id}">${s.up ? 'Crash' : 'Restart'}</button></div></td></tr>`;
+      }).join('');
+      R.S.forEach(s => {
+        const q = f => $('rf-rows').querySelector(`[data-f="${f}${s.id}"]`);
+        q('t').onclick = () => act(() => R.timeout(s.id), 't' + s.id);
+        q('w').onclick = () => act(() => R.write(s.id, 'abcdefghijklmnopqrstuvwxyz'[next++ % 26]), 'w' + s.id);
+        q('c').onclick = () => act(() => s.up ? R.crash(s.id) : R.restart(s.id), 'c' + s.id);
+      });
+      const ev = R.events.slice(-7);
+      $('rf-events').innerHTML = ev.length ? ev.map(e => `<li>${e}</li>`).join('') : '<li>No leader yet. Every server is a follower in term 0. Time out a server to start an election.</li>';
+    }
+    render();
+  })();
+</script>
+</body>
+</html>

@@ -141,7 +141,7 @@ window.CURRICULUM = [
       { id: 'clocks', title: 'Time, clocks, and ordering', href: 'lessons/58-clocks.html', minutes: 45 },
       { id: 'replication', title: 'Replication', href: 'lessons/59-replication.html', minutes: 45 },
       { id: 'consistency', title: 'Consistency models and CAP', href: 'lessons/60-consistency.html', minutes: 45 },
-      { id: 'consensus', title: 'Consensus and Raft' },
+      { id: 'consensus', title: 'Consensus and Raft', href: 'lessons/61-consensus.html', minutes: 50 },
       { id: 'scaling', title: 'Sharding, load balancing, and caching' },
     ],
   },
