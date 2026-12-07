@@ -145,6 +145,14 @@ test('stage-11 achievement needs every stage 11 lesson finished', () => {
   assert.ok(P.checkAchievements(s, '2026-12-07').includes('stage-11'));
 });
 
+test('stage-12 achievement needs every stage 12 lesson finished', () => {
+  const s = P.fresh();
+  ['vectors', 'matrices', 'least-squares', 'eigen', 'gradients'].forEach(id => P.completeLesson(s, id, false, '2026-12-07'));
+  assert.ok(!P.checkAchievements(s, '2026-12-07').includes('stage-12'));
+  P.completeLesson(s, 'probability', false, '2026-12-07');
+  assert.ok(P.checkAchievements(s, '2026-12-07').includes('stage-12'));
+});
+
 const stageChallenges = n => P.STAGES[n].flatMap(l => P.CHALLENGES[l] || []);
 
 test('stage challenge achievement needs every challenge in the stage solved without revealing', () => {

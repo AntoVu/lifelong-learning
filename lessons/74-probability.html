@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability and Bayes | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .by-ctl { display: grid; grid-template-columns: 8.5rem 1fr 4rem; gap: .35rem .6rem; align-items: center; font: .85rem var(--sans); max-width: 600px; margin: .6rem 0 0; }
+  .by-ctl input { width: 100%; }
+  .by-ctl span:last-child { font-family: var(--mono); }
+  .by-out { font: .95rem/1.55 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 12: Math for machine learning, lesson 6 of 6</div>
+    <h1>Probability and Bayes</h1>
+    <p class="lede">Models don't just give answers; they give confidence. A spam filter says "97% spam," and a language model picks each next word from a probability distribution. Reading those numbers correctly takes probability, and the most important rule in it, Bayes' rule, is also the one human intuition gets most wrong. This last lesson of the stage covers the basics, conditional probability and independence, Bayes' rule, and expected value and variance.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="by-title">
+    <h2 id="by-title" style="margin-top:0;font-size:1.25rem">A positive test result</h2>
+    <div class="try">A screening test for a disease is run on 10,000 people. Set how common the disease is and how accurate the test is, and see who tests positive. The question that matters: if your test is positive, how likely is it that you have the disease? Guess before reading the answer. Nothing is graded. Then make the disease rarer.</div>
+    <div class="by-ctl">
+      <label for="by-p">Has the disease</label><input type="range" id="by-p" min="0.1" max="20" step="0.1" value="1"><span id="by-p-v"></span>
+      <label for="by-se">Sensitivity</label><input type="range" id="by-se" min="50" max="99.9" step="0.1" value="90"><span id="by-se-v"></span>
+      <label for="by-sp">Specificity</label><input type="range" id="by-sp" min="50" max="99.9" step="0.1" value="91"><span id="by-sp-v"></span>
+    </div>
+    <div id="by-svg"></div>
+    <div class="by-out" id="by-out" aria-live="polite"></div>
+  </section>
+  <p>With the starting settings, the test catches 90% of sick people and correctly clears 91% of healthy ones, yet fewer than 1 in 10 positives are actually sick. The reason is in the bars: the healthy group is so much larger that even its small error rate produces far more positives than the sick group does. Most people's intuition says about 90%. The sections below show how to get it right.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Compute probabilities of combined events, and know when multiplying is allowed.</li>
+      <li>Use conditional probability, and tell P(A | B) from P(B | A).</li>
+      <li>Apply Bayes' rule, using natural frequencies to check yourself.</li>
+      <li>Compute expected value and variance, and read a model's output as a distribution.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#basics">Probability basics</a></li>
+      <li><a href="#conditional">Conditional probability and independence</a></li>
+      <li><a href="#bayes">Bayes' rule</a></li>
+      <li><a href="#expectation">Expected value and variance</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="basics">Probability basics</h2>
+  <p>A <span class="hl">probability</span> is a number from 0 (impossible) to 1 (certain) attached to an event. The probabilities of all possible outcomes add up to 1, so the chance something doesn't happen is 1 − P(it happens). For a fair die, each face has probability 1/6.</p>
+  <ul>
+    <li><strong>Or</strong>, for events that can't both happen: add. P(roll a 1 or a 2) = 1/6 + 1/6 = 1/3. In general, P(A or B) = P(A) + P(B) − P(A and B), so overlaps aren't counted twice.</li>
+    <li><strong>And</strong>, for <em>independent</em> events: multiply. Two separate dice both showing six: 1/6 × 1/6 = 1/36. The word "independent" is doing all the work, as the next section and the story show.</li>
+  </ul>
+
+  <div class="problem" data-id="prob-p1" data-answer="1/8|0.125|.125">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A fair coin is flipped three times. What's the probability of three heads?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The flips are independent, so multiply.</details>
+    <div class="solution" hidden><p><strong>1/8</strong> (0.125): ½ × ½ × ½. One of the 8 equally likely sequences, HHH.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="conditional">Conditional probability and independence</h2>
+  <p>P(A | B), read "the probability of A given B," is the probability of A once you know B happened: you restrict attention to the cases where B is true. As a formula, P(A | B) = P(A and B) / P(B). In the widget, P(positive | sick) is the sensitivity, 90%: among the 100 sick people, 90 test positive.</p>
+  <p>The order matters enormously. P(positive | sick) is 90%, but P(sick | positive) is about 9%. Confusing the two is common enough to have names, including the <span class="hl">prosecutor's fallacy</span>: treating "how unlikely is this evidence if the person is innocent?" as if it were "how unlikely is it that the person is innocent?"</p>
+  <p>Events are <span class="hl">independent</span> if knowing one doesn't change the other's probability: P(A | B) = P(A). Then, and only then, P(A and B) = P(A) × P(B). Two coin flips are independent. Two illnesses in the same family, sharing genes and a home, may well not be.</p>
+
+  <div class="mcq" data-id="prob-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A fingerprint match would happen by chance for only 1 in 10,000 innocent people. A lawyer says this means there's a 1 in 10,000 chance the defendant is innocent. What's wrong?</p>
+    <div class="choices">
+      <button type="button" data-why="The number itself may be right; the mistake is in what it's taken to mean.">Nothing, as long as the 1 in 10,000 figure is accurate</button>
+      <button type="button" data-why="The chance should be weighed with everything else, but the core error is swapping the conditional.">The chance should be 1 in 5,000, since there are two possibilities</button>
+      <button type="button">It swaps P(match | innocent) for P(innocent | match); in a city of a million, about 100 innocent people would match too</button>
+      <button type="button" data-why="Fingerprints can be strong evidence; the issue is the reasoning about the number.">Fingerprints are never reliable evidence</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Count: if a million innocent people could have been the source, how many would match by chance?</details>
+    <div class="solution" hidden><p><strong>The conditional is swapped.</strong> The evidence is rare among innocent people, but there are many innocent people. With a million possible sources, about 100 match by chance, so a match alone, with no other evidence, leaves the defendant as one of roughly 100 candidates.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="bayes">Bayes' rule</h2>
+  <p><span class="hl">Bayes' rule</span> turns one conditional around:</p>
+  <p style="text-align:center">P(H | E) = P(E | H) × P(H) / P(E)</p>
+  <p>H is a hypothesis (sick), E the evidence (a positive test). P(H) is the <span class="hl">prior</span>, how likely H was before the evidence, often called the <em>base rate</em>. P(H | E) is the <span class="hl">posterior</span>. P(E) counts every way to get the evidence: P(E | H)P(H) + P(E | not H)P(not H).</p>
+  <p><strong>Worked example</strong> with the widget's starting numbers, as <span class="hl">natural frequencies</span>, which are much easier to reason with than percentages. Of 10,000 people, 1% (100) are sick, and 90% of those (90) test positive. Of the 9,900 healthy, 9% (891) test positive anyway. So 90 + 891 = 981 positives, of which 90 are sick: 90 / 981 ≈ 9.2%. The formula gives the same: 0.9 × 0.01 / (0.9 × 0.01 + 0.09 × 0.99). When the base rate is low, even an accurate test's positives are mostly false. That's why screening programs follow a positive with a second test, and why a spam filter must consider how common spam is, not just how spammy a message looks. A <em>naive Bayes</em> classifier, one of the oldest spam filters, is this rule applied word by word.</p>
+
+  <div class="problem" data-id="prob-p2" data-answer="9.2|9.17|9">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Set the widget to 1% with the disease, 90% sensitivity, 91% specificity (the starting values). What percent of people who test positive have the disease? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Follow the worked example: sick positives divided by all positives.</details>
+    <div class="solution" hidden><p><strong>9.2%</strong>: 90 / 981. More than 90% of positives are false alarms, from a test that's right about 91% of the time for every group. The base rate decides.</p></div>
+  </div>
+
+  <div class="mcq" data-id="prob-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">In the widget, you raise "Has the disease" from 1% to 20% without changing the test. What happens to the chance that a positive is truly sick?</p>
+    <div class="choices">
+      <button type="button" data-why="The test's accuracy is fixed, but the answer depends on the prior too; try it.">It stays the same, since the test didn't change</button>
+      <button type="button">It rises a lot (to about 71%), because sick people are now a much bigger share of everyone tested</button>
+      <button type="button" data-why="A higher base rate makes positives more likely to be real, not less.">It falls, because there are more people to make mistakes on</button>
+      <button type="button" data-why="It rises, but sensitivity (90%) is a different quantity; the posterior here is about 71%.">It becomes exactly the sensitivity, 90%</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Move the slider and watch the two positive bars.</details>
+    <div class="solution" hidden><p><strong>It rises to about 71%.</strong> Now 2,000 are sick (1,800 positive) and 8,000 healthy (720 positive): 1,800 / 2,520. The same test means different things in different populations, which is why a test used in a clinic for people with symptoms is more conclusive than the same test used to screen everyone.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="expectation">Expected value and variance</h2>
+  <p>A <span class="hl">random variable</span> is a number that depends on chance, like a die roll. Its <span class="hl">expected value</span>, or mean, is the probability-weighted average: for a die, (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5. It's the long-run average over many rolls, even though no single roll is 3.5. The <span class="hl">variance</span> measures spread: the expected squared distance from the mean (for a die, about 2.92), and the <em>standard deviation</em> is its square root, in the original units.</p>
+  <p>These connect the whole stage. The squared error that least squares minimizes (<a href="71-least-squares.html">lesson 71</a>) is a variance-like quantity, and Gauss linked the two through the <em>normal distribution</em>, the bell curve that sums of many small random effects tend toward. PCA (<a href="72-eigen.html">lesson 72</a>) maximizes variance along a direction. And a classifier's output layer produces a <span class="hl">probability distribution</span> over the possible answers (numbers from 0 to 1 that add to 1), which is what lets you ask how confident it is, and whether that confidence can be trusted.</p>
+
+  <div class="problem" data-id="prob-p3" data-answer="3.5">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A game pays $10 with probability 0.2, $5 with probability 0.3, and nothing otherwise. What's the expected payout, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply each payout by its probability and add: 10 × 0.2 + 5 × 0.3 + 0 × 0.5.</details>
+    <div class="solution" hidden><p><strong>$3.50</strong>: 2 + 1.5 + 0. If a ticket costs more than $3.50, playing loses money on average, however lucky any one round feels.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>"1 in 73 million," 1999</h3>
+    <p>Sally Clark's first son died in December 1996, a few weeks after birth, and her second son died in similar circumstances in January 1998. She was charged with murdering both. Her defense argued the deaths were sudden infant death syndrome (SIDS), cot death. At her trial in 1999, the pediatrician Sir Roy Meadow testified that for an affluent, non-smoking family like the Clarks, the chance of one SIDS death was about 1 in 8,543, so the chance of two was about "1 in 73 million": 8,543 squared. She was convicted in November 1999 and sentenced to life in prison.</p>
+    <p>The number had two errors from this lesson. First, squaring assumes the two deaths were <em>independent</em>, but genetic or environmental factors can make a second SIDS death in the same family far more likely than in a random family; you can't multiply. Second, even a correct small number would mean nothing alone: the rarity of two SIDS deaths has to be compared with the rarity of the alternative, a mother murdering two babies, which is also extremely rare. Treating P(evidence | innocent) as P(innocent | evidence) is the prosecutor's fallacy. In October 2001 the Royal Statistical Society issued a public statement that there was no statistical basis for the figure, expressing concern at the "misuse of statistics in the courts."</p>
+    <p>Clark's first appeal failed in 2000. Her conviction was overturned on January 29, 2003, after it emerged that the prosecution's pathologist had not disclosed test results suggesting her second son had died of natural causes. Her case led the Attorney General to order a review of hundreds of other cases, and two other women's convictions were overturned. The ordeal left Clark with severe psychiatric problems, and she died in March 2007. Probability errors aren't only academic.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Probabilities run from 0 to 1 and sum to 1. Or: add (minus overlap). And: multiply only if independent.</li>
+    <li>P(A | B) is not P(B | A). Swapping them is the prosecutor's fallacy.</li>
+    <li>Bayes: P(H | E) = P(E | H) P(H) / P(E). Low base rates make most positives false. Check with natural frequencies.</li>
+    <li>Expected value: probability-weighted average. Variance: expected squared distance from the mean.</li>
+    <li>Model outputs are distributions; their confidence is only as good as the assumptions behind it.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Check Bayes' rule by simulation: create a million people, test them, and count.</p>
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+n = 1_000_000
+sick = rng.random(n) &lt; 0.01                         # 1% have the disease
+positive = np.where(sick, rng.random(n) &lt; 0.90,     # sensitivity 90%
+                          rng.random(n) &lt; 0.09)     # 9% false positives
+print(sick[positive].mean())                         # about 0.092
+print(rng.integers(1, 7, n).mean())                  # about 3.5: a die's expected value</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="prob-c1" data-answer="50|50.3|50.2|0.5|0.50">
+    <span class="qtag">Challenge</span>
+    <p class="q">Using the widget's starting test (1% with the disease, 90% sensitivity, 91% specificity), someone tests positive, then takes a second, independent test of the same kind, which is also positive. Now what percent chance do they have the disease? (Round to the nearest whole percent.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Today's posterior is tomorrow's prior. Run Bayes again with a prior of about 9.2% instead of 1%.</details>
+    <div class="solution" hidden><p><strong>About 50%</strong> (50.3%). With prior 0.0917: 0.9 × 0.0917 / (0.9 × 0.0917 + 0.09 × 0.9083) ≈ 0.503. In natural frequencies: of the 981 first positives, 90 sick → 81 positive again; 891 healthy → about 80 positive again: 81 / 161. Each independent positive multiplies the odds by 0.9 / 0.09 = 10. Two positives from an accurate-sounding test still leave a coin flip, because the base rate started so low. (This assumes the tests' errors are independent, the same assumption the story warns about.)</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="prob-c2" data-answer="7.3|7.30|7.298">
+    <span class="qtag">Challenge</span>
+    <p class="q">Suppose one SIDS death in a family has probability 1 in 8,543, as Meadow claimed, but a family that has had one SIDS death is 10 times more likely than average to have a second. Then the chance of two is 1 in how many million? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>P(two) = P(first) × P(second | first), and P(second | first) = 10 / 8,543.</details>
+    <div class="solution" hidden><p><strong>About 1 in 7.3 million</strong>: 8,543 × 8,543 / 10 ≈ 7,298,000. A tenfold dependence changes the answer tenfold, and real dependence could be larger. Even so, as the story explains, the number would still need to be compared with the probability of the alternative explanation before it says anything about guilt.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="probability">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://mml-book.github.io/" target="_blank" rel="noopener">Mathematics for Machine Learning, chapter 6</a><span>Probability and distributions for ML.</span></li>
+      <li><a href="https://cs229.stanford.edu/main_notes.pdf" target="_blank" rel="noopener">Stanford CS229 lecture notes</a><span>Probabilistic models, including naive Bayes and the normal distribution.</span></li>
+      <li><a href="https://www.3blue1brown.com/lessons/bayes-theorem" target="_blank" rel="noopener">3Blue1Brown: Bayes' theorem</a><span>The natural-frequency picture behind the widget.</span></li>
+      <li><a href="https://seeing-theory.brown.edu/" target="_blank" rel="noopener">Seeing Theory (Brown University)</a><span>Interactive introduction to probability and statistics.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Sally_Clark" target="_blank" rel="noopener">Sally Clark</a><span>The case behind the story above.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Prosecutor%27s_fallacy" target="_blank" rel="noopener">Prosecutor's fallacy</a><span>The reasoning error, with this and other cases.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Natural frequencies for 10,000 people: sick = N * prevalence; true positives = sick * sensitivity;
+  // false positives = healthy * (1 - specificity). Posterior = true positives / all positives.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const N = 10000;
+    function render() {
+      const p = +$('by-p').value / 100, se = +$('by-se').value / 100, sp = +$('by-sp').value / 100;
+      $('by-p-v').textContent = (p * 100).toFixed(1) + '%'; $('by-se-v').textContent = (se * 100).toFixed(1) + '%'; $('by-sp-v').textContent = (sp * 100).toFixed(1) + '%';
+      const sick = N * p, healthy = N - sick, tp = sick * se, fn = sick - tp, fp = healthy * (1 - sp), tn = healthy - fp, post = tp / (tp + fp);
+      const W = 520, sc = W / N, r = v => Math.round(v).toLocaleString('en-US');
+      const bar = (y, parts, label) => {
+        let x = 20, s = `<text class="gsmall" x="20" y="${y - 6}">${label}</text>`;
+        parts.forEach(([v, fill, t]) => { const w = v * sc; if (w > 0) s += `<rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="26" fill="${fill}" stroke="var(--ink)" stroke-width="1"/>`; if (w > 60) s += `<text class="gsmall" x="${x + 6}" y="${y + 17}" ${fill === 'var(--ink)' ? 'fill="var(--paper)"' : ''}>${t}</text>`; x += w; });
+        return s;
+      };
+      const pos = tp + fp, ps = W / Math.max(pos, 1);
+      let svg = `<svg viewBox="0 0 560 190" role="img" aria-label="${r(sick)} sick and ${r(healthy)} healthy people; ${r(tp)} true positives and ${r(fp)} false positives." style="width:100%;max-width:600px;display:block;margin:.8rem 0 0">`;
+      svg += bar(30, [[sick, 'var(--bad)', ''], [healthy, 'var(--panel)', `healthy: ${r(healthy)}`]], `Everyone: ${r(N)} (sick: ${r(sick)})`);
+      svg += `<text class="gsmall" x="20" y="${100}">Everyone who tests positive: ${r(pos)}</text>`;
+      let x = 20;
+      [[tp, 'var(--bad)', `sick: ${r(tp)}`], [fp, '#f2c94c', `healthy: ${r(fp)}`]].forEach(([v, fill, t]) => { const w = v * ps; if (w > 0) svg += `<rect x="${x}" y="106" width="${w.toFixed(1)}" height="30" fill="${fill}" stroke="var(--ink)" stroke-width="1"/>`; if (w > 80) svg += `<text class="gsmall" x="${x + 6}" y="125" fill="#1b2a41">${t}</text>`; x += w; });
+      svg += `<text class="gsmall" x="20" y="160">Bottom bar is rescaled to fill the width. Red = has the disease.</text></svg>`;
+      $('by-svg').innerHTML = svg;
+      $('by-out').innerHTML = `Of ${r(sick)} sick people, <b>${r(tp)}</b> test positive (${r(fn)} are missed). Of ${r(healthy)} healthy people, <b>${r(fp)}</b> test positive anyway.<br>` +
+        `If you test positive, the chance you're sick is ${r(tp)} / ${r(pos)} = <b>${(post * 100).toFixed(1)}%</b>.`;
+    }
+    ['by-p', 'by-se', 'by-sp'].forEach(id => $(id).oninput = render);
+    render();
+  })();
+</script>
+</body>
+</html>

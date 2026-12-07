@@ -19,7 +19,7 @@
   const STAGE_10 = ['partial-failure', 'clocks', 'replication', 'consistency', 'consensus', 'scaling'];
   const STAGE_11 = ['threat-models', 'memory-safety', 'web-attacks', 'crypto', 'authentication', 'secure-ops'];
   const STAGE_12 = ['vectors', 'matrices', 'least-squares', 'eigen', 'gradients', 'probability'];
-  // Lesson IDs by stage number; stage 12 is in progress, stages 13 to 17 are not written yet.
+  // Lesson IDs by stage number; stages 13 to 17 are not written yet.
   const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, STAGE_9, STAGE_10, STAGE_11, STAGE_12, [], [], [], [], []];
 
   // Challenge question IDs by lesson ID. Add a lesson's list when it gets challenges (a test checks these match the lessons).
@@ -36,7 +36,7 @@
     authentication: ['auth-c1', 'auth-c2'], 'secure-ops': ['ops-c1', 'ops-c2'],
     vectors: ['vec-c1', 'vec-c2'], matrices: ['mat-c1', 'mat-c2'],
     'least-squares': ['lsq-c1', 'lsq-c2'], eigen: ['eig-c1', 'eig-c2'],
-    gradients: ['grad-c1', 'grad-c2'],
+    gradients: ['grad-c1', 'grad-c2'], probability: ['prob-c1', 'prob-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';
@@ -70,6 +70,7 @@
     { id: 'stage-9', name: 'Software design and architecture', desc: 'Finish every lesson in stage 9.', test: s => STAGE_9.every(id => s.lessons[id]) },
     { id: 'stage-10', name: 'Distributed systems and the cloud', desc: 'Finish every lesson in stage 10.', test: s => STAGE_10.every(id => s.lessons[id]) },
     { id: 'stage-11', name: 'Security', desc: 'Finish every lesson in stage 11.', test: s => STAGE_11.every(id => s.lessons[id]) },
+    { id: 'stage-12', name: 'Math for machine learning', desc: 'Finish every lesson in stage 12.', test: s => STAGE_12.every(id => s.lessons[id]) },
     ...challengeAwards,
     { id: 'challenges-all', name: 'Up for any challenge', desc: 'Solve every challenge in every stage without showing the answer.',
       test: s => STAGES.every(st => stageReady(st) && st.every(l => lessonChallengesDone(s, l))) },
