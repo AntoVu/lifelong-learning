@@ -164,7 +164,7 @@ window.CURRICULUM = [
     sources: ['MIT 18.06', 'Stanford CS229 notes', 'Mathematics for ML (Deisenroth)'],
     lessons: [
       { id: 'vectors', title: 'Vectors and dot products', href: 'lessons/69-vectors.html', minutes: 40 },
-      { id: 'matrices', title: 'Matrices as transformations' },
+      { id: 'matrices', title: 'Matrices as transformations', href: 'lessons/70-matrices.html', minutes: 45 },
       { id: 'least-squares', title: 'Linear systems and least squares' },
       { id: 'eigen', title: 'Eigenvectors and PCA' },
       { id: 'gradients', title: 'Derivatives, gradients, and gradient descent' },

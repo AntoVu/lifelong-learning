@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrices as transformations | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .mx-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 1rem; align-items: start; margin: .6rem 0 0; }
+  @media (max-width: 640px) { .mx-grid { grid-template-columns: 1fr; } }
+  .mx-ctl { display: grid; grid-template-columns: 1.5rem 1fr 2.4rem; gap: .35rem .5rem; align-items: center; font: .85rem var(--mono); }
+  .mx-ctl input { width: 100%; }
+  .mx-mat { font: 1rem/1.5 var(--mono); margin: .2rem 0 .6rem; }
+  .mx-out { font: .92rem/1.6 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 12: Math for machine learning, lesson 2 of 6</div>
+    <h1>Matrices as transformations</h1>
+    <p class="lede">A matrix is usually introduced as a grid of numbers with rules for multiplying it. It's easier to understand as a function: it takes vectors in and moves them, stretching, rotating, shearing, or flattening space. Every layer of a neural network starts with one. This lesson covers what a matrix does to space, how to multiply, what the determinant measures, and when a transformation can be undone.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="mx-title">
+    <h2 id="mx-title" style="margin-top:0;font-size:1.25rem">Bend the plane</h2>
+    <div class="try">The faint grid and the outlined "F" are the plane before the transformation; the solid ones are after. Change the four matrix entries, or pick a preset. Watch where the two arrows (the images of [1, 0] and [0, 1]) land, and compare them with the matrix's columns. Nothing is graded. Try "Flatten."</div>
+    <div class="seg" id="mx-pre" role="group" aria-label="Presets" style="margin:.4rem 0 0"></div>
+    <div class="mx-grid">
+      <div id="mx-svg"></div>
+      <div>
+        <div class="mx-mat" id="mx-mat"></div>
+        <div class="mx-ctl" id="mx-ctl"></div>
+        <div class="mx-out" id="mx-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <p>The first column of the matrix is exactly where [1, 0] lands, and the second column is where [0, 1] lands. Everything else follows, because every vector is a combination of those two. The determinant tracks how the F's area changes, and it goes negative when the F is mirrored. The sections below explain both.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Read a matrix's columns as the images of the basis vectors.</li>
+      <li>Multiply a matrix by a vector and by another matrix, and check shapes.</li>
+      <li>Explain why matrix multiplication order matters.</li>
+      <li>Interpret the determinant as an area factor and an orientation flip.</li>
+      <li>Say when a matrix has an inverse, using the determinant and rank.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#columns">Columns are where the basis goes</a></li>
+      <li><a href="#multiply">Multiplying, and why order matters</a></li>
+      <li><a href="#det">The determinant</a></li>
+      <li><a href="#inverse">Inverses and rank</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="columns">Columns are where the basis goes</h2>
+  <p>Any 2-D vector [x, y] is x copies of <b>e₁</b> = [1, 0] plus y copies of <b>e₂</b> = [0, 1]. A <span class="hl">linear transformation</span> keeps that structure: it maps sums to sums and scaled vectors to scaled vectors, so grid lines stay straight, parallel, and evenly spaced, and the origin stays put. So once you know where e₁ and e₂ go, you know where everything goes. A matrix simply records those two destinations as its columns:</p>
+  <p style="text-align:center;font-family:var(--mono)">M = [[a, b], [c, d]] sends e₁ to [a, c] and e₂ to [b, d]</p>
+  <p>and therefore M [x, y] = x [a, c] + y [b, d] = [ax + by, cx + dy]. Each output entry is a dot product (<a href="69-vectors.html#dot">lesson 69</a>) of a row of M with the input. Both views, "a weighted sum of the columns" and "a dot product with each row," are the same computation.</p>
+
+  <div class="mcq" data-id="mat-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">M = [[2, 0], [1, 3]] (rows written left to right). Where does M send e₁ = [1, 0]?</p>
+    <div class="choices">
+      <button type="button" data-why="That's the first row. e₁ picks out the first column.">[2, 0]</button>
+      <button type="button" data-why="That's the second column, where e₂ goes.">[0, 3]</button>
+      <button type="button">[2, 1]</button>
+      <button type="button" data-why="That's the second row.">[1, 3]</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Read down the first column: the first entry of each row.</details>
+    <div class="solution" hidden><p><strong>[2, 1]</strong>, the first column. Check: [2×1 + 0×0, 1×1 + 3×0] = [2, 1].</p></div>
+  </div>
+
+  <div class="problem" data-id="mat-p1" data-answer="3,7|[3,7]|(3,7)">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Compute [[1, 2], [3, 4]] times [1, 1]. (Write it like [a, b].)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Dot each row with [1, 1], or add the two columns.</details>
+    <div class="solution" hidden><p><strong>[3, 7]</strong>: rows give 1 + 2 = 3 and 3 + 4 = 7. Columns give [1, 3] + [2, 4] = [3, 7]. Same answer both ways.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="multiply">Multiplying, and why order matters</h2>
+  <p>Applying B and then A to a vector, A(B<b>x</b>), is itself a linear transformation, and its matrix is the product AB. To compute it, apply A to each column of B. In general an m × n matrix times an n × p matrix gives m × p: the inner sizes must match. A neural network layer computes <b>y</b> = W<b>x</b> + <b>b</b>, where W might be 64 × 784, taking a 784-number input (a 28 × 28 image, flattened) to 64 numbers.</p>
+  <p>Order matters: AB usually isn't BA. Rotating and then shearing is a different transformation from shearing and then rotating, just as putting on socks and then shoes differs from the reverse. Note also that AB means "B first," because it's applied to x from the right.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 160" role="img" aria-labelledby="ord-t" style="max-width:640px">
+      <title id="ord-t">Starting from a unit square, shearing then rotating 90 degrees gives a parallelogram leaning one way; rotating then shearing gives a parallelogram leaning another way.</title>
+      <g fill="none" stroke="var(--pencil)" stroke-width="1"><path d="M90,100 L570,100"/><path d="M190,10 L190,135"/><path d="M450,10 L450,135"/></g>
+      <path d="M190,100 L190,60 L230,60 L230,100 Z" fill="none" stroke="var(--pencil)" stroke-dasharray="3 3"/>
+      <path d="M450,100 L450,60 L490,60 L490,100 Z" fill="none" stroke="var(--pencil)" stroke-dasharray="3 3"/>
+      <path d="M190,100 L190,60 L150,20 L150,60 Z" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5" opacity=".9"/>
+      <path d="M450,100 L490,60 L450,60 L410,100 Z" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5" opacity=".9"/>
+      <g class="gsmall" text-anchor="middle"><text x="190" y="150">shear, then rotate: RS</text><text x="450" y="150">rotate, then shear: SR</text></g>
+    </svg>
+    <figcaption>The dashed square is the start. RS = [[0, −1], [1, 1]] and SR = [[1, −1], [1, 0]] are different matrices, and they move the square to different places.</figcaption>
+  </figure>
+
+  <div class="problem" data-id="mat-p2" data-answer="64|64x1|64 by 1">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A layer's weight matrix W is 64 × 784, and the input x is 784 × 1. How many numbers does Wx contain?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>(m × n)(n × p) gives m × p.</details>
+    <div class="solution" hidden><p><strong>64</strong>: the result is 64 × 1. Each of the 64 outputs is the dot product of one row of W (784 weights) with the input, which is why a layer with 64 outputs has 64 × 784 = 50,176 weights.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="det">The determinant</h2>
+  <p>For M = [[a, b], [c, d]], the <span class="hl">determinant</span> is ad − bc. It's the factor by which M scales areas: the unit square becomes a parallelogram of area |ad − bc|, and every other shape's area scales by the same factor. Its sign says whether orientation is kept (positive) or mirrored (negative): the widget's F reads backward exactly when the determinant is negative. In 3-D it scales volumes. Determinants multiply: det(AB) = det(A) det(B), since doing one scaling after another multiplies the factors.</p>
+
+  <div class="problem" data-id="mat-p3" data-answer="10">
+    <span class="qtag">Practice 3</span>
+    <p class="q">What is the determinant of [[3, 1], [2, 4]]?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>ad − bc, with a = 3, b = 1, c = 2, d = 4.</details>
+    <div class="solution" hidden><p><strong>10</strong>: 12 − 2. The transformation makes every shape 10 times larger in area and doesn't mirror it.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="inverse">Inverses and rank</h2>
+  <p>If the determinant isn't zero, M has an <span class="hl">inverse</span> M⁻¹ that undoes it: M⁻¹M = I, the identity. For 2 × 2, M⁻¹ = (1 / (ad − bc)) [[d, −b], [−c, a]]. If the determinant is zero, M squashes the plane onto a line (or a point): area becomes zero, and many inputs land on the same output, so there's no way back. Such a matrix is <span class="hl">singular</span>.</p>
+  <p>The <span class="hl">rank</span> counts how many dimensions survive: the dimension of the space of outputs. The widget's "Flatten" preset has rank 1: its two columns, [1, 0.5] and [2, 1], point the same way, so every output lies on one line. Rank matters in ML because data often lies close to a low-rank space; the Netflix vectors in <a href="69-vectors.html">lesson 69</a>'s story work because a ratings table is roughly low-rank, and PCA (lesson 4) finds such spaces.</p>
+
+  <div class="mcq" data-id="mat-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A 2 × 2 matrix has determinant 0. Which statement is true?</p>
+    <div class="choices">
+      <button type="button" data-why="Zero determinant means area becomes zero; some nonzero entries can still be there (try Flatten).">All its entries are zero</button>
+      <button type="button" data-why="Rotations keep area, so their determinant is 1.">It's a rotation</button>
+      <button type="button" data-why="It flattens space instead; mirroring gives a negative determinant, not zero.">It mirrors the plane</button>
+      <button type="button">It flattens the plane onto a line or point, so it has no inverse</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the area of a shape after a transformation with area factor 0?</details>
+    <div class="solution" hidden><p><strong>It flattens space and can't be undone.</strong> Different inputs collide on the same output, so no inverse can tell them apart again.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>"A fourth gimbal for Christmas," 1969</h3>
+    <p>The Apollo spacecraft tracked their orientation with an inertial measurement unit: a platform held steady inside three nested, motorized rings, or gimbals, one for each axis of rotation. The spacecraft's attitude was the composition of three rotations, one per gimbal angle, which is to say a product of three rotation matrices.</p>
+    <p>That design has a known weakness, called <span class="hl">gimbal lock</span>. At one particular angle (90° on the middle gimbal), two of the rings line up, and the system loses a degree of freedom: two different angles now turn the platform the same way, and one direction of rotation can't be tracked at all. It's the same collapse as a rank drop: three angles, but only two independent directions they can express. Engineers knew about it. Rather than add a fourth gimbal, citing "equipment simplicity, size advantages, and corresponding implied reliability," they chose to warn the crew as the craft approached the lock angle.</p>
+    <p>In the lunar module, the computer flashed a "gimbal lock" warning at 70 degrees and froze the platform at 85; the crew would then have to steer away by hand and realign the platform using the stars. Apollo 11 is remembered for a gimbal lock incident along these lines. After the lunar module had landed, Michael Collins, alone in the command module, joked: "How about sending me a fourth gimbal for Christmas?" Today, flight software, game engines, and robotics usually represent orientations with quaternions or full rotation matrices instead of three stacked angles, which avoids the lock entirely.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A matrix's columns are where the basis vectors go; Mx is a weighted sum of the columns (or row-by-row dot products).</li>
+    <li>(m × n)(n × p) = m × p. AB means "apply B, then A," and usually AB ≠ BA.</li>
+    <li>det [[a, b], [c, d]] = ad − bc: the area factor, negative if mirrored. det(AB) = det(A) det(B).</li>
+    <li>Nonzero determinant: invertible. Zero: flattened, singular, no inverse.</li>
+    <li>Rank: how many dimensions the output keeps.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+<pre><code>import numpy as np
+
+R = np.array([[0, -1], [1, 0]])     # rotate 90 degrees counterclockwise
+S = np.array([[1, 1], [0, 1]])      # shear
+x = np.array([1, 2])
+print(R @ (S @ x), (R @ S) @ x)     # [-2 3] [-2 3]: same thing
+print(S @ (R @ x))                  # [-1 1]: other order, other answer
+print(np.linalg.det(S), np.linalg.inv(S))   # 1.0, and the matrix that un-shears
+print(np.linalg.matrix_rank(np.array([[1, 2], [0.5, 1]])))   # 1: flattened</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="mat-c1" data-answer="-2,3|[-2,3]|(-2,3)">
+    <span class="qtag">Challenge</span>
+    <p class="q">S = [[1, 1], [0, 1]] is a shear and R = [[0, −1], [1, 0]] rotates 90° counterclockwise. Apply S first, then R, to the vector [1, 2]. Where does it end up? (Write it like [a, b].)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compute S[1, 2] first. Then rotate the result: R sends [x, y] to [−y, x].</details>
+    <div class="solution" hidden><p><strong>[−2, 3]</strong>: S[1, 2] = [3, 2], and R[3, 2] = [−2, 3]. In the other order, R[1, 2] = [−2, 1] and then S gives [−1, 1], a different point. That's the matrix RS (S first) versus SR. Checked with NumPy.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="mat-c2" data-answer="30">
+    <span class="qtag">Challenge</span>
+    <p class="q">det(A) = 3 and det(B) = −2. A shape with area 5 is transformed by AB. What's the area of the result?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Determinants multiply, and area scales by the determinant's absolute value.</details>
+    <div class="solution" hidden><p><strong>30</strong>: det(AB) = 3 × (−2) = −6, so areas grow by a factor of 6 (5 × 6 = 30), and the negative sign means the shape comes out mirrored. With A = [[3, 0], [0, 1]] and B = [[0, 1], [2, 0]], NumPy gives det(AB) = −6.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="matrices">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/" target="_blank" rel="noopener">MIT 18.06SC: Linear Algebra (Gilbert Strang)</a><span>Matrix multiplication, inverses, and determinants in depth.</span></li>
+      <li><a href="https://www.3blue1brown.com/topics/linear-algebra" target="_blank" rel="noopener">3Blue1Brown: Essence of Linear Algebra</a><span>The "matrices are transformations" view, animated.</span></li>
+      <li><a href="https://mml-book.github.io/" target="_blank" rel="noopener">Mathematics for Machine Learning, chapter 2</a><span>Linear algebra for ML, free online.</span></li>
+      <li><a href="https://numpy.org/doc/stable/reference/routines.linalg.html" target="_blank" rel="noopener">NumPy: linear algebra</a><span><code>@</code>, <code>det</code>, <code>inv</code>, <code>matrix_rank</code>, and more.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Gimbal_lock" target="_blank" rel="noopener">Gimbal lock</a><span>The geometry, and the Apollo 11 story above.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // 2 x 2 matrix [[a, b], [c, d]] applied to a grid, the unit square, and an "F" shape; determinant and rank.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const PRE = { id: ['Identity', [1, 0, 0, 1]], rot: ['Rotate 90°', [0, -1, 1, 0]], scale: ['Stretch', [2, 0, 0, 0.5]], shear: ['Shear', [1, 1, 0, 1]], flip: ['Mirror', [-1, 0, 0, 1]], flat: ['Flatten', [1, 2, 0.5, 1]] };
+    let m = [1, 1, 0, 1];
+    const S = 24, O = 150, P = (x, y) => [O + x * S, O - y * S];
+    const T = ([x, y]) => [m[0] * x + m[1] * y, m[2] * x + m[3] * y];
+    const F = [[0, 0], [0, 3], [2, 3], [2, 2.5], [0.5, 2.5], [0.5, 1.75], [1.5, 1.75], [1.5, 1.25], [0.5, 1.25], [0.5, 0]];
+    const poly = pts => pts.map(p => P(...p).map(v => v.toFixed(1)).join(',')).join(' ');
+    $('mx-ctl').innerHTML = ['a', 'b', 'c', 'd'].map((k, i) => `<label for="mx-${k}">${k}</label><input type="range" id="mx-${k}" min="-2" max="2" step="0.5" value="${m[i]}"><span id="mx-${k}-v"></span>`).join('');
+    ['a', 'b', 'c', 'd'].forEach((k, i) => $('mx-' + k).oninput = e => { m[i] = +e.target.value; render(); });
+    function render(focus) {
+      const pre = Object.keys(PRE).find(k => PRE[k][1].every((v, i) => v === m[i]));
+      $('mx-pre').innerHTML = Object.entries(PRE).map(([k, [t]]) => `<button type="button" data-v="${k}" aria-pressed="${k === pre}">${t}</button>`).join('');
+      $('mx-pre').querySelectorAll('button').forEach(b => b.onclick = () => { m = PRE[b.dataset.v][1].slice(); ['a', 'b', 'c', 'd'].forEach((k, i) => $('mx-' + k).value = m[i]); render(b.dataset.v); });
+      ['a', 'b', 'c', 'd'].forEach((k, i) => $('mx-' + k + '-v').textContent = m[i]);
+      let g = '';
+      for (let i = -6; i <= 6; i++) {
+        g += `<path d="M${P(i, -6)} L${P(i, 6)} M${P(-6, i)} L${P(6, i)}" stroke="var(--rule)" stroke-width="1"/>`;
+        const [x1, y1] = P(...T([i, -6])), [x2, y2] = P(...T([i, 6])), [x3, y3] = P(...T([-6, i])), [x4, y4] = P(...T([6, i]));
+        g += `<path d="M${x1},${y1} L${x2},${y2} M${x3},${y3} L${x4},${y4}" stroke="var(--pencil)" stroke-width="${i ? 0.8 : 1.6}" opacity=".7"/>`;
+      }
+      const sq = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      const e1 = P(...T([1, 0])), e2 = P(...T([0, 1]));
+      $('mx-svg').innerHTML = `<svg viewBox="0 0 300 300" role="img" aria-label="The plane transformed by [[${m[0]}, ${m[1]}], [${m[2]}, ${m[3]}]]." style="width:100%;max-width:360px;display:block">` +
+        `<defs><marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker><clipPath id="mxc"><rect width="300" height="300"/></clipPath></defs><g clip-path="url(#mxc)">` + g +
+        `<polygon points="${poly(F)}" fill="none" stroke="var(--ink-2)" stroke-dasharray="3 3"/>` +
+        `<polygon points="${poly(sq.map(T))}" fill="var(--hl)" opacity=".55" stroke="var(--ink)"/>` +
+        `<polygon points="${poly(F.map(T))}" fill="var(--ink)" opacity=".75"/>` +
+        `<path d="M${O},${O} L${e1}" stroke="var(--ink)" stroke-width="3" marker-end="url(#m1)"/><path d="M${O},${O} L${e2}" stroke="var(--bad)" stroke-width="3" marker-end="url(#m2)"/></g></svg>`;
+      const det = m[0] * m[3] - m[1] * m[2], rank = det !== 0 ? 2 : m.some(v => v !== 0) ? 1 : 0;
+      $('mx-mat').innerHTML = `M = [[${m[0]}, ${m[1]}],<br>&nbsp;&nbsp;&nbsp;&nbsp; [${m[2]}, ${m[3]}]]`;
+      $('mx-out').innerHTML = `[1, 0] → <b>[${m[0]}, ${m[2]}]</b> (navy arrow, column 1)<br>[0, 1] → <b>[${m[1]}, ${m[3]}]</b> (red arrow, column 2)<br>` +
+        `determinant = ${m[0]}×${m[3]} − ${m[1]}×${m[2]} = <b>${det}</b><br>` +
+        (det === 0 ? `Area becomes 0: the plane is flattened (rank ${rank}). No inverse.` : `Areas scale by ${Math.abs(det)}${det < 0 ? ', and the F is mirrored' : ''}. Rank 2, invertible.`);
+      if (focus) $('mx-pre').querySelector(`[data-v="${focus}"]`).focus();
+    }
+    render();
+  })();
+</script>
+</body>
+</html>
