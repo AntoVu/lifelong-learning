@@ -27,7 +27,7 @@
     patterns: ['pat-c1', 'pat-c2'], refactoring: ['ref-c1', 'ref-c2'],
     architecture: ['arc-c1', 'arc-c2'],
     'partial-failure': ['pf-c1', 'pf-c2'], clocks: ['clk-c1', 'clk-c2'],
-    replication: ['repl-c1', 'repl-c2'],
+    replication: ['repl-c1', 'repl-c2'], consistency: ['cons-c1', 'cons-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';

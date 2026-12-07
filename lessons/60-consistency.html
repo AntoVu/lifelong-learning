@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consistency models and CAP | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .cp-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .cp-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 6rem; }
+  .cp-log { list-style: none; margin: 1rem 0 0; padding: .6rem .8rem; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); font: .85rem/1.6 var(--mono); }
+  .cp-log .bad { color: var(--bad); }
+  .cp-log .sys { color: var(--ink-2); }
+  .cp-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .cp-out .warn { color: var(--bad); font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 10: Distributed systems and the cloud, lesson 4 of 6</div>
+    <h1>Consistency models and CAP</h1>
+    <p class="lede"><a href="59-replication.html">Lesson 59</a> showed replicas that lag, fork, and catch up. A consistency model is the promise a system makes about what reads can return while that happens. This lesson covers the strongest promise, the weaker ones that real systems often make instead, the CAP theorem that says why you can't always have the strongest one, and what to do with conflicting copies.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cp-title">
+    <h2 id="cp-title" style="margin-top:0;font-size:1.25rem">A shopping cart across an ocean</h2>
+    <div class="try">A cart is stored on three replicas, two in New York and one in London. It starts as [book]. Alice uses New York, then Bob uses London. Cut the network, pick how the store behaves, and pick what they do. Nothing is graded. Try every scenario with the network cut, in both modes.</div>
+    <div class="cp-row"><span>Network</span><div class="seg" id="cp-net" role="group" aria-label="Network"></div></div>
+    <div class="cp-row"><span>The store</span><div class="seg" id="cp-mode" role="group" aria-label="How the store behaves"></div></div>
+    <div class="cp-row"><span>Scenario</span><div class="seg" id="cp-sc" role="group" aria-label="Scenario"></div></div>
+    <ol class="cp-log" id="cp-log" aria-label="What happens"></ol>
+    <div class="cp-out" id="cp-out" aria-live="polite"></div>
+  </section>
+  <p>With the network connected, both modes behave the same. Once it's cut, each mode breaks a different promise: "Consistent" turns Bob away with an error, and "Available" answers Bob with old data and later has to merge two versions, which in one scenario brings back a deleted book. That choice is the CAP theorem, and the sections below build up to it.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what linearizability promises and check whether a history meets it.</li>
+      <li>Explain eventual consistency and where weaker models fit.</li>
+      <li>State the CAP theorem correctly, and apply it to a design.</li>
+      <li>Explain the latency trade-off that exists even without partitions (PACELC).</li>
+      <li>Compare ways to resolve conflicting versions.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#linear">Linearizability</a></li>
+      <li><a href="#eventual">Eventual consistency</a></li>
+      <li><a href="#cap">The CAP theorem</a></li>
+      <li><a href="#pacelc">Even without partitions</a></li>
+      <li><a href="#conflicts">Resolving conflicts</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="linear">Linearizability</h2>
+  <p>The simplest promise to program against is "it behaves as if there were one copy." That's <span class="hl">linearizability</span>, defined by Maurice Herlihy and Jeannette Wing in 1987 (journal version 1990). Every operation takes some time, from when the client sends it to when the answer arrives. Linearizability says each operation appears to take effect at a single instant somewhere inside that interval, and all clients see those instants in one order. The practical consequence: <span class="hl">once a write has completed, every read that starts afterward sees it</span> (or something newer).</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 175" role="img" aria-labelledby="lin-t" style="max-width:640px">
+      <title id="lin-t">Time runs left to right. Client A writes x = 2 and the write completes. Afterwards client B reads x. Under linearizability B must get 2. Client C's read overlaps the write, so C may get either 1 or 2.</title>
+      <g class="glabel"><text x="10" y="45">A</text><text x="10" y="95">B</text><text x="10" y="145">C</text></g>
+      <g fill="none" stroke="var(--pencil)" stroke-width="1.2"><path d="M40,40 L590,40"/><path d="M40,90 L590,90"/><path d="M40,140 L590,140"/></g>
+      <rect x="80" y="28" width="200" height="24" rx="5" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5"/>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="340" y="78" width="180" height="24" rx="5"/><rect x="140" y="128" width="170" height="24" rx="5"/></g>
+      <g class="mono" style="font-size:13px"><text x="92" y="45" fill="#1b2a41">write x = 2</text><text x="352" y="95">read x → must be 2</text><text x="150" y="145">read x → 1 or 2</text></g>
+      <path d="M280,20 L280,165" stroke="var(--ink)" stroke-dasharray="4 4" stroke-width="1.2"/>
+      <g class="gsmall"><text x="286" y="17">write completes</text></g>
+    </svg>
+    <figcaption>x was 1 before. B's read starts after the write finished, so it must see 2. C's read overlaps the write, so the write may take effect before or after it.</figcaption>
+  </figure>
+  <p>Linearizability is what you need for a lock, a leader election, or a bank balance that can't go below zero: anything where acting on old data is wrong. Its cost is coordination. To be sure a read is current, a replica has to check with others, which takes round trips, and during a network failure it may not be able to check at all.</p>
+
+  <div class="mcq" data-id="cons-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">x is 3. Client A sets x to 5 and gets "OK." A second later, client B reads x and gets 3. Is this linearizable?</p>
+    <div class="choices">
+      <button type="button" data-why="Overlapping would allow either value, but B's read started a second after A's write completed. They don't overlap.">Yes, because the operations overlap</button>
+      <button type="button">No: the write completed before the read started, so the read must return 5</button>
+      <button type="button" data-why="Linearizability has no grace period. After a write completes, every later read must see it.">Yes, as long as B sees 5 eventually</button>
+      <button type="button" data-why="Being on different machines is exactly the situation linearizability is defined for: it must look like one copy anyway.">It can't be judged, since A and B are on different machines</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare with client B in the diagram. Did the read start after the write completed?</details>
+    <div class="solution" hidden><p><strong>Not linearizable.</strong> The write finished before the read began, so a single copy would already hold 5. Returning 3 is a stale read, the kind a lagging follower produces.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="eventual">Eventual consistency</h2>
+  <p>At the other end is <span class="hl">eventual consistency</span>. Werner Vogels, Amazon's CTO, defined it in 2008: "if no new updates are made to the object, eventually all accesses will return the last updated value." It promises convergence, not timing: until the replicas catch up, a read can return any older value. The time until they do is the <em>inconsistency window</em>, usually milliseconds, but unbounded in principle.</p>
+  <p>Between the two ends sit models that rule out specific surprises. You've met some: read-your-writes and monotonic reads from <a href="59-replication.html#lag">lesson 59</a>. Another important one is <span class="hl">causal consistency</span>: if one write could have influenced another (it happened before it, in the sense of <a href="58-clocks.html#happened">lesson 58</a>), everyone sees them in that order. You'll never see a reply to a comment before the comment itself. Concurrent writes may still appear in different orders to different people. Unlike linearizability, causal consistency can be kept while every replica stays available during a network partition, which makes it attractive for systems spread across continents.</p>
+
+  <div class="mcq" data-id="cons-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A system is eventually consistent. Which statement is guaranteed?</p>
+    <div class="choices">
+      <button type="button" data-why="That's read-your-writes, a separate, stronger guarantee. Eventual consistency alone allows your next read to miss your write.">You always see your own writes on the next read</button>
+      <button type="button" data-why="Eventual consistency sets no time limit. The window is usually short but has no promised bound.">Every read is at most one second out of date</button>
+      <button type="button" data-why="Different replicas can answer differently during the window, so two reads can disagree about order.">All readers see writes in the same order</button>
+      <button type="button">If writes stop, the replicas end up agreeing on the latest value</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Reread Vogels's definition. What does it promise, and under what condition?</details>
+    <div class="solution" hidden><p><strong>They converge once writes stop.</strong> That's the whole promise. Everything else (seeing your own writes, ordering, a time bound) needs a stronger model.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="cap">The CAP theorem</h2>
+  <p>In a keynote at the 2000 Symposium on Principles of Distributed Computing, Eric Brewer conjectured that a networked system storing shared data can't guarantee all three of these at once:</p>
+  <ul>
+    <li><strong>Consistency (C)</strong>: linearizability, every read sees the latest write.</li>
+    <li><strong>Availability (A)</strong>: every request to a working replica gets a (non-error) answer.</li>
+    <li><strong>Partition tolerance (P)</strong>: the system keeps working while the network loses messages between groups of replicas.</li>
+  </ul>
+  <p>In 2002, Seth Gilbert and Nancy Lynch of MIT proved it. The usual summary, "pick two of three," is misleading, as Brewer himself wrote in 2012: "The '2 of 3' formulation was always misleading." Partitions aren't something you choose; across real networks they happen. The real statement is narrower: <span class="hl">while the network is partitioned, a replica that can't reach the others must either refuse to answer (keep C, lose A) or answer with what it has (keep A, lose C)</span>. And, as Brewer added, "because partitions are rare, there is little reason to forfeit C or A when the system is not partitioned."</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 160" role="img" aria-labelledby="cap-t" style="max-width:640px">
+      <title id="cap-t">A partition separates New York, with two replicas, from London, with one. A client asks London. London has two choices: refuse with an error, keeping consistency, or answer with its possibly old data, keeping availability.</title>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="30" y="30" width="90" height="40" rx="6"/><rect x="30" y="90" width="90" height="40" rx="6"/><rect x="260" y="60" width="100" height="40" rx="6"/></g>
+      <g class="mono" style="font-size:13px" text-anchor="middle"><text x="75" y="55">NY1</text><text x="75" y="115">NY2</text><text x="310" y="85">LON</text></g>
+      <path d="M190,15 L170,50 L200,80 L175,115 L195,150" fill="none" stroke="var(--bad)" stroke-width="2.5"/>
+      <g class="gsmall"><text x="140" y="155">partition</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M362,72 L430,40"/><path d="M362,88 L430,120"/></g>
+      <g class="gsmall"><text x="436" y="36">refuse: consistent,</text><text x="436" y="52">not available (CP)</text><text x="436" y="116">answer: available,</text><text x="436" y="132">maybe stale (AP)</text></g>
+    </svg>
+    <figcaption>London can't tell whether New York has newer data. It must either refuse, or answer with what it has.</figcaption>
+  </figure>
+  <p>The widget's "Consistent" mode is CP: replicas need a majority (2 of 3) to answer, so New York keeps working and London returns errors. "Available" is AP: every replica answers from its own copy, and copies are reconciled after the partition heals. Neither is wrong. A bank ledger or a lock service chooses CP; a shopping cart or a social feed often chooses AP.</p>
+
+  <div class="mcq" data-id="cons-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A seat-booking service must never sell the same seat twice. During a partition, a replica cut off from the majority gets a booking request. What should it do?</p>
+    <div class="choices">
+      <button type="button">Refuse with an error until it can reach the majority again</button>
+      <button type="button" data-why="It can't know whether the other side already sold that seat. Accepting risks a double booking, which the requirement forbids.">Accept the booking and reconcile after the partition heals</button>
+      <button type="button" data-why="CAP says you can't have both during a partition. Some requests must fail or some answers must be stale.">Keep both consistency and availability by retrying faster</button>
+      <button type="button" data-why="Partitions are a property of the network, not something the software can opt out of.">Choose to not be partition tolerant</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which matters more here: always answering, or never acting on stale data?</details>
+    <div class="solution" hidden><p><strong>Refuse.</strong> The requirement is consistency, so during the partition this replica gives up availability. An error is annoying; a double-sold seat is a broken promise.</p></div>
+  </div>
+
+  <div class="problem" data-id="cons-p1" data-answer="2|two">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget, cut the network, choose "Available," and run "Alice removes book, Bob adds mug." How many items are in the cart after the network heals?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look at what each side holds just before the merge, then take their union.</details>
+    <div class="solution" hidden><p><strong>2</strong>: book and mug. New York has [], London has [book, mug], and the union is [book, mug]. Alice removed the book, but a union can't tell "removed" from "never added," so the book comes back. The story at the end of this lesson is about exactly this.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="pacelc">Even without partitions</h2>
+  <p>CAP only describes the rare moments of a partition. Most of the time the network works, and there's still a trade-off. Daniel Abadi described it in 2010 (and in a 2012 paper) as <span class="hl">PACELC</span>: if there's a Partition, choose between Availability and Consistency; Else, choose between Latency and Consistency. Even with a healthy network, a consistent read must check with other replicas, which costs round trips, possibly across an ocean (at least 55 ms between New York and London, from <a href="57-partial-failure.html#why">lesson 57</a>). Reading the nearest copy is fast and maybe stale. Brewer made the same point: "Sometimes it makes sense to forfeit strong C to avoid the high latency of maintaining consistency over a wide area."</p>
+
+  <div class="mcq" data-id="cons-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">No partition is happening. A news site in Sydney serves reads from a local replica instead of checking with the leader in Virginia. In PACELC terms, what did it choose?</p>
+    <div class="choices">
+      <button type="button" data-why="That's the choice during a partition (the PA part). There's no partition here.">Availability over consistency</button>
+      <button type="button" data-why="Checking with Virginia would be choosing consistency; the site skipped it.">Consistency over latency</button>
+      <button type="button">Latency over consistency</button>
+      <button type="button" data-why="Partition tolerance isn't a choice; and nothing here is about partitions.">Partition tolerance over availability</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>With no partition, PACELC's "else" branch applies. What did the site gain by not crossing the Pacific?</details>
+    <div class="solution" hidden><p><strong>Latency over consistency.</strong> The local read is fast but might miss an article updated a moment ago in Virginia. For news, that's usually a fine trade.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="conflicts">Resolving conflicts</h2>
+  <p>An AP system that accepts writes on both sides of a partition ends up with conflicting versions. Vector clocks (<a href="58-clocks.html#vector">lesson 58</a>) can tell whether two versions are truly concurrent or one simply supersedes the other. Concurrent ones need a rule:</p>
+  <ul>
+    <li><strong>Last write wins</strong>: keep the version with the latest timestamp, discard the other. Simple, but it silently loses a write, and with skewed clocks it may lose the newer one (<a href="58-clocks.html#physical">lesson 58</a>).</li>
+    <li><strong>Merge</strong>: combine the versions with a rule that fits the data, such as taking the union of two carts. Nothing added is lost, but as the widget shows, a plain union can't represent deletions.</li>
+    <li><strong>Keep both</strong>: store the siblings and let the application, or the user, decide on the next read.</li>
+    <li><strong>CRDTs</strong> (conflict-free replicated data types): data structures designed so that merging in any order gives the same result. A set that records removals as well as additions, for example, can merge without bringing deleted items back.</li>
+  </ul>
+
+  <div class="problem" data-id="cons-p2" data-answer="book,mug|mug,book|[book,mug]|[mug,book]">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Suppose the widget's "Available" store used last write wins instead of a union. In "Both add" with the network cut, Bob's write has the later timestamp. What's the cart after healing? (List the items.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Last write wins keeps one side's whole version and drops the other. What did London's version hold?</details>
+    <div class="solution" hidden><p><strong>book, mug.</strong> London's version, [book, mug], has the later timestamp, so New York's [book, pen] is discarded and Alice's pen is lost without any error. The union kept all three items.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The cart that remembers, 2007</h3>
+    <p>In 2007 Amazon published the design of Dynamo, the internal store behind services such as the shopping cart. The paper is open about its choice. For a number of Amazon services, "rejecting customer updates could result in a poor customer experience," so Dynamo targets "an 'always writeable' data store," one that stays available for writes during failures. In CAP terms, it's AP.</p>
+    <p>The price is conflicting versions. Dynamo tracks each version with a vector clock, and when two versions are concurrent, it hands both to the application to reconcile. For the cart, the paper says the application merges the versions, and states the result plainly: "an 'add to cart' operation is never lost. However, deleted items can resurface." That's the widget's "Alice removes book, Bob adds mug": the merge keeps every addition, including the book Alice deleted.</p>
+    <p>Amazon judged this the right trade: a customer who sees a removed item come back can remove it again, while a customer whose added item vanished might not notice and would lose a sale. A seat-booking system would make the opposite choice. The lesson isn't that one side of CAP is better, but that you should choose deliberately, know what each failure looks like to users, and design the merge to match.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Linearizability: behaves like one copy; after a write completes, every later read sees it.</li>
+    <li>Eventual consistency: replicas converge once writes stop, with no promise about timing.</li>
+    <li>Causal consistency: causes are seen before effects; unlike linearizability, it can stay available during partitions.</li>
+    <li>CAP: during a partition, a cut-off replica must refuse (CP) or answer with possibly stale data (AP). It's not "pick any two."</li>
+    <li>PACELC: without a partition, the trade is latency against consistency.</li>
+    <li>Conflicts: last write wins loses data; merges need care with deletions; CRDTs merge safely by design.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>carts.py</code>. It merges two cart versions three ways, including a simple CRDT that remembers removals:</p>
+<pre><code>ny  = {"added": {"book"}, "removed": {"book"}}          # Alice removed the book
+lon = {"added": {"book", "mug"}, "removed": set()}      # Bob added a mug
+
+def union_merge(a, b):
+    """Merge by union of what each side currently shows."""
+    return (a["added"] - a["removed"]) | (b["added"] - b["removed"])
+
+def crdt_merge(a, b):
+    """Two-phase set: an item removed anywhere stays removed."""
+    added = a["added"] | b["added"]
+    removed = a["removed"] | b["removed"]
+    return added - removed
+
+print("union:", sorted(union_merge(ny, lon)))   # ['book', 'mug']: the book is back
+print("crdt: ", sorted(crdt_merge(ny, lon)))    # ['mug']
+print("lww:  ", sorted(lon["added"] - lon["removed"]))  # London's version wins</code></pre>
+  <p>This simple CRDT has its own catch: once removed, an item can never be added again. Real CRDT sets tag each addition with a unique ID to fix that.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="cons-c1" data-answer="2|two">
+    <span class="qtag">Challenge</span>
+    <p class="q">x starts at 0. Times are in ms. Client A writes x = 1 from 0 to 2. Client B writes x = 2 from 3 to 8. Client C reads x from 4 to 5, and client D reads x from 9 to 10. Under linearizability, how many different combinations of (C's result, D's result) are possible?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each read, list the writes that completed before it started and the writes that overlap it. A read can return the latest completed write, or an overlapping one.</details>
+    <div class="solution" hidden><p><strong>2</strong>: (1, 2) and (2, 2). A's write finished at 2, before C started, so C can't see 0. B's write overlaps C, so C sees 1 or 2. B's write finished at 8, before D started at 9, so D must see 2 either way. A program that tries every order of the four operations consistent with real time confirms exactly these two.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="cons-c2" data-answer="2,0|2 0|20">
+    <span class="qtag">Challenge</span>
+    <p class="q">A leaderless store from <a href="59-replication.html#quorums">lesson 59</a> has N = 5 replicas, with W = 2 and R = 4 (so R + W &gt; N). A partition splits the replicas into a group of 2 and a group of 3, with clients on both sides. On how many of the two sides can writes succeed, and on how many can reads succeed? Answer as two numbers: writes, reads.</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A side can complete a write if it has at least W replicas, and a read if it has at least R.</details>
+    <div class="solution" hidden><p><strong>2, 0.</strong> Both sides have at least 2 replicas, so both accept writes. Neither has 4, so no read succeeds anywhere. The quorum rule kept reads consistent by making them unavailable: the system chose C over A for reads. And it accepted writes on both sides, which can't be combined into one order until the partition heals. With W = 3 and R = 3, the group of 3 could do both, and the group of 2 neither.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="consistency">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/" target="_blank" rel="noopener">Eric Brewer: CAP Twelve Years Later: How the "Rules" Have Changed (2012)</a><span>The theorem's author on what it does and doesn't say.</span></li>
+      <li><a href="https://www.allthingsdistributed.com/2008/12/eventually_consistent.html" target="_blank" rel="noopener">Werner Vogels: Eventually Consistent (2008)</a><span>The definition, and the models between strong and eventual.</span></li>
+      <li><a href="https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf" target="_blank" rel="noopener">DeCandia et al.: Dynamo, Amazon's Highly Available Key-value Store (2007)</a><span>The paper behind the story above.</span></li>
+      <li><a href="https://jepsen.io/consistency" target="_blank" rel="noopener">Jepsen: Consistency models</a><span>A map of the models and how they relate, with plain definitions.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/PACELC_design_principle" target="_blank" rel="noopener">PACELC design principle</a><span>Abadi's extension of CAP, and how real databases are classified.</span></li>
+      <li><a href="https://crdt.tech/" target="_blank" rel="noopener">crdt.tech</a><span>Papers and implementations of conflict-free replicated data types.</span></li>
+      <li><a href="https://pdos.csail.mit.edu/6.824/schedule.html" target="_blank" rel="noopener">MIT 6.5840: Distributed Systems</a><span>Lectures on consistency, with the papers.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Three replicas (NY1, NY2, LON). "Consistent" needs a majority of 2 to answer; "Available" answers from any replica
+  // and merges carts by union after the partition. Timelines come from a Python model in a scratch script.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const NETS = [['ok', 'Connected'], ['part', 'Cut London off']];
+    const MODES = [['cp', 'Consistent (CP)'], ['ap', 'Available (AP)']];
+    const SCS = [['read', 'Alice adds pen, Bob reads'], ['adds', 'Both add'], ['remove', 'Alice removes book, Bob adds mug']];
+    const RUNS = {"ok/cp/read":{"log":["Alice (New York): adds pen → OK. All replicas now have [book, pen].","Bob (London): reads the cart → [book, pen]"],"final":"[book, pen]","errors":0,"stale":false},"ok/cp/adds":{"log":["Alice (New York): adds pen → OK. All replicas now have [book, pen].","Bob (London): adds mug → OK. All replicas now have [book, mug, pen]."],"final":"[book, mug, pen]","errors":0,"stale":false},"ok/cp/remove":{"log":["Alice (New York): removes book → OK. All replicas now have [].","Bob (London): adds mug → OK. All replicas now have [mug]."],"final":"[mug]","errors":0,"stale":false},"ok/ap/read":{"log":["Alice (New York): adds pen → OK. All replicas now have [book, pen].","Bob (London): reads the cart → [book, pen]"],"final":"[book, pen]","errors":0,"stale":false},"ok/ap/adds":{"log":["Alice (New York): adds pen → OK. All replicas now have [book, pen].","Bob (London): adds mug → OK. All replicas now have [book, mug, pen]."],"final":"[book, mug, pen]","errors":0,"stale":false},"ok/ap/remove":{"log":["Alice (New York): removes book → OK. All replicas now have [].","Bob (London): adds mug → OK. All replicas now have [mug]."],"final":"[mug]","errors":0,"stale":false},"part/cp/read":{"log":["Network: London is cut off from New York.","Alice (New York): adds pen → OK. Replicas on this side now have [book, pen].","Bob (London): read → error: can't reach a majority of replicas. Try again later.","Network heals.","London catches up from New York: [book, pen]."],"final":"[book, pen]","errors":1,"stale":false},"part/cp/adds":{"log":["Network: London is cut off from New York.","Alice (New York): adds pen → OK. Replicas on this side now have [book, pen].","Bob (London): add mug → error: can't reach a majority of replicas. Try again later.","Network heals.","London catches up from New York: [book, pen]."],"final":"[book, pen]","errors":1,"stale":false},"part/cp/remove":{"log":["Network: London is cut off from New York.","Alice (New York): removes book → OK. Replicas on this side now have [].","Bob (London): add mug → error: can't reach a majority of replicas. Try again later.","Network heals.","London catches up from New York: []."],"final":"[]","errors":1,"stale":false},"part/ap/read":{"log":["Network: London is cut off from New York.","Alice (New York): adds pen → OK. Replicas on this side now have [book, pen].","Bob (London): reads the cart → [book] (stale: the newest cart is [book, pen])","Network heals.","London catches up from New York: [book, pen]."],"final":"[book, pen]","errors":0,"stale":true},"part/ap/adds":{"log":["Network: London is cut off from New York.","Alice (New York): adds pen → OK. Replicas on this side now have [book, pen].","Bob (London): adds mug → OK. Replicas on this side now have [book, mug].","Network heals.","Versions conflict: New York has [book, pen], London has [book, mug]. Merging (union) gives [book, mug, pen]."],"final":"[book, mug, pen]","errors":0,"stale":false},"part/ap/remove":{"log":["Network: London is cut off from New York.","Alice (New York): removes book → OK. Replicas on this side now have [].","Bob (London): adds mug → OK. Replicas on this side now have [book, mug].","Network heals.","Versions conflict: New York has [], London has [book, mug]. Merging (union) gives [book, mug]."],"final":"[book, mug]","errors":0,"stale":false}};
+    let net = 'part', mode = 'ap', sc = 'read';
+    function seg(el, opts, cur, set) {
+      el.innerHTML = opts.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${t}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); render(); el.querySelector(`[data-v="${b.dataset.v}"]`).focus(); });
+    }
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function render() {
+      seg($('cp-net'), NETS, net, v => net = v);
+      seg($('cp-mode'), MODES, mode, v => mode = v);
+      seg($('cp-sc'), SCS, sc, v => sc = v);
+      const r = RUNS[`${net}/${mode}/${sc}`];
+      $('cp-log').innerHTML = r.log.map(l => `<li class="${/error|stale|conflict/i.test(l) ? 'bad' : /^(Network|London catches)/.test(l) ? 'sys' : ''}">${esc(l)}</li>`).join('');
+      let out = `Final cart: <b>${r.final}</b>.`;
+      if (r.errors) out += ` <span class="warn">Bob got an error: London chose consistency over availability.</span>`;
+      if (r.stale) out += ` <span class="warn">Bob read old data: London chose availability over consistency.</span>`;
+      if (net === 'part' && mode === 'ap' && sc === 'remove') out += ' <span class="warn">The book Alice removed is back.</span>';
+      if (net === 'ok') out += ' With the network connected, both modes behave the same.';
+      $('cp-out').innerHTML = out;
+    }
+    render();
+  })();
+</script>
+</body>
+</html>
