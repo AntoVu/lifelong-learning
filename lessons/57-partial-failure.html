@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partial failure, timeouts, and retries | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rt-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .rt-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 8.5rem; }
+  .rt-log { list-style: none; margin: 1rem 0 0; padding: .6rem .8rem; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); font: .85rem/1.6 var(--mono); }
+  .rt-log .t { display: inline-block; min-width: 3.4rem; color: var(--ink-2); }
+  .rt-log .net { color: var(--bad); }
+  .rt-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .rt-out .warn { color: var(--bad); font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 10: Distributed systems and the cloud, lesson 1 of 6</div>
+    <h1>Partial failure, timeouts, and retries</h1>
+    <p class="lede">A program on one computer either runs or it crashes. A system spread over many computers can be half broken: one machine down, one link slow, one reply lost, while everything else keeps going. <a href="56-architecture.html#services">Lesson 56</a> warned that every network call can fail; this stage is about what to do when it does. This first lesson covers the basic tools: remote calls, timeouts, retries, and the property that makes retrying safe.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="rt-title">
+    <h2 id="rt-title" style="margin-top:0;font-size:1.25rem">Charge a card over a flaky network</h2>
+    <div class="try">A shop's server asks a payment service to charge a customer $10. Pick what goes wrong on the first attempt and how the client reacts, then read the timeline. Try every client against "The reply is lost." Nothing is graded. A retry, when there is one, always gets through.</div>
+    <div class="rt-row"><span>What goes wrong</span><div class="seg" id="rt-fault" role="group" aria-label="What goes wrong"></div></div>
+    <div class="rt-row"><span>The client</span><div class="seg" id="rt-client" role="group" aria-label="How the client reacts"></div></div>
+    <ol class="rt-log" id="rt-log" aria-label="Timeline"></ol>
+    <div class="rt-out" id="rt-out" aria-live="polite"></div>
+  </section>
+  <p>Three of the four faults look exactly the same to the client: no reply within a second. Yet in one the card was never charged, and in the other two it was. Every client strategy gets one of them wrong, except the last one. The sections below explain why.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain partial failure and why it makes distributed systems hard.</li>
+      <li>Say what a remote procedure call is and how it differs from a local call.</li>
+      <li>Explain why a client can't tell a lost request from a lost reply, and choose a timeout.</li>
+      <li>Decide whether an operation is safe to retry, and make it safe with an idempotency key.</li>
+      <li>Use backoff and jitter, and compute how retries multiply across layers.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#why">Why distribute, and what's different</a></li>
+      <li><a href="#rpc">Remote procedure calls</a></li>
+      <li><a href="#timeouts">Timeouts</a></li>
+      <li><a href="#idempotency">Retries and idempotency</a></li>
+      <li><a href="#backoff">Backoff, jitter, and retry storms</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="why">Why distribute, and what's different</h2>
+  <p>A <span class="hl">distributed system</span> is a set of computers that work together over a network to look like one service. Nobody builds one for fun; one computer is simpler. You distribute for three reasons:</p>
+  <ul>
+    <li><strong>Scale.</strong> The work or the data no longer fits on one machine.</li>
+    <li><strong>Fault tolerance.</strong> One machine will eventually die. With copies on several, the service survives (<a href="56-architecture.html#qualities">lesson 56</a> showed the math of redundant copies).</li>
+    <li><strong>Distance.</strong> Users are spread over the world, and light in optical fiber covers only about 200 km per millisecond, so a round trip between New York and London (about 5,600 km apart) takes at least 55 ms. You put servers near the users.</li>
+  </ul>
+  <p>The price is <span class="hl">partial failure</span>. On one computer, a crash takes down everything at once, which is easy to reason about. In a distributed system, some parts fail while others keep running, and the parts that are fine often can't tell what happened to the others. Leslie Lamport put it this way in a 1987 email to his colleagues: "A distributed system is one in which the failure of a computer you didn't even know existed can render your own computer unusable."</p>
+
+  <div class="mcq" data-id="pf-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which situation is a partial failure?</p>
+    <div class="choices">
+      <button type="button" data-why="When the only machine loses power, everything stops at once. That's a total failure, and it's the easy kind to reason about.">A laptop's battery dies while a script is running on it</button>
+      <button type="button" data-why="A bug that crashes the whole program is still all-or-nothing: every part stops together.">A program on one machine crashes with a null pointer error</button>
+      <button type="button">An app's login service is down, but the servers that show the feed keep running and can't tell why logins fail</button>
+      <button type="button" data-why="If everything is working, nothing has failed.">Every server in a cluster is working normally</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Partial means some parts fail while others keep running.</details>
+    <div class="solution" hidden><p><strong>The login service is down while the feed servers keep running.</strong> Part of the system has failed, the rest hasn't, and the healthy parts have to cope without knowing exactly what went wrong.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="rpc">Remote procedure calls</h2>
+  <p>Programmers know how to call functions, so the most common way to talk across a network is to make it look like a function call. A <span class="hl">remote procedure call</span> (RPC) lets code call <code>pay(order, 10)</code> while the function actually runs on another machine. Andrew Birrell and Bruce Nelson at Xerox PARC described how to build one in a 1984 paper, "Implementing Remote Procedure Calls," and the design is still the template.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 200" role="img" aria-labelledby="rpc-t" style="max-width:640px">
+      <title id="rpc-t">The client calls pay. A client stub marshals the arguments into bytes and sends a request over the network. On the server, a server stub unmarshals them and calls the real pay function. The return value travels back the same way as a reply.</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g class="glabel" text-anchor="middle"><text x="110" y="20">Client machine</text><text x="490" y="20">Server machine</text></g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="40" y="34" width="140" height="40" rx="6"/><rect x="420" y="34" width="140" height="40" rx="6"/></g>
+      <g fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5"><rect x="40" y="120" width="140" height="40" rx="6"/><rect x="420" y="120" width="140" height="40" rx="6"/></g>
+      <g class="mono" style="font-size:13px" text-anchor="middle"><text x="110" y="59">pay(order, 10)</text><text x="490" y="59">def pay(...)</text><text x="110" y="145" fill="#1b2a41">client stub</text><text x="490" y="145" fill="#1b2a41">server stub</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M95,74 L95,118" marker-end="url(#arr)"/><path d="M125,118 L125,76" marker-end="url(#arr)"/><path d="M475,118 L475,76" marker-end="url(#arr)"/><path d="M505,76 L505,118" marker-end="url(#arr)"/><path d="M180,132 L418,132" marker-end="url(#arr)"/><path d="M420,150 L182,150" marker-end="url(#arr)"/></g>
+      <g class="gsmall" text-anchor="middle"><text x="300" y="126">request: bytes</text><text x="300" y="168">reply: bytes</text><text x="300" y="190">network: can lose, delay, or duplicate either one</text></g>
+    </svg>
+    <figcaption>The stubs make the remote call look local. Turning arguments into bytes is called marshaling (or serialization), and turning them back is unmarshaling.</figcaption>
+  </figure>
+  <p>The illusion is useful but incomplete. A local call can't half-happen: either the function ran and returned, or the whole program crashed with it. A remote call has new outcomes: the request may be lost, the server may crash partway through, or the reply may be lost. MIT's distributed systems course (6.5840) states the core problem in its notes: when no reply comes, the client "does *not* know if the server saw the request!" Today's RPC frameworks, such as gRPC, and plain HTTP APIs all face the same fact.</p>
+
+  <div class="mcq" data-id="pf-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">What can happen to a remote call that can't happen to a local function call?</p>
+    <div class="choices">
+      <button type="button" data-why="Local functions can return wrong values too; that's an ordinary bug, not something new.">It returns the wrong value because of a bug in the function</button>
+      <button type="button">The function runs, but the caller never finds out that it did</button>
+      <button type="button" data-why="Local calls also take arguments. The stub marshals them, but that's not a failure.">It takes arguments</button>
+      <button type="button" data-why="A local function can also run for a long time. What's new is not knowing whether it ran at all.">It takes a long time to finish</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look at the widget's "The reply is lost" case. What does the client know at the end?</details>
+    <div class="solution" hidden><p><strong>The function runs, but the caller never finds out.</strong> If the reply is lost, the server did the work and the client sees nothing. On one machine, a function that ran always returns to its caller (unless everything crashes together).</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="timeouts">Timeouts</h2>
+  <p>Waiting forever is never right. In the widget, "Wait forever" hangs whenever the request or the reply is lost, and a hung request holds memory, a thread, and a connection the whole time. So every remote call needs a <span class="hl">timeout</span>: the longest the client will wait before treating the call as failed. Amazon's engineering guide on the subject says that "a best practice in Amazon is to set a timeout on any remote call."</p>
+  <p>The hard part is what a timeout means. In the widget, a lost request, a lost reply, and a slow server all look the same from the client: nothing arrives within 1 second. In the first case the card was not charged; in the other two it was (or will be). <span class="hl">A timeout tells you that you don't know, not that the call failed.</span> Showing "Payment failed" after a timeout is a guess, and the widget shows it can be wrong.</p>
+  <p>Choosing the value is a trade-off. Too long, and a hung call holds resources and keeps a user waiting. Too short, and calls that would have succeeded are abandoned and retried, adding load. Amazon's approach is to pick an acceptable rate of false timeouts, say 0.1%, and set the timeout at the matching latency percentile of the service being called: the p99.9, the time that 99.9% of its requests finish within.</p>
+
+  <div class="problem" data-id="pf-p1" data-answer="2|two">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget, set the client to "Timeout, give up." For how many of the three faults does the client show "Payment failed" even though the customer is charged?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Click through the three faults and compare the "Payment failed" line with the number of charges.</details>
+    <div class="solution" hidden><p><strong>2</strong>: the lost reply and the slow server. In both, the server did the charge but the client stopped listening first. Only the lost request really failed. The customer sees an error, tries again by hand, and pays twice.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="idempotency">Retries and idempotency</h2>
+  <p>Since many failures are brief (a lost packet, a server restarting), the natural reaction to a timeout is to send the request again. That fixes the lost request, but the widget shows the catch: with a plain retry, a lost reply or a slow server charges the card twice, because the server can't tell a retry from a new payment.</p>
+  <p>Retrying is safe when the operation is <span class="hl">idempotent</span>: doing it twice has the same effect as doing it once. "Set the price to $5" is idempotent; after the second time the price is still $5. "Add $5 to the balance" is not. HTTP builds this into its methods: RFC 9110 defines a method as idempotent if "the intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request," and lists PUT, DELETE, and the read-only methods such as GET. POST is not idempotent, and it's what most "create" and "charge" APIs use.</p>
+  <p>To make a non-idempotent operation safe to retry, give each <em>operation</em> a unique ID that every retry repeats, called an <span class="hl">idempotency key</span>. The server remembers the keys it has handled and the reply it sent for each. A repeated key gets the saved reply instead of a second charge. Stripe's payments API works this way; its documentation says that with a key, "if a connection error occurs, you can safely repeat the request without risk of creating a second object or performing the update twice." That's the widget's last client.</p>
+  <p>These choices have names. Never retrying gives <span class="hl">at-most-once</span> behavior: the operation happens once or not at all, and you may not know which. Retrying until a reply arrives gives <span class="hl">at-least-once</span>: it surely happens, maybe more than once. Retries plus idempotency (or a key the server checks) give the effect people actually want, often called <em>exactly-once</em>, even though the request may have been delivered several times.</p>
+
+  <div class="mcq" data-id="pf-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these requests is safe to retry as is, with no idempotency key?</p>
+    <div class="choices">
+      <button type="button" data-why="Each delivery sends one more email, so a retry after a lost reply sends a duplicate.">POST /emails: send a welcome email to a user</button>
+      <button type="button" data-why="Adding is not idempotent: two deliveries add 2 items.">POST /cart/items: add one more of item 7 to the cart</button>
+      <button type="button" data-why="Each delivery moves another $50. A lost reply plus a retry moves $100.">POST /transfers: move $50 from savings to checking</button>
+      <button type="button">PUT /users/42/email: set user 42's email to a@example.com</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each one, imagine the server receives it twice. Which leaves the same result as receiving it once?</details>
+    <div class="solution" hidden><p><strong>The PUT that sets an email address.</strong> Setting a value to the same thing twice leaves it the same. The other three each do something more on every delivery, so they need an idempotency key before retrying is safe.</p></div>
+  </div>
+
+  <div class="problem" data-id="pf-p2" data-answer="1|one">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A client sends a charge with idempotency key <code>k-9</code>. The reply is lost. It retries with <code>k-9</code>, and that reply is lost too. It retries a third time with <code>k-9</code> and gets "OK." How many times is the card charged?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The server does the work the first time it sees a key. What does it do the next times?</details>
+    <div class="solution" hidden><p><strong>Once.</strong> The first request did the charge and saved the reply under <code>k-9</code>. The second and third found the key and returned the saved reply. The client kept retrying until it learned the result, and the customer paid once.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="backoff">Backoff, jitter, and retry storms</h2>
+  <p>Retries also add load, and they add it at the worst moment: when a service is failing because it's overloaded, every client that times out sends more requests to it. Amazon's guide calls retries "selfish": a client that retries "spends more of the server's time to get a higher chance of success."</p>
+  <p>Three habits keep retries under control:</p>
+  <ul>
+    <li><strong>Exponential backoff.</strong> Wait longer after each failure, doubling the wait each time (100 ms, 200 ms, 400 ms, ...) up to a cap, so a struggling service gets room to recover.</li>
+    <li><strong>Jitter.</strong> Add randomness to each wait. If a thousand clients all fail at once and all wait exactly 100 ms, they all come back at once. Picking a random wait between 0 and the backoff spreads them out.</li>
+    <li><strong>Limit the tries, and retry in one place.</strong> Give up after a few tries. And don't retry at every layer: if each service in a chain retries on its own, the retries multiply.</li>
+  </ul>
+  <figure class="figure">
+    <svg viewBox="0 0 600 150" role="img" aria-labelledby="amp-t" style="max-width:640px">
+      <title id="amp-t">A chain: user, then service A, then service B, then the database. A tries B up to 3 times, and B tries the database up to 3 times. The user's 1 request becomes 3 calls to B and 9 queries at the database.</title>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="20" y="40" width="100" height="40" rx="6"/><rect x="180" y="40" width="100" height="40" rx="6"/><rect x="340" y="40" width="100" height="40" rx="6"/></g>
+      <rect x="490" y="40" width="100" height="40" rx="6" fill="var(--bad-bg)" stroke="var(--bad)" stroke-width="2"/>
+      <g class="mono" style="font-size:13px" text-anchor="middle"><text x="70" y="65">user</text><text x="230" y="65">A</text><text x="390" y="65">B</text><text x="540" y="65">database</text></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M120,60 L178,60" marker-end="url(#arr2)"/><path d="M280,60 L338,60" marker-end="url(#arr2)"/><path d="M440,60 L488,60" marker-end="url(#arr2)"/></g>
+      <g class="gsmall" text-anchor="middle"><text x="150" y="30">1 request</text><text x="310" y="30">A tries B 3 times</text><text x="480" y="30">B tries it 3 times</text><text x="230" y="110">gets 1 request</text><text x="390" y="110">gets 3 calls</text><text x="540" y="110">gets 9 queries</text><text x="300" y="140">If the database is failing everything, each layer multiplies the load by 3.</text></g>
+    </svg>
+    <figcaption>Retries multiply. With three tries at each of two layers, one user request becomes 3 × 3 = 9 queries at the database that's already failing.</figcaption>
+  </figure>
+  <p>Amazon's guide gives the larger version: a five-deep stack of service calls with three tries at each layer. When the database at the bottom starts failing, "the load on the database will increase 243x," which is 3<sup>5</sup>, "making it unlikely to ever recover." Its advice is to retry at a single point in the stack.</p>
+
+  <div class="problem" data-id="pf-p3" data-answer="2500|2500ms|2.5s|2.5">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A client backs off exponentially with no jitter: it waits 100 ms before its first retry and doubles the wait each time, capped at 1,000 ms. How many milliseconds does it spend waiting in total across its first five retries?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Write out the five waits: 100, 200, and so on, but no wait can be more than 1,000. Then add them.</details>
+    <div class="solution" hidden><p><strong>2,500 ms.</strong> The waits are 100, 200, 400, 800, and then 1,000 (1,600 is over the cap). Their sum is 2,500 ms. The cap stops waits from growing without limit; jitter would then pick a random time up to each of these.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pf-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A service goes down for a minute. When it comes back, ten thousand clients that backed off by exactly the same schedule all retry in the same millisecond, and it falls over again. What would have helped most?</p>
+    <div class="choices">
+      <button type="button">Jitter: a random part in each client's wait</button>
+      <button type="button" data-why="Shorter timeouts make clients give up and retry sooner, which adds load rather than spreading it out.">Shorter timeouts</button>
+      <button type="button" data-why="Idempotency keys make retries safe against duplicates, but they don't spread the retries out in time.">Idempotency keys</button>
+      <button type="button" data-why="More retries per client means even more requests arriving together.">More tries per client</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The problem is that everyone came back at the same moment. Which habit spreads clients out in time?</details>
+    <div class="solution" hidden><p><strong>Jitter.</strong> Backoff alone keeps the clients in step, because they all failed at the same time and all wait the same amount. Randomizing each wait spreads the retries out so the service sees a steady trickle instead of a wall.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>DynamoDB's retry storm, 2015</h3>
+    <p>Amazon DynamoDB stores each table in pieces called partitions, spread over many storage servers. Each storage server regularly asks an internal metadata service which partitions it's responsible for, which Amazon calls its "membership." If the answer doesn't arrive within a time limit, the server retries and stops taking customer requests until it gets one.</p>
+    <p>Early on Sunday, September 20, 2015, at 2:19 a.m. Pacific time, a brief network disruption hit some storage servers, and they all asked for their membership at once. A newly popular feature, global secondary indexes, had made some membership lists much larger, so answering them already took close to the time limit. Under the burst, answers went past it. The storage servers timed out, took themselves out of service, and retried, which kept the metadata service overloaded. Then even healthy servers' routine check-ins started timing out, and they dropped out too. By 2:37 a.m. about 55% of customer requests to DynamoDB were failing. Engineers couldn't add capacity because the metadata service was too overloaded to take the administrative requests. At 5:06 a.m. they paused requests to the metadata service, which, in Amazon's words, "decreased retry activity, which relieved much of the load." Error rates were back to normal at 7:10 a.m.</p>
+    <p>Other services that stored data in DynamoDB, including SQS, EC2 Auto Scaling, and CloudWatch, failed with it. The summary also names a timeout problem: the AWS Console's login waited on a DynamoDB call that didn't need to succeed, with "a very long timeout," so it "blocked progress for tens of seconds." It "should have simply failed quickly." Amazon's fixes included more capacity, slower membership requests, and a longer time limit.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Partial failure: some parts fail while others run, and the healthy parts often can't tell what happened.</li>
+    <li>An RPC looks like a local call but can be lost on the way, lost on the way back, or slow.</li>
+    <li>Every remote call needs a timeout. A timeout means "I don't know," not "it failed."</li>
+    <li>Retry only idempotent operations. Make others idempotent with a key that every retry of one operation repeats.</li>
+    <li>At-most-once: no retries. At-least-once: retries. Retries plus idempotency: the effect happens once.</li>
+    <li>Back off exponentially, add jitter, limit tries, and retry at one layer; retries at every layer multiply.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Save this as <code>retry.py</code>. The fake payment server does its work every time but loses half its replies, like the widget's "The reply is lost." Run it a few times:</p>
+<pre><code>import random, time
+
+charged = {}                       # the "server": idempotency key -> receipt
+
+def charge(key, amount):
+    """A flaky payment server: does the work, but half the replies get lost."""
+    if key not in charged:
+        charged[key] = f"receipt for ${amount}"
+    if random.random() &lt; 0.5:
+        raise TimeoutError("no reply")
+    return charged[key]
+
+def call_with_retries(fn, tries=5, base=0.1, cap=2.0):
+    for attempt in range(tries):
+        try:
+            return fn()
+        except TimeoutError:
+            if attempt == tries - 1:
+                raise
+            wait = random.uniform(0, min(cap, base * 2 ** attempt))   # backoff + full jitter
+            print(f"attempt {attempt + 1} timed out; waiting {wait:.2f} s")
+            time.sleep(wait)
+
+key = "order-42"                   # one key per payment, reused on every retry
+print(call_with_retries(lambda: charge(key, 10)))
+print("charges made:", len(charged))   # always 1, however many retries it took</code></pre>
+  <p>About one run in 32 loses all five replies and raises <code>TimeoutError</code>: limiting tries means sometimes giving up. Then change the call to <code>charge(f"order-{random.random()}", 10)</code>, so every retry makes a new key, and watch the charges count climb.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="pf-c1" data-answer="72|seventy-two">
+    <span class="qtag">Challenge</span>
+    <p class="q">A request goes from a user's app to service A, then B, then C, then the database. The app tries A up to 3 times, A tries B up to 3 times, B tries C up to 2 times, and C tries the database up to 4 times. Every try counts, including the first. The database is failing every query. How many queries reach the database for one tap in the app?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work from the bottom up. One call into C makes how many queries? Then one call into B makes how many calls into C?</details>
+    <div class="solution" hidden><p><strong>72.</strong> One call into C makes 4 queries. One call into B makes 2 calls into C: 8 queries. One call into A makes 3 calls into B: 24. The app makes 3 calls into A: 72. The database, already failing, gets 72 times the load from every tap. Retrying only in the app would send 3.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="pf-c2" data-answer="3|three">
+    <span class="qtag">Challenge</span>
+    <p class="q">This checkout code talks to a payment service that's slow today: it always completes the charge, but every reply takes 1.5 seconds. How many times is the customer charged?</p>
+<pre><code>for attempt in range(3):
+    key = str(uuid.uuid4())          # a fresh random ID
+    try:
+        return pay(amount=10, idempotency_key=key, timeout=1.0)
+    except Timeout:
+        time.sleep(0.1 * 2 ** attempt)</code></pre>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Does any attempt get a reply before its timeout? And does the server ever see the same key twice?</details>
+    <div class="solution" hidden><p><strong>3.</strong> Every reply takes 1.5 s, past the 1.0 s timeout, so all three attempts time out, yet the server completes each charge. Because the key is created inside the loop, each retry has a new key, and the server treats it as a new payment. The code has an idempotency key and still double charges (triple, here). The fix is to create the key once, before the loop, so all retries of one payment share it. Then the customer is charged once, though the code still never sees a reply, because its timeout is shorter than the service's latency.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="partial-failure">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://pdos.csail.mit.edu/6.824/schedule.html" target="_blank" rel="noopener">MIT 6.5840: Distributed Systems</a><span>The course schedule, with lecture notes, papers, and labs.</span></li>
+      <li><a href="https://pdos.csail.mit.edu/6.824/notes/l-rpc.txt" target="_blank" rel="noopener">MIT 6.5840 notes: RPC and threads</a><span>What a failure looks like to an RPC client, and at-most-once.</span></li>
+      <li><a href="https://web.eecs.umich.edu/~mosharaf/Readings/RPC.pdf" target="_blank" rel="noopener">Birrell and Nelson: Implementing Remote Procedure Calls (1984)</a><span>The paper behind every RPC system since.</span></li>
+      <li><a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter" target="_blank" rel="noopener">Marc Brooker: Timeouts, retries, and backoff with jitter</a><span>How Amazon chooses timeouts and keeps retries from making things worse.</span></li>
+      <li><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/" target="_blank" rel="noopener">AWS Architecture Blog: Exponential Backoff and Jitter</a><span>Simulations comparing backoff strategies.</span></li>
+      <li><a href="https://docs.stripe.com/api/idempotent_requests" target="_blank" rel="noopener">Stripe API: Idempotent requests</a><span>A real idempotency-key design.</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9110#name-idempotent-methods" target="_blank" rel="noopener">RFC 9110, section 9.2.2: Idempotent methods</a><span>Which HTTP methods are idempotent, and why it matters for retries.</span></li>
+      <li><a href="https://aws.amazon.com/message/5467D2/" target="_blank" rel="noopener">AWS: Summary of the DynamoDB service disruption (2015)</a><span>The first-hand account behind the story above.</span></li>
+      <li><a href="https://lamport.azurewebsites.net/pubs/distributed-system.txt" target="_blank" rel="noopener">Leslie Lamport's 1987 email defining a distributed system</a><span>The source of the famous quote.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Flaky-network payment: each (fault, client) pair maps to a timeline from a Python model (one retry max; the
+  // retry always gets through). Generated by a scratch script, not hand-written.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const FAULTS = [['none', 'Nothing'], ['req', 'The request is lost'], ['reply', 'The reply is lost'], ['slow', 'The server is slow']];
+    const CLIENTS = [['wait', 'Wait forever'], ['giveup', 'Timeout, give up'], ['retry', 'Timeout, retry'], ['key', 'Timeout, retry with key']];
+    const RUNS = {"none/wait":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Server: charges the card $10 (charge #1).","0.2 s Client: gets \"OK\"."],"charges":1,"result":"Success"},"none/giveup":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Server: charges the card $10 (charge #1).","0.2 s Client: gets \"OK\"."],"charges":1,"result":"Success"},"none/retry":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Server: charges the card $10 (charge #1).","0.2 s Client: gets \"OK\"."],"charges":1,"result":"Success"},"none/key":{"log":["0.0 s Client: sends \"charge $10\" with idempotency key k-7f3a.","0.1 s Server: charges the card $10 and saves the reply under key k-7f3a.","0.2 s Client: gets \"OK\"."],"charges":1,"result":"Success"},"req/wait":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Network: the request is lost. The server never sees it.","... Client: still waiting. No reply will ever come."],"charges":0,"result":"Hangs forever"},"req/giveup":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Network: the request is lost. The server never sees it.","1.0 s Client: no reply within the 1 s timeout.","1.0 s Client: gives up and shows \"Payment failed\"."],"charges":0,"result":"Shows an error"},"req/retry":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Network: the request is lost. The server never sees it.","1.0 s Client: no reply within the 1 s timeout.","1.0 s Client: retries.","1.2 s Server: charges the card $10 (charge #1).","1.3 s Client: gets \"OK\"."],"charges":1,"result":"Success"},"req/key":{"log":["0.0 s Client: sends \"charge $10\" with idempotency key k-7f3a.","0.1 s Network: the request is lost. The server never sees it.","1.0 s Client: no reply within the 1 s timeout.","1.0 s Client: retries with the same key k-7f3a.","1.2 s Server: charges the card $10 and saves the reply under key k-7f3a.","1.3 s Client: gets \"OK\"."],"charges":1,"result":"Success"},"reply/wait":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Server: charges the card $10 (charge #1).","0.2 s Network: the reply is lost.","... Client: still waiting. No reply will ever come."],"charges":1,"result":"Hangs forever"},"reply/giveup":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Server: charges the card $10 (charge #1).","0.2 s Network: the reply is lost.","1.0 s Client: no reply within the 1 s timeout.","1.0 s Client: gives up and shows \"Payment failed\"."],"charges":1,"result":"Shows an error"},"reply/retry":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Server: charges the card $10 (charge #1).","0.2 s Network: the reply is lost.","1.0 s Client: no reply within the 1 s timeout.","1.0 s Client: retries.","1.2 s Server: charges the card $10 (charge #2).","1.3 s Client: gets \"OK\"."],"charges":2,"result":"Success"},"reply/key":{"log":["0.0 s Client: sends \"charge $10\" with idempotency key k-7f3a.","0.1 s Server: charges the card $10 and saves the reply under key k-7f3a.","0.2 s Network: the reply is lost.","1.0 s Client: no reply within the 1 s timeout.","1.0 s Client: retries with the same key k-7f3a.","1.2 s Server: key k-7f3a seen before; returns the saved reply, no new charge.","1.3 s Client: gets \"OK\"."],"charges":1,"result":"Success"},"slow/wait":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Server: busy; this charge will take until 1.1 s.","1.1 s Server: charges the card $10 (charge #1).","1.2 s Client: finally gets \"OK\", later than usual."],"charges":1,"result":"Success, but slow"},"slow/giveup":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Server: busy; this charge will take until 1.1 s.","1.0 s Client: no reply within the 1 s timeout.","1.0 s Client: gives up and shows \"Payment failed\".","1.1 s Server: charges the card $10 (charge #1).","1.2 s Client: a late \"OK\" arrives, but nobody is listening."],"charges":1,"result":"Shows an error"},"slow/retry":{"log":["0.0 s Client: sends \"charge $10\".","0.1 s Server: busy; this charge will take until 1.1 s.","1.0 s Client: no reply within the 1 s timeout.","1.0 s Client: retries.","1.1 s Server: charges the card $10 (charge #1).","1.2 s Server: charges the card $10 (charge #2).","1.3 s Client: gets \"OK\"."],"charges":2,"result":"Success"},"slow/key":{"log":["0.0 s Client: sends \"charge $10\" with idempotency key k-7f3a.","0.1 s Server: busy; this charge will take until 1.1 s.","1.0 s Client: no reply within the 1 s timeout.","1.0 s Client: retries with the same key k-7f3a.","1.1 s Server: charges the card $10 and saves the reply under key k-7f3a.","1.2 s Server: key k-7f3a seen before; returns the saved reply, no new charge.","1.3 s Client: gets \"OK\"."],"charges":1,"result":"Success"}};
+    let fault = 'reply', client = 'wait';
+    function seg(el, opts, cur, set) {
+      el.innerHTML = opts.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${t}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); render(); el.querySelector(`[data-v="${b.dataset.v}"]`).focus(); });
+    }
+    function render() {
+      seg($('rt-fault'), FAULTS, fault, v => fault = v);
+      seg($('rt-client'), CLIENTS, client, v => client = v);
+      const r = RUNS[fault + '/' + client];
+      $('rt-log').innerHTML = r.log.map(line => {
+        const i = line.indexOf(' ', line.startsWith('...') ? 0 : line.indexOf(' ') + 1);
+        const t = line.slice(0, i), rest = line.slice(i + 1);
+        return `<li${rest.startsWith('Network') ? ' class="net"' : ''}><span class="t">${t}</span>${rest.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`;
+      }).join('');
+      const says = r.result, failed = says === 'Shows an error';
+      let note = '';
+      if (failed && r.charges > 0) note = ' <span class="warn">The client says it failed, but the card was charged.</span>';
+      else if (r.charges > 1) note = ' <span class="warn">The customer paid twice.</span>';
+      else if (says === 'Hangs forever') note = ' <span class="warn">The request holds a connection and a waiting user forever.</span>';
+      $('rt-out').innerHTML = `Client: <b>${says}</b>. Card charged: <b>${r.charges}</b> time${r.charges === 1 ? '' : 's'}.${note}`;
+    }
+    render();
+  })();
+</script>
+</body>
+</html>
