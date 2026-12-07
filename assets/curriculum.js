@@ -155,7 +155,7 @@ window.CURRICULUM = [
       { id: 'web-attacks', title: 'Web attacks: injection, XSS, and CSRF', href: 'lessons/65-web-attacks.html', minutes: 50 },
       { id: 'crypto', title: 'Cryptography basics', href: 'lessons/66-crypto.html', minutes: 50 },
       { id: 'authentication', title: 'Passwords and authentication', href: 'lessons/67-authentication.html', minutes: 45 },
-      { id: 'secure-ops', title: 'Supply chains and secure operations' },
+      { id: 'secure-ops', title: 'Supply chains and secure operations', href: 'lessons/68-secure-ops.html', minutes: 40 },
     ],
   },
   { title: 'Math for machine learning', summary: 'Vectors, matrices, gradients, and probability: only what the models actually use.', sources: ['MIT 18.06', 'Stanford CS229 notes', 'Mathematics for ML (Deisenroth)'] },

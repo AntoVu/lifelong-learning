@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supply chains and secure operations | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sc-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .sc-row > span { font: 600 .85rem var(--sans); color: var(--ink-2); min-width: 5rem; }
+  .sc-row .seg button { min-width: 2.1rem; }
+  .sc-reg { margin: .7rem 0 0; font: .85rem/1.6 var(--sans); color: var(--ink-2); }
+  .sc-tree { margin: .8rem 0 0; padding: .6rem .8rem; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); font: .88rem/1.7 var(--mono); white-space: pre; overflow-x: auto; }
+  .sc-tree .bad { color: var(--bad); font-weight: 700; }
+  .sc-tree .warn { color: #9a6b00; font-weight: 700; }
+  .sc-tree .ok { color: var(--good); font-weight: 700; }
+  .sc-out .bad { color: var(--bad); font-weight: 700; }
+  .sc-out .warn { color: #9a6b00; font-weight: 700; }
+  .sc-out .ok { color: var(--good); font-weight: 700; }
+  .sc-out { font: .95rem/1.5 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  @media (prefers-color-scheme: dark) { .sc-tree .warn, .sc-out .warn { color: #f2c94c; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 11: Security, lesson 6 of 6</div>
+    <h1>Supply chains and secure operations</h1>
+    <p class="lede">Most of the code you ship, you didn't write, and most breaches don't need a clever new attack: an unpatched library, a leaked key, or an alert nobody read is enough. This last lesson of the stage is about the security of everyday engineering work. It covers dependencies, patching known vulnerabilities, keeping secrets out of code, and running systems so that one mistake stays small.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sc-title">
+    <h2 id="sc-title" style="margin-top:0;font-size:1.25rem">Two weeks in a package registry</h2>
+    <div class="try">An app depends on <code>logging</code> through a framework, with the range <code>^1.3.0</code>. Over 14 days, a vulnerability is found, a fix is released, and an attacker who stole the maintainer's account publishes a malicious version. Pick a day and an install strategy to see what a fresh build would get. Nothing is graded. Step through the days for each strategy.</div>
+    <div class="sc-row"><span>Strategy</span><div class="seg" id="sc-mode" role="group" aria-label="Install strategy"></div></div>
+    <div class="sc-row"><span>Day</span><div class="seg" id="sc-day" role="group" aria-label="Day"></div></div>
+    <div class="sc-reg" id="sc-reg"></div>
+    <div class="sc-tree" id="sc-tree" aria-label="Installed dependency tree"></div>
+    <div class="sc-out" id="sc-out" aria-live="polite"></div>
+  </section>
+  <p>Plain ranges pick up the fix on day 5, and the malware on day 10. A lock file blocks the malware but keeps shipping the known vulnerability forever. Only the third strategy, a lock file plus deliberate, reviewed updates driven by an audit, gets the fix and avoids the attack. The sections below explain each piece.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Manage dependency risk with lock files, audits, and reviewed updates.</li>
+      <li>Explain CVEs and advisories, and why patching speed matters.</li>
+      <li>Keep secrets out of code, and respond correctly when one leaks.</li>
+      <li>Apply least privilege and monitoring to builds, deployments, and production access.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#deps">Your dependencies are your code</a></li>
+      <li><a href="#patching">Known vulnerabilities and patching</a></li>
+      <li><a href="#secrets">Keeping secrets</a></li>
+      <li><a href="#ops">Running it safely</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="deps">Your dependencies are your code</h2>
+  <p><a href="46-packages.html#trust">Lesson 46</a> introduced the risk: every package, and every package <em>it</em> depends on, runs with your permissions. Attacks on that chain come in a few forms: typosquatted names, stolen maintainer accounts (the widget's scenario), a maintainer who turns malicious, and compromised build systems that inject code between the source and the published package. <a href="46-packages.html">Lesson 46</a>'s XZ Utils story is the patient version of the third.</p>
+  <p>The defenses work together:</p>
+  <ul>
+    <li><strong>Lock files</strong> (<a href="46-packages.html#lock">lesson 46</a>) make builds reproducible, so a new upload can't sneak into tonight's build.</li>
+    <li><strong>Deliberate updates</strong>: update through pull requests (Dependabot or Renovate can open them), read what changed, run the tests, and some teams wait a few days before taking brand-new releases, since malicious versions are often caught and removed quickly.</li>
+    <li><strong>Know what you ship</strong>. A <span class="hl">software bill of materials</span> (SBOM) lists every component and version in a build, so when the next vulnerability is announced you can answer "are we affected?" in minutes, not weeks.</li>
+    <li><strong>Fewer dependencies</strong>. Each one is attack surface (<a href="63-threat-models.html#model">lesson 63</a>).</li>
+  </ul>
+
+  <div class="problem" data-id="ops-p1" data-answer="1.3.0">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget, with "Lock file only," which version of <code>logging</code> does a build on day 13 install?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A lock file installs exactly what it recorded, whatever the registry has since published.</details>
+    <div class="solution" hidden><p><strong>1.3.0</strong>, the version recorded when the lock file was made. Safe from the malicious 1.4.0, but still carrying the vulnerability that was announced on day 5. A lock file freezes your risks along with your versions.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="patching">Known vulnerabilities and patching</h2>
+  <p>When a vulnerability is found in public software, it usually gets a <span class="hl">CVE</span> ID (Common Vulnerabilities and Exposures), such as CVE-2017-5638, and an <em>advisory</em> describing the affected versions and the fix, often with a severity score. Tools such as <code>npm audit</code>, <code>pip-audit</code>, and Dependabot compare your dependency tree against advisory databases.</p>
+  <p>The moment an advisory goes public, a race begins. Attackers read advisories too, and many write exploits within days, then scan the whole internet for systems that haven't updated. Most real breaches exploit <em>known</em> vulnerabilities with patches already available, not secret new ones. So patching speed, and knowing where every affected component runs, is one of the most effective defenses there is. It's also why Slammer in <a href="64-memory-safety.html">lesson 64</a> could spread six months after its patch.</p>
+
+  <div class="mcq" data-id="ops-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A critical advisory is published for a library your company uses. What's the most important first question?</p>
+    <div class="choices">
+      <button type="button" data-why="Finding who introduced it can wait; it doesn't reduce exposure now.">Which engineer added this library originally?</button>
+      <button type="button" data-why="Waiting for exploitation means losing the race. Attackers move within days.">Has anyone been attacked with it yet?</button>
+      <button type="button">Where do we run the affected versions, and how fast can we update them?</button>
+      <button type="button" data-why="A rewrite takes months; the patch is usually available now.">Should we rewrite it ourselves?</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does an SBOM help you answer?</details>
+    <div class="solution" hidden><p><strong>Where it runs and how fast you can patch.</strong> You can't patch what you don't know you have, which is why inventories and SBOMs matter. Then the clock is what counts.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="secrets">Keeping secrets</h2>
+  <p>API keys, database passwords, and signing keys are <span class="hl">secrets</span>: whoever holds one can act as you. The classic mistake is putting one in source code. Git remembers everything (<a href="44-branching.html#undo">lesson 44</a>), so deleting the line in the next commit doesn't remove it from history, from clones, or from forks, and public repositories are scanned by bots within minutes of a push. GitHub's secret scanning looks for known key formats and can block pushes or notify the provider.</p>
+  <p>Better practice: load secrets from the environment or a secret manager at run time (the environment variables from <a href="00c-environment.html">stage 0</a>), keep <code>.env</code> files out of Git with <code>.gitignore</code>, give each key the least privilege it needs, and make keys short-lived where possible. And if a secret leaks, the fix is to <span class="hl">rotate</span> it: revoke the old key and issue a new one. Rewriting history is cleanup, not the fix, because you can't know who already copied it.</p>
+<pre><code>import os
+api_key = os.environ["PAYMENTS_API_KEY"]     # set by the deploy system, never written in the repo</code></pre>
+
+  <div class="mcq" data-id="ops-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A developer pushes a commit with a cloud API key to a public repository, notices ten minutes later, and pushes a commit deleting it. What should happen next?</p>
+    <div class="choices">
+      <button type="button">Revoke the key and issue a new one right away, then check its usage logs</button>
+      <button type="button" data-why="The key is still in the earlier commit, and bots may have copied it within minutes.">Nothing; the key is deleted</button>
+      <button type="button" data-why="Rewriting history is worth doing, but anyone who already copied the key can still use it until it's revoked.">Force-push a rewritten history so the key never appears</button>
+      <button type="button" data-why="Making it private now doesn't un-copy what was public for ten minutes.">Make the repository private</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Can you know who copied it during those ten minutes?</details>
+    <div class="solution" hidden><p><strong>Rotate the key.</strong> Assume it was copied. Revoking makes the leaked copy worthless no matter who has it; the usage logs tell you whether someone used it in the meantime.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="ops">Running it safely</h2>
+  <p>The principles from <a href="63-threat-models.html#principles">lesson 63</a> apply to how software is built and run, not just how it's designed:</p>
+  <ul>
+    <li><strong>Least privilege for automation.</strong> CI jobs (<a href="49-shipping.html#ci">lesson 49</a>) run third-party code from every dependency, so their tokens should be scoped to one repository and the minimum permissions, and deploy credentials should be available only to the deploy step.</li>
+    <li><strong>Separate and limit human access.</strong> Production access only when needed, with MFA (<a href="67-authentication.html#mfa">lesson 67</a>), and logged.</li>
+    <li><strong>Watch, and keep the watching working.</strong> Logs and alerts only help if they're collected, monitored, and acted on, and if the tools themselves are healthy. Target's ignored alerts (<a href="63-threat-models.html">lesson 63</a>) and this lesson's story are two versions of the same failure.</li>
+    <li><strong>Plan the response.</strong> Know in advance who decides, how to contain an intrusion (revoke credentials, isolate machines), and how to tell the people affected. An incident is the worst time to invent the process.</li>
+  </ul>
+
+  <div class="mcq" data-id="ops-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A CI pipeline's token can push to every repository in the company and deploy to production. A malicious package runs during the test step of one small project. What change limits the damage most?</p>
+    <div class="choices">
+      <button type="button" data-why="Faster tests don't change what the token can do.">Run the tests faster</button>
+      <button type="button" data-why="Logging helps you find out afterward but doesn't limit what the stolen token can do.">Log every CI run</button>
+      <button type="button" data-why="A longer token is no harder to use once it's stolen.">Use a longer token</button>
+      <button type="button">Scope the token to that one repository, and give deploy rights only to the deploy step</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which principle limits how far one stolen credential can reach?</details>
+    <div class="solution" hidden><p><strong>Scope it.</strong> Least privilege turns "a test dependency compromised the whole company" into "a test dependency could push to one project." Logging is still worth having, as a second layer.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The patch that wasn't applied, 2017</h3>
+    <p>On March 7, 2017, the Apache Struts project released a fix for a critical vulnerability (CVE-2017-5638) in its web framework, and users were urged to update immediately. Within days, security researchers saw attackers scanning the internet for sites that hadn't. One was a credit-dispute website run by Equifax, one of the three big US credit reporting agencies.</p>
+    <p>Attackers broke in through it on May 12, 2017. From there they found internal credentials, which let them query databases while looking like authorized users, and ran more than 9,000 scans of those databases over the following weeks. The intrusion went undetected for 76 days. On July 29, Equifax's IT team renewed an SSL certificate for a device that inspected network traffic, which needed the certificate to decrypt outgoing traffic. The certificate had been expired for nine months, so the device hadn't been inspecting that traffic. Once it was renewed, it immediately flagged suspicious activity.</p>
+    <p>Equifax disclosed the breach in September. Personal records of about 147.9 million Americans were exposed, along with millions in the UK and thousands in Canada. Later reviews found that Equifax wasn't following its own patching schedule, lacked a complete inventory of its IT assets, and relied on an honor system for patching. A published patch, an unknown inventory, and a monitoring tool that had quietly stopped working: none of it required a novel attack.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Dependencies run with your permissions. Lock them, update them deliberately through review, audit them, and keep fewer.</li>
+    <li>A lock file freezes your vulnerabilities too; pair it with an audit that prompts updates.</li>
+    <li>Most breaches use known vulnerabilities. Know what you run (an SBOM) and patch fast.</li>
+    <li>Secrets never go in code. If one leaks, rotate it; history rewrites are cleanup.</li>
+    <li>Least privilege for CI tokens and people; monitoring that works and is acted on; a response plan before you need it.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>In any npm project (or create one with <code>npm init -y</code> and install a package), check for known vulnerabilities and see where a package comes from:</p>
+<pre><code>npm audit                 # compares your lock file against the advisory database
+npm ls --all | head -30   # the full dependency tree, transitive packages included
+npm explain &lt;package&gt;     # why a package is installed: which dependency pulled it in</code></pre>
+  <p>For Python, <code>uv run --with pip-audit pip-audit</code> does the same for the current environment. Then search one of your own repositories' history for secrets: <code>git log -p | grep -i "api_key"</code>.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="ops-c1" data-answer="10|ten">
+    <span class="qtag">Challenge</span>
+    <p class="q">In the widget, with "Lock file only," on how many of the 14 days does a build ship a version of <code>logging</code> with a <em>published</em> vulnerability?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The locked version never changes. On which day does its vulnerability become public?</details>
+    <div class="solution" hidden><p><strong>10</strong>: days 5 through 14. On days 1 to 4 the flaw existed but wasn't known, so no tool could flag it. From day 5, every build ships a publicly known vulnerability, and with nothing prompting an update, it would go on doing so. That's the Equifax pattern in miniature: the fix existed; the update didn't happen.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="ops-c2" data-answer="1.4.0">
+    <span class="qtag">Challenge</span>
+    <p class="q">On day 11, a developer on the "Lock file only" team runs <code>npm update</code> to "get the security fix," and commits the new lock file without reading the diff. Using what <a href="46-packages.html#semver">lesson 46</a> taught about <code>^1.3.0</code>, which version of <code>logging</code> do they get?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A caret range allows any version from 1.3.0 up to, but not including, 2.0.0. What's the newest one in the registry on day 11?</details>
+    <div class="solution" hidden><p><strong>1.4.0</strong>, the malicious release: it's the highest version below 2.0.0 that the registry offers on day 11 (it's removed on day 12). The intent was right, but an unreviewed update took the newest version, not the fixed one. Asking for 1.3.4 specifically, reading the lock file diff, or waiting a few days before accepting new releases would each have avoided it.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="secure-ops">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.cve.org/" target="_blank" rel="noopener">CVE Program</a><span>How vulnerabilities are identified and catalogued.</span></li>
+      <li><a href="https://docs.npmjs.com/cli/v10/commands/npm-audit" target="_blank" rel="noopener">npm docs: npm audit</a><span>Checking a project against the advisory database.</span></li>
+      <li><a href="https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts" target="_blank" rel="noopener">GitHub: About Dependabot alerts</a><span>Automatic alerts and update pull requests for vulnerable dependencies.</span></li>
+      <li><a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning" target="_blank" rel="noopener">GitHub: About secret scanning</a><span>How leaked keys get caught, and what to do next.</span></li>
+      <li><a href="https://www.cisa.gov/sbom" target="_blank" rel="noopener">CISA: Software Bill of Materials</a><span>What an SBOM is and why it matters.</span></li>
+      <li><a href="https://slsa.dev/" target="_blank" rel="noopener">SLSA: Supply-chain Levels for Software Artifacts</a><span>A framework for securing builds from source to package.</span></li>
+      <li><a href="https://cwiki.apache.org/confluence/display/WW/S2-045" target="_blank" rel="noopener">Apache Struts: Security bulletin S2-045 (CVE-2017-5638)</a><span>The advisory behind the story above.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/2017_Equifax_data_breach" target="_blank" rel="noopener">2017 Equifax data breach</a><span>The timeline and the findings of later reviews.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Registry timeline for logging: 1.3.0 (day 0); advisory for 1.3.0 and fix 1.3.4 on day 5; malicious 1.4.0 published
+  // on day 10 and removed with an advisory on day 12. The lock file was made on day 0.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const MODES = [['ranges', 'Ranges, no lock file'], ['lock', 'Lock file only'], ['review', 'Lock file + audit + reviewed updates']];
+    let mode = 'ranges', day = 10;
+    function available(d) {           // versions on the registry on day d, oldest first
+      const v = ['1.3.0'];
+      if (d >= 5) v.push('1.3.4');
+      if (d >= 10 && d < 12) v.push('1.4.0');
+      return v;
+    }
+    function pick(m, d) {
+      if (m === 'ranges') return available(d).slice(-1)[0];       // newest version matching ^1.3.0
+      if (m === 'lock') return '1.3.0';
+      return d >= 5 ? '1.3.4' : '1.3.0';  // audit flags 1.3.0 on day 5; the reviewed fix lands; new releases wait 3 days
+    }
+    function status(v, d) {
+      if (v === '1.4.0') return ['bad', 'malicious: steals environment variables (CI tokens, keys) during install'];
+      if (v === '1.3.0' && d >= 5) return ['warn', 'known vulnerability, advisory published on day 5'];
+      if (v === '1.3.0') return ['ok', 'no known problems (the flaw exists but isn\'t public yet)'];
+      return ['ok', 'patched'];
+    }
+    function seg(el, opts, cur, set) {
+      el.innerHTML = opts.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); render(); el.querySelector(`[data-v="${b.dataset.v}"]`).focus(); });
+    }
+    function render() {
+      seg($('sc-mode'), MODES, mode, v => mode = v);
+      seg($('sc-day'), Array.from({ length: 14 }, (_, i) => [i + 1, i + 1]), day, v => day = +v);
+      const events = [];
+      if (day >= 5) events.push('day 5: advisory for 1.3.0, fixed in 1.3.4');
+      if (day >= 10) events.push('day 10: 1.4.0 published from a stolen account');
+      if (day >= 12) events.push('day 12: 1.4.0 removed, advisory published');
+      $('sc-reg').innerHTML = `Registry on day ${day}: <b>${available(day).join(', ')}</b>` + (events.length ? ` (${events.join('; ')})` : '');
+      const v = pick(mode, day), [cls, msg] = status(v, day);
+      $('sc-tree').innerHTML = `my-app\n├── web-framework 4.2.1\n│   ├── router 2.1.3\n│   └── logging <span class="${cls}">${v}</span>\n└── date-utils 1.4.2\n    └── tz-data 3.0.1`;
+      let out;
+      if (mode === 'ranges') out = 'Every install resolves <code>^1.3.0</code> to the newest matching version on the registry that day. You get fixes automatically, and attacks too.';
+      else if (mode === 'lock') out = 'Every install uses exactly the versions recorded in the lock file. New uploads can\'t get in, but neither can fixes, unless someone updates the lock file.';
+      else out = 'The lock file changes only through reviewed pull requests. An audit flags 1.3.0 on day 5, so the fix is reviewed and merged; other new releases wait 3 days, and 1.4.0 is gone before then.';
+      $('sc-out').innerHTML = `<b>logging ${v}</b>: <span class="${cls}">${msg}</span>. ` + out;
+    }
+    render();
+  })();
+</script>
+</body>
+</html>

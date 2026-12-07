@@ -18,7 +18,7 @@
   const STAGE_9 = ['complexity', 'specifications', 'dependencies', 'patterns', 'refactoring', 'architecture'];
   const STAGE_10 = ['partial-failure', 'clocks', 'replication', 'consistency', 'consensus', 'scaling'];
   const STAGE_11 = ['threat-models', 'memory-safety', 'web-attacks', 'crypto', 'authentication', 'secure-ops'];
-  // Lesson IDs by stage number; stage 11 is in progress, stages 12 to 17 are not written yet.
+  // Lesson IDs by stage number; stages 12 to 17 are not written yet.
   const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, STAGE_9, STAGE_10, STAGE_11, [], [], [], [], [], []];
 
   // Challenge question IDs by lesson ID. Add a lesson's list when it gets challenges (a test checks these match the lessons).
@@ -32,7 +32,7 @@
     consensus: ['raft-c1', 'raft-c2'], scaling: ['scl-c1', 'scl-c2'],
     'threat-models': ['tm-c1', 'tm-c2'], 'memory-safety': ['ms-c1', 'ms-c2'],
     'web-attacks': ['web-c1', 'web-c2'], crypto: ['cry-c1', 'cry-c2'],
-    authentication: ['auth-c1', 'auth-c2'],
+    authentication: ['auth-c1', 'auth-c2'], 'secure-ops': ['ops-c1', 'ops-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';
@@ -65,6 +65,7 @@
     { id: 'stage-8', name: "The engineer's toolkit", desc: 'Finish every lesson in stage 8.', test: s => STAGE_8.every(id => s.lessons[id]) },
     { id: 'stage-9', name: 'Software design and architecture', desc: 'Finish every lesson in stage 9.', test: s => STAGE_9.every(id => s.lessons[id]) },
     { id: 'stage-10', name: 'Distributed systems and the cloud', desc: 'Finish every lesson in stage 10.', test: s => STAGE_10.every(id => s.lessons[id]) },
+    { id: 'stage-11', name: 'Security', desc: 'Finish every lesson in stage 11.', test: s => STAGE_11.every(id => s.lessons[id]) },
     ...challengeAwards,
     { id: 'challenges-all', name: 'Up for any challenge', desc: 'Solve every challenge in every stage without showing the answer.',
       test: s => STAGES.every(st => stageReady(st) && st.every(l => lessonChallengesDone(s, l))) },
