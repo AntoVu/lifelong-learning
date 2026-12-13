@@ -153,6 +153,14 @@ test('stage-12 achievement needs every stage 12 lesson finished', () => {
   assert.ok(P.checkAchievements(s, '2026-12-07').includes('stage-12'));
 });
 
+test('stage-13 achievement needs every stage 13 lesson finished', () => {
+  const s = P.fresh();
+  ['learning', 'regression', 'overfitting', 'evaluation', 'trees-neighbors'].forEach(id => P.completeLesson(s, id, false, '2026-12-13'));
+  assert.ok(!P.checkAchievements(s, '2026-12-13').includes('stage-13'));
+  P.completeLesson(s, 'clustering', false, '2026-12-13');
+  assert.ok(P.checkAchievements(s, '2026-12-13').includes('stage-13'));
+});
+
 const stageChallenges = n => P.STAGES[n].flatMap(l => P.CHALLENGES[l] || []);
 
 test('stage challenge achievement needs every challenge in the stage solved without revealing', () => {

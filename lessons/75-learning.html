@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What it means to learn from data | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ml-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .ml-ctl { display: grid; grid-template-columns: 7rem 1fr 3.5rem; gap: .35rem .6rem; align-items: center; font: .85rem var(--sans); max-width: 560px; margin: .4rem 0 0; }
+  .ml-ctl input { width: 100%; }
+  .ml-ctl span:last-child { font-family: var(--mono); }
+  .ml-ctl input:disabled { opacity: .4; }
+  .ml-out { font: .95rem/1.55 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 13: Machine learning, lesson 1 of 6</div>
+    <h1>What it means to learn from data</h1>
+    <p class="lede">Stage 12 built the math: vectors, least squares, gradients, probability. This stage puts it to work. Machine learning replaces rules a programmer writes with rules a program fits to examples. That only helps if the fitted rule works on examples it has never seen, and checking that honestly is harder than it sounds. This lesson sets up the vocabulary the rest of the stage uses: tasks, features and labels, models and loss, and the train/test split.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="ml-title">
+    <h2 id="ml-title" style="margin-top:0;font-size:1.25rem">Fit a rule, then face new data</h2>
+    <div class="try">Each dot is a student (made-up data): hours studied and exam score. Drag the two sliders to fit a line through the dots; the dashed red lines are its errors, and the training MSE below sums them up (smaller is better). Then try <strong>Best line</strong> and <strong>Memorizer</strong>. Last, press <strong>Show test set</strong> to reveal six students the models never saw. Nothing is graded.</div>
+    <div class="ml-row"><div class="seg" id="ml-mode" role="group" aria-label="Model"><button type="button" data-m="yours" aria-pressed="true">Your line</button><button type="button" data-m="best" aria-pressed="false">Best line</button><button type="button" data-m="memo" aria-pressed="false">Memorizer</button></div>
+      <button class="btn" type="button" id="ml-test" aria-pressed="false">Show test set</button></div>
+    <div class="ml-ctl">
+      <label for="ml-w">Slope w</label><input type="range" id="ml-w" min="0" max="10" step="0.1" value="2"><span id="ml-w-v"></span>
+      <label for="ml-b">Intercept b</label><input type="range" id="ml-b" min="0" max="80" step="1" value="40"><span id="ml-b-v"></span>
+    </div>
+    <div id="ml-svg"></div>
+    <div class="ml-out" id="ml-out" aria-live="polite"></div>
+  </section>
+  <p>The memorizer passes through every training dot, so its training error is exactly zero, better than any line. On the hidden students it does far worse than the plain best line. A model's score on the data it was fit to tells you little about how it will do on new data. That gap is the central problem of machine learning, and the sections below build the tools to measure it.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what makes a problem a learning problem, and tell classification, regression, and unsupervised learning apart.</li>
+      <li>Turn raw data into a feature matrix and a label vector, including categories.</li>
+      <li>Define a model by its parameters and a loss, and compute mean squared error by hand.</li>
+      <li>Split data into training, validation, and test sets, and spot the ways test data leaks into training.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#what">What learning is</a></li>
+      <li><a href="#data">Examples, features, and labels</a></li>
+      <li><a href="#loss">Models, parameters, and loss</a></li>
+      <li><a href="#split">Training, validation, and test sets</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="what">What learning is</h2>
+  <p>In ordinary programming you write the rules: "if the subject line contains 'free money,' mark it as spam." That works until spammers change their wording, and nobody can write down the rules for recognizing a face. Machine learning flips it around: you supply examples with the right answers, and an algorithm finds a rule that reproduces them.</p>
+  <p>Tom Mitchell's widely quoted definition makes this precise: "A computer program is said to learn from experience E with respect to some class of tasks T and performance measure P if its performance at tasks in T, as measured by P, improves with experience E." In the widget, T is predicting exam scores, E is the 14 training students, and P is the error. Note that P is measured on the task, which means on new students too, not just the ones it has seen.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 150" role="img" aria-labelledby="ml-d1" style="max-width:640px">
+      <title id="ml-d1">Traditional programming takes rules and data and produces answers. Machine learning takes data and answers and produces rules, called a model.</title>
+      <defs><marker id="ml-arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g class="gsmall"><text x="10" y="22">Traditional programming</text><text x="10" y="100">Machine learning</text></g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="10" y="32" width="150" height="34" rx="5"/><rect x="250" y="32" width="120" height="34" rx="5"/><rect x="460" y="32" width="130" height="34" rx="5"/>
+        <rect x="10" y="110" width="150" height="34" rx="5"/><rect x="250" y="110" width="120" height="34" rx="5"/><rect x="460" y="110" width="130" height="34" rx="5" fill="var(--hl)"/>
+      </g>
+      <g class="glabel"><text x="22" y="54">rules + data</text><text x="268" y="54">program</text><text x="490" y="54">answers</text>
+        <text x="22" y="132">data + answers</text><text x="270" y="132">training</text><text x="472" y="132" fill="#1b2a41">rules (a model)</text></g>
+      <g stroke="var(--ink)" stroke-width="1.5"><path d="M160,49 L248,49" marker-end="url(#ml-arr)"/><path d="M370,49 L458,49" marker-end="url(#ml-arr)"/><path d="M160,127 L248,127" marker-end="url(#ml-arr)"/><path d="M370,127 L458,127" marker-end="url(#ml-arr)"/></g>
+    </svg>
+    <figcaption>The output of training is a program of its own: a model you can run on new inputs.</figcaption>
+  </figure>
+  <p>The main kinds of problem:</p>
+  <ul>
+    <li><span class="hl">Supervised learning</span>: every example comes with the answer, called the <span class="hl">label</span>. If the label is a number (a score, a price, a temperature), it's <span class="hl">regression</span>. If it's a category (spam or not, which digit), it's <span class="hl">classification</span>. The widget is regression.</li>
+    <li><span class="hl">Unsupervised learning</span>: no labels; find structure, like groups of similar customers. PCA (<a href="72-eigen.html">lesson 72</a>) is one example; lesson 6 of this stage covers clustering.</li>
+    <li><em>Reinforcement learning</em>, where an agent learns from rewards for its actions, is a third kind this stage doesn't cover.</li>
+  </ul>
+
+  <div class="mcq" data-id="ml-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these is a classification task?</p>
+    <div class="choices">
+      <button type="button" data-why="The answer is a number (dollars), so this is regression.">Predicting a house's sale price from its size and location</button>
+      <button type="button">Predicting whether a card transaction is fraud, from past transactions labeled fraud or not</button>
+      <button type="button" data-why="There are no labels here, only data to group, so this is unsupervised learning.">Grouping customers by their shopping habits, with no predefined groups</button>
+      <button type="button" data-why="Degrees are a number on a continuous scale, so this is regression.">Predicting tomorrow's high temperature in degrees</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Classification needs labels, and the labels must be categories, not numbers.</details>
+    <div class="solution" hidden><p><strong>Fraud or not.</strong> The labels exist (past transactions marked fraud or legitimate) and they're categories. Price and temperature are numbers, so those are regression; grouping without labels is unsupervised.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="data">Examples, features, and labels</h2>
+  <p>A dataset is a table. Each row is an <span class="hl">example</span> (one student). The columns you predict <em>from</em> are <span class="hl">features</span> (hours studied, hours slept); the column you predict is the label (exam score). Each example's features form a vector x, like the vectors of <a href="69-vectors.html#what">lesson 69</a>, and stacking n examples with d features gives an n × d matrix X, the same X as in the least squares of <a href="71-least-squares.html#least">lesson 71</a>. The labels form a vector y of length n.</p>
+  <p>Models do arithmetic, so every feature must be a number. A category like a student's major can't just be numbered 1, 2, 3: that would claim history is "between" biology and math, and twice biology. Instead, <span class="hl">one-hot encoding</span> gives each category its own column holding 1 or 0. <strong>Worked example:</strong> a color feature with values red, green, and blue becomes three columns; green is [0, 1, 0]. Three values, three columns.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 175" role="img" aria-labelledby="ml-d2" style="max-width:640px">
+      <title id="ml-d2">A table with three example rows. Features: hours studied, hours slept, and a major one-hot encoded as three columns, math, biology, history. The label column is exam score.</title>
+      <g class="gsmall"><text x="10" y="16">features: the matrix X (one row per example)</text><text x="470" y="16">label: vector y</text></g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1"><rect x="10" y="26" width="430" height="130"/><rect x="470" y="26" width="110" height="130" fill="var(--hl)"/></g>
+      <g stroke="var(--rule)"><path d="M10,58 H440 M10,90 H440 M10,122 H440 M470,58 H580 M470,90 H580 M470,122 H580"/><path d="M100,26 V156 M190,26 V156 M270,26 V156 M355,26 V156"/></g>
+      <g class="gsmall"><text x="18" y="47">studied</text><text x="108" y="47">slept</text><text x="198" y="47">math</text><text x="278" y="47">biology</text><text x="363" y="47">history</text><text x="480" y="47" fill="#1b2a41">score</text></g>
+      <g class="mono" style="font-size:13px"><text x="18" y="79">6.5</text><text x="108" y="79">7</text><text x="198" y="79">1</text><text x="278" y="79">0</text><text x="363" y="79">0</text><text x="480" y="79" fill="#1b2a41">78</text>
+        <text x="18" y="111">2.0</text><text x="108" y="111">8</text><text x="198" y="111">0</text><text x="278" y="111">0</text><text x="363" y="111">1</text><text x="480" y="111" fill="#1b2a41">52</text>
+        <text x="18" y="143">4.5</text><text x="108" y="143">6</text><text x="198" y="143">0</text><text x="278" y="143">1</text><text x="363" y="143">0</text><text x="480" y="143" fill="#1b2a41">66</text></g>
+      <text class="gsmall" x="198" y="171">major, one-hot: exactly one 1 per row</text>
+    </svg>
+    <figcaption>Three students, five feature columns, one label. With n students, X is n × 5 and y has n entries.</figcaption>
+  </figure>
+  <p>Choosing features is often where most of the work goes. A model can only find patterns in the information you give it, and it will happily use any pattern that helps on the training data, including ones that are coincidences. The story at the end is about exactly that.</p>
+
+  <div class="problem" data-id="ml-p1" data-answer="6">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A dataset has 500 students. The features are hours studied, hours slept, and year of study, which is one of four categories (first, second, third, fourth) and is one-hot encoded. How many columns does X have?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Numeric features take one column each. A one-hot feature takes one column per category, as in the color example.</details>
+    <div class="solution" hidden><p><strong>6</strong>: 1 + 1 + 4. X is 500 × 6. The label isn't a column of X; it lives in y. (Year could arguably be one numeric column, since its order is real; one-hot is the safe choice when you don't want the model to assume equal steps.)</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="loss">Models, parameters, and loss</h2>
+  <p>A <span class="hl">model</span> is a family of functions with adjustable numbers, its <span class="hl">parameters</span>. The widget's model is ŷ = w·x + b ("y-hat," the prediction), with parameters w and b; each slider setting picks one member of the family. Training means choosing the parameters, and for that you need a number that says how bad a choice is: the <span class="hl">loss</span>.</p>
+  <p>For regression the usual loss is <span class="hl">mean squared error</span>, the average of the squared residuals from <a href="71-least-squares.html#residuals">lesson 71</a>: MSE = (1/n) Σ (ŷᵢ − yᵢ)². Squaring makes every error count as positive and punishes big misses much more than small ones. Its square root (RMSE) is back in the label's units: a training MSE of 25 means predictions are typically about 5 points off.</p>
+  <p><strong>Worked example.</strong> The model ŷ = 2x + 1 on three examples (1, 3), (2, 6), (3, 7). Predictions: 3, 5, 7. Errors: 0, −1, 0. Squares: 0, 1, 0. MSE = 1/3 ≈ 0.33.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 150" role="img" aria-labelledby="ml-d3" style="max-width:640px">
+      <title id="ml-d3">The training loop: parameters define a model, the model predicts on training features, predictions are compared to labels to get the loss, and the loss is used to adjust the parameters, by least squares in one step or by gradient descent in many.</title>
+      <defs><marker id="ml-arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"><rect x="10" y="20" width="140" height="40" rx="5" fill="var(--hl)"/><rect x="230" y="20" width="140" height="40" rx="5"/><rect x="450" y="20" width="140" height="40" rx="5"/></g>
+      <g class="glabel"><text x="22" y="45" fill="#1b2a41">parameters w, b</text><text x="242" y="45">predictions ŷ</text><text x="462" y="45">loss (MSE)</text></g>
+      <g stroke="var(--ink)" stroke-width="1.5" fill="none"><path d="M150,40 L228,40" marker-end="url(#ml-arr2)"/><path d="M370,40 L448,40" marker-end="url(#ml-arr2)"/><path d="M520,60 L520,110 L80,110 L80,62" marker-end="url(#ml-arr2)"/></g>
+      <g class="gsmall"><text x="160" y="32">features X</text><text x="380" y="32">labels y</text><text x="150" y="132">adjust: least squares (one step) or gradient descent (many small steps)</text></g>
+    </svg>
+    <figcaption>Training is minimizing the average loss over the training set. Every model in this stage plugs a different family and loss into this loop.</figcaption>
+  </figure>
+  <p>For a line with squared error, least squares (<a href="71-least-squares.html#least">lesson 71</a>) solves the loop in one step: that's the <strong>Best line</strong> button. For models with no closed-form answer, gradient descent (<a href="73-gradients.html#descent">lesson 73</a>) walks downhill on the loss. Either way, what gets minimized is the error on the <em>training</em> data, the only data the algorithm is allowed to see.</p>
+
+  <div class="problem" data-id="ml-p2" data-answer="2/3|0.67|.67|0.667|.667|0.6667|0.666">
+    <span class="qtag">Practice 2</span>
+    <p class="q">The model ŷ = 3x + 2 is tested on three examples: (1, 4), (2, 9), (4, 14). What's its MSE? (A fraction or two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Follow the worked example: predict, subtract the label, square, then average over 3.</details>
+    <div class="solution" hidden><p><strong>2/3 ≈ 0.67.</strong> Predictions 5, 8, 14; errors 1, −1, 0; squares 1, 1, 0; mean 2/3. The errors of +1 and −1 don't cancel, which is the point of squaring.</p></div>
+  </div>
+
+  <div class="problem" data-id="ml-p3" data-answer="23.9|23.91|24">
+    <span class="qtag">Practice 3</span>
+    <p class="q">In the widget, choose <strong>Best line</strong>. What's its training MSE? (One decimal place.) Then see whether you can beat it with the sliders.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The readout under the plot shows the training MSE for whichever model is selected.</details>
+    <div class="solution" hidden><p><strong>23.9</strong>, from w ≈ 5.51 and b ≈ 34.76. No slider setting gets a lower training MSE, because least squares finds the exact minimum over all lines. (The memorizer gets 0, but it isn't a line.) A typical training error is about √23.9 ≈ 4.9 points.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="split">Training, validation, and test sets</h2>
+  <p>The goal is <span class="hl">generalization</span>: low error on new examples from the same source. Training error can't measure it, as the memorizer shows. It stored the answers, so its training MSE is 0, but between and beyond the dots it just connects neighbors, noise and all, and on the six hidden students its MSE is about 71.9, against 39.6 for the best line. Lesson 3 of this stage studies this failure, <em>overfitting</em>, in depth.</p>
+  <p>The fix is to hold data back. Before doing anything else, split the examples at random:</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 105" role="img" aria-labelledby="ml-d4" style="max-width:640px">
+      <title id="ml-d4">A bar split into training (70 percent, used to fit parameters), validation (15 percent, used to choose between models and settings), and test (15 percent, used once at the end).</title>
+      <g stroke="var(--ink)" stroke-width="1.5"><rect x="10" y="20" width="370" height="36" fill="var(--panel)"/><rect x="380" y="20" width="105" height="36" fill="var(--grid)"/><rect x="485" y="20" width="105" height="36" fill="var(--hl)"/></g>
+      <g class="glabel"><text x="20" y="43">training, about 70%</text><text x="390" y="43">validation</text><text x="495" y="43" fill="#1b2a41">test</text></g>
+      <g class="gsmall"><text x="20" y="76">fit the parameters</text><text x="390" y="76">choose models</text><text x="390" y="92">and settings</text><text x="495" y="76">use once, at</text><text x="495" y="92">the very end</text></g>
+    </svg>
+    <figcaption>Common proportions are 70/15/15 or 80/10/10. What matters is that each set has one job.</figcaption>
+  </figure>
+  <ul>
+    <li>The <span class="hl">training set</span> fits the parameters.</li>
+    <li>The <span class="hl">validation set</span> chooses between models and settings: line or memorizer, which features to use.</li>
+    <li>The <span class="hl">test set</span> estimates performance on new data. It's touched once, at the end. If you look at test scores while making choices, you're fitting to the test set, and its score stops being an honest estimate. Try 50 models and keep the best on the test set, and some of that "best" is luck.</li>
+  </ul>
+  <p>A random split assumes the examples are independent and drawn from the same source as the future data. <span class="hl">Leakage</span> is any way information from the evaluation data gets into training, making scores look better than they'll be in use. Common forms:</p>
+  <ul>
+    <li><strong>Duplicates and groups.</strong> If one patient has several X-rays and the split is by image, the same patient lands on both sides, and a model can score well by recognizing patients instead of disease. Split by patient (by <em>group</em>), not by row.</li>
+    <li><strong>Time.</strong> For forecasting, train on the past and test on the future. A random split lets the model peek at next week.</li>
+    <li><strong>Preprocessing.</strong> Statistics used to scale or select features must come from the training set only, then be applied to the others.</li>
+    <li><strong>Features that contain the answer</strong>, like "minutes late" when predicting "was late," which won't exist when you actually make predictions.</li>
+  </ul>
+  <p>And a small test set gives a noisy estimate. In the widget, try w = 5 and b = 40: its test MSE (about 20.1) beats the best line's, purely because of which six students happened to land in the test set.</p>
+
+  <div class="mcq" data-id="ml-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">In the widget, the memorizer's training MSE is 0. What does that tell you about how it will do on new students?</p>
+    <div class="choices">
+      <button type="button" data-why="Zero training error came from storing the answers; reveal the test set and compare.">It will be the most accurate model on new students too</button>
+      <button type="button" data-why="Zero training error can happen with or without good generalization; it says nothing either way.">It proves the model will do badly on new students</button>
+      <button type="button">Very little: it stored the training answers, so only held-out data can show how it generalizes</button>
+      <button type="button" data-why="The data isn't broken; any model flexible enough to pass through every point gets 0.">The data must contain an error</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Reread the first paragraph of this section, then press Show test set with each model.</details>
+    <div class="solution" hidden><p><strong>Very little.</strong> A model that can store every answer always scores perfectly on what it stored. Here the held-out MSE is about 71.9 for the memorizer against 39.6 for the best line, but the training score alone couldn't have told you that.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ml-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A team trains 40 versions of a model, measures each on the test set, keeps the one with the best test score, and reports that score as its expected accuracy. What's the problem?</p>
+    <div class="choices">
+      <button type="button" data-why="More versions isn't the problem in itself; the problem is which data chose between them.">40 is too many versions to try</button>
+      <button type="button" data-why="Test-set size matters for noise, but the core error would remain with any size.">The test set is too small to rank them</button>
+      <button type="button" data-why="Training more doesn't fix an evaluation that was used for choosing.">They should have trained each version for longer</button>
+      <button type="button">The test set was used to choose, so it became part of fitting; the reported score is optimistic. Choose on a validation set and test once</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each set has one job. Which set's job is choosing between models?</details>
+    <div class="solution" hidden><p><strong>Choosing on the test set.</strong> The winner was picked partly for its luck on those particular test examples, so its score overstates how it will do on fresh data. Use the validation set to pick, then measure the winner on the untouched test set once.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Google Flu Trends, 2008 to 2015</h3>
+    <p>Google Flu Trends, launched by Google.org in 2008, estimated flu activity from search queries. The CDC's own figures, based on reports from doctors and laboratories, typically arrive about two weeks late; searches are instant. The method, published in <em>Nature</em> in 2009, tested about 50 million common search queries against the CDC's historical rate of doctor visits for influenza-like illness, kept the 45 that together fit best, and fit a linear model to the weekly data from 2003 to 2007.</p>
+    <p>In a 2014 <em>Science</em> article, David Lazer and colleagues described this as finding "the best matches among 50 million search terms to fit 1152 data points." With that many candidate features and so few examples, some search terms were bound to match the flu season by coincidence. The developers reported weeding out seasonal terms "strongly correlated to the CDC data," such as those about high school basketball, which, the authors wrote, "should have been a warning that the big data were overfitting the small number of cases." The original version missed the nonseasonal 2009 H1N1 pandemic: it was, in their words, "part flu detector, part winter detector."</p>
+    <p>Google updated the model in 2009. Even so, from August 21, 2011, to September 1, 2013, it estimated too high in 100 of 108 weeks, and in February 2013 <em>Nature</em> reported it was predicting more than double the CDC's proportion of flu-related doctor visits. A simple model using CDC data from a few weeks earlier did better. Google stopped publishing estimates on August 9, 2015. The takeaway: features that fit the past are not the same as features that cause the thing you predict, and only data the model never touched, from the future it will actually face, can tell them apart.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Machine learning fits a rule to examples. Supervised: labels given (regression for numbers, classification for categories). Unsupervised: no labels.</li>
+    <li>Rows are examples, feature columns form X (n × d), labels form y. Categories become one-hot columns.</li>
+    <li>A model is a family of functions with parameters; training minimizes a loss, such as MSE, on the training set.</li>
+    <li>Training error doesn't measure generalization. Train to fit, validate to choose, test once at the end.</li>
+    <li>Leakage (duplicates, groups, time, preprocessing, answer-carrying features) makes scores lie. Split by group or by time when the data calls for it.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Generate 200 students from a known rule, split first, fit on the training set only, and compare the two errors.</p>
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+hours = rng.uniform(0.5, 10, 200)
+score = 40 + 5 * hours + rng.normal(0, 7, 200)      # the hidden rule, plus noise
+idx = rng.permutation(200)
+train, test = idx[:150], idx[150:]                  # split first, before looking
+w, b = np.polyfit(hours[train], score[train], 1)    # least squares on training data only
+mse = lambda i: np.mean((w * hours[i] + b - score[i]) ** 2)
+print(f"w={w:.2f} b={b:.2f} train MSE={mse(train):.1f} test MSE={mse(test):.1f}")
+# w=4.79 b=40.99 train MSE=47.8 test MSE=61.6</code></pre>
+  <p>The fitted w and b land near the hidden 5 and 40, and both errors land near the noise's variance, 7² = 49: no line can predict the noise. Change the seed and watch the test MSE move around; that's the noise of a 50-example test set.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="ml-c1" data-answer="6.5|13/2">
+    <span class="qtag">Challenge</span>
+    <p class="q">A memorizer like the widget's (connect the training dots with straight lines) is trained on (1, 10), (3, 14), (5, 30). The test set is (2, 15) and (4, 20). What is its test MSE?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each test x sits halfway between two training points, so the memorizer predicts the average of their labels. Then compute MSE as in the worked example.</details>
+    <div class="solution" hidden><p><strong>6.5.</strong> At x = 2 it predicts (10 + 14) / 2 = 12, error −3. At x = 4 it predicts (14 + 30) / 2 = 22, error 2. MSE = (9 + 4) / 2 = 6.5, with a training MSE of 0. Compare the line ŷ = 4x + 5: its training MSE is (1 + 9 + 25) / 3 ≈ 11.7, much worse, but its test predictions 13 and 21 give a test MSE of (4 + 1) / 2 = 2.5. Ranking by training error picks the memorizer; ranking by held-out error picks the line.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="ml-c2" data-answer="67|67.3|67.2|0.67|.67">
+    <span class="qtag">Challenge</span>
+    <p class="q">A dataset has 1,000 chest X-rays from 200 patients, 5 per patient. It's split at random by image: 800 for training, 200 for testing. About what percent of the patients have images on <em>both</em> sides of the split? (Nearest whole percent.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each image lands in the test set with probability about 0.2. Treat a patient's 5 images as roughly independent (<a href="74-probability.html#basics">lesson 74</a>), and use complements: the patient is on both sides unless all 5 are in training or all 5 are in testing.</details>
+    <div class="solution" hidden><p><strong>About 67%.</strong> P(all 5 in training) ≈ 0.8⁵ ≈ 0.328 and P(all 5 in testing) ≈ 0.2⁵ = 0.0003, so P(both sides) ≈ 1 − 0.328 − 0.0003 ≈ 0.672. (The exact count, drawing without replacement, gives 67.3%, and a simulation agrees.) Worse: about 135 patients have any test image, and almost every one of them also appears in training, so nearly the whole test set is patients the model has already seen. That's group leakage; the fix is to assign whole patients to one side.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="learning">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs229.stanford.edu/main_notes.pdf" target="_blank" rel="noopener">Stanford CS229 lecture notes</a><span>Part I sets up supervised learning, hypotheses, and least-squares cost.</span></li>
+      <li><a href="https://introml.mit.edu/" target="_blank" rel="noopener">MIT 6.3900: Introduction to Machine Learning</a><span>Course notes and exercises on regression, loss, and evaluation.</span></li>
+      <li><a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets" target="_blank" rel="noopener">Google Machine Learning Crash Course: dividing the dataset</a><span>Training, validation, and test sets, with exercises.</span></li>
+      <li><a href="https://scikit-learn.org/stable/common_pitfalls.html" target="_blank" rel="noopener">scikit-learn: common pitfalls</a><span>Data leakage in preprocessing, with code.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Leakage_(machine_learning)" target="_blank" rel="noopener">Leakage (machine learning)</a><span>The kinds of leakage, including group leakage in X-ray data.</span></li>
+      <li><a href="https://gking.harvard.edu/files/gking/files/0314policyforumff.pdf" target="_blank" rel="noopener">Lazer et al., "The Parable of Google Flu" (Science, 2014)</a><span>The source for the story above.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Made-up data, generated with NumPy (seed 95): score = 40 + 5 * hours + noise. [hours, score, isTest].
+  (function () {
+    const PTS = [[5.6,71,0],[9.2,82,0],[2.6,59,1],[4.1,60,1],[4.4,65,0],[5.0,67,0],[2.0,38,0],[7.9,70,0],[8.0,78,0],[4.5,65,0],[2.9,52,1],[5.2,62,0],[3.2,50,0],[7.7,75,0],[4.0,60,1],[8.3,88,0],[5.8,64,0],[3.0,61,1],[7.5,71,1],[6.8,72,0]];
+    const train = PTS.filter(p => !p[2]), test = PTS.filter(p => p[2]);
+    const $ = id => document.getElementById(id);
+    let mode = 'yours', showTest = false;
+    // Least squares line on the training set (closed form, lesson 71).
+    const n = train.length, mx = train.reduce((s, p) => s + p[0], 0) / n, my = train.reduce((s, p) => s + p[1], 0) / n;
+    const bw = train.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / train.reduce((s, p) => s + (p[0] - mx) ** 2, 0), bb = my - bw * mx;
+    // Memorizer: straight lines between sorted training points, flat beyond the ends (like np.interp).
+    const sorted = train.slice().sort((a, b) => a[0] - b[0]);
+    const memo = x => {
+      if (x <= sorted[0][0]) return sorted[0][1];
+      for (let i = 1; i < sorted.length; i++) if (x <= sorted[i][0]) { const [x0, y0] = sorted[i - 1], [x1, y1] = sorted[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+      return sorted[sorted.length - 1][1];
+    };
+    const X = x => 50 + x * 49, Y = y => 290 - (y - 30) * 3.8;
+    function render() {
+      const w = +$('ml-w').value, b = +$('ml-b').value;
+      $('ml-w-v').textContent = w.toFixed(1); $('ml-b-v').textContent = b;
+      ['ml-w', 'ml-b'].forEach(id => $(id).disabled = mode !== 'yours');
+      const f = mode === 'memo' ? memo : mode === 'best' ? x => bw * x + bb : x => w * x + b;
+      const mse = ps => ps.reduce((s, p) => s + (f(p[0]) - p[1]) ** 2, 0) / ps.length;
+      let s = `<svg viewBox="0 0 560 330" role="img" aria-label="Scatter plot of hours studied against exam score with the selected model drawn." style="width:100%;max-width:600px;display:block;margin:.8rem 0 0"><defs><clipPath id="ml-clip"><rect x="50" y="10" width="490" height="280"/></clipPath></defs>`;
+      for (let x = 0; x <= 10; x += 2) s += `<path d="M${X(x)},290 V20" stroke="var(--grid)"/><text class="gsmall" x="${X(x) - 4}" y="306">${x}</text>`;
+      for (let y = 30; y <= 100; y += 10) s += `<path d="M50,${Y(y)} H540" stroke="var(--grid)"/><text class="gsmall" x="22" y="${Y(y) + 4}">${y}</text>`;
+      s += `<path d="M50,20 V290 H540" fill="none" stroke="var(--ink)"/><text class="gsmall" x="230" y="324">hours studied</text><text class="gsmall" x="56" y="16">exam score</text><g clip-path="url(#ml-clip)">`;
+      if (mode === 'memo') s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${[[0, sorted[0][1]], ...sorted, [10, sorted[sorted.length - 1][1]]].map(p => X(p[0]) + ',' + Y(p[1]).toFixed(1)).join(' ')}"/>`;
+      else s += `<path d="M${X(0)},${Y(f(0)).toFixed(1)} L${X(10)},${Y(f(10)).toFixed(1)}" stroke="var(--ink)" stroke-width="2"/>`;
+      const resid = (p, c) => `<path d="M${X(p[0])},${Y(p[1]).toFixed(1)} V${Y(f(p[0])).toFixed(1)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+      train.forEach(p => s += resid(p, 'var(--bad)'));
+      if (showTest) test.forEach(p => s += resid(p, 'var(--pencil)'));
+      s += `</g>`;
+      train.forEach(p => s += `<circle cx="${X(p[0])}" cy="${Y(p[1]).toFixed(1)}" r="4.5" fill="var(--ink)"/>`);
+      if (showTest) test.forEach(p => s += `<circle cx="${X(p[0])}" cy="${Y(p[1]).toFixed(1)}" r="5.5" fill="var(--panel)" stroke="var(--bad)" stroke-width="2.5"/>`);
+      s += `<text class="gsmall" x="330" y="${showTest ? 270 : 280}">● training (14)</text>` + (showTest ? `<text class="gsmall" x="330" y="284">○ test (6), red ring</text>` : '') + `</svg>`;
+      $('ml-svg').innerHTML = s;
+      const name = mode === 'memo' ? 'Memorizer' : mode === 'best' ? `Best line: ŷ = ${bw.toFixed(2)}x + ${bb.toFixed(2)}` : `Your line: ŷ = ${w.toFixed(1)}x + ${b}`;
+      $('ml-out').innerHTML = `${name}<br>Training MSE (14 students): <b>${mse(train).toFixed(1)}</b><br>` +
+        (showTest ? `Test MSE (6 new students): <b>${mse(test).toFixed(1)}</b>` : `Test MSE: hidden. Press Show test set.`);
+    }
+    $('ml-mode').querySelectorAll('button').forEach(btn => btn.onclick = () => {
+      mode = btn.dataset.m;
+      $('ml-mode').querySelectorAll('button').forEach(b2 => b2.setAttribute('aria-pressed', String(b2 === btn)));
+      render();
+    });
+    $('ml-test').onclick = () => { showTest = !showTest; $('ml-test').setAttribute('aria-pressed', String(showTest)); $('ml-test').textContent = showTest ? 'Hide test set' : 'Show test set'; render(); };
+    ['ml-w', 'ml-b'].forEach(id => $(id).oninput = render);
+    render();
+  })();
+</script>
+</body>
+</html>
