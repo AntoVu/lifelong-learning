@@ -181,7 +181,7 @@ window.CURRICULUM = [
       { id: 'overfitting', title: 'Overfitting, regularization, and cross-validation', href: 'lessons/77-overfitting.html', minutes: 45 },
       { id: 'evaluation', title: 'Evaluating classifiers', href: 'lessons/78-evaluation.html', minutes: 45 },
       { id: 'trees-neighbors', title: 'Trees, ensembles, and nearest neighbors', href: 'lessons/79-trees-neighbors.html', minutes: 45 },
-      { id: 'clustering', title: 'Unsupervised learning and clustering' },
+      { id: 'clustering', title: 'Unsupervised learning and clustering', href: 'lessons/80-clustering.html', minutes: 45 },
     ],
   },
   { title: 'Deep learning', summary: 'Neural networks, backpropagation, training, CNNs, and how to debug a model.', sources: ['Stanford CS231n', 'fast.ai', 'MIT 6.S191'] },
