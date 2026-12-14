@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear and logistic regression | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rg-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .rg-ctl { display: grid; grid-template-columns: 7rem 1fr 3.5rem; gap: .35rem .6rem; align-items: center; font: .85rem var(--sans); max-width: 560px; margin: .4rem 0 0; }
+  .rg-ctl input { width: 100%; }
+  .rg-ctl span:last-child { font-family: var(--mono); }
+  .rg-ctl input:disabled { opacity: .4; }
+  .rg-out { font: .95rem/1.55 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 13: Machine learning, lesson 2 of 6</div>
+    <h1>Linear and logistic regression</h1>
+    <p class="lede">The two oldest workhorses of machine learning, and still the first thing to try on a new problem. Linear regression predicts a number as a weighted sum of features; you already know how to fit it from lessons 71 and 73. Logistic regression bends that same weighted sum into a probability, which turns it into a classifier. It needs a new loss, cross-entropy, and has no formula for its best weights, so gradient descent does the work.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="rg-title">
+    <h2 id="rg-title" style="margin-top:0;font-size:1.25rem">Predict O-ring damage from temperature</h2>
+    <div class="try">Real data: each dot is one of the 23 Space Shuttle flights before January 1986, placed by its launch temperature. Dots at the top had damage to an O-ring seal in a booster; dots at the bottom didn't. Drag the sliders to shape the S-curve, the model's probability of damage, and watch the loss shrink. Then try <strong>Best fit</strong>, <strong>Straight line</strong>, and <strong>Only flights with damage</strong>. Nothing is graded.</div>
+    <div class="rg-row"><div class="seg" id="rg-mode" role="group" aria-label="Model"><button type="button" data-m="yours" aria-pressed="true">Your curve</button><button type="button" data-m="best" aria-pressed="false">Best fit</button><button type="button" data-m="line" aria-pressed="false">Straight line</button></div>
+      <button class="btn" type="button" id="rg-dmg" aria-pressed="false">Only flights with damage</button></div>
+    <div class="rg-ctl">
+      <label for="rg-w">Weight w</label><input type="range" id="rg-w" min="-0.5" max="0.2" step="0.01" value="0"><span id="rg-w-v"></span>
+      <label for="rg-b">Bias b</label><input type="range" id="rg-b" min="-10" max="30" step="0.1" value="0"><span id="rg-b-v"></span>
+    </div>
+    <div id="rg-svg"></div>
+    <div class="rg-out" id="rg-out" aria-live="polite"></div>
+  </section>
+  <p>At the start, w = 0 and b = 0, and the curve says 50% for every flight: a coin flip that ignores temperature. Pulling w negative tilts the curve so that colder launches get higher probabilities. The dashed line marks 36°F, the air temperature when Challenger launched on January 28, 1986, colder than any of these flights. The story at the end of the lesson is about this data.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Write linear regression with many features as ŷ = Xw, and read what a weight means.</li>
+      <li>Compute the gradient of mean squared error and take a gradient-descent step by hand, and say why features should be scaled first.</li>
+      <li>Turn a score into a probability with the sigmoid, and find a logistic model's decision boundary and odds.</li>
+      <li>Compute cross-entropy loss, and say why it replaces squared error for classification.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#linear">Linear regression with many features</a></li>
+      <li><a href="#gd">Fitting by gradient descent</a></li>
+      <li><a href="#sigmoid">From scores to probabilities</a></li>
+      <li><a href="#loss">Cross-entropy loss</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="linear">Linear regression with many features</h2>
+  <p>Lesson 75's model had one feature: ŷ = w·x + b. With d features, each gets its own <span class="hl">weight</span>, and the prediction is a weighted sum plus a <span class="hl">bias</span> (the intercept):</p>
+  <p style="text-align:center" class="mono">ŷ = w₁x₁ + w₂x₂ + … + w_d x_d + b = w · x + b</p>
+  <p>That's the dot product from <a href="69-vectors.html">lesson 69</a>. To handle the bias without a special case, add a feature that is always 1; its weight plays the role of b. Then the predictions for all n examples at once are one matrix-vector product, ŷ = Xw (<a href="70-matrices.html">lesson 70</a>), and minimizing mean squared error is exactly the least-squares problem of <a href="71-least-squares.html#least">lesson 71</a>, solved by the normal equations XᵀX w = Xᵀy. Nothing new is needed to fit it; "linear regression" is least squares with more columns.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 170" role="img" aria-labelledby="rg-d1" style="max-width:640px">
+      <title id="rg-d1">The feature matrix X has one row per example and a last column of ones. Multiplying it by the weight vector, whose last entry is the bias, gives the vector of predictions, one per example.</title>
+      <g class="gsmall"><text x="40" y="16">X: n rows, d features + a column of 1s</text><text x="345" y="16">w</text><text x="470" y="16">ŷ = Xw</text></g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1"><rect x="40" y="26" width="240" height="120"/><rect x="320" y="26" width="50" height="120"/><rect x="460" y="26" width="90" height="120"/></g>
+      <rect x="230" y="26" width="50" height="120" fill="var(--hl)" stroke="var(--ink)"/><rect x="320" y="116" width="50" height="30" fill="var(--hl)" stroke="var(--ink)"/>
+      <g stroke="var(--rule)"><path d="M40,56 H280 M40,86 H280 M40,116 H280 M320,56 H370 M320,86 H370 M460,56 H550 M460,86 H550 M460,116 H550"/><path d="M100,26 V146 M160,26 V146"/></g>
+      <g class="mono" style="font-size:13px"><text x="52" y="46">6.5</text><text x="112" y="46">7</text><text x="172" y="46">…</text><text x="248" y="46" fill="#1b2a41">1</text>
+        <text x="52" y="76">2.0</text><text x="112" y="76">8</text><text x="172" y="76">…</text><text x="248" y="76" fill="#1b2a41">1</text>
+        <text x="52" y="106">⋮</text><text x="112" y="106">⋮</text><text x="248" y="106" fill="#1b2a41">⋮</text>
+        <text x="52" y="136">4.5</text><text x="112" y="136">6</text><text x="172" y="136">…</text><text x="248" y="136" fill="#1b2a41">1</text>
+        <text x="333" y="46">w₁</text><text x="333" y="76">w₂</text><text x="333" y="106">⋮</text><text x="338" y="136" fill="#1b2a41">b</text>
+        <text x="476" y="46">ŷ₁</text><text x="476" y="76">ŷ₂</text><text x="476" y="106">⋮</text><text x="476" y="136">ŷₙ</text></g>
+      <g class="glabel"><text x="293" y="92">×</text><text x="415" y="92">=</text></g>
+      <text class="gsmall" x="40" y="164">row i of X dotted with w gives prediction ŷᵢ; the 1s column multiplies the bias</text>
+    </svg>
+    <figcaption>All predictions in one product. The highlighted column of ones and the bias it pairs with are how "+ b" fits into the matrix form.</figcaption>
+  </figure>
+  <p><strong>Reading a weight.</strong> wⱼ is how much the prediction changes when feature j goes up by one unit <em>and every other feature stays the same</em>. <strong>Worked example:</strong> a house-price model (in thousands of dollars) is ŷ = 3·size + 20·bedrooms − 1·age + 40, with size in square meters and age in years. A 100 m², 2-bedroom, 10-year-old house: 300 + 40 − 10 + 40 = 370, so $370,000. Each extra square meter adds $3,000, holding bedrooms and age fixed.</p>
+  <p>Two cautions. A weight describes the fitted pattern, not a cause: the model only learned what moved together in the data. And when two features carry nearly the same information (size in m² and in ft²), the fit can split credit between them in many ways, so their individual weights become unstable even though the predictions are fine.</p>
+
+  <div class="problem" data-id="reg-p1" data-answer="66">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A model predicts exam score as ŷ = 4·studied + 1.5·slept + 30, with both features in hours. What does it predict for a student who studied 6 hours and slept 8?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply each feature by its weight, add them up, then add the bias, as in the house example.</details>
+    <div class="solution" hidden><p><strong>66.</strong> 4 × 6 + 1.5 × 8 + 30 = 24 + 12 + 30. In matrix form this student's row is [6, 8, 1] and w = [4, 1.5, 30].</p></div>
+  </div>
+
+  <div class="mcq" data-id="reg-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">In that model, what does the weight 1.5 on "slept" mean?</p>
+    <div class="choices">
+      <button type="button" data-why="That's a causal claim. The weight describes a pattern in the data; an experiment would be needed to show that sleep causes the change.">Sleeping one more hour causes a student's score to rise by 1.5 points</button>
+      <button type="button" data-why="The weight is per unit of the feature (one hour), not a share of the score.">Sleep explains 1.5% of the score</button>
+      <button type="button">Among students who studied the same amount, one more hour of sleep goes with a prediction 1.5 points higher</button>
+      <button type="button" data-why="Weights are compared to each other only when features share a scale; and the bias, 30, is the prediction when both features are 0.">Sleep matters less than the bias</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Reread "Reading a weight": what stays the same, and what does a weight not tell you?</details>
+    <div class="solution" hidden><p><strong>Holding "studied" fixed, +1 hour of sleep means +1.5 in the prediction.</strong> That's what the model learned, which may or may not be a cause. If students who sleep more also do other helpful things, the weight soaks that up too.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="gd">Fitting by gradient descent</h2>
+  <p>The normal equations give the answer in one step, so why would anyone use gradient descent? Solving them costs roughly n·d² operations to form XᵀX plus d³ to solve, which is fine for d = 100 and hopeless for a million features. Data that arrives in a stream, or doesn't fit in memory, also rules them out. And most models, starting with logistic regression in the next section, have no formula at all. Gradient descent (<a href="73-gradients.html#descent">lesson 73</a>) works for all of them.</p>
+  <p>The gradient of the MSE loss L(w) = (1/n) Σ (ŷᵢ − yᵢ)² with respect to w comes from the chain rule: each squared error contributes 2·(error)·(its feature). In matrix form:</p>
+  <p style="text-align:center" class="mono">∇L = (2/n) Xᵀ(Xw − y)</p>
+  <p>Read it right to left: Xw − y is the vector of errors, and Xᵀ multiplies each feature column by the errors and sums, so weight j's gradient is (2/n) Σ errorᵢ · xᵢⱼ. A feature that is large when the errors are large gets the biggest correction. This is the same computation as lesson 73's "Try it" code, written for any number of features.</p>
+  <p><strong>Worked example.</strong> Two examples, (x = 1, y = 2) and (x = 2, y = 4). Start at w = 0, b = 0, learning rate η = 0.1. Predictions are 0 and 0, so the errors are −2 and −4. Gradient for w: (2/2)·(−2·1 + −4·2) = −10. Gradient for b (its feature is always 1): (2/2)·(−2 + −4) = −6. Step against the gradient: w = 0 − 0.1·(−10) = 1, b = 0 − 0.1·(−6) = 0.6.</p>
+
+  <div class="problem" data-id="reg-p2" data-answer="0.9|.9">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Two examples, (1, 3) and (3, 5). Start at w = 0, b = 0, with η = 0.05. After one gradient-descent step on MSE, what is w?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Follow the worked example: errors first (prediction minus label), then (2/n)·Σ error·x, then w − η·gradient.</details>
+    <div class="solution" hidden><p><strong>0.9.</strong> Errors: 0 − 3 = −3 and 0 − 5 = −5. Gradient for w: (2/2)·(−3·1 + −5·3) = −18. New w = 0 − 0.05·(−18) = 0.9. (And b: gradient −8, new b = 0.4.)</p></div>
+  </div>
+
+  <p><strong>Scale your features.</strong> When one feature is in the hundreds (size in m²) and another is 1 to 5 (bedrooms), the loss is a stretched bowl: very steep along one weight and nearly flat along the other. That's lesson 73's x² + 10y², only worse. A learning rate small enough not to blow up along the steep direction crawls along the flat one. The fix is to <span class="hl">standardize</span> each feature: subtract its mean and divide by its standard deviation, so every feature has mean 0 and spread 1. Compute the mean and standard deviation on the training set only and reuse them on validation and test data; computing them on everything is the preprocessing leakage of <a href="75-learning.html#split">lesson 75</a>.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="rg-d2" style="max-width:640px">
+      <title id="rg-d2">Left: contours of the loss with unscaled features are long thin ellipses, and gradient descent zigzags across the narrow direction while creeping along the long one. Right: after standardizing, the contours are nearly circles and gradient descent heads almost straight to the minimum.</title>
+      <defs><marker id="rg-arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker></defs>
+      <g class="gsmall"><text x="20" y="16">unscaled features</text><text x="330" y="16">standardized features</text></g>
+      <g fill="none" stroke="var(--pencil)"><ellipse cx="150" cy="100" rx="130" ry="20"/><ellipse cx="150" cy="100" rx="90" ry="13"/><ellipse cx="150" cy="100" rx="45" ry="6.5"/>
+        <circle cx="450" cy="95" r="55"/><circle cx="450" cy="95" r="36"/><circle cx="450" cy="95" r="17"/></g>
+      <g fill="var(--ink)"><circle cx="150" cy="100" r="3.5"/><circle cx="450" cy="95" r="3.5"/></g>
+      <path d="M30,85 L42,115 L55,86 L68,114 L81,88 L94,112 L106,90 L118,110" fill="none" stroke="var(--bad)" stroke-width="2" marker-end="url(#rg-arr)"/>
+      <path d="M410,55 L435,80 L446,91" fill="none" stroke="var(--bad)" stroke-width="2" marker-end="url(#rg-arr)"/>
+      <g class="gsmall"><text x="20" y="162">steep across, flat along: zigzags,</text><text x="20" y="178">then creeps toward the minimum</text><text x="330" y="162">same steepness every way:</text><text x="330" y="178">a few steps straight downhill</text></g>
+    </svg>
+    <figcaption>Standardizing doesn't change which model is best (predictions stay the same once you convert the weights back); it changes how easy the bowl is to walk down.</figcaption>
+  </figure>
+  <p>The widget's data shows this. Temperature runs from 53 to 81, so the bias and the weight live on very different scales. Run gradient descent on raw temperatures with η = 0.001, and after 5,000 steps the weight has reached only about −0.015, against the best value of −0.232. Standardize first, and the "Try it" code at the end gets there with η = 0.5.</p>
+
+  <div class="mcq" data-id="reg-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A model has two features: annual income in dollars (around 50,000) and number of children (0 to 5). Gradient descent either blows up or barely moves the weight on children, depending on the learning rate. What's the best fix?</p>
+    <div class="choices">
+      <button type="button" data-why="Any single rate is too big for the income direction or too small for the children direction; that's the problem.">Search harder for the right learning rate</button>
+      <button type="button" data-why="Dropping a feature throws away information; the issue is the scale, not the feature.">Drop the children feature</button>
+      <button type="button" data-why="Using test data to compute anything for training is leakage, and the scaling problem remains.">Standardize using the mean and spread of the test set</button>
+      <button type="button">Standardize both features with the training set's mean and standard deviation</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Picture the loss bowl in the diagram above. Which picture does this model have, and how do you turn it into the other?</details>
+    <div class="solution" hidden><p><strong>Standardize, with training statistics.</strong> Income's huge values make the bowl steep in its direction and flat in the children direction. After standardizing, both features have spread 1, the bowl is round, and one learning rate suits both. The training-only rule avoids leakage.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="sigmoid">From scores to probabilities</h2>
+  <p>For a yes/no label (damage or not, spam or not), code the classes as 1 and 0. Why not run linear regression on those numbers? Press <strong>Straight line</strong> in the widget. The least-squares line through the 0s and 1s predicts −0.12 at 81°F and 1.56 at 36°F: a 156% chance of damage. A line has to leave the 0-to-1 range somewhere, and points far from the boundary drag it around even when they're classified correctly. We want an output that is always a valid probability.</p>
+  <p>The fix keeps the weighted sum, now called the <span class="hl">score</span> (or logit) z = w · x + b, and squeezes it through the <span class="hl">sigmoid</span>, also called the logistic function:</p>
+  <p style="text-align:center" class="mono">σ(z) = 1 / (1 + e^(−z))</p>
+  <p>Large positive z gives e^(−z) near 0, so σ near 1; large negative z gives a huge denominator, so σ near 0; z = 0 gives exactly 1/2. That's <span class="hl">logistic regression</span>: p = σ(w · x + b) is the model's probability that the label is 1. The widget's S-curve is σ(w·t + b), with t the temperature.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 205" role="img" aria-labelledby="rg-d3" style="max-width:640px">
+      <title id="rg-d3">The sigmoid curve from z equals minus 6 to 6. It rises from near 0 to near 1 and passes through one half at z equals 0, the decision boundary. Marked values: sigma of minus 2 is 0.12, sigma of 2 is 0.88, sigma of 4 is 0.98.</title>
+      <g stroke="var(--grid)"><path d="M60,30 H540 M60,100 H540 M60,170 H540"/></g>
+      <path d="M300,24 V176" stroke="var(--ink)" stroke-dasharray="4 4"/>
+      <path d="M60,170 H540" stroke="var(--ink)"/>
+      <path d="M60.0,169.7 L70.0,169.6 L80.0,169.4 L90.0,169.3 L100.0,169.1 L110.0,168.8 L120.0,168.5 L130.0,168.0 L140.0,167.5 L150.0,166.8 L160.0,165.9 L170.0,164.8 L180.0,163.4 L190.0,161.6 L200.0,159.4 L210.0,156.7 L220.0,153.3 L230.0,149.3 L240.0,144.5 L250.0,138.8 L260.0,132.3 L270.0,125.1 L280.0,117.1 L290.0,108.7 L300.0,100.0 L310.0,91.3 L320.0,82.9 L330.0,74.9 L340.0,67.7 L350.0,61.2 L360.0,55.5 L370.0,50.7 L380.0,46.7 L390.0,43.3 L400.0,40.6 L410.0,38.4 L420.0,36.6 L430.0,35.2 L440.0,34.1 L450.0,33.2 L460.0,32.5 L470.0,32.0 L480.0,31.5 L490.0,31.2 L500.0,30.9 L510.0,30.7 L520.0,30.6 L530.0,30.4 L540.0,30.3" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+      <g fill="var(--hl)" stroke="var(--ink)"><circle cx="220" cy="153.3" r="5"/><circle cx="300" cy="100" r="5"/><circle cx="380" cy="46.7" r="5"/><circle cx="460" cy="32.5" r="5"/></g>
+      <g class="gsmall"><text x="30" y="34">1</text><text x="22" y="104">0.5</text><text x="30" y="174">0</text>
+        <text x="56" y="190">z = −6</text><text x="210" y="190">−2</text><text x="296" y="190">0</text><text x="376" y="190">2</text><text x="456" y="190">4</text><text x="520" y="190">6</text>
+        <text x="150" y="146">σ(−2) ≈ 0.12</text><text x="308" y="112">σ(0) = 0.5: the boundary</text><text x="388" y="62">σ(2) ≈ 0.88</text><text x="440" y="22">σ(4) ≈ 0.98</text></g>
+    </svg>
+    <figcaption>The sigmoid never reaches 0 or 1, and it's symmetric: σ(−z) = 1 − σ(z).</figcaption>
+  </figure>
+  <p><strong>The decision boundary.</strong> To classify, predict 1 when p ≥ 0.5. Since σ(z) ≥ 0.5 exactly when z ≥ 0, the rule is "predict 1 when w · x + b ≥ 0." With one feature, the boundary is the single point x = −b/w. With two features, w₁x₁ + w₂x₂ + b = 0 is a line; in general it's a flat surface, a hyperplane, perpendicular to w. So logistic regression is a <em>linear classifier</em>: it can only separate the classes with a flat cut. The sigmoid changes how confident the model is near the cut, not the cut's shape. A different threshold (say, act when p ≥ 0.1 because misses are expensive) moves the cut; lesson 4 of this stage is about choosing it.</p>
+  <p><strong>Odds.</strong> Logistic regression has a neat reading. The <span class="hl">odds</span> of an event are p / (1 − p): p = 0.75 means odds of 3, "3 to 1." Solve p = σ(z) for z and you get z = ln(p / (1 − p)), the natural log of the odds. So the score z <em>is</em> the log-odds, and the model says the log-odds are linear in the features. Raising feature j by one unit adds wⱼ to the log-odds, which multiplies the odds by e^(wⱼ). In the widget's best fit, w ≈ −0.232 per °F, so each degree colder multiplies the odds of damage by e^(0.232) ≈ 1.26.</p>
+
+  <div class="problem" data-id="reg-p3" data-answer="3.5|7/2">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A logistic model with one feature has w = 2 and b = −7. At what value of x does it switch from predicting 0 to predicting 1?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The prediction flips where p = 0.5, which is where the score z = w·x + b equals 0.</details>
+    <div class="solution" hidden><p><strong>3.5.</strong> 2x − 7 = 0 gives x = 7/2. Below it the score is negative and p &lt; 0.5; above it, p &gt; 0.5. In the widget, the readout shows the same boundary, −b/w, for your curve.</p></div>
+  </div>
+
+  <div class="problem" data-id="reg-p4" data-answer="4|4:1|4to1">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A model gives p = 0.8 that an email is spam. What are the odds that it's spam?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Odds are p / (1 − p), as in the 0.75 example.</details>
+    <div class="solution" hidden><p><strong>4</strong> ("4 to 1"): 0.8 / 0.2. The score was z = ln 4 ≈ 1.39.</p></div>
+  </div>
+
+  <div class="mcq" data-id="reg-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">In the widget, the straight line predicts 1.56 at 36°F, while the best logistic curve predicts 0.999. Which statement is right?</p>
+    <div class="choices">
+      <button type="button" data-why="A probability can't exceed 1; the line's output isn't a probability at all, just a number fit to 0s and 1s.">The line is more alarming, so it's the safer model to use</button>
+      <button type="button">The line's output isn't a valid probability; the sigmoid keeps every prediction between 0 and 1</button>
+      <button type="button" data-why="Both models extrapolate to 36°F, far below every flight in the data; the line's problem is its range, not the extrapolation alone.">The line is wrong only because 36°F is outside the data</button>
+      <button type="button" data-why="The two can agree on which side of 0.5 a flight falls (both get 20 of 23 right here); the difference is whether the outputs mean anything as probabilities.">The logistic curve classifies far more of the 23 flights correctly</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Reread the first paragraph of this section. What range must a probability stay in?</details>
+    <div class="solution" hidden><p><strong>Validity.</strong> A line runs off to ±∞, so somewhere it must predict below 0 or above 1. The sigmoid maps every score into (0, 1). Both models put the 0.5 cut in the mid-60s and get 20 of 23 flights right, but only one gives probabilities you can act on.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="loss">Cross-entropy loss</h2>
+  <p>To fit w and b we need a loss. The natural one asks: how probable does the model say the labels we actually saw are? That's the <span class="hl">likelihood</span>. For one example, the model gives probability p to label 1 and 1 − p to label 0, so the probability it gives the true label is p if y = 1 and 1 − p if y = 0. Treating examples as independent (<a href="74-probability.html#conditional">lesson 74</a>), the likelihood of the whole training set is the product of those numbers, and a good model makes it large.</p>
+  <p>Products of many small numbers underflow, so take the natural log, which turns the product into a sum (ln(ab) = ln a + ln b) and keeps the same best w because ln only ever increases. Flip the sign so that smaller is better, and average. The result is the <span class="hl">cross-entropy</span> loss, also called log loss:</p>
+  <p style="text-align:center" class="mono">L = −(1/n) Σ [ yᵢ ln pᵢ + (1 − yᵢ) ln(1 − pᵢ) ]</p>
+  <p>Only one of the two terms is active for each example, so per example the loss is simply −ln(probability given to the true label). The natural log of a number between 0 and 1 is negative, so the loss is positive, and it grows without limit as that probability heads to 0.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 205" role="img" aria-labelledby="rg-d4" style="max-width:640px">
+      <title id="rg-d4">Loss on one example, minus the natural log of the probability the model gave the true label. At probability 1 the loss is 0; at 0.8 it is 0.22; at 0.5 it is 0.69; at 0.01 it is 4.6, rising steeply as the probability approaches 0.</title>
+      <g stroke="var(--grid)"><path d="M60,140 H500 M60,110 H500 M60,80 H500 M60,50 H500"/></g>
+      <path d="M60,26 V170 H500" fill="none" stroke="var(--ink)"/>
+      <path d="M64.4,31.8 L66.6,44.0 L68.8,52.6 L73.2,64.8 L77.6,73.4 L82.0,80.1 L90.8,90.2 L104.0,100.9 L117.2,108.8 L134.8,116.8 L148.0,121.7 L170.0,128.4 L192.0,133.9 L236.0,142.5 L280.0,149.2 L324.0,154.7 L368.0,159.3 L412.0,163.3 L456.0,166.8 L500.0,170.0" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+      <g fill="var(--hl)" stroke="var(--ink)"><circle cx="64.4" cy="31.8" r="5"/><circle cx="280" cy="149.2" r="5"/><circle cx="412" cy="163.3" r="5"/></g>
+      <g class="gsmall"><text x="40" y="174">0</text><text x="40" y="144">1</text><text x="40" y="114">2</text><text x="40" y="84">3</text><text x="40" y="54">4</text>
+        <text x="56" y="188">0</text><text x="270" y="188">0.5</text><text x="494" y="188">1</text><text x="190" y="202">probability given to the true label</text>
+        <text x="76" y="34">p = 0.01: loss 4.6 (confident and wrong)</text><text x="288" y="140">p = 0.5: 0.69</text><text x="404" y="152">p = 0.8: 0.22</text></g>
+    </svg>
+    <figcaption>Cross-entropy barely charges for confident right answers and charges heavily for confident wrong ones.</figcaption>
+  </figure>
+  <p><strong>Worked example.</strong> A flight that had damage (y = 1), and the model said p = 0.9: loss −ln 0.9 ≈ 0.105. Had it said p = 0.1, the loss would be −ln 0.1 ≈ 2.30. For a flight with no damage (y = 0) and p = 0.9, the true label got 1 − 0.9 = 0.1, so again 2.30. In the widget, the starting curve says 0.5 for every flight, so every loss is −ln 0.5 = ln 2 ≈ 0.693, and so is the average.</p>
+  <p><strong>Why not squared error?</strong> Plugging the sigmoid into MSE gives a loss surface with flat regions: when the model is confidently wrong, the sigmoid is nearly flat, so the gradient nearly vanishes and learning stalls exactly when it's needed most. Cross-entropy's steep wall near 0 cancels that flatness, and for logistic regression it's <em>convex</em>, a single bowl, so gradient descent can't get stuck in a bad dip. Its gradient comes out remarkably clean:</p>
+  <p style="text-align:center" class="mono">∂L/∂wⱼ = (1/n) Σ (pᵢ − yᵢ) xᵢⱼ</p>
+  <p>Error times feature, the same shape as linear regression's gradient (without the 2), with the error now measured in probability. There is no formula like the normal equations for the minimum, so it's found by gradient descent, or by Newton's method, which also uses the curvature and is what statistics packages typically run. The widget's <strong>Best fit</strong> uses Newton's method; the "Try it" code reaches the same answer by gradient descent.</p>
+  <p>One quirk: if a threshold separates the classes perfectly, the loss keeps falling as the curve steepens toward a step, so the weights grow forever. That's a sign the model is too sure of itself, and the next lesson's regularization is the fix.</p>
+
+  <div class="problem" data-id="reg-p5" data-answer="0.22|.22|0.223|.223|0.2231">
+    <span class="qtag">Practice 5</span>
+    <p class="q">A flight had damage (y = 1) and the model said p = 0.8. What is the cross-entropy loss for this flight? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The loss is −ln of the probability given to the true label. Here the true label is 1, so that's p itself.</details>
+    <div class="solution" hidden><p><strong>0.22.</strong> −ln 0.8 ≈ 0.223. Fairly confident and right, so a small charge. The diagram marks this point.</p></div>
+  </div>
+
+  <div class="mcq" data-id="reg-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Four models score a flight that had <em>no</em> damage (y = 0). Which one gets the largest cross-entropy loss?</p>
+    <div class="choices">
+      <button type="button">The one that said p = 0.99</button>
+      <button type="button" data-why="p = 0.5 gives the true label 0.5, a loss of 0.69: unsure, but not confidently wrong.">The one that said p = 0.5</button>
+      <button type="button" data-why="p = 0.1 gives the true label (0) a probability of 0.9, a small loss of about 0.11.">The one that said p = 0.1</button>
+      <button type="button" data-why="p = 0.01 gives the true label 0.99, a loss of about 0.01: confident and right.">The one that said p = 0.01</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>When y = 0, the probability given to the true label is 1 − p. Which choice makes that smallest?</details>
+    <div class="solution" hidden><p><strong>p = 0.99.</strong> It gave the true label only 0.01, so the loss is −ln 0.01 ≈ 4.6, the confident-and-wrong wall in the diagram.</p></div>
+  </div>
+
+  <div class="problem" data-id="reg-p6" data-answer="20">
+    <span class="qtag">Practice 6</span>
+    <p class="q">In the widget, choose <strong>Best fit</strong>. Using the 0.5 threshold, how many of the 23 flights does it classify correctly?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The readout under the plot counts them. Or find the boundary, −b/w, and count the dots on the wrong side.</details>
+    <div class="solution" hidden><p><strong>20.</strong> The boundary is about 64.8°F. The three damaged flights at 70, 70, and 75°F sit on the "no damage" side, and every other flight is on its correct side. The average cross-entropy is about 0.442, against 0.693 for the coin flip, and no setting of w and b does better on these 23 flights.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Challenger, 1986</h3>
+    <p>On January 28, 1986, the Space Shuttle Challenger broke apart 73 seconds after launch, killing all seven crew members. The cause was the failure of the O-ring seals in a joint of the right solid rocket booster. The morning was far colder than any previous launch, 36°F in the air at liftoff, and the cold had stiffened the rubber, reducing its ability to seal.</p>
+    <p>The risk had been argued the night before. On a teleconference, engineers from the booster maker, Morton Thiokol, said they lacked the data to know whether the O-rings would seal below 53°F, the coldest launch so far, and Thiokol at first recommended not launching below that temperature. NASA's booster manager challenged the analysis. After a recess for private discussion, Thiokol's management reversed itself and recommended the launch.</p>
+    <p>The presidential commission that investigated, chaired by William Rogers, found a statistical error in how the history was read: "The managers compared as a function of temperature the flights for which thermal distress of O-rings had been observed-not the frequency of occurrence based on all flights." Plotted that way, the report says, "there is nothing irregular in the distribution of O-ring 'distress'" between 53°F and 75°F. That is the widget's <strong>Only flights with damage</strong> view. With the flights that had no damage included, "only three incidents of O-ring thermal distress occurred out of twenty flights with O-ring temperatures at 66 degrees Fahrenheit or above, whereas, all four flights with O-ring temperatures at 63 degrees Fahrenheit or below experienced O-ring thermal distress."</p>
+    <p>The widget uses the 23-flight version of this data that statisticians later published and that is now a standard teaching set (its temperatures are air temperatures at launch). Fit by logistic regression, it gives a 99.9% chance of O-ring damage at 36°F. Treat that number with care: 36°F is 17 degrees colder than any flight in the data, so the model is extrapolating, and "damage" here means erosion or hot gas getting past a seal, not destruction. But the direction was never in doubt once all the flights were on the page. A classifier learns the difference between the classes, so it needs both: the zeros are data. Leaving out the uneventful flights didn't just weaken the evidence, it removed the comparison that held the answer.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Linear regression: ŷ = Xw with a column of 1s for the bias; least squares (the normal equations) fits it. A weight is the change in prediction per unit of its feature, others held fixed, and is not a cause.</li>
+    <li>MSE gradient: (2/n) Xᵀ(Xw − y), error times feature. Gradient descent scales to huge or streaming data and to models with no formula.</li>
+    <li>Standardize features (training-set mean and spread) so one learning rate suits every weight.</li>
+    <li>Logistic regression: p = σ(w · x + b). The score is the log-odds; the boundary w · x + b = 0 is flat, so it's a linear classifier.</li>
+    <li>Cross-entropy: −ln(probability given to the true label), averaged. Convex for logistic regression; gradient (p − y) times feature.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Logistic regression by gradient descent on the widget's data, with the temperature standardized first, then the weights converted back to degrees:</p>
+<pre><code>import numpy as np
+
+# Launch temperature (°F) and whether any O-ring showed distress, 23 flights before Challenger (UCI dataset).
+temp = np.array([66, 70, 69, 68, 67, 72, 73, 70, 57, 63, 70, 78, 67, 53, 67, 75, 70, 81, 76, 79, 75, 76, 58.])
+hurt = np.array([0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1.])
+mu, sd = temp.mean(), temp.std()
+x = (temp - mu) / sd                       # standardize, so one learning rate suits both parameters
+w, b, lr = 0.0, 0.0, 0.5
+for step in range(5000):
+    p = 1 / (1 + np.exp(-(w * x + b)))     # sigmoid
+    w -= lr * np.mean((p - hurt) * x)      # cross-entropy gradient: (p - y) times the feature
+    b -= lr * np.mean(p - hurt)
+print(f"w={w / sd:.4f} b={b - w * mu / sd:.2f}")   # back in degrees: matches the widget's best fit
+z = w * (36 - mu) / sd + b
+print(f"P(distress at 36F) = {1 / (1 + np.exp(-z)):.3f}")
+# w=-0.2322 b=15.04
+# P(distress at 36F) = 0.999</code></pre>
+  <p>Then delete the standardizing line (use x = temp) and try lr = 0.001: after 5,000 steps w is still near −0.015. Same model, same minimum; only the shape of the bowl changed.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="reg-c1" data-answer="4.6|4.60|4.599">
+    <span class="qtag">Challenge</span>
+    <p class="q">The model from Practice 3 has w = 2 and b = −7. At what x does it give a probability of 0.9? (Two significant figures are enough; ln 9 ≈ 2.197.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Don't invert the sigmoid by algebra from scratch: the score z is the log-odds. What are the odds when p = 0.9, and what score does that give?</details>
+    <div class="solution" hidden><p><strong>About 4.6.</strong> p = 0.9 means odds 0.9 / 0.1 = 9, so z = ln 9 ≈ 2.197. Solve 2x − 7 = 2.197: x ≈ 4.60. The 0.5 boundary was at 3.5, so the model needs another 1.1 units of x to go from a coin flip to 90% sure. A steeper model (larger w) would cover that distance faster, which is why the size of the weights measures how confident the model is.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="reg-c2" data-answer="0.18|.18|0.182|.182">
+    <span class="qtag">Challenge</span>
+    <p class="q">Logistic regression on two examples: (x = 1, y = 1) and (x = 3, y = 0). Start at w = 0, b = 0 and take one gradient-descent step on cross-entropy with η = 1. What probability does the updated model give at x = 3? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>At w = b = 0, every p is σ(0). Use ∂L/∂w = (1/n) Σ (p − y)·x, and the same with x replaced by 1 for b. Then compute σ(w·3 + b); σ(−1.5) is 1 / (1 + e^1.5).</details>
+    <div class="solution" hidden><p><strong>0.18.</strong> Both p start at 0.5, so the errors p − y are −0.5 and +0.5. Gradient for w: (1/2)(−0.5·1 + 0.5·3) = 0.5; for b: (1/2)(−0.5 + 0.5) = 0. After the step, w = −0.5 and b = 0. At x = 3 the score is −1.5 and σ(−1.5) = 1 / (1 + e^1.5) ≈ 0.18, down from 0.5: one step already moved the right way for the y = 0 example. (At x = 1, p = σ(−0.5) ≈ 0.38, which went the wrong way; b at 0 can't yet shift the boundary, and later steps fix that.)</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="regression">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs229.stanford.edu/main_notes.pdf" target="_blank" rel="noopener">Stanford CS229 lecture notes</a><span>Chapter 1 derives linear regression and gradient descent; chapter 2 covers logistic regression and Newton's method.</span></li>
+      <li><a href="https://introml.mit.edu/" target="_blank" rel="noopener">MIT 6.3900: Introduction to Machine Learning</a><span>Notes and exercises on regression, linear classifiers, and logistic regression.</span></li>
+      <li><a href="https://developers.google.com/machine-learning/crash-course/linear-regression" target="_blank" rel="noopener">Google Machine Learning Crash Course: linear regression</a><span>Loss, gradient descent, and learning rates, with interactive exercises.</span></li>
+      <li><a href="https://developers.google.com/machine-learning/crash-course/logistic-regression" target="_blank" rel="noopener">Google Machine Learning Crash Course: logistic regression</a><span>The sigmoid, log loss, and regularization.</span></li>
+      <li><a href="https://scikit-learn.org/stable/modules/linear_model.html" target="_blank" rel="noopener">scikit-learn: linear models</a><span>LinearRegression and LogisticRegression in practice.</span></li>
+      <li><a href="https://history.nasa.gov/rogersrep/v1ch6.htm" target="_blank" rel="noopener">Rogers Commission report, chapter 6</a><span>The source of the quotes in the story, with Figures 6 and 7.</span></li>
+      <li><a href="https://archive.ics.uci.edu/dataset/92/challenger+usa+space+shuttle+o+ring" target="_blank" rel="noopener">UCI: Challenger USA Space Shuttle O-Ring dataset</a><span>The widget's data (the "erosion or blowby" file).</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // UCI O-ring data (erosion or blowby), 23 flights: [launch temperature °F, any distress 0/1].
+  (function () {
+    const F = [[66,0],[70,1],[69,0],[68,0],[67,0],[72,0],[73,0],[70,0],[57,1],[63,1],[70,1],[78,0],[67,0],[53,1],[67,0],[75,0],[70,0],[81,0],[76,0],[79,0],[75,1],[76,0],[58,1]];
+    const $ = id => document.getElementById(id);
+    const sig = z => 1 / (1 + Math.exp(-z));
+    let mode = 'yours', dmgOnly = false;
+    // Best logistic fit by Newton's method on cross-entropy (2x2 system each step).
+    let bw = 0, bb = 0;
+    for (let it = 0; it < 50; it++) {
+      let gw = 0, gb = 0, hww = 0, hwb = 0, hbb = 0;
+      F.forEach(([t, y]) => { const p = sig(bw * t + bb), r = p * (1 - p); gw += (p - y) * t; gb += p - y; hww += r * t * t; hwb += r * t; hbb += r; });
+      const det = hww * hbb - hwb * hwb;
+      bw -= (hbb * gw - hwb * gb) / det; bb -= (hww * gb - hwb * gw) / det;
+    }
+    // Least-squares line through the 0/1 labels (lesson 71's slope formula).
+    const n = F.length, mt = F.reduce((s, f) => s + f[0], 0) / n, my = F.reduce((s, f) => s + f[1], 0) / n;
+    const lw = F.reduce((s, f) => s + (f[0] - mt) * (f[1] - my), 0) / F.reduce((s, f) => s + (f[0] - mt) ** 2, 0), lb = my - lw * mt;
+    // Stack flights with the same temperature and label so none hide behind another.
+    const seen = {}, dots = F.map(([t, y]) => { const k = t + '-' + y; seen[k] = (seen[k] || 0) + 1; return [t, y, seen[k] - 1]; });
+    const X = t => 50 + (t - 30) * 8.9, Y = p => 20 + (1.25 - p) * 173.33;
+    function render() {
+      const w = +$('rg-w').value, b = +$('rg-b').value;
+      $('rg-w-v').textContent = w.toFixed(2); $('rg-b-v').textContent = b.toFixed(1);
+      ['rg-w', 'rg-b'].forEach(id => $(id).disabled = mode !== 'yours');
+      const f = mode === 'line' ? t => lw * t + lb : mode === 'best' ? t => sig(bw * t + bb) : t => sig(w * t + b);
+      let s = `<svg viewBox="0 0 560 320" role="img" aria-label="Launch temperature against O-ring damage for 23 flights, with the selected model drawn." style="width:100%;max-width:600px;display:block;margin:.8rem 0 0"><defs><clipPath id="rg-clip"><rect x="50" y="20" width="490" height="260"/></clipPath></defs>`;
+      for (let t = 30; t <= 80; t += 10) s += `<path d="M${X(t)},280 V20" stroke="var(--grid)"/><text class="gsmall" x="${X(t) - 8}" y="296">${t}</text>`;
+      [0, 0.5, 1].forEach(p => s += `<path d="M50,${Y(p).toFixed(1)} H540" stroke="${p === 0.5 ? 'var(--grid)' : 'var(--rule)'}"/><text class="gsmall" x="${p === 0.5 ? 20 : 30}" y="${(Y(p) + 4).toFixed(1)}">${p}</text>`);
+      s += `<path d="M50,20 V280 H540" fill="none" stroke="var(--ink)"/><text class="gsmall" x="200" y="314">launch temperature (°F)</text><text class="gsmall" x="56" y="14">probability of O-ring damage</text>`;
+      s += `<path d="M${X(36)},20 V280" stroke="var(--bad)" stroke-dasharray="5 4"/><text class="gsmall" x="${X(36) + 6}" y="272" fill="var(--bad)">Challenger: 36°F</text>`;
+      if (!dmgOnly) {
+        const pts = []; for (let t = 30; t <= 85; t += 0.5) pts.push(X(t).toFixed(1) + ',' + Y(f(t)).toFixed(1));
+        s += `<g clip-path="url(#rg-clip)"><polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${pts.join(' ')}"/></g>`;
+      }
+      dots.forEach(([t, y, k]) => { if (dmgOnly && !y) return; s += `<circle cx="${X(t)}" cy="${(Y(y) + (y ? 10 : -10) * k).toFixed(1)}" r="5" fill="${y ? 'var(--bad)' : 'var(--panel)'}" stroke="var(--ink)" stroke-width="1.5"/>`; });
+      s += `<text class="gsmall" x="380" y="${(Y(1) - 8).toFixed(1)}">● damage (y = 1)</text>` + (dmgOnly ? '' : `<text class="gsmall" x="380" y="${(Y(0) + 22).toFixed(1)}">○ no damage (y = 0)</text>`) + `</svg>`;
+      $('rg-svg').innerHTML = s;
+      if (dmgOnly) {
+        $('rg-out').innerHTML = `The managers' view: only the 7 flights with damage, spread from 53°F to 75°F. On their own they show no clear link to temperature. Press the button again to bring back the 16 flights without damage.`;
+        return;
+      }
+      const correct = F.filter(([t, y]) => (f(t) >= 0.5 ? 1 : 0) === y).length;
+      const at36 = f(36);
+      if (mode === 'line') {
+        $('rg-out').innerHTML = `Straight line (least squares on the 0/1 labels): ŷ = ${lw.toFixed(4).replace('-', '−')}t + ${lb.toFixed(3)}<br>Cross-entropy: <b>undefined</b>, since some predictions fall outside 0 to 1 (${f(81).toFixed(2).replace('-', '−')} at 81°F)<br>Correct at the 0.5 threshold: <b>${correct} of 23</b><br>Prediction at 36°F: <b>${at36.toFixed(2)}</b>, not a valid probability`;
+        return;
+      }
+      const cw = mode === 'best' ? bw : w, cb = mode === 'best' ? bb : b;
+      const ce = F.reduce((s2, [t, y]) => { const p = Math.min(Math.max(f(t), 1e-12), 1 - 1e-12); return s2 - (y ? Math.log(p) : Math.log(1 - p)); }, 0) / n;
+      const bound = cw === 0 ? 'none (w = 0, so the curve is flat)' : `${(-cb / cw).toFixed(1)}°F`;
+      $('rg-out').innerHTML = `${mode === 'best' ? 'Best fit' : 'Your curve'}: p = σ(${cw.toFixed(mode === 'best' ? 4 : 2).replace('-', '−')}t ${cb < 0 ? '−' : '+'} ${Math.abs(cb).toFixed(2)})<br>Average cross-entropy (23 flights): <b>${ce.toFixed(3)}</b><br>Correct at the 0.5 threshold: <b>${correct} of 23</b>, boundary at ${bound}<br>Probability of damage at 36°F: <b>${at36.toFixed(3)}</b>`;
+    }
+    $('rg-mode').querySelectorAll('button').forEach(btn => btn.onclick = () => {
+      mode = btn.dataset.m;
+      $('rg-mode').querySelectorAll('button').forEach(b2 => b2.setAttribute('aria-pressed', String(b2 === btn)));
+      render();
+    });
+    $('rg-dmg').onclick = () => { dmgOnly = !dmgOnly; $('rg-dmg').setAttribute('aria-pressed', String(dmgOnly)); $('rg-dmg').textContent = dmgOnly ? 'Show all flights' : 'Only flights with damage'; render(); };
+    ['rg-w', 'rg-b'].forEach(id => $(id).oninput = render);
+    render();
+  })();
+</script>
+</body>
+</html>

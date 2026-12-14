@@ -39,6 +39,7 @@
     'least-squares': ['lsq-c1', 'lsq-c2'], eigen: ['eig-c1', 'eig-c2'],
     gradients: ['grad-c1', 'grad-c2'], probability: ['prob-c1', 'prob-c2'],
     learning: ['ml-c1', 'ml-c2'],
+    regression: ['reg-c1', 'reg-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';
