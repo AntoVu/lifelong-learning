@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluating classifiers | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ev-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .ev-ctl { display: grid; grid-template-columns: 7rem 1fr 3.5rem; gap: .35rem .6rem; align-items: center; font: .85rem var(--sans); max-width: 560px; margin: .4rem 0 0; }
+  .ev-ctl input { width: 100%; }
+  .ev-ctl span:last-child { font-family: var(--mono); }
+  .ev-grid { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin: .8rem 0 0; }
+  .ev-cm { border-collapse: collapse; font: .9rem var(--sans); }
+  .ev-cm th, .ev-cm td { border: 1px solid var(--rule); padding: .35rem .6rem; text-align: center; }
+  .ev-cm td { font-family: var(--mono); min-width: 4.5rem; }
+  .ev-cm th { font-weight: 600; }
+  .ev-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); flex: 1 1 15rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 13: Machine learning, lesson 4 of 6</div>
+    <h1>Evaluating classifiers</h1>
+    <p class="lede">"94% accurate" can describe a useless model. A classifier makes two different kinds of mistakes, and how much each one costs depends on the problem, not on the model. This lesson builds the vocabulary for those mistakes (the confusion matrix, precision, and recall), shows how one threshold trades them against each other, and asks what a predicted probability of 0.8 should actually mean.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="ev-title">
+    <h2 id="ev-title" style="margin-top:0">Choose a threshold for a screening model</h2>
+    <div class="try">Made-up data: a model gave each of 200 patients a probability of having a condition. Filled red dots are patients who have it (40); hollow dots are patients who don't (160). Everyone at or right of the threshold line is flagged. Drag the <strong>Threshold</strong> and watch the four counts and the dot on the curve at the right. Then switch to <strong>Rare</strong>, which makes the condition ten times rarer, and compare. Nothing is graded.</div>
+    <div class="ev-ctl">
+      <label for="ev-t">Threshold</label><input type="range" id="ev-t" min="0" max="1" step="0.01" value="0.5"><span id="ev-t-v"></span>
+    </div>
+    <div class="ev-row"><div class="seg" id="ev-mode" role="group" aria-label="How common the condition is"><button type="button" data-m="1" aria-pressed="true">Common: 20% have it</button><button type="button" data-m="10" aria-pressed="false">Rare: 2.4% have it</button></div></div>
+    <div id="ev-strip"></div>
+    <div class="ev-grid">
+      <table class="ev-cm" aria-label="Confusion matrix">
+        <thead><tr><th></th><th>flagged</th><th>not flagged</th></tr></thead>
+        <tbody><tr><th>has it</th><td id="ev-tp"></td><td id="ev-fn"></td></tr><tr><th>doesn't</th><td id="ev-fp"></td><td id="ev-tn"></td></tr></tbody>
+      </table>
+      <div class="ev-out" id="ev-out" aria-live="polite"></div>
+      <div id="ev-roc" style="flex:0 1 260px"></div>
+    </div>
+  </section>
+  <p>The probabilities come from a model like lesson 76's logistic regression. Moving the line right flags fewer patients: fewer false alarms, more missed cases. No position is right in general; the sections below give you the words and numbers to choose one.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Fill in a confusion matrix and say why accuracy misleads when one class is rare.</li>
+      <li>Compute precision, recall, and F1, and explain how the base rate drives precision.</li>
+      <li>Pick a threshold from the costs of the two errors, read an ROC curve, and compute AUC on a small example.</li>
+      <li>Say what it means for a model to be calibrated, and tell calibration apart from ranking.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#confusion">The confusion matrix</a></li>
+      <li><a href="#pr">Precision and recall</a></li>
+      <li><a href="#roc">Thresholds and the ROC curve</a></li>
+      <li><a href="#calibration">Calibration</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="confusion">The confusion matrix</h2>
+  <p>A yes/no classifier can be right in two ways and wrong in two ways. Call the class you're looking for (has the condition, is spam, is fraud) <em>positive</em>. Crossing what the model said with what was true gives four counts, laid out as a <span class="hl">confusion matrix</span>:</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="ev-d1" style="max-width:640px">
+      <title id="ev-d1">A two by two table. Rows are the truth, columns are the prediction. Actual positive and predicted positive is a true positive. Actual positive, predicted negative is a false negative, a miss. Actual negative, predicted positive is a false positive, a false alarm. Actual negative, predicted negative is a true negative.</title>
+      <g class="gsmall"><text x="230" y="18">model says positive</text><text x="400" y="18">model says negative</text><text x="40" y="72">actually positive</text><text x="40" y="142">actually negative</text></g>
+      <rect x="200" y="28" width="170" height="70" fill="var(--good-bg)" stroke="var(--ink)"/><rect x="370" y="28" width="170" height="70" fill="var(--bad-bg)" stroke="var(--ink)"/>
+      <rect x="200" y="98" width="170" height="70" fill="var(--bad-bg)" stroke="var(--ink)"/><rect x="370" y="98" width="170" height="70" fill="var(--good-bg)" stroke="var(--ink)"/>
+      <g class="glabel"><text x="216" y="60">true positive (TP)</text><text x="386" y="60">false negative (FN)</text><text x="216" y="130">false positive (FP)</text><text x="386" y="130">true negative (TN)</text></g>
+      <g class="gsmall"><text x="216" y="82">caught</text><text x="386" y="82">a miss</text><text x="216" y="152">a false alarm</text><text x="386" y="152">correctly cleared</text></g>
+      <text class="gsmall" x="200" y="186">the first word says whether the model was right; the second, what it said</text>
+    </svg>
+    <figcaption>Statisticians call a false positive a type I error and a false negative a type II error. The widget's table uses the same layout.</figcaption>
+  </figure>
+  <p><span class="hl">Accuracy</span> is the share of predictions that were right: (TP + TN) / total. It treats both errors as equally bad and, worse, it hides the class balance. In the widget at threshold 0.5, accuracy is 0.86. Now drag the threshold all the way right, past every score, so no one is flagged: accuracy is 160/200 = 0.80, from a "model" that never finds a single case. Switch to <strong>Rare</strong> and the do-nothing model scores 1,600/1,640 ≈ 0.976. When one class is rare, accuracy mostly measures how rare it is.</p>
+  <p><strong>Worked example.</strong> 100 emails, 10 of them spam. A filter flags 7 of the spam emails and 3 legitimate ones. So TP = 7, FN = 10 − 7 = 3, FP = 3, and TN = 90 − 3 = 87. Accuracy = (7 + 87)/100 = 0.94.</p>
+
+  <div class="problem" data-id="ev-p1" data-answer="0.94|.94|94%|94">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Another 100 emails, again 10 spam. This filter flags 8 of the spam emails and 4 legitimate ones. What is its accuracy?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Fill in all four cells first, as in the worked example: TP and FP are given; FN = 10 − TP, TN = 90 − FP.</details>
+    <div class="solution" hidden><p><strong>0.94.</strong> TP = 8, FN = 2, FP = 4, TN = 86, so (8 + 86)/100. The same accuracy as the worked example, from a different mix of mistakes: one fewer miss, one more false alarm. Accuracy can't tell them apart.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ev-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A fraud model is 99.5% accurate on transactions where 0.5% are fraud. What can you conclude?</p>
+    <div class="choices">
+      <button type="button" data-why="99.5% is exactly what you'd get by calling every transaction legitimate, so the number alone shows no skill.">It's an excellent fraud detector</button>
+      <button type="button" data-why="It might be; the point is that accuracy can't tell you. A model that catches most fraud could also score 99.5%.">It must be catching no fraud at all</button>
+      <button type="button">Nothing much yet: predicting "legitimate" for everything also scores 99.5%</button>
+      <button type="button" data-why="Accuracy on any data with this base rate has the same weakness; more data won't make it informative.">Its accuracy would mean more on a larger test set</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What accuracy does the model that never flags anything get? Compare, as in the widget's "flag no one" experiment.</details>
+    <div class="solution" hidden><p><strong>Nothing much.</strong> The do-nothing baseline also scores 99.5%. To learn whether the model finds fraud, you need the confusion matrix, or the measures in the next section.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="pr">Precision and recall</h2>
+  <p>Two ratios split accuracy's single number along the two kinds of error:</p>
+  <ul>
+    <li><span class="hl">Precision</span> = TP / (TP + FP): of everything flagged, how much was real? Low precision means many false alarms.</li>
+    <li><span class="hl">Recall</span> = TP / (TP + FN): of everything real, how much was flagged? Low recall means many misses. Medicine calls recall <em>sensitivity</em> (also the true positive rate).</li>
+  </ul>
+  <p>In the worked example, precision is 7/10 = 0.7 and recall is 7/10 = 0.7. They are two different conditional probabilities from <a href="74-probability.html#conditional">lesson 74</a>: precision is P(positive | flagged) and recall is P(flagged | positive). Swapping them is the mistake lesson 74's screening example warned about. Two more rates complete the set. The <em>false positive rate</em> is FP / (FP + TN), the share of negatives that get flagged; <em>specificity</em> is 1 minus that, the share of negatives correctly cleared.</p>
+  <p>When you need one number, the <span class="hl">F1 score</span> combines them with a harmonic mean: F1 = 2PR / (P + R). Unlike the ordinary average, it stays low if either one is low: precision 1.0 with recall 0.1 averages to 0.55 but has F1 ≈ 0.18.</p>
+  <p><strong>Precision depends on the base rate.</strong> In the widget at threshold 0.5, precision is 0.70 and recall 0.525. Switch to <strong>Rare</strong>: the model and the threshold are unchanged, and recall stays 0.525, because it only looks at the patients who have the condition. But there are now ten times as many negatives, so ten times as many false positives (90 instead of 9), and precision falls to 21/111 ≈ 0.19. This is Bayes' rule from lesson 74 in another form: the rarer the condition, the more of the flagged cases are false alarms, even from a good test.</p>
+
+  <div class="problem" data-id="ev-p2" data-answer="0.67|.67|0.667|.667|2/3">
+    <span class="qtag">Practice 2</span>
+    <p class="q">For the filter in Practice 1 (TP = 8, FN = 2, FP = 4), what is its precision? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Precision divides by everything the model flagged: TP + FP.</details>
+    <div class="solution" hidden><p><strong>0.67.</strong> 8 / (8 + 4) = 2/3: one flagged email in three is legitimate. Its recall is 8/10 = 0.8.</p></div>
+  </div>
+
+  <div class="problem" data-id="ev-p3" data-answer="0.73|.73|0.727|.727|8/11">
+    <span class="qtag">Practice 3</span>
+    <p class="q">That filter has precision 2/3 and recall 0.8. What is its F1 score? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>F1 = 2PR / (P + R). Multiply first: 2 × (2/3) × 0.8, then divide by 2/3 + 0.8.</details>
+    <div class="solution" hidden><p><strong>0.73.</strong> 2 × 0.533 / 1.467 ≈ 0.727 (exactly 8/11). The harmonic mean sits a little below the ordinary average, 0.733, and much further below it when P and R differ a lot.</p></div>
+  </div>
+
+  <div class="problem" data-id="ev-p4" data-answer="0.1|.1|0.10|.10|10%">
+    <span class="qtag">Practice 4</span>
+    <p class="q">In the widget, choose <strong>Rare</strong> and set the threshold to 0.30. What is the precision now? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Read TP and FP from the table and compute TP / (TP + FP), or read the readout.</details>
+    <div class="solution" hidden><p><strong>0.10.</strong> TP = 30 and FP = 270, so 30/300. Nine of every ten flagged patients don't have the condition, though recall is a healthy 0.75. In the common setting the same threshold gives 30/57 ≈ 0.53.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ev-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A spam filter sends flagged mail straight to a junk folder nobody reads. Losing a real email is far worse than seeing an extra spam. Which number should you push up first?</p>
+    <div class="choices">
+      <button type="button" data-why="High recall catches more spam, but a low-threshold filter that achieves it would bin real mail too, the costly mistake here.">Recall</button>
+      <button type="button">Precision</button>
+      <button type="button" data-why="Accuracy is dominated by whichever class is most common and weighs the two errors equally, which is not the situation described.">Accuracy</button>
+      <button type="button" data-why="F1 balances precision and recall; here the two errors are far from equal, so you want the measure that tracks the costly one.">F1 score</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which mistake is expensive here, a false positive or a false negative? Which ratio has that mistake in its denominator?</details>
+    <div class="solution" hidden><p><strong>Precision.</strong> A real email in the junk folder is a false positive, and precision drops with every one. A cancer screening test is the opposite case: a miss is the costly error, so recall comes first, and a follow-up test cleans up the false alarms.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="roc">Thresholds and the ROC curve</h2>
+  <p>Lesson 76 classified with p ≥ 0.5 and promised a better rule. Here it is. Suppose a false positive costs C_FP and a false negative costs C_FN, and the model's p is an honest probability. Flagging a case costs C_FP if it's negative, which happens with probability 1 − p. Not flagging costs C_FN if it's positive, with probability p. Flag when that's the cheaper choice, p · C_FN &gt; (1 − p) · C_FP, which rearranges to</p>
+  <p style="text-align:center" class="mono">flag when p &gt; C_FP / (C_FP + C_FN)</p>
+  <p>Equal costs give the familiar 0.5. If a missed case costs 4 times as much as a false alarm, the threshold is 1/(1 + 4) = 0.2. In the widget, 0.2 raises recall from 0.525 to 0.825 at the price of flagging 84 people instead of 30. Whether that's worth it is a question about costs, which is why the threshold belongs to whoever owns the decision, not to the training algorithm.</p>
+
+  <div class="problem" data-id="ev-p5" data-answer="0.1|.1|1/10">
+    <span class="qtag">Practice 5</span>
+    <p class="q">Missing a case costs 9 times as much as a false alarm. If the model's probabilities are honest, what threshold minimizes the expected cost?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Use C_FP / (C_FP + C_FN) with C_FP = 1 and C_FN = 9.</details>
+    <div class="solution" hidden><p><strong>0.1.</strong> 1 / (1 + 9). Flag anyone with at least a 10% chance: at that point the expected cost of a miss, 0.1 × 9, equals the expected cost of a false alarm, 0.9 × 1.</p></div>
+  </div>
+
+  <p><strong>The ROC curve.</strong> To judge the model itself, before anyone picks a threshold, plot every threshold at once. The <span class="hl">ROC curve</span> (receiver operating characteristic, a name from radar in World War II) puts the false positive rate on the x-axis and recall, the true positive rate, on the y-axis. At a threshold above every score nothing is flagged, the point (0, 0). At threshold 0 everything is flagged, (1, 1). Sliding between them traces the curve, as the widget's dot shows.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 240" role="img" aria-labelledby="ev-d2" style="max-width:640px">
+      <title id="ev-d2">An ROC plot. The diagonal from bottom left to top right is a model that guesses at random, area under the curve 0.5. A curve bowing toward the top-left corner is a useful model. The top-left corner itself is a perfect classifier: every positive caught and no false alarms, area 1.</title>
+      <path d="M60,200 V20 H240" fill="none" stroke="var(--rule)"/>
+      <path d="M60,20 V200 H240" fill="none" stroke="var(--ink)"/>
+      <path d="M60,200 L240,20" stroke="var(--pencil)" stroke-dasharray="5 4"/>
+      <path d="M60,200 C70,110 120,50 240,20" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+      <circle cx="60" cy="20" r="5" fill="var(--hl)" stroke="var(--ink)"/>
+      <g class="gsmall"><text x="72" y="14">recall (TPR)</text><text x="100" y="236">false positive rate</text><text x="52" y="216">0</text><text x="236" y="216">1</text><text x="44" y="26">1</text>
+        <text x="270" y="40">top-left corner: perfect, AUC = 1</text><text x="270" y="80">curve bowing toward it: a useful model</text><text x="270" y="120">dashed diagonal: random guessing, AUC = 0.5</text>
+        <text x="270" y="160">below the diagonal: worse than random</text><text x="270" y="176">(flip its predictions)</text></g>
+    </svg>
+    <figcaption>Each point is one threshold. Moving along the curve trades false alarms for catches; a better model's whole curve sits higher.</figcaption>
+  </figure>
+  <p>The area under it, <span class="hl">AUC</span>, summarizes the curve in one number from 0.5 (no skill) to 1 (perfect). It has a concrete meaning: AUC is the probability that a randomly chosen positive gets a higher score than a randomly chosen negative, with ties counting half. So it measures ranking only. The widget's model has AUC ≈ 0.85.</p>
+  <p><strong>Worked example.</strong> Positives scored 0.8 and 0.4; negatives scored 0.5 and 0.1. There are 2 × 2 = 4 positive-negative pairs. 0.8 beats 0.5 and 0.1; 0.4 beats 0.1 but loses to 0.5. Three wins out of four: AUC = 0.75.</p>
+  <p>Switch the widget to <strong>Rare</strong> and the curve doesn't move: both of its rates are computed within one class, so the base rate cancels out. That's a strength for comparing models and a weakness for judging one: an AUC of 0.85 says nothing about the 0.19 precision a rare condition produces. When positives are rare, also look at a <em>precision-recall curve</em>, which plots precision against recall over all thresholds and does feel the base rate.</p>
+
+  <div class="problem" data-id="ev-p6" data-answer="0.75|.75|3/4">
+    <span class="qtag">Practice 6</span>
+    <p class="q">Positives scored 0.9 and 0.3. Negatives scored 0.6 and 0.2. What is the AUC?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>List the four positive-negative pairs, as in the worked example, and count the ones where the positive scores higher.</details>
+    <div class="solution" hidden><p><strong>0.75.</strong> 0.9 beats 0.6 and 0.2; 0.3 beats 0.2 but loses to 0.6. Three of four pairs.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ev-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A hospital deploys the widget's model where the condition is ten times rarer (the <strong>Rare</strong> setting). Which of these stays the same?</p>
+    <div class="choices">
+      <button type="button" data-why="Precision has false positives in its denominator, and there are ten times as many; it falls from 0.70 to 0.19 at threshold 0.5.">Precision at a fixed threshold</button>
+      <button type="button" data-why="Accuracy goes up (0.86 to 0.93 at threshold 0.5) because the easy negatives now dominate.">Accuracy at a fixed threshold</button>
+      <button type="button" data-why="The share of flagged patients who truly have the condition is precision, which drops.">The chance a flagged patient has the condition</button>
+      <button type="button">The ROC curve and its AUC</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Try it in the widget. Which measures are computed within one class, and which mix the two?</details>
+    <div class="solution" hidden><p><strong>The ROC curve.</strong> Recall uses only positives and the false positive rate only negatives, so changing how many negatives there are changes neither. Precision, accuracy, and anything else that mixes the classes moves with the base rate.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="calibration">Calibration</h2>
+  <p>The threshold rule above assumed honest probabilities. A model is <span class="hl">calibrated</span> if, among all the cases where it says 0.8, about 80% turn out positive, and likewise for every other value. To check, group predictions into bins (0 to 0.1, 0.1 to 0.2, …), and in each bin compare the average prediction with the share that were actually positive. Plotted, that's a <em>reliability diagram</em>, and a calibrated model sits on the diagonal.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 250" role="img" aria-labelledby="ev-d3" style="max-width:640px">
+      <title id="ev-d3">A reliability diagram with predicted probability on the x-axis and the observed share of positives on the y-axis. The calibrated model's points sit on the diagonal. The overconfident model's points form a flatter line: where it predicts 0.96, only 80% are positive, and where it predicts 0.015, 11% are positive. Both models have the same AUC, 0.82.</title>
+      <path d="M60,20 V220 H260" fill="none" stroke="var(--ink)"/>
+      <path d="M60,220 L260,20" stroke="var(--rule)"/>
+      <polyline fill="none" stroke="var(--ink)" stroke-width="2" points="69.6,210.4 89.0,190.8 109.2,168.4 129.6,151.2 149.4,134.4 169.2,109.8 189.0,86.8 209.0,71.6 229.0,53.6 245.8,24.8"/><circle cx="69.6" cy="210.4" r="3.5" fill="var(--ink)"/><circle cx="89.0" cy="190.8" r="3.5" fill="var(--ink)"/><circle cx="109.2" cy="168.4" r="3.5" fill="var(--ink)"/><circle cx="129.6" cy="151.2" r="3.5" fill="var(--ink)"/><circle cx="149.4" cy="134.4" r="3.5" fill="var(--ink)"/><circle cx="169.2" cy="109.8" r="3.5" fill="var(--ink)"/><circle cx="189.0" cy="86.8" r="3.5" fill="var(--ink)"/><circle cx="209.0" cy="71.6" r="3.5" fill="var(--ink)"/><circle cx="229.0" cy="53.6" r="3.5" fill="var(--ink)"/><circle cx="245.8" cy="24.8" r="3.5" fill="var(--ink)"/><polyline fill="none" stroke="var(--bad)" stroke-width="2" points="63.0,197.2 89.0,155.4 110.0,144.0 129.8,132.2 149.6,129.2 169.4,108.6 189.6,112.4 210.6,93.6 230.8,85.8 252.0,59.6"/><circle cx="63.0" cy="197.2" r="3.5" fill="var(--bad)"/><circle cx="89.0" cy="155.4" r="3.5" fill="var(--bad)"/><circle cx="110.0" cy="144.0" r="3.5" fill="var(--bad)"/><circle cx="129.8" cy="132.2" r="3.5" fill="var(--bad)"/><circle cx="149.6" cy="129.2" r="3.5" fill="var(--bad)"/><circle cx="169.4" cy="108.6" r="3.5" fill="var(--bad)"/><circle cx="189.6" cy="112.4" r="3.5" fill="var(--bad)"/><circle cx="210.6" cy="93.6" r="3.5" fill="var(--bad)"/><circle cx="230.8" cy="85.8" r="3.5" fill="var(--bad)"/><circle cx="252.0" cy="59.6" r="3.5" fill="var(--bad)"/>
+      <g class="gsmall"><text x="20" y="14">share actually positive</text><text x="110" y="244">predicted probability</text><text x="52" y="236">0</text><text x="256" y="236">1</text><text x="46" y="24">1</text>
+        <text x="290" y="60" fill="var(--ink)">● calibrated: points on the diagonal</text>
+        <text x="290" y="90" fill="var(--bad)">● overconfident: same ranking, scores</text><text x="300" y="106" fill="var(--bad)">pushed toward 0 and 1</text>
+        <text x="290" y="140">it says 0.96 where 80% are positive,</text><text x="290" y="156">and 0.015 where 11% are</text>
+        <text x="290" y="190">both models: AUC = 0.82</text></g>
+    </svg>
+    <figcaption>Computed in NumPy from 20,000 made-up cases. The overconfident model is the calibrated one with its log-odds multiplied by 2.5, which keeps the order of the scores and so the AUC.</figcaption>
+  </figure>
+  <p>The diagram shows that ranking and calibration are separate. Any change that keeps the order of the scores (squaring them, stretching the log-odds) leaves the ROC curve and AUC unchanged, but can ruin calibration. A model can rank patients well and still be badly wrong about how likely each one is.</p>
+  <p>Where calibration comes from: the cross-entropy loss of <a href="76-regression.html#loss">lesson 76</a> rewards honest probabilities, so logistic regression fit to plenty of representative data tends to be well calibrated. Other models need checking: Chuan Guo and colleagues found in 2017 that "modern neural networks, unlike those from a decade ago, are poorly calibrated." And a model trained at one base rate and used at another will be off, because the right probability depends on the base rate (lesson 74 again). A common repair is to fit a one-feature logistic regression on held-out data that maps the model's score to a calibrated probability, called Platt scaling.</p>
+
+  <div class="problem" data-id="ev-p7" data-answer="0.6|.6|60%|60|3/5">
+    <span class="qtag">Practice 7</span>
+    <p class="q">A model said about 0.8 for 250 cases, and 150 of them turned out positive. What was the observed rate in that bin?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide the positives by the cases in the bin, then compare with 0.8.</details>
+    <div class="solution" hidden><p><strong>0.6.</strong> 150/250. The model said 0.8, so in this bin it is overconfident: its point sits below the diagonal, like the red points on the right of the diagram.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ev-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Model B outputs the square of model A's probability for every case (A says 0.8, B says 0.64). Model A is calibrated. What can you say about B?</p>
+    <div class="choices">
+      <button type="button">Same AUC as A, but not calibrated</button>
+      <button type="button" data-why="Squaring keeps every score in the same order, and AUC only looks at order, so it can't fall.">Lower AUC and not calibrated</button>
+      <button type="button" data-why="If A's 0.8 is honest, B's 0.64 for the same cases is too low: B is miscalibrated.">Same AUC and still calibrated</button>
+      <button type="button" data-why="Squaring keeps the order of the scores, so every pairwise comparison, and with it the AUC, is unchanged.">Higher AUC, since it separates the scores more</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Does squaring change which of two scores is larger? AUC depends only on that. Calibration depends on the values themselves.</details>
+    <div class="solution" hidden><p><strong>Same AUC, not calibrated.</strong> Squaring is increasing on 0 to 1, so the ranking and AUC are unchanged, but every probability drops: cases that are positive 80% of the time now get 0.64. Used with the cost rule, B would flag too few.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The Epic Sepsis Model, 2021</h3>
+    <p>Sepsis, the body's extreme response to an infection, is a leading cause of death in hospitals, and treating it early matters. The electronic health record company Epic Systems offered a proprietary model, the Epic Sepsis Model, that scored hospitalized patients every 15 minutes. According to a study in <em>JAMA Internal Medicine</em> in June 2021, it was "implemented at hundreds of US hospitals," but its performance "has not been adequately evaluated despite widespread use."</p>
+    <p>The study, by Andrew Wong, Karandeep Singh, and colleagues at the University of Michigan, checked it against 38,455 hospitalizations at Michigan Medicine, of which 7% involved sepsis. Epic had reported AUCs of 0.76 to 0.83 in internal documentation. The Michigan team measured 0.63. At a score threshold of 6, within the 5 to 8 range the developer recommended, the model had a sensitivity of 33%, specificity of 83%, and positive predictive value (precision) of 12%. It "did not identify 1709 patients with sepsis (67%) despite generating alerts" for 6,971 of the 38,455 hospitalized patients (18%). Clinicians would need to evaluate 8 flagged patients to find one who developed sepsis, "a large burden of alert fatigue." Calibration was poor as well.</p>
+    <p>Much of the gap came from <em>what</em> was evaluated. The authors argued that AUCs computed over individual predictions "are misleading because they treat each prediction as independent," and that the large difference in reported AUCs was "likely due to our consideration of sepsis timing": they excluded scores produced after sepsis had begun. When they included scores up to 3 hours after onset, the AUC rose to 0.80. A model gets easy credit for spotting sepsis that clinicians can already see; that's the leakage of <a href="75-learning.html#split">lesson 75</a>, entering through the evaluation instead of the training.</p>
+    <p>The lesson for anyone evaluating a classifier: ask which unit is being scored (patients or predictions), when each prediction was made relative to the outcome, and what precision looks like at the threshold that will actually be used, at the base rate where it will run. A single AUC answered none of those questions.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Confusion matrix: TP, FN, FP, TN. Accuracy hides class balance; always compare with the "predict the common class" baseline.</li>
+    <li>Precision = TP/(TP + FP), how trustworthy a flag is; recall = TP/(TP + FN), how many cases get caught. F1 is their harmonic mean. Precision falls as the condition gets rarer; recall doesn't.</li>
+    <li>With honest probabilities, flag when p &gt; C_FP / (C_FP + C_FN). The threshold is a business decision.</li>
+    <li>ROC: recall against false positive rate over all thresholds. AUC = P(random positive outscores random negative); it ignores the base rate and calibration.</li>
+    <li>Calibrated: a predicted 0.8 comes true 80% of the time. Ranking (AUC) and calibration are separate questions.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>The widget's numbers from its 200 patients, with NumPy:</p>
+<pre><code>import numpy as np
+
+# The widget's 200 patients, sorted by score: the model's probability, and whether they have the condition.
+p = np.array([0.97, 0.93, 0.9, 0.89, 0.88, 0.78, 0.72, 0.72, 0.68, 0.67, 0.67, 0.66, 0.66, 0.66, 0.65, 0.61, 0.6,
+              0.59, 0.59, 0.58, 0.58, 0.57, 0.57, 0.57, 0.54, 0.53, 0.53, 0.53, 0.52, 0.52, 0.48, 0.46, 0.45,
+              0.44, 0.43, 0.43, 0.42, 0.42, 0.41, 0.4, 0.4, 0.4, 0.37, 0.37, 0.35, 0.35, 0.35, 0.35, 0.35, 0.34,
+              0.34, 0.34, 0.31, 0.31, 0.31, 0.31, 0.3, 0.28, 0.28, 0.28, 0.27, 0.27, 0.27, 0.27, 0.26, 0.26,
+              0.25, 0.25, 0.25, 0.25, 0.24, 0.24, 0.24, 0.23, 0.23, 0.22, 0.22, 0.22, 0.21, 0.21, 0.21, 0.21,
+              0.2, 0.2, 0.19, 0.19, 0.19, 0.19, 0.19, 0.19, 0.19, 0.19, 0.18, 0.18, 0.18, 0.17, 0.17, 0.17, 0.17,
+              0.16, 0.16, 0.16, 0.15, 0.14, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.12, 0.12, 0.12, 0.12, 0.12,
+              0.12, 0.12, 0.11, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.09, 0.09, 0.09, 0.09,
+              0.09, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.06,
+              0.06, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.04, 0.04, 0.04, 0.04, 0.04, 0.03,
+              0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03,
+              0.02, 0.02, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01,
+              0.01, 0.01, 0.01])
+y = np.array([1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1,
+              1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+              0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0])
+
+def confusion(t, p=p, y=y):
+    flag = p &gt;= t
+    return [int(np.sum(flag &amp; (y == 1))), int(np.sum(~flag &amp; (y == 1))),    # TP, FN
+            int(np.sum(flag &amp; (y == 0))), int(np.sum(~flag &amp; (y == 0)))]    # FP, TN
+
+for t in [0.5, 0.2]:
+    tp, fn, fp, tn = confusion(t)
+    print(f"t={t}: TP={tp} FN={fn} FP={fp} TN={tn}  accuracy={(tp + tn) / len(y):.3f}  "
+          f"precision={tp / (tp + fp):.3f}  recall={tp / (tp + fn):.3f}")
+
+# AUC: the chance a random positive outscores a random negative (ties count half).
+pos, neg = p[y == 1], p[y == 0]
+auc = (np.sum(pos[:, None] &gt; neg) + 0.5 * np.sum(pos[:, None] == neg)) / (len(pos) * len(neg))
+print(f"AUC = {auc:.4f}")</code></pre>
+  <p>Output:</p>
+<pre><code>t=0.5: TP=21 FN=19 FP=9 TN=151  accuracy=0.860  precision=0.700  recall=0.525
+t=0.2: TP=33 FN=7 FP=51 TN=109  accuracy=0.710  precision=0.393  recall=0.825
+AUC = 0.8475</code></pre>
+  <p>If you have scikit-learn, <code>sklearn.metrics.roc_auc_score(y, p)</code> gives the same AUC, and <code>sklearn.calibration.calibration_curve</code> computes the reliability diagram's points.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck, and try the widget at the top. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="ev-c1" data-answer="0.14|.14|14%|0.140|.140">
+    <span class="qtag">Challenge</span>
+    <p class="q">A spam model has recall 0.8 and a false positive rate of 0.1. It runs on 10,000 emails, of which 2% are spam. What is its precision? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Build the confusion matrix from counts. How many emails are spam? Recall gives TP from those; the false positive rate gives FP from the rest.</details>
+    <div class="solution" hidden><p><strong>0.14.</strong> 200 emails are spam, so TP = 0.8 × 200 = 160. The other 9,800 are legitimate, so FP = 0.1 × 9,800 = 980. Precision = 160 / 1,140 ≈ 0.14. Recall 0.8 and a 10% false positive rate sound respectable, but at a 2% base rate six of every seven flagged emails are legitimate: the widget's <strong>Rare</strong> effect, and lesson 74's screening calculation, in one table.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="ev-c2" data-answer="3">
+    <span class="qtag">Challenge</span>
+    <p class="q">Six cases with calibrated scores and true labels: (0.9, positive), (0.6, positive), (0.3, negative), (0.25, positive), (0.15, negative), (0.1, negative). A false positive costs 1 and a false negative costs 4. Compared with the default threshold of 0.5, how much total cost does the threshold from this lesson's cost rule save on these six cases? (Flag a case when its score is at or above the threshold.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>First find the threshold with C_FP / (C_FP + C_FN). Then, for each threshold, count the false positives and false negatives and total the cost.</details>
+    <div class="solution" hidden><p><strong>3.</strong> The rule gives 1 / (1 + 4) = 0.2. At 0.5, the model flags 0.9 and 0.6, both positive, but misses the positive at 0.25: one false negative, cost 4. At 0.2, it flags 0.9, 0.6, 0.3, and 0.25: it catches every positive and raises one false alarm (0.3), cost 1. Saved: 4 − 1 = 3. Trying every threshold on these six cases confirms that 0.2 is the cheapest. On a small sample that won't always happen; the rule minimizes expected cost, and a threshold tuned to a few cases would be overfitting, as in lesson 77.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="evaluation">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall" target="_blank" rel="noopener">Google Machine Learning Crash Course: accuracy, precision, recall</a><span>The confusion matrix and its ratios, with interactive exercises.</span></li>
+      <li><a href="https://developers.google.com/machine-learning/crash-course/classification/thresholding" target="_blank" rel="noopener">Google Machine Learning Crash Course: thresholds</a><span>How moving the threshold changes the confusion matrix.</span></li>
+      <li><a href="https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc" target="_blank" rel="noopener">Google Machine Learning Crash Course: ROC and AUC</a><span>ROC curves and what AUC measures.</span></li>
+      <li><a href="https://scikit-learn.org/stable/modules/model_evaluation.html" target="_blank" rel="noopener">scikit-learn: metrics and scoring</a><span>Every metric in this lesson, with definitions and code.</span></li>
+      <li><a href="https://scikit-learn.org/stable/modules/calibration.html" target="_blank" rel="noopener">scikit-learn: probability calibration</a><span>Reliability diagrams, Platt scaling ("sigmoid"), and why logistic regression tends to be calibrated.</span></li>
+      <li><a href="https://introml.mit.edu/" target="_blank" rel="noopener">MIT 6.3900: Introduction to Machine Learning</a><span>Notes and exercises on classifiers and their evaluation.</span></li>
+      <li><a href="https://arxiv.org/abs/1706.04599" target="_blank" rel="noopener">Guo et al. (2017): On Calibration of Modern Neural Networks</a><span>Why large neural networks are often poorly calibrated, and simple fixes.</span></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8218233/" target="_blank" rel="noopener">Wong et al. (2021): External Validation of a Widely Implemented Proprietary Sepsis Prediction Model</a><span>The full study behind the story, free on PubMed Central.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // 200 made-up patients (NumPy seed 142): probabilities drawn as sigmoid(N(-1.7, 1.5)), labels drawn from them.
+  (function () {
+    const D = {"p":[0.97,0.93,0.9,0.89,0.88,0.78,0.72,0.72,0.68,0.67,0.67,0.66,0.66,0.66,0.65,0.61,0.6,0.59,0.59,0.58,0.58,0.57,0.57,0.57,0.54,0.53,0.53,0.53,0.52,0.52,0.48,0.46,0.45,0.44,0.43,0.43,0.42,0.42,0.41,0.4,0.4,0.4,0.37,0.37,0.35,0.35,0.35,0.35,0.35,0.34,0.34,0.34,0.31,0.31,0.31,0.31,0.3,0.28,0.28,0.28,0.27,0.27,0.27,0.27,0.26,0.26,0.25,0.25,0.25,0.25,0.24,0.24,0.24,0.23,0.23,0.22,0.22,0.22,0.21,0.21,0.21,0.21,0.2,0.2,0.19,0.19,0.19,0.19,0.19,0.19,0.19,0.19,0.18,0.18,0.18,0.17,0.17,0.17,0.17,0.16,0.16,0.16,0.15,0.14,0.13,0.13,0.13,0.13,0.13,0.13,0.12,0.12,0.12,0.12,0.12,0.12,0.12,0.11,0.11,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.09,0.09,0.09,0.09,0.09,0.08,0.08,0.08,0.08,0.08,0.08,0.08,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.06,0.06,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.05,0.04,0.04,0.04,0.04,0.04,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.02,0.02,0.02,0.02,0.02,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01],"y":[1,0,1,1,1,0,0,1,0,1,0,1,1,0,1,1,1,1,1,1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
+    const $ = id => document.getElementById(id);
+    let wn = 1;   // weight of each negative: 1 (common) or 10 (rare)
+    const nPos = D.y.filter(v => v).length, nNeg = D.y.length - nPos;
+    function counts(t) {
+      let tp = 0, fp = 0;
+      D.p.forEach((p, i) => { if (p >= t) { if (D.y[i]) tp++; else fp++; } });
+      return { tp, fn: nPos - tp, fp: fp * wn, tn: (nNeg - fp) * wn };
+    }
+    // ROC points at every distinct score, plus the (0, 0) end; AUC by trapezoids (ties count half).
+    const ts = [...new Set(D.p)].sort((a, b) => b - a);
+    const roc = [[0, 0]].concat(ts.map(t => { const c = counts(t); return [c.fp / (c.fp + c.tn), c.tp / nPos]; }));
+    let auc = 0; for (let i = 1; i < roc.length; i++) auc += (roc[i][0] - roc[i - 1][0]) * (roc[i][1] + roc[i - 1][1]) / 2;
+    // Dot positions in the strip: stack dots that share a score.
+    const seen = {}, dots = D.p.map((p, i) => { const k = p + '-' + D.y[i]; seen[k] = (seen[k] || 0) + 1; return [p, D.y[i], seen[k] - 1]; });
+    const SX = p => 30 + p * 520;
+    const maxP = Math.max(...dots.filter(d => d[1]).map(d => d[2])), maxN = Math.max(...dots.filter(d => !d[1]).map(d => d[2]));
+    const AY = 34 + maxP * 7, H = AY + 16 + maxN * 7 + 44;   // axis y and total height
+    const f2 = v => v === null ? 'undefined (nothing flagged)' : v.toFixed(2);
+    function render() {
+      const t = +$('ev-t').value; $('ev-t-v').textContent = t.toFixed(2);
+      let s = `<svg viewBox="0 0 580 ${H}" role="img" aria-label="Patients placed by predicted probability; positives above the axis, negatives below; the threshold line." style="width:100%;max-width:620px;display:block;margin:.8rem 0 0">`;
+      s += `<rect x="${SX(t)}" y="10" width="${Math.max(0, 550 - SX(t))}" height="${H - 40}" fill="var(--hl)" opacity=".3"/>`;
+      s += `<path d="M30,${AY} H550" stroke="var(--ink)"/>`;
+      for (let v = 0; v <= 1.001; v += 0.1) s += `<path d="M${SX(v)},${AY - 3} V${AY + 3}" stroke="var(--ink)"/><text class="gsmall" x="${SX(v) - 8}" y="${H - 22}">${v.toFixed(1)}</text>`;
+      dots.forEach(([p, y, k]) => { const cy = y ? AY - 9 - k * 7 : AY + 9 + k * 7; s += y ? `<circle cx="${SX(p).toFixed(1)}" cy="${cy}" r="3.3" fill="var(--bad)" stroke="var(--ink)" stroke-width=".8"/>` : `<circle cx="${SX(p).toFixed(1)}" cy="${cy}" r="3.1" fill="var(--panel)" stroke="var(--ink)" stroke-width="1"/>`; });
+      s += `<path d="M${SX(t)},6 V${H - 32}" stroke="var(--ink)" stroke-width="2"/><text class="gsmall" x="${Math.min(SX(t) + 6, 470)}" y="18">flagged →</text>`;
+      s += `<text class="gsmall" x="32" y="18">● has it (40)</text><text class="gsmall" x="32" y="${H - 4}">○ doesn't (160${wn > 1 ? ', each one stands for 10' : ''})</text><text class="gsmall" x="250" y="${H - 4}">predicted probability</text></svg>`;
+      $('ev-strip').innerHTML = s;
+      const c = counts(t), tot = c.tp + c.fn + c.fp + c.tn;
+      ['tp', 'fn', 'fp', 'tn'].forEach(k => $('ev-' + k).textContent = c[k].toLocaleString('en-US'));
+      const prec = c.tp + c.fp ? c.tp / (c.tp + c.fp) : null, rec = c.tp / nPos, fpr = c.fp / (c.fp + c.tn);
+      const f1 = prec ? 2 * prec * rec / (prec + rec) : null;
+      $('ev-out').innerHTML = `Accuracy: <b>${((c.tp + c.tn) / tot).toFixed(3)}</b><br>Precision: <b>${f2(prec)}</b><br>Recall: <b>${rec.toFixed(3)}</b><br>False positive rate: <b>${fpr.toFixed(3)}</b><br>F1: ${f1 === null ? 'undefined' : f1.toFixed(2)}<br>Flagged: ${(c.tp + c.fp).toLocaleString('en-US')} of ${tot.toLocaleString('en-US')}`;
+      const RX = v => 30 + v * 200, RY = v => 210 - v * 200;
+      let r = `<svg viewBox="0 0 250 245" role="img" aria-label="ROC curve with the current threshold marked." style="width:100%;max-width:260px;display:block">`;
+      r += `<path d="M30,10 V210 H230" fill="none" stroke="var(--ink)"/><path d="M30,210 L230,10" stroke="var(--pencil)" stroke-dasharray="5 4"/>`;
+      r += `<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${roc.map(([x, y]) => RX(x).toFixed(1) + ',' + RY(y).toFixed(1)).join(' ')}"/>`;
+      r += `<circle cx="${RX(fpr).toFixed(1)}" cy="${RY(rec).toFixed(1)}" r="6" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5"/>`;
+      r += `<text class="gsmall" x="4" y="8">recall</text><text class="gsmall" x="80" y="228">false positive rate</text><text class="gsmall" x="120" y="196">AUC = ${auc.toFixed(2)}</text><text class="gsmall" x="24" y="242">0</text><text class="gsmall" x="226" y="242">1</text></svg>`;
+      $('ev-roc').innerHTML = r;
+    }
+    $('ev-mode').querySelectorAll('button').forEach(btn => btn.onclick = () => {
+      wn = +btn.dataset.m;
+      $('ev-mode').querySelectorAll('button').forEach(b2 => b2.setAttribute('aria-pressed', String(b2 === btn)));
+      render();
+    });
+    $('ev-t').oninput = render;
+    render();
+  })();
+</script>
+</body>
+</html>

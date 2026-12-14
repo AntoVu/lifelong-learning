@@ -179,7 +179,7 @@ window.CURRICULUM = [
       { id: 'learning', title: 'What it means to learn from data', href: 'lessons/75-learning.html', minutes: 40 },
       { id: 'regression', title: 'Linear and logistic regression', href: 'lessons/76-regression.html', minutes: 45 },
       { id: 'overfitting', title: 'Overfitting, regularization, and cross-validation', href: 'lessons/77-overfitting.html', minutes: 45 },
-      { id: 'evaluation', title: 'Evaluating classifiers' },
+      { id: 'evaluation', title: 'Evaluating classifiers', href: 'lessons/78-evaluation.html', minutes: 45 },
       { id: 'trees-neighbors', title: 'Trees, ensembles, and nearest neighbors' },
       { id: 'clustering', title: 'Unsupervised learning and clustering' },
     ],
