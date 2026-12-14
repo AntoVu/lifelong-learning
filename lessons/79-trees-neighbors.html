@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trees, ensembles, and nearest neighbors | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tn-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .tn-ctl { display: grid; grid-template-columns: 7rem 1fr 3.5rem; gap: .35rem .6rem; align-items: center; font: .85rem var(--sans); max-width: 560px; margin: .4rem 0 0; }
+  .tn-ctl input { width: 100%; }
+  .tn-ctl span:last-child { font-family: var(--mono); }
+  .tn-grid { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin: .8rem 0 0; }
+  .tn-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); flex: 1 1 15rem; }
+  .tn-out pre { font: .8rem/1.45 var(--mono); margin: .5rem 0 0; background: none; padding: 0; white-space: pre; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 13: Machine learning, lesson 5 of 6</div>
+    <h1>Trees, ensembles, and nearest neighbors</h1>
+    <p class="lede">Linear and logistic regression draw one straight boundary. Many problems need a bent one. This lesson covers three model families that bend: nearest neighbors, which simply remembers the training data; decision trees, which learn a flowchart of yes/no questions; and ensembles, which combine many trees into one model that beats any of them. Gradient-boosted trees from that last family are often the strongest choice for data that comes in tables.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="tn-title">
+    <h2 id="tn-title" style="margin-top:0">Three ways to draw a boundary</h2>
+    <div class="try">Made-up data: 100 training points of two classes, filled and hollow. They come from a wavy true boundary, with labels near it often flipped, so no model can be perfect. The yellow area is where the model predicts <em>filled</em>. Pick a model, then drag its slider and watch the boundary and the two accuracies change. Test accuracy is measured on 1,000 new points from the same source (not drawn). Nothing is graded.</div>
+    <div class="tn-row"><div class="seg" id="tn-mode" role="group" aria-label="Model"><button type="button" data-m="knn" aria-pressed="true">Nearest neighbors</button><button type="button" data-m="tree" aria-pressed="false">Decision tree</button><button type="button" data-m="forest" aria-pressed="false">Random forest</button></div></div>
+    <div class="tn-ctl">
+      <label for="tn-s" id="tn-sl">k</label><input type="range" id="tn-s" min="1" max="99" step="2" value="1"><span id="tn-sv"></span>
+    </div>
+    <div class="tn-row"><label style="font:.85rem var(--sans)"><input type="checkbox" id="tn-true"> Show the true boundary</label></div>
+    <div class="tn-grid">
+      <div id="tn-plot" style="flex:0 1 420px;min-width:260px"></div>
+      <div class="tn-out" id="tn-out" aria-live="polite"></div>
+    </div>
+  </section>
+  <p>All three models can bend their boundary as much as they like, so each has a knob that controls how much: k for nearest neighbors, the depth for a tree, and the number of trees for a forest. The training accuracy keeps rising as you loosen the knob; the test accuracy doesn't. That's lesson 77's overfitting again, in new shapes.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Classify a point with k-nearest neighbors by hand, and say how k and feature scales change the answer.</li>
+      <li>Compute Gini impurity and choose the best split of a node, the step a decision tree repeats.</li>
+      <li>Explain why a random forest beats a single deep tree, and how boosting builds trees one after another.</li>
+      <li>Say why tree ensembles are a strong default for tabular data, and what they cost in interpretability.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#knn">Nearest neighbors</a></li>
+      <li><a href="#trees">Decision trees</a></li>
+      <li><a href="#ensembles">Ensembles: forests and boosting</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="knn">Nearest neighbors</h2>
+  <p>The simplest model that can bend is no model at all. <span class="hl">k-nearest neighbors</span> (k-NN) stores the training set. To classify a new point, it finds the k training points closest to it, by the distance of <a href="69-vectors.html#length">lesson 69</a>, and takes a majority vote of their labels. For regression it averages their values instead. Training is instant; all the work happens at prediction time, when every stored point has to be checked.</p>
+  <p><strong>Worked example.</strong> Five labeled points and a new point Q = (2, 2):</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 260" role="img" aria-labelledby="tn-d1" style="max-width:640px">
+      <title id="tn-d1">Points on a grid. A at (1, 2), yes, distance 1 from Q. B at (3, 3), no, distance 1.41. C at (2, 4), no, distance 2. D at (4, 1), yes, distance 2.24. E at (0, 0), yes, distance 2.83. A circle around Q through C holds the three nearest: A, B and C. With k = 1 the answer is yes; with k = 3 it is no, two votes to one.</title>
+      <g stroke="var(--grid)"><path d="M60,30 V230 M100,30 V230 M140,30 V230 M180,30 V230 M220,30 V230 M260,30 V230"/><path d="M60,230 H260 M60,190 H260 M60,150 H260 M60,110 H260 M60,70 H260 M60,30 H260"/></g>
+      <path d="M60,30 V230 H260" fill="none" stroke="var(--ink)"/>
+      <circle cx="140" cy="150" r="80" fill="var(--hl)" opacity=".25" stroke="var(--ink)" stroke-dasharray="4 4"/>
+      <circle cx="100" cy="150" r="6" fill="var(--ink)"/><circle cx="220" cy="190" r="6" fill="var(--ink)"/><circle cx="60" cy="230" r="6" fill="var(--ink)"/>
+      <circle cx="180" cy="110" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><circle cx="140" cy="70" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+      <rect x="134" y="144" width="12" height="12" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5"/>
+      <g class="gsmall"><text x="82" y="140">A</text><text x="188" y="104">B</text><text x="148" y="64">C</text><text x="228" y="184">D</text><text x="68" y="224">E</text><text x="148" y="166">Q</text>
+        <text x="56" y="248">0</text><text x="96" y="248">1</text><text x="136" y="248">2</text><text x="176" y="248">3</text><text x="216" y="248">4</text><text x="256" y="248">5</text>
+        <text x="300" y="40">● yes, ○ no, ■ new point Q</text>
+        <text x="300" y="70">distance from Q:</text><text x="300" y="90">A 1, B 1.41, C 2, D 2.24, E 2.83</text>
+        <text x="300" y="125">k = 1: nearest is A, so yes</text>
+        <text x="300" y="150">k = 3: A, B, C, so no (two to one)</text>
+        <text x="300" y="185">the dashed circle holds the 3 nearest</text></g>
+    </svg>
+    <figcaption>The answer depends on k. B's distance is √((3 − 2)² + (3 − 2)²) = √2 ≈ 1.41.</figcaption>
+  </figure>
+  <p><strong>k is the knob.</strong> With k = 1, every training point gets a little island of its own label, so training accuracy is always 100%: each point is its own nearest neighbor. In the widget, k = 1 scores 1.00 on training data and 0.760 on test data. Raising k averages over more neighbors and smooths the boundary. Push it too far and the model underfits: at k = 99 the vote covers nearly the whole training set, so it predicts the majority class everywhere. Like the polynomial degree in lesson 77, k is a hyperparameter you choose on validation data, never on the training set.</p>
+  <p><strong>Scale your features.</strong> Distance adds up the squared differences of every feature, so a feature measured in large units drowns out the others. If one feature is income in dollars and another is age in years, a $500 difference in income counts as much as a 500-year difference in age. Standardize first (subtract each feature's mean and divide by its standard deviation, as in <a href="76-regression.html#gd">lesson 76</a>), so each feature has a comparable range. The widget's two features already share the range 0 to 1.</p>
+  <p>Nearest neighbors also weakens as features multiply. In many dimensions, distances between random points become nearly equal, so the "nearest" neighbors are hardly nearer than anyone else. This is called the <em>curse of dimensionality</em>.</p>
+
+  <div class="problem" data-id="tn-p1" data-answer="2|two">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Use the five points from the worked example, but classify a new point at (3, 1) with k = 3. How many of its three nearest neighbors are labeled "yes"?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compute all five distances from (3, 1), as the figure does from Q, and keep the three smallest.</details>
+    <div class="solution" hidden><p><strong>2.</strong> Distances from (3, 1): D 1, B 2, A √5 ≈ 2.24, C √10 ≈ 3.16, E √10 ≈ 3.16. The three nearest are D (yes), B (no), and A (yes), so the vote is yes, two to one.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tn-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Two features, unscaled: income in dollars and age in years. A new customer earns $50,000 and is 30. Customer A earns $50,500 and is 60; customer B earns $52,000 and is 31. Which is the nearest neighbor, and is that a good sign?</p>
+    <div class="choices">
+      <button type="button" data-why="B differs by $2,000, which as a raw number is far bigger than A's 500 + 30. Compute both distances.">B, and that's sensible: B is almost the same age</button>
+      <button type="button">A, which is a bad sign: income's large units drown out a 30-year age gap</button>
+      <button type="button" data-why="A is nearer: √(500² + 30²) ≈ 501 against √(2,000² + 1²) ≈ 2,000. The problem is why it's nearer.">B, because both of B's features are closer</button>
+      <button type="button" data-why="It is A, but only because income is measured in dollars. Measure it in thousands and B becomes nearer, so the answer reflects the units, not the customers.">A, which is fine: k-NN works the same on any units</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compute both distances with the raw numbers. Which feature contributes most to each?</details>
+    <div class="solution" hidden><p><strong>A, and it's a warning.</strong> A's distance is about 501 and B's about 2,000, so income decides everything and age barely counts. After standardizing both features, B, who is close in both, would be nearer.</p></div>
+  </div>
+
+  <div class="problem" data-id="tn-p2" data-answer="23">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In the widget, choose <strong>Nearest neighbors</strong> and try odd values of k. Which k gives the highest test accuracy?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Test accuracy climbs from k = 1, peaks somewhere between 10 and 30, then falls. Use the arrow keys on the slider to step through k.</details>
+    <div class="solution" hidden><p><strong>23</strong>, with test accuracy 0.833, against 0.760 at k = 1 and 0.502 at k = 99. Turn on the true boundary: it scores 0.847 on the same test set, so k = 23 is close to the best any model can do on these noisy labels. In practice you'd pick k by cross-validation (lesson 77), because choosing it on the test set uses up the test set.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="trees">Decision trees</h2>
+  <p>A <span class="hl">decision tree</span> classifies by asking a series of yes/no questions, each about one feature: "is x₂ ≤ 0.59?", then, depending on the answer, another question, until it reaches a <em>leaf</em> that gives a prediction. Each question cuts the space with a straight line parallel to an axis, so a tree carves the plane into rectangles. Switch the widget to <strong>Decision tree</strong> at depth 2 to see the rectangles, and the tree written as rules.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 250" role="img" aria-labelledby="tn-d2" style="max-width:640px">
+      <title id="tn-d2">The widget's depth-2 tree. The root asks whether x2 is at most 0.59. If yes, it asks whether x1 is at most 0.65; both leaves predict hollow, holding 30 of 33 and 15 of 25 hollow points. If no, it asks whether x1 is at most 0.47; both leaves predict filled, with 12 of 21 and 21 of 21 filled points. On the right, the same tree as rectangles in the unit square: the top part above 0.59 is predicted filled.</title>
+      <g fill="none" stroke="var(--ink)">
+        <path d="M150,48 L80,98"/><path d="M150,48 L230,98"/><path d="M80,122 L45,172"/><path d="M80,122 L120,172"/><path d="M230,122 L195,172"/><path d="M230,122 L265,172"/>
+      </g>
+      <rect x="100" y="24" width="100" height="24" rx="4" fill="var(--panel)" stroke="var(--ink)"/>
+      <rect x="30" y="98" width="100" height="24" rx="4" fill="var(--panel)" stroke="var(--ink)"/>
+      <rect x="180" y="98" width="100" height="24" rx="4" fill="var(--panel)" stroke="var(--ink)"/>
+      <g class="mono" style="font-size:12px"><text x="112" y="41">x₂ ≤ 0.59?</text><text x="42" y="115">x₁ ≤ 0.65?</text><text x="192" y="115">x₁ ≤ 0.47?</text></g>
+      <g class="gsmall"><text x="92" y="70">yes</text><text x="196" y="70">no</text>
+        <text x="8" y="190">hollow</text><text x="8" y="206">30 of 33</text><text x="98" y="190">hollow</text><text x="98" y="206">15 of 25</text>
+        <text x="168" y="190">filled</text><text x="168" y="206">12 of 21</text><text x="248" y="190">filled</text><text x="248" y="206">21 of 21</text>
+        <text x="8" y="240">left branch = yes; a leaf predicts its majority</text></g>
+      <rect x="360" y="20" width="200" height="200" fill="var(--panel)" stroke="var(--ink)"/>
+      <rect x="360" y="20" width="200" height="81.8" fill="var(--hl)" opacity=".45"/>
+      <path d="M360,101.8 H560 M490.1,101.8 V220 M454,20 V101.8" stroke="var(--ink)" stroke-width="2"/>
+      <g class="gsmall"><text x="380" y="160">hollow</text><text x="500" y="160">hollow</text><text x="385" y="66">filled</text><text x="490" y="66">filled</text>
+        <text x="352" y="236">0</text><text x="555" y="236">1</text><text x="420" y="246">x₁ →</text><text x="330" y="105">0.59</text><text x="342" y="24">1</text></g>
+    </svg>
+    <figcaption>The widget's tree at depth 2, as a flowchart and as rectangles. Both left leaves predict hollow, yet the split that made them still helped: it collected 30 of 33 hollow points into one leaf.</figcaption>
+  </figure>
+  <p><strong>How a tree learns.</strong> It grows from the top, greedily. At each node it tries every feature and every threshold between neighboring values, and keeps the split that leaves the two children <em>purest</em>. The usual measure of impurity is the <span class="hl">Gini impurity</span>:</p>
+  <p style="text-align:center" class="mono">Gini = 1 − Σ pᵢ²</p>
+  <p>where pᵢ is the share of the node's points in class i. A pure node has Gini 0; a 50/50 node with two classes has 1 − (0.25 + 0.25) = 0.5, the worst case. Gini is the chance that two points drawn at random from the node (with replacement) have different labels. A split is scored by the children's Gini, weighted by how many points each child gets. Then the tree repeats the process inside each child, until the nodes are pure or it hits a limit such as a maximum depth.</p>
+  <p><strong>Worked example.</strong> A node holds 10 points, 5 yes and 5 no: Gini 0.5. Split A sends (4 yes, 1 no) left and (1 yes, 4 no) right. Each child has Gini 1 − (0.8² + 0.2²) = 0.32, so the weighted Gini is 0.5 × 0.32 + 0.5 × 0.32 = 0.32. Split B sends (5 yes, 3 no) left and (0 yes, 2 no) right: the left child has Gini 1 − ((5/8)² + (3/8)²) ≈ 0.469, the right is pure, so the weighted Gini is 0.8 × 0.469 + 0.2 × 0 = 0.375. Split A wins, even though B produced a perfectly pure child: B's pure child holds only 2 points.</p>
+
+  <div class="problem" data-id="tn-p3" data-answer="0.375|.375|3/8|0.38|.38">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A node holds 6 "yes" points and 2 "no" points. What is its Gini impurity?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The shares are 6/8 and 2/8. Square each, add, and subtract from 1.</details>
+    <div class="solution" hidden><p><strong>0.375.</strong> 1 − (0.75² + 0.25²) = 1 − (0.5625 + 0.0625) = 0.375. Between pure (0) and a coin flip (0.5).</p></div>
+  </div>
+
+  <div class="problem" data-id="tn-p4" data-answer="0.27|.27|0.267|.267|4/15">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A node of 10 points (6 yes, 4 no) is split into a left child with 4 yes and 0 no, and a right child with 2 yes and 4 no. What is the split's weighted Gini? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compute each child's Gini, then weight it by its share of the 10 points: 4/10 and 6/10.</details>
+    <div class="solution" hidden><p><strong>0.27.</strong> The left child is pure: 0. The right child has shares 1/3 and 2/3, so Gini 1 − (1/9 + 4/9) = 4/9 ≈ 0.444. Weighted: 0.4 × 0 + 0.6 × 0.444 ≈ 0.267. The parent's Gini was 1 − (0.36 + 0.16) = 0.48, so the split lowers impurity by about 0.21.</p></div>
+  </div>
+
+  <p><strong>Depth is the knob.</strong> A tree allowed to grow until every leaf is pure fits the training data perfectly, noise included. In the widget, from depth 8 the tree reaches 1.00 training accuracy and 0.754 test accuracy, with 24 leaves, some holding a single point. Depth 4 does best on the test set. Limiting the depth, or requiring a minimum number of points per leaf, is how trees are regularized.</p>
+  <p>Trees have two practical strengths. Because each split compares one feature with a threshold, rescaling a feature only moves the threshold, so trees need no feature scaling. And a small tree can be read: the widget prints depth-1 to depth-3 trees as rules. That readability fades fast. A depth-8 tree has up to 256 leaves, and the ensembles below combine hundreds of trees.</p>
+
+  <div class="mcq" data-id="tn-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You switch a dataset's height feature from meters to centimeters. What happens to a decision tree trained on it?</p>
+    <div class="choices">
+      <button type="button" data-why="That's nearest neighbors, which adds up raw differences. A tree never adds features together.">Height now dominates, so the tree changes completely</button>
+      <button type="button" data-why="The split points are the same points; only their numbers change. Every point lands on the same side as before.">The tree gets worse, because thresholds are harder to find on a wider range</button>
+      <button type="button">The same tree, with height thresholds multiplied by 100</button>
+      <button type="button" data-why="Trees don't standardize anything; they don't need to, because a split only compares one feature with a threshold.">Nothing, because trees standardize features internally</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A split asks "height ≤ t?". Does multiplying every height by 100 change which points answer yes, if t is multiplied by 100 too?</details>
+    <div class="solution" hidden><p><strong>The same tree.</strong> "Height ≤ 1.7 m" and "height ≤ 170 cm" send exactly the same points left, so every split, impurity, and prediction is unchanged. The same holds for any change that keeps the order of a feature's values, such as taking a logarithm.</p></div>
+  </div>
+
+  <div class="problem" data-id="tn-p5" data-answer="4|four">
+    <span class="qtag">Practice 5</span>
+    <p class="q">In the widget, choose <strong>Decision tree</strong> and try each depth. Which depth gives the highest test accuracy?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Step the depth from 1 to 10 and watch the test accuracy, not the training accuracy.</details>
+    <div class="solution" hidden><p><strong>4</strong>, with test accuracy 0.778 and 11 leaves. Depths 1 to 3 score 0.761 (too simple), and deeper trees fall back to about 0.75 while training accuracy climbs to 1.00. Even the best tree trails k-NN's 0.833: axis-parallel rectangles are a clumsy fit for a smooth wavy boundary.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="ensembles">Ensembles: forests and boosting</h2>
+  <p>A deep tree has low bias, since it can fit any boundary, but high variance: retrain it on a slightly different sample and you get a very different tree. That is lesson 77's bias-variance tradeoff, and an <span class="hl">ensemble</span> attacks the variance by combining many models.</p>
+  <p><strong>Why voting helps.</strong> Suppose three classifiers are each right 70% of the time and make their mistakes independently. The majority is right when at least two are: 0.7³ + 3 × 0.7² × 0.3 = 0.343 + 0.441 = 0.784. Better than any one of them. The catch is <em>independently</em>. Trees trained on the same data make the same mistakes, and voting can't fix a mistake they all share.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 200" role="img" aria-labelledby="tn-d3" style="max-width:640px">
+      <title id="tn-d3">Bagging. The training set is resampled three times with replacement, giving three bootstrap samples. One tree is grown on each sample, with a random feature choice at each split. A new point goes to all three trees, and their majority vote is the forest's prediction.</title>
+      <defs><marker id="tn-arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <rect x="10" y="80" width="100" height="40" rx="4" fill="var(--panel)" stroke="var(--ink)"/>
+      <g fill="var(--panel)" stroke="var(--ink)"><rect x="160" y="20" width="110" height="36" rx="4"/><rect x="160" y="82" width="110" height="36" rx="4"/><rect x="160" y="144" width="110" height="36" rx="4"/>
+        <rect x="320" y="20" width="80" height="36" rx="4"/><rect x="320" y="82" width="80" height="36" rx="4"/><rect x="320" y="144" width="80" height="36" rx="4"/></g>
+      <rect x="460" y="80" width="120" height="40" rx="4" fill="var(--hl)" stroke="var(--ink)"/>
+      <g stroke="var(--ink)" fill="none"><path d="M110,95 L158,40" marker-end="url(#tn-arr)"/><path d="M110,100 L158,100" marker-end="url(#tn-arr)"/><path d="M110,105 L158,160" marker-end="url(#tn-arr)"/>
+        <path d="M270,38 L318,38" marker-end="url(#tn-arr)"/><path d="M270,100 L318,100" marker-end="url(#tn-arr)"/><path d="M270,162 L318,162" marker-end="url(#tn-arr)"/>
+        <path d="M400,40 L458,92" marker-end="url(#tn-arr)"/><path d="M400,100 L458,100" marker-end="url(#tn-arr)"/><path d="M400,160 L458,108" marker-end="url(#tn-arr)"/></g>
+      <g class="gsmall"><text x="22" y="104">training set</text><text x="168" y="43">bootstrap sample</text><text x="168" y="105">bootstrap sample</text><text x="168" y="167">bootstrap sample</text>
+        <text x="345" y="43">tree</text><text x="345" y="105">tree</text><text x="345" y="167">tree</text><text x="472" y="105" fill="#1b2a41">majority vote</text></g>
+    </svg>
+    <figcaption>Each bootstrap sample draws n points from the n training points with replacement, so it repeats some and leaves others out.</figcaption>
+  </figure>
+  <p><strong>Bagging and random forests.</strong> <em>Bagging</em> (bootstrap aggregating) gives each tree its own training set: a <em>bootstrap sample</em> of n points drawn with replacement from the n training points. Each sample leaves out about 37% of the points (the chance a given point is never drawn is (1 − 1/n)ⁿ ≈ 1/e ≈ 0.37), so the trees differ. A <span class="hl">random forest</span>, introduced by Leo Breiman in 2001, adds more randomness: at each split, a tree may only choose among a random subset of the features. The widget's forest picks one of its two features at random for every split. Each tree is grown deep, with low bias and high variance, and the vote averages much of the variance away. (scikit-learn averages the trees' predicted probabilities instead of counting votes.)</p>
+  <p>In the widget, one tree of the forest scores 0.740 on the test set; 50 trees score 0.795, better than the best single tree at any depth. Watch the boundary as you add trees: the jagged single-tree rectangles blur into a smoother edge. Training accuracy reaches 1.00, because every deep tree fits its own sample; that says nothing about test accuracy. The points a tree never saw, its <em>out-of-bag</em> points, give a free validation estimate instead.</p>
+  <p><strong>Boosting.</strong> Instead of independent trees, <span class="hl">boosting</span> grows small trees one after another, each one trained to fix what the ensemble so far gets wrong. In <em>gradient boosting</em> for regression, each new tree is fit to the <em>residuals</em>, the actual values minus the current predictions, and its output is added after scaling by a learning rate. The residual is the negative gradient of the squared error, so this is gradient descent (<a href="73-gradients.html">lesson 73</a>) taken one tree at a time; for classification, the trees fit the gradient of the cross-entropy loss instead. Example: the current prediction for a house is $300k and it sold for $340k. The residual is 40. If the next tree predicts 40 for it and the learning rate is 0.1, the prediction moves to 300 + 0.1 × 40 = $304k. Many small steps, each correcting the last, with the number of trees and the learning rate as hyperparameters.</p>
+  <p>Gradient-boosted trees (in libraries such as XGBoost and LightGBM) and random forests are the default first choice for <em>tabular</em> data, rows and columns like a spreadsheet. A 2022 benchmark of 45 tabular datasets by Léo Grinsztajn and colleagues found that "tree-based models remain state-of-the-art on medium-sized data (~10K samples)," ahead of deep learning. Neural networks win on images, audio, and text, the subject of stages 14 and 15.</p>
+
+  <div class="problem" data-id="tn-p6" data-answer="0.896|.896|0.9|.9|89.6%|89.6">
+    <span class="qtag">Practice 6</span>
+    <p class="q">Three classifiers are each right 80% of the time, and their mistakes are independent. How often is their majority vote right?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The vote is right when all three are right, or exactly two are. There are 3 ways to pick which one is wrong.</details>
+    <div class="solution" hidden><p><strong>0.896.</strong> All three right: 0.8³ = 0.512. Exactly two right: 3 × 0.8² × 0.2 = 0.384. Total 0.896, up from 0.8. With correlated mistakes the gain shrinks, which is why random forests work to make their trees differ.</p></div>
+  </div>
+
+  <div class="problem" data-id="tn-p7" data-answer="25">
+    <span class="qtag">Practice 7</span>
+    <p class="q">In gradient boosting, the current prediction for a point is 20 and its actual value is 30. The next tree predicts this point's residual exactly, and the learning rate is 0.5. What is the new prediction?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Residual = actual − prediction. Add the learning rate times the tree's output, as in the house example.</details>
+    <div class="solution" hidden><p><strong>25.</strong> The residual is 10, the tree outputs 10, and 20 + 0.5 × 10 = 25. The next tree sees a residual of 5 and closes half of that. A small learning rate needs more trees but tends to generalize better, like a small step size in gradient descent.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tn-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">In the widget, a single fully grown tree scores 0.754 on the test set and a forest of 50 such trees scores 0.795. Mainly, what did the forest fix?</p>
+    <div class="choices">
+      <button type="button">Variance: each deep tree fits its own sample's noise, and the vote averages the noise out</button>
+      <button type="button" data-why="A fully grown tree already fits the training data perfectly, so it has little bias to remove; averaging deep trees reduces variance.">Bias: 50 trees can represent shapes one tree can't</button>
+      <button type="button" data-why="The forest still sees the same 100 training points; bootstrap samples are drawn from them, not new data.">It had 50 times as much training data</button>
+      <button type="button" data-why="Forests use deep trees on purpose; the randomness and the vote do the regularizing, not a depth limit.">It limited each tree's depth</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Lesson 77 split error into bias and variance. Which one does a single deep tree have too much of?</details>
+    <div class="solution" hidden><p><strong>Variance.</strong> Each deep tree has low bias but chases the noise in its own bootstrap sample. Their errors only partly overlap, so the vote cancels much of the noise. Boosting works the other way around: it starts from small, high-bias trees and reduces bias step by step.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The asthma rule, 1990s</h3>
+    <p>In the mid-1990s, a large multi-institution project funded by Cost-Effective HealthCare tested machine learning on a practical question: which pneumonia patients are at high enough risk of dying that they should be admitted to the hospital, and which can safely be treated at home? The most accurate models were neural networks: on one dataset, AUC 0.86 against 0.77 for logistic regression. (Rich Caruana, who recounted the project in 2015, notes that random forests "had not yet been invented.")</p>
+    <p>One of the less accurate methods learned readable rules, and one rule was <span class="mono">HasAsthma(x) ⇒ LowerRisk(x)</span>: pneumonia patients with a history of asthma were less likely to die. That was a true pattern in the data. As Caruana and colleagues explain, asthmatic patients who arrived with pneumonia "usually were admitted not only to the hospital but directly to the ICU," and that aggressive care worked. A model trained on the outcomes learns that asthma lowers risk, "when in fact asthmatics have much higher risk (if not hospitalized)." Used to decide admissions, it would have sent the patients who most needed care home.</p>
+    <p>The team reasoned that "if the rule-based system had learned that asthma lowers risk, certainly the neural nets had learned it, too," but in a neural network they couldn't see it, or know what else it had learned. They chose logistic regression, whose asthma weight could be checked and corrected by hand, over the more accurate model. In 2015 Caruana's group revisited the data (14,199 patients) with an interpretable model, a GA2M: a sum of separate pieces, one per feature or pair of features, each of which can be drawn as a graph and edited. (Each piece can be learned by gradient boosting of shallow trees, the paper notes.) It reached an AUC of 0.857, slightly above a random forest's 0.846, and it found the same asthma pattern, plus similar suspicious ones for chronic lung disease and a history of chest pain.</p>
+    <p>The lesson for the models in this page: accuracy on a held-out test set only checks that the model reproduces the data. When the data reflects how people were treated, a model can be accurate and dangerous at once. A single small tree, or rules like the widget's, can be read and questioned. A forest of hundreds of deep trees can't, so for high-stakes uses you need tools to inspect what it learned, or a model built to be read.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>k-NN: vote among the k nearest training points. k = 1 memorizes; large k underfits. Scale features first; it slows down and weakens in high dimensions.</li>
+    <li>Decision tree: greedy axis-parallel splits that minimize weighted Gini impurity, 1 − Σ pᵢ². Depth controls overfitting. No scaling needed; small trees are readable.</li>
+    <li>Random forest: deep trees on bootstrap samples with random feature subsets, combined by vote. Reduces variance; out-of-bag points give a free validation estimate.</li>
+    <li>Gradient boosting: small trees added one at a time, each fit to the current residuals (the gradient), scaled by a learning rate. Reduces bias.</li>
+    <li>For tabular data, tree ensembles are the strong default. Accuracy isn't understanding: check what a model learned when the stakes are high.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>The worked examples from this lesson, with NumPy:</p>
+<pre><code>import numpy as np
+
+# The worked example: five labeled points and a query point.
+X = np.array([[1, 2], [3, 3], [2, 4], [4, 1], [0, 0]])
+y = np.array(["yes", "no", "no", "yes", "yes"])
+q = np.array([2, 2])
+
+def knn(X, y, q, k):
+    dist = np.sqrt(((X - q) ** 2).sum(axis=1))
+    nearest = np.argsort(dist)[:k]
+    labels, counts = np.unique(y[nearest], return_counts=True)
+    return str(labels[np.argmax(counts)]), np.round(dist[nearest], 2).tolist()
+
+for k in [1, 3]:
+    print(f"k={k}:", knn(X, y, q, k))
+
+def gini(labels):
+    _, counts = np.unique(labels, return_counts=True)
+    p = counts / counts.sum()
+    return 1 - np.sum(p ** 2)
+
+def split_gini(left, right):
+    n = len(left) + len(right)
+    return len(left) / n * gini(left) + len(right) / n * gini(right)
+
+print("parent:", round(gini([1] * 5 + [0] * 5), 3))
+print("split A:", round(split_gini([1, 1, 1, 1, 0], [1, 0, 0, 0, 0]), 3))
+print("split B:", round(split_gini([1] * 5 + [0] * 3, [0, 0]), 3))</code></pre>
+  <p>Output:</p>
+<pre><code>k=1: ('yes', [1.0])
+k=3: ('no', [1.0, 1.41, 2.0])
+parent: 0.5
+split A: 0.32
+split B: 0.375</code></pre>
+  <p>If you have scikit-learn, <code>KNeighborsClassifier</code>, <code>DecisionTreeClassifier</code>, <code>RandomForestClassifier</code>, and <code>HistGradientBoostingClassifier</code> all share the <code>fit</code>/<code>predict</code> interface, and <code>sklearn.tree.export_text</code> prints a tree as rules like the widget's.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="tn-c1" data-answer="0.21|.21|0.214|.214|3/14">
+    <span class="qtag">Challenge</span>
+    <p class="q">Seven points on a line, at x = 1, 2, 3, 4, 5, 6, 7, with labels yes, yes, no, yes, no, no, no. A tree tries every threshold between neighboring points. What is the weighted Gini of the best split? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>There are six thresholds (1.5 to 6.5). Splits that leave one side pure are good candidates, but check each side's size, as in the worked example.</details>
+    <div class="solution" hidden><p><strong>0.21.</strong> Two splits leave one side pure. At 2.5: left (yes, yes) has Gini 0; right has 1 yes and 4 no, Gini 1 − (0.04 + 0.64) = 0.32, weighted 5/7 × 0.32 ≈ 0.229. At 4.5: right (no, no, no) has Gini 0; left has 3 yes and 1 no, Gini 0.375, weighted 4/7 × 0.375 = 3/14 ≈ 0.214. The other thresholds score 0.34 or worse (1.5: 0.381, 3.5: 0.405, 5.5: 0.343, 6.5: 0.429). So the tree splits at 4.5, even though the split at 2.5 looks cleaner at a glance: it purifies more points.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="tn-c2" data-answer="5/7|0.71|.71|0.714|.714|71%|71.4%">
+    <span class="qtag">Challenge</span>
+    <p class="q">Seven points on a line: 2 (A), 3 (A), 5 (A), 6 (B), 11 (B), 14 (B), 15 (A). Using leave-one-out cross-validation from lesson 77, 1-NN gets 3 of 7 right. What is the leave-one-out accuracy of 3-NN?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each point in turn, remove it, find its 3 nearest among the other six, and vote. Count how many votes match the removed point's label.</details>
+    <div class="solution" hidden><p><strong>5/7 ≈ 0.71.</strong> Leaving out 2: neighbors 3, 5, 6 vote A, A, B, so A, right. 3: neighbors 2, 5, 6, so A, right. 5: neighbors 6, 3, 2 vote B, A, A, so A, right (1-NN said B). 6: neighbors 5, 3, 2 are all A, so wrong. 11: neighbors 14, 15, 6 vote B, A, B, so B, right. 14: neighbors 15, 11, 6 vote A, B, B, so B, right (1-NN said A). 15: neighbors 14, 11, 6 are all B, so wrong. Five right. With k = 1, single noisy neighbors decide (5 and 6 each mislabel the other; so do 14 and 15). Voting over three smooths that out, the same effect as raising k in the widget.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="trees-neighbors">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://scikit-learn.org/stable/modules/neighbors.html" target="_blank" rel="noopener">scikit-learn: nearest neighbors</a><span>k-NN classification and regression, distance metrics, and fast neighbor search.</span></li>
+      <li><a href="https://scikit-learn.org/stable/modules/tree.html" target="_blank" rel="noopener">scikit-learn: decision trees</a><span>How trees split, Gini and entropy, and the parameters that limit overfitting.</span></li>
+      <li><a href="https://scikit-learn.org/stable/modules/ensemble.html" target="_blank" rel="noopener">scikit-learn: ensembles</a><span>Random forests, gradient boosting, and out-of-bag estimates.</span></li>
+      <li><a href="https://cs229.stanford.edu/" target="_blank" rel="noopener">Stanford CS229: Machine Learning</a><span>Lecture notes on decision trees, ensembles, and boosting.</span></li>
+      <li><a href="https://link.springer.com/article/10.1023/A:1010933404324" target="_blank" rel="noopener">Breiman (2001): Random Forests</a><span>The paper that introduced random forests.</span></li>
+      <li><a href="https://arxiv.org/abs/2207.08815" target="_blank" rel="noopener">Grinsztajn et al. (2022): Why do tree-based models still outperform deep learning on tabular data?</a><span>The benchmark quoted above.</span></li>
+      <li><a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2017/06/KDD2015FinalDraftIntelligibleModels4HealthCare_igt143e-caruanaA.pdf" target="_blank" rel="noopener">Caruana et al. (2015): Intelligible Models for HealthCare</a><span>The paper behind the asthma story (PDF).</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // 100 training and 1,000 test points (NumPy seed 6): x uniform on the unit square, P(filled) =
+  // sigmoid(7 * (x2 - (0.5 + 0.25 sin(2 pi x1)))). Each point is [x1, x2, label].
+  (function () {
+    const D = {"tr":[[0.538,0.343,0],[0.369,0.374,0],[0.987,0.633,1],[0.674,0.33,1],[0.68,0.123,0],[0.052,0.85,1],[0.009,0.979,1],[0.827,0.785,1],[0.048,0.207,0],[0.85,0.432,1],[0.627,0.122,0],[0.186,0.497,0],[0.759,0.54,1],[0.107,0.866,1],[0.14,0.44,0],[0.587,0.319,0],[0.418,0.887,0],[0.454,0.539,0],[0.97,0.276,1],[0.895,0.362,0],[0.312,0.881,0],[0.065,0.867,1],[0.828,0.895,1],[0.06,0.239,0],[0.775,0.437,1],[0.005,0.693,1],[0.8,0.974,1],[0.151,0.252,0],[0.841,0.092,0],[0.274,0.452,0],[0.418,0.543,0],[0.869,0.631,1],[0.654,0.592,1],[0.211,0.45,0],[0.988,0.909,1],[0.767,0.534,1],[0.869,0.631,1],[0.398,0.526,1],[0.199,0.573,1],[0.314,0.781,1],[0.828,0.994,1],[0.835,0.059,0],[0.724,0.808,1],[0.872,0.492,1],[0.476,0.531,0],[0.155,0.957,0],[0.987,0.263,0],[0.957,0.208,0],[0.085,0.732,1],[0.816,0.2,0],[0.954,0.4,0],[0.186,0.301,0],[0.113,0.772,0],[0.285,0.693,0],[0.461,0.125,0],[0.587,0.967,1],[0.185,0.963,1],[0.118,0.576,0],[0.174,0.996,1],[0.55,0.872,1],[0.708,0.449,0],[0.26,0.872,0],[0.885,0.784,1],[0.807,0.042,1],[0.219,0.555,0],[0.079,0.59,0],[0.947,0.354,0],[0.69,0.202,0],[0.796,0.896,1],[0.815,0.441,0],[0.348,0.084,0],[0.848,0.904,1],[0.558,0.764,1],[0.228,0.756,1],[0.25,0.729,0],[0.012,0.385,0],[0.238,0.04,0],[0.259,0.919,0],[0.303,0.116,0],[0.667,0.772,1],[0.345,0.923,1],[0.697,0.538,1],[0.897,0.809,1],[0.604,0.251,0],[0.522,0.621,1],[0.897,0.939,1],[0.061,0.527,0],[0.937,0.431,0],[0.754,0.23,1],[0.871,0.174,0],[0.262,0.246,0],[0.142,0.669,1],[0.843,0.158,0],[0.199,0.397,0],[0.301,0.638,0],[0.117,0.583,0],[0.504,0.117,0],[0.448,0.375,0],[0.067,0.326,1],[0.643,0.875,1]],"te":[[0.085,0.108,0],[0.554,0.417,1],[0.657,0.522,1],[0.783,0.703,1],[0.035,0.087,0],[0.665,0.853,1],[0.825,0.091,0],[0.601,0.15,1],[0.301,0.851,1],[0.622,0.838,1],[0.605,0.903,1],[0.274,0.479,0],[0.935,0.764,0],[0.051,0.21,0],[0.371,0.638,0],[0.29,0.839,1],[0.808,0.418,1],[0.252,0.237,0],[0.226,0.498,0],[0.544,0.893,1],[0.498,0.563,0],[0.229,0.982,1],[0.477,0.151,0],[0.29,0.731,1],[0.269,0.993,1],[0.56,0.792,1],[0.601,0.686,1],[0.395,0.809,0],[0.806,0.805,1],[0.629,0.796,1],[0.801,0.233,0],[0.047,0.921,1],[0.39,0.077,0],[0.87,0.842,1],[0.613,0.104,0],[0.869,0.487,0],[0.088,0.176,0],[0.141,0.869,1],[0.887,0.931,1],[0.323,0.584,0],[0.616,0.361,1],[0.017,0.061,0],[0.08,0.451,0],[0.413,0.027,0],[0.061,0.382,0],[0.646,0.503,1],[0.754,0.558,1],[0.088,0.107,0],[0.357,0.604,1],[0.866,0.878,1],[0.96,0.861,1],[0.404,0.56,0],[0.061,0.941,1],[0.588,0.044,0],[0.887,0.718,1],[0.985,0.098,0],[0.424,0.107,0],[0.941,0.151,0],[0.718,0.677,1],[0.602,0.476,1],[0.43,0.796,1],[0.603,0.339,0],[0.731,0.67,1],[0.44,0.702,0],[0.166,0.428,0],[0.782,0.789,1],[0.753,0.998,1],[0.39,0.914,1],[0.776,0.762,1],[0.322,0.091,0],[0.769,0.063,0],[0.659,0.016,0],[0.185,0.444,0],[0.835,0.3,1],[0.922,0.942,1],[0.751,0.347,0],[0.454,0.97,1],[0.567,0.595,1],[0.565,0.158,1],[0.992,0.592,1],[0.679,0.812,1],[0.494,0.248,0],[0.937,0.177,1],[0.369,0.703,0],[0.443,0.595,0],[0.222,0.847,1],[0.864,0.439,0],[0.916,0.869,1],[0.648,0.228,0],[0.031,0.932,1],[0.927,0.614,1],[0.538,0.734,1],[0.396,0.32,0],[0.347,0.347,0],[0.541,0.014,1],[0.225,0.562,0],[0.885,0.524,1],[0.281,0.943,1],[0.855,0.269,1],[0.993,0.695,1],[0.259,0.61,0],[0.327,0.924,1],[0.614,0.051,0],[0.516,0.546,0],[0.82,0.943,1],[0.679,0.58,1],[0.532,0.172,0],[0.738,0.501,1],[0.397,0.75,0],[0.357,0.704,0],[0.326,0.19,0],[0.559,0.917,1],[0.189,0.15,0],[0.319,0.86,1],[0.458,0.377,0],[0.369,0.328,0],[0.547,0.408,0],[0.148,0.736,1],[0.153,0.546,0],[0.486,0.016,0],[0.245,0.802,1],[0.838,0.862,1],[0.14,0.746,0],[0.351,0.226,0],[0.193,0.88,1],[0.98,0.552,1],[0.942,0.138,0],[0.005,0.463,0],[0.892,0.512,1],[0.259,0.92,1],[0.644,0.347,0],[0.579,0.649,1],[0.078,0.551,0],[0.604,0.084,0],[0.18,0.033,0],[0.222,0.032,0],[0.587,0.816,1],[0.108,0.876,1],[0.24,0.001,0],[0.418,0.301,0],[0.356,0.318,0],[0.78,0.371,1],[0.839,0.676,1],[0.682,0.769,1],[0.174,0.926,1],[0.571,0.019,0],[0.199,0.909,1],[0.636,0.004,0],[0.102,0.96,1],[0.215,0.448,0],[0.562,0.011,0],[0.421,0.577,1],[0.039,0.491,1],[0.775,0.658,0],[0.21,0.444,0],[0.184,0.403,0],[0.35,0.431,0],[0.725,0.186,1],[0.934,0.768,1],[0.953,0.361,1],[0.625,0.669,1],[0.963,0.694,1],[0.513,0.152,0],[0.786,0.919,1],[0.648,0.531,1],[0.015,0.992,1],[0.842,0.632,1],[0.505,0.711,1],[0.858,0.35,0],[0.153,0.36,0],[0.129,0.461,0],[0.752,0.381,0],[0.465,0.179,1],[0.97,0.19,0],[0.9,0.258,0],[0.894,0.156,1],[0.612,0.583,1],[0.156,0.601,0],[0.532,0.888,1],[0.09,0.49,0],[0.024,0.833,1],[0.059,0.856,1],[0.726,0.933,1],[0.545,0.106,0],[0.73,0.041,1],[0.117,0.307,0],[0.538,0.098,0],[0.519,0.203,1],[0.281,0.932,1],[0.554,0.995,1],[0.711,0.391,1],[0.833,0.677,1],[0.264,0.299,0],[0.345,0.39,0],[0.923,0.909,1],[0.058,0.434,0],[0.163,0.814,1],[0.51,0.441,0],[0.753,0.854,1],[0.007,0.16,0],[0.079,0.943,1],[0.353,0.326,0],[0.31,0.167,0],[0.193,0.366,0],[0.902,0.397,1],[0.07,0.355,1],[0.417,0.794,1],[0.702,0.54,1],[0.31,0.112,0],[0.191,0.355,0],[0.87,0.016,0],[0.406,0.658,0],[0.097,0.49,1],[0.797,0.56,1],[0.346,0.909,1],[0.512,0.573,1],[0.338,0.776,0],[0.345,0.571,0],[0.425,0.416,0],[0.22,0.279,0],[0.521,0.55,1],[0.219,0.654,0],[0.9,0.636,1],[0.606,0.825,1],[0.607,0.251,0],[0.123,0.284,0],[0.471,0.308,0],[0.167,0.936,1],[0.872,0.132,0],[0.465,0.993,1],[0.914,0.268,0],[0.196,0.213,0],[0.007,0.814,1],[0.882,0.024,0],[0.904,0.291,0],[0.351,0.687,0],[0.079,0.792,1],[0.182,0.072,0],[0.342,0.212,0],[0.367,0.068,0],[0.406,0.721,0],[0.361,0.456,0],[0.32,0.19,0],[0.85,0.605,1],[0.721,0.524,1],[0.615,0.411,1],[0.494,0.609,1],[0.325,0.352,0],[0.076,0.791,1],[0.135,0.483,0],[0.342,0.089,0],[0.425,0.536,0],[0.72,0.097,1],[0.388,0.96,1],[0.512,0.452,0],[0.508,0.101,0],[0.948,0.197,0],[0.679,0.19,1],[0.569,0.089,0],[0.163,0.693,0],[0.123,0.537,0],[0.609,0.715,1],[0.817,0.733,1],[0.621,0.383,0],[0.689,0.216,0],[0.279,0.269,0],[0.281,0.325,0],[0.681,0.964,1],[0.574,0.918,1],[0.534,0.568,1],[0.465,0.122,0],[0.75,0.235,0],[0.327,0.002,0],[0.354,0.489,0],[0.278,0.211,0],[0.619,0.589,1],[0.563,0.351,1],[0.259,0.486,0],[0.276,0.205,0],[0.636,0.376,1],[0.085,0.901,1],[0.323,0.343,0],[0.487,0.756,1],[0.685,0.175,0],[0.643,0.391,0],[0.811,0.981,1],[0.971,0.687,1],[0.453,0.776,1],[0.9,0.426,0],[0.182,0.264,0],[0.363,0.355,0],[0.46,0.271,1],[0.569,0.136,0],[0.575,0.269,0],[0.564,0.225,0],[0.582,0.415,0],[0.891,0.173,0],[0.375,0.4,0],[0.374,0.357,0],[0.61,0.013,0],[0.389,0.403,0],[0.865,0.956,1],[0.815,0.843,1],[0.989,0.994,1],[0.637,0.061,0],[0.863,0.493,1],[0.029,0.158,0],[0.548,0.71,0],[0.961,0.815,1],[0.89,0.058,0],[0.434,0.804,1],[0.809,0.205,0],[0.579,0.244,0],[0.145,0.83,1],[0.377,0.898,1],[0.036,0.923,1],[0.806,0.476,1],[0.528,0.28,0],[0.517,0.727,0],[0.692,0.573,1],[0.134,0.279,0],[0.971,0.376,0],[0.39,0.403,0],[0.854,0.389,0],[0.566,0.396,0],[0.215,0.304,0],[0.225,0.801,1],[0.996,0.77,1],[0.51,0.598,1],[0.505,0.852,1],[0.134,0.043,0],[0.716,0.46,1],[0.749,0.921,1],[0.191,0.76,0],[0.729,0.628,1],[0.388,0.601,0],[0.527,0.089,1],[0.572,0.001,0],[0.322,0.676,1],[0.909,0.887,1],[0.328,0.002,0],[0.908,0.107,0],[0.688,0.21,0],[0.838,0.096,0],[0.942,0.113,0],[0.61,0.857,1],[0.163,0.413,0],[0.295,0.937,0],[0.605,0.905,1],[0.984,0.566,0],[0.801,0.507,1],[0.421,0.977,1],[0.368,0.385,0],[0.339,0.222,0],[0.346,0.273,0],[0.865,0.752,1],[0.559,0.812,1],[0.746,0.943,1],[0.159,0.299,0],[0.861,0.352,1],[0.003,0.245,0],[0.169,0.645,0],[0.88,0.432,1],[0.529,0.361,1],[0.256,0.069,0],[0.986,0.448,1],[0.72,0.608,1],[0.97,0.86,1],[0.759,0.344,1],[0.991,0.154,0],[0.59,0.496,0],[0.049,0.818,1],[0.205,0.499,0],[0.481,0.34,0],[0.366,0.778,1],[0.929,0.672,1],[0.528,0.186,0],[0.025,0.628,1],[0.743,0.845,1],[0.312,0.59,1],[0.365,0.111,0],[0.753,0.928,1],[0.443,0.752,0],[0.85,0.062,1],[0.645,0.327,1],[0.393,0.792,1],[0.286,0.872,1],[0.816,0.023,0],[0.191,0.978,1],[0.328,0.94,1],[0.697,0.499,1],[0.356,0.559,1],[0.533,0.204,0],[0.803,0.965,1],[0.006,0.837,0],[0.973,0.63,1],[0.421,0.194,0],[0.227,0.977,0],[0.118,0.7,0],[0.591,0.497,1],[0.554,0.959,1],[0.562,0.546,1],[0.626,0.682,1],[0.552,0.777,1],[0.962,0.704,1],[0.9,0.157,1],[0.485,0.459,0],[0.815,0.332,1],[0.334,0.484,0],[0.219,0.468,0],[0.605,0.252,0],[0.199,0.749,0],[0.861,0.613,1],[0.711,0.1,0],[0.652,0.549,0],[0.008,0.283,0],[0.885,0.259,0],[0.211,0.564,0],[0.135,0.41,0],[0.721,0.191,0],[0.472,0.071,0],[0.353,0.898,0],[0.526,0.841,1],[0.626,0.386,1],[0.663,0.801,1],[0.522,0.625,1],[0.909,0.263,0],[0.667,0.721,1],[0.897,0.468,1],[0.832,0.755,1],[0.527,0.252,1],[0.396,0.615,0],[0.516,0.789,1],[0.709,0.531,1],[0.903,0.374,1],[0.613,0.282,0],[0.935,0.812,1],[0.164,0.954,1],[0.666,0.386,0],[0.204,0.345,0],[0.587,0.746,1],[0.626,0.418,0],[0.777,0.627,1],[0.666,0.277,0],[0.423,0.176,0],[0.45,0.228,0],[0.459,0.445,0],[0.93,0.373,0],[0.073,0.445,1],[0.646,0.614,1],[0.842,0.777,1],[0.432,0.389,0],[0.028,0.732,1],[0.054,0.417,0],[0.34,0.683,1],[0.302,0.249,0],[0.963,0.532,1],[0.265,0.838,1],[0.132,0.943,1],[0.271,0.835,1],[0.448,0.917,1],[0.152,0.097,0],[0.871,0.406,1],[0.068,0.699,1],[0.827,0.782,1],[0.018,0.87,1],[0.479,0.55,0],[0.293,0.418,0],[0.11,0.687,0],[0.402,0.958,1],[0.052,0.705,1],[0.299,0.6,0],[0.102,0.788,1],[0.189,0.288,0],[0.296,0.427,0],[0.85,0.04,0],[0.682,0.631,1],[0.249,0.372,0],[0.128,0.922,0],[0.848,0.9,1],[0.603,0.462,1],[0.574,0.742,1],[0.556,0.908,1],[0.957,0.028,0],[0.751,0.47,1],[0.103,0.165,0],[0.789,0.606,1],[0.312,0.953,1],[0.664,0.884,1],[0.455,0.648,1],[0.257,0.604,0],[0.786,0.327,0],[0.487,0.639,0],[0.899,0.149,0],[0.525,0.218,0],[0.572,0.291,0],[0.587,0.617,1],[0.804,0.659,1],[0.514,0.645,1],[0.035,0.238,0],[0.858,0.439,1],[0.73,0.794,1],[0.848,0.351,0],[0.993,0.617,1],[0.199,0.898,0],[0.216,0.608,0],[0.381,0.788,1],[0.575,0.632,0],[0.7,0.888,1],[0.271,0.218,0],[0.51,0.2,0],[0.386,0.921,1],[0.608,0.254,0],[0.308,0.015,0],[0.8,0.078,0],[0.214,0.28,0],[0.827,0.166,0],[0.144,0.017,0],[0.95,0.377,0],[0.514,0.323,0],[0.138,0.512,1],[0.758,0.514,1],[0.871,0.92,1],[0.716,0.612,1],[0.161,0.186,0],[0.307,0.082,0],[0.513,0.531,0],[0.237,0.78,1],[0.685,0.504,1],[0.108,0.072,0],[0.427,0.7,1],[0.994,0.658,0],[0.013,0.919,1],[0.977,0.994,1],[0.792,0.272,1],[0.28,0.966,1],[0.776,0.093,0],[0.308,0.547,1],[0.692,0.611,1],[0.693,0.18,1],[0.226,0.336,0],[0.351,0.825,1],[0.169,0.907,1],[0.557,0.648,0],[0.285,0.119,0],[0.84,0.809,1],[0.788,0.499,1],[0.919,0.34,0],[0.322,0.223,1],[0.339,0.181,0],[0.89,0.948,1],[0.459,0.605,0],[0.939,0.712,1],[0.114,0.57,0],[0.944,0.805,1],[0.877,0.989,1],[0.375,0.728,0],[0.677,0.618,1],[0.873,0.209,0],[0.464,0.486,0],[0.119,0.584,1],[0.206,0.731,0],[0.072,0.623,0],[0.802,0.872,1],[0.178,0.57,0],[0.253,0.212,0],[0.995,0.616,1],[0.837,0.566,0],[0.74,0.851,1],[0.301,0.891,1],[0.889,0.904,1],[0.388,0.933,1],[0.712,0.486,1],[0.677,0.847,1],[0.005,0.522,1],[0.429,0.12,0],[0.484,0.306,0],[0.615,0.124,0],[0.899,0.572,1],[0.276,0.636,0],[0.729,0.922,1],[0.872,0.449,1],[0.803,0.895,1],[0.48,0.122,0],[0.23,0.634,0],[0.375,0.186,0],[0.567,0.687,1],[0.268,0.85,1],[0.57,0.077,0],[0.566,0.95,1],[0.097,0.847,1],[0.168,0.219,0],[0.885,0.626,1],[0.477,0.462,0],[0.453,0.508,0],[0.748,0.163,0],[0.329,0.485,1],[0.469,0.109,0],[0.361,0.404,0],[0.253,0.379,0],[0.74,0.478,1],[0.508,0.642,1],[0.993,0.054,0],[0.306,0.772,1],[0.384,0.601,0],[0.272,0.815,1],[0.598,0.252,0],[0.952,0.022,0],[0.885,0.475,1],[0.952,0.063,0],[0.603,0.55,1],[0.019,0.472,0],[0.965,0.68,1],[0.01,0.506,1],[0.733,0.884,1],[0.473,0.839,0],[0.129,0.642,0],[0.413,0.914,1],[0.292,0.236,0],[0.651,0.87,1],[0.262,0.615,1],[0.754,0.164,0],[0.617,0.43,0],[0.802,0.81,1],[0.538,0.153,0],[0.247,0.126,0],[0.629,0.796,1],[0.855,0.751,1],[0.692,0.803,1],[0.915,0.106,0],[0.638,0.722,1],[0.118,0.679,0],[0.852,0.526,1],[0.132,0.857,1],[0.577,0.511,0],[0.374,0.028,0],[0.893,0.456,0],[0.666,0.029,0],[0.94,0.791,1],[0.967,0.501,1],[0.734,0.67,1],[0.636,0.59,1],[0.482,0.104,0],[0.813,0.127,0],[0.016,0.891,1],[0.63,0.341,1],[0.811,0.759,1],[0.653,0.876,1],[0.852,0.335,0],[0.667,0.713,1],[0.515,0.879,1],[0.687,0.485,1],[0.58,0.979,1],[0.753,0.344,1],[0.291,0.532,0],[0.818,0.206,0],[0.082,0.616,0],[0.609,0.491,1],[0.889,0.699,1],[0.289,0.35,0],[0.195,0.044,0],[0.501,0.09,0],[0.249,0.998,1],[0.668,0.778,1],[0.447,0.084,0],[0.201,0.056,0],[0.847,0.576,1],[0.268,0.436,0],[0.395,0.856,1],[0.06,0.735,0],[0.198,0.188,0],[0.126,0.529,1],[0.69,0.537,1],[0.781,0.547,1],[0.242,0.103,0],[0.779,0.451,1],[0.876,0.975,0],[0.445,0.943,1],[0.154,0.12,0],[0.061,0.533,1],[0.995,0.616,1],[0.41,0.979,1],[0.503,0.76,1],[0.904,0.143,0],[0.328,0.668,0],[0.56,0.016,0],[0.32,0.791,0],[0.356,0.259,0],[0.088,0.507,0],[0.921,0.383,1],[0.937,0.292,0],[0.325,0.708,0],[0.681,0.195,0],[0.409,0.036,0],[0.794,0.911,1],[0.91,0.172,0],[0.425,0.051,0],[0.953,0.453,0],[0.321,0.085,0],[0.993,0.278,0],[0.39,0.794,1],[0.27,0.762,0],[0.065,0.05,0],[0.701,0.824,1],[0.687,0.443,1],[0.049,0.378,0],[0.917,0.096,1],[0.553,0.284,0],[0.66,0.005,0],[0.712,0.189,1],[0.816,0.544,1],[0.211,0.4,0],[0.505,0.745,0],[0.874,0.3,0],[0.047,0.753,1],[0.849,0.736,1],[0.23,0.14,0],[0.187,0.718,0],[0.56,0.646,1],[0.961,0.287,0],[0.427,0.118,0],[0.42,0.113,0],[0.586,0.304,1],[0.388,0.652,0],[0.987,0.427,0],[0.271,0.251,0],[0.94,0.987,1],[0.778,0.037,0],[0.807,0.949,1],[0.99,0.626,1],[0.551,0.202,0],[0.756,0.409,1],[0.376,0.512,0],[0.896,0.285,0],[0.177,0.688,0],[0.958,0.736,1],[0.867,0.759,1],[0.239,0.993,1],[0.459,0.107,0],[0.545,0.02,0],[0.098,0.407,1],[0.453,0.995,1],[0.672,0.424,1],[0.466,0.164,0],[0.824,0.314,1],[0.964,0.645,1],[0.803,0.38,1],[0.127,0.313,1],[0.227,0.863,1],[0.5,0.397,0],[0.405,0.825,1],[0.496,0.466,1],[0.762,0.815,1],[0.134,0.1,0],[0.732,0.37,1],[0.295,0.595,0],[0.596,0.451,1],[0.084,0.905,1],[0.298,0.231,0],[0.766,0.213,0],[0.534,0.691,1],[0.698,0.115,1],[0.656,0.88,1],[0.218,0.816,0],[0.939,0.287,1],[0.614,0.932,1],[0.52,0.645,1],[0.998,0.123,0],[0.033,0.106,0],[0.137,0.52,0],[0.397,0.189,0],[0.119,0.149,0],[0.878,0.033,0],[0.152,0.933,1],[0.816,0.979,1],[0.11,0.227,0],[0.189,0.667,0],[0.114,0.095,0],[0.213,0.768,1],[0.07,0.506,0],[0.852,0.084,1],[0.429,0.785,1],[0.481,0.166,0],[0.269,0.867,0],[0.468,0.048,0],[0.481,0.284,0],[0.065,0.792,0],[0.743,0.222,1],[0.89,0.177,0],[0.949,0.938,1],[0.192,0.3,0],[0.373,0.646,0],[0.678,0.126,0],[0.609,0.933,1],[0.525,0.303,0],[0.97,0.037,0],[0.946,0.04,0],[0.132,0.8,1],[0.222,0.698,1],[0.412,0.485,0],[0.207,0.264,0],[0.855,0.943,1],[0.022,0.576,1],[0.626,0.207,0],[0.998,0.597,1],[0.351,0.162,0],[0.018,0.642,1],[0.236,0.001,0],[0.096,0.204,0],[0.948,0.037,0],[0.47,0.517,0],[0.55,0.599,1],[0.38,0.706,1],[0.488,0.459,1],[0.173,0.402,0],[0.356,0.327,0],[0.62,0.566,1],[0.26,0.428,0],[0.46,0.409,1],[0.483,0.038,0],[0.382,0.548,1],[0.225,0.361,0],[0.235,0.74,1],[0.49,0.421,0],[0.777,0.221,0],[0.14,0.71,0],[0.504,0.63,0],[0.232,0.757,0],[0.22,0.204,0],[0.657,0.4,1],[0.582,0.449,1],[0.553,0.909,1],[0.294,0.895,1],[0.933,0.773,1],[0.109,0.086,0],[0.125,0.869,0],[0.365,0.904,1],[0.436,0.054,1],[0.597,0.169,0],[0.229,0.097,0],[0.786,0.055,0],[0.989,0.299,0],[0.417,0.737,1],[0.315,0.46,0],[0.98,0.389,0],[0.312,0.532,0],[0.359,0.251,0],[0.008,0.481,1],[0.924,0.853,1],[0.14,0.53,0],[0.513,0.433,0],[0.249,0.794,0],[0.428,0.995,1],[0.065,0.102,0],[0.248,0.858,1],[0.444,0.088,1],[0.022,0.086,0],[0.365,0.917,1],[0.605,0.817,1],[0.897,0.663,1],[0.946,0.406,0],[0.06,0.413,0],[0.964,0.311,1],[0.534,0.768,1],[0.552,0.446,0],[0.863,0.722,1],[0.179,0.36,0],[0.798,0.706,1],[0.086,0.326,1],[0.798,0.785,1],[0.649,0.188,1],[0.906,0.544,1],[0.337,0.322,0],[0.379,0.012,0],[0.815,0.647,1],[0.736,0.293,1],[0.301,0.191,0],[0.624,0.408,1],[0.365,0.137,0],[0.012,0.298,0],[0.67,0.758,1],[0.845,0.508,1],[0.511,0.976,1],[0.559,0.188,1],[0.949,0.386,1],[0.504,0.224,0],[0.893,0.186,0],[0.846,0.971,1],[0.596,0.771,1],[0.171,0.891,1],[0.049,0.132,0],[0.335,0.418,1],[0.974,0.882,1],[0.871,0.814,1],[0.426,0.626,0],[0.857,0.362,1],[0.527,0.984,1],[0.409,0.551,1],[0.16,0.184,0],[0.845,0.235,0],[0.807,0.689,1],[0.179,0.228,0],[0.778,0.615,1],[0.551,0.373,0],[0.006,0.341,0],[0.177,0.335,0],[0.629,0.074,0],[0.042,0.873,1],[0.588,0.623,1],[0.744,0.098,1],[0.692,0.507,1],[0.183,0.207,0],[0.058,0.014,0],[0.544,0.284,0],[0.864,0.005,0],[0.842,0.705,1],[0.555,0.436,1],[0.104,0.616,0],[0.264,0.544,0],[0.415,0.5,0],[0.104,0.465,0],[0.458,0.148,0],[0.491,0.33,1],[0.729,0.756,1],[0.675,0.239,0],[0.13,0.084,0],[0.645,0.711,1],[0.023,0.929,1],[0.004,0.244,0],[0.749,0.039,0],[0.611,0.337,0],[0.209,0.71,1],[0.725,0.262,1],[0.171,0.168,0],[0.81,0.444,1],[0.521,0.718,1],[0.626,0.044,0],[0.155,0.754,1],[0.021,0.771,1],[0.325,0.112,0],[0.99,0.953,1],[0.599,0.298,1],[0.146,0.297,0],[0.961,0.252,0],[0.264,0.68,1],[0.258,0.836,0],[0.583,0.676,1],[0.275,0.143,0],[0.842,0.946,1],[0.342,0.458,0],[0.054,0.96,1],[0.47,0.669,1],[0.766,0.481,1],[0.035,0.042,0],[0.165,0.701,1],[0.615,0.226,0],[0.393,0.546,0],[0.683,0.046,0],[0.466,0.753,1],[0.916,0.281,0],[0.028,0.095,0],[0.607,0.74,1],[0.482,0.636,1],[0.256,0.441,0],[0.178,0.795,1],[0.131,0.466,0],[0.537,0.744,1],[0.566,0.943,1],[0.152,0.342,0],[0.356,0.348,0],[0.746,0.815,1],[0.687,0.927,1],[0.039,0.572,1],[0.182,0.85,1],[0.25,0.411,1],[0.522,0.047,0],[0.539,0.601,1],[0.167,0.475,0],[0.997,0.893,1],[0.463,0.594,1],[0.342,0.301,0],[0.838,0.889,1],[0.389,0.71,1],[0.584,0.921,1],[0.705,0.771,1],[0.104,0.774,1],[0.274,0.357,0],[0.833,0.64,1],[0.772,0.45,1],[0.048,0.109,0],[0.176,0.406,0],[0.277,0.35,0],[0.136,0.097,0],[0.496,0.096,0],[0.309,0.418,0],[0.603,0.494,1],[0.202,0.31,0],[0.8,0.376,1],[0.111,0.209,0],[0.242,0.801,0]]};
+    const $ = id => document.getElementById(id);
+    function rng32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    function knn(k, x, y) {
+      const d = D.tr.map(p => [(p[0] - x) ** 2 + (p[1] - y) ** 2, p[2]]).sort((a, b) => a[0] - b[0]);
+      let v = 0; for (let i = 0; i < k; i++) v += d[i][1];
+      return v * 2 > k ? 1 : 0;
+    }
+    const gini = (n1, n) => n ? 1 - (n1 / n) ** 2 - (1 - n1 / n) ** 2 : 0;
+    // CART: at each node try every allowed feature and every midpoint; keep the lowest weighted Gini.
+    // A forest (rnd given) lets each split use one feature picked at random.
+    function grow(pts, depth, maxDepth, rnd) {
+      const n1 = pts.reduce((s, p) => s + p[2], 0), n = pts.length;
+      const leaf = { leaf: true, c: n1 * 2 > n ? 1 : n1 * 2 < n ? 0 : (rnd ? (rnd() < .5 ? 1 : 0) : 1), n, n1 };
+      if (depth >= maxDepth || n1 === 0 || n1 === n) return leaf;
+      let best = null;
+      const feats = rnd ? [rnd() < .5 ? 0 : 1] : [0, 1];
+      for (const f of feats) {
+        const s = pts.slice().sort((a, b) => a[f] - b[f]);
+        let l1 = 0;
+        for (let i = 1; i < n; i++) {
+          l1 += s[i - 1][2];
+          if (s[i][f] === s[i - 1][f]) continue;
+          const g = (i * gini(l1, i) + (n - i) * gini(n1 - l1, n - i)) / n;
+          if (!best || g < best.g - 1e-12) best = { g, f, t: (s[i][f] + s[i - 1][f]) / 2 };
+        }
+      }
+      if (!best || best.g >= gini(n1, n) - 1e-12) return leaf;
+      return { f: best.f, t: best.t, lo: grow(pts.filter(p => p[best.f] <= best.t), depth + 1, maxDepth, rnd), hi: grow(pts.filter(p => p[best.f] > best.t), depth + 1, maxDepth, rnd) };
+    }
+    const predict = (t, x) => { while (!t.leaf) t = x[t.f] <= t.t ? t.lo : t.hi; return t.c; };
+    const leaves = t => t.leaf ? 1 : leaves(t.lo) + leaves(t.hi);
+    function rules(t, ind) {
+      if (t.leaf) return `${ind}→ ${t.c ? 'filled' : 'hollow'} (${t.c ? t.n1 : t.n - t.n1} of ${t.n})\n`;
+      const v = t.t.toFixed(2), x = t.f ? 'x₂' : 'x₁';
+      return `${ind}if ${x} ≤ ${v}:\n${rules(t.lo, ind + '  ')}${ind}else:\n${rules(t.hi, ind + '  ')}`;
+    }
+    // Bootstrap 100 trees once (seed 7); a forest of m trees uses the first m.
+    const rnd = rng32(7), FOREST = [];
+    for (let j = 0; j < 100; j++) FOREST.push(grow(D.tr.map(() => D.tr[Math.floor(rnd() * D.tr.length)]), 0, 99, rnd));
+    const TREES = {};
+    const SET = { knn: { label: 'k', min: 1, max: 99, step: 2, v: 1 }, tree: { label: 'Depth', min: 1, max: 10, step: 1, v: 2 }, forest: { label: 'Trees', min: 1, max: 100, step: 1, v: 50 } };
+    let mode = 'knn';
+    function model() {
+      const v = SET[mode].v;
+      if (mode === 'knn') return p => knn(v, p[0], p[1]);
+      if (mode === 'tree') { const t = TREES[v] || (TREES[v] = grow(D.tr, 0, v)); return p => predict(t, p); }
+      const F = FOREST.slice(0, v);
+      return p => { let s = 0; F.forEach(t => s += predict(t, p)); return s * 2 > F.length ? 1 : 0; };
+    }
+    const PX = x => 30 + x * 380, PY = y => 390 - y * 380, G = 60, CW = 380 / G;
+    function render() {
+      const S = SET[mode]; $('tn-sv').textContent = S.v;
+      const f = model();
+      let s = `<svg viewBox="0 0 420 420" role="img" aria-label="Training points and the model's predicted region for the filled class." style="width:100%;display:block">`;
+      s += `<rect x="30" y="10" width="380" height="380" fill="var(--panel)" stroke="var(--ink)"/>`;
+      // Shade the predicted-filled region, one rectangle per run of cells in a row.
+      for (let r = 0; r < G; r++) {
+        const y = 1 - (r + 0.5) / G; let start = -1;
+        for (let c = 0; c <= G; c++) {
+          const on = c < G && f([(c + 0.5) / G, y]) === 1;
+          if (on && start < 0) start = c;
+          if (!on && start >= 0) { s += `<rect x="${(30 + start * CW).toFixed(2)}" y="${(10 + r * CW).toFixed(2)}" width="${((c - start) * CW + 0.3).toFixed(2)}" height="${(CW + 0.3).toFixed(2)}" fill="var(--hl)" opacity=".5"/>`; start = -1; }
+        }
+      }
+      if ($('tn-true').checked) {
+        let d = ''; for (let i = 0; i <= 100; i++) { const x = i / 100; d += (i ? ' L' : 'M') + PX(x).toFixed(1) + ',' + PY(0.5 + 0.25 * Math.sin(2 * Math.PI * x)).toFixed(1); }
+        s += `<path d="${d}" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+      }
+      D.tr.forEach(p => s += p[2] ? `<circle cx="${PX(p[0]).toFixed(1)}" cy="${PY(p[1]).toFixed(1)}" r="4.2" fill="var(--ink)"/>` : `<circle cx="${PX(p[0]).toFixed(1)}" cy="${PY(p[1]).toFixed(1)}" r="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>`);
+      s += `<text class="gsmall" x="200" y="410">x₁</text><text class="gsmall" x="8" y="204">x₂</text><text class="gsmall" x="24" y="404">0</text><text class="gsmall" x="404" y="404">1</text></svg>`;
+      $('tn-plot').innerHTML = s;
+      const acc = set => set.filter(p => f(p) === p[2]).length / set.length;
+      let o = `Training accuracy: <b>${acc(D.tr).toFixed(2)}</b> (the 100 points shown)<br>Test accuracy: <b>${acc(D.te).toFixed(3)}</b> (1,000 new points)`;
+      if (mode === 'knn') o += `<br>Each prediction is a vote of the ${S.v} nearest training point${S.v > 1 ? 's' : ''}.`;
+      if (mode === 'tree') { const t = TREES[S.v]; o += `<br>Leaves: ${leaves(t)}`; o += S.v <= 3 ? `<pre>${rules(t, '')}</pre>` : '<br>Rules are shown for depths 1 to 3.'; }
+      if (mode === 'forest') o += S.v > 1 ? `<br>A vote of ${S.v} deep trees, each grown on its own bootstrap sample.` : '<br>One deep tree, grown on a bootstrap sample.';
+      if ($('tn-true').checked) o += `<br>The true boundary itself scores 0.847 on the test set.`;
+      $('tn-out').innerHTML = o;
+    }
+    function setMode(m) {
+      mode = m; const S = SET[m], el = $('tn-s');
+      $('tn-sl').textContent = S.label; el.min = S.min; el.max = S.max; el.step = S.step; el.value = S.v;
+      $('tn-mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+      render();
+    }
+    $('tn-mode').querySelectorAll('button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+    $('tn-s').oninput = () => { SET[mode].v = +$('tn-s').value; render(); };
+    $('tn-true').onchange = render;
+    setMode('knn');
+  })();
+</script>
+</body>
+</html>

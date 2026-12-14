@@ -180,7 +180,7 @@ window.CURRICULUM = [
       { id: 'regression', title: 'Linear and logistic regression', href: 'lessons/76-regression.html', minutes: 45 },
       { id: 'overfitting', title: 'Overfitting, regularization, and cross-validation', href: 'lessons/77-overfitting.html', minutes: 45 },
       { id: 'evaluation', title: 'Evaluating classifiers', href: 'lessons/78-evaluation.html', minutes: 45 },
-      { id: 'trees-neighbors', title: 'Trees, ensembles, and nearest neighbors' },
+      { id: 'trees-neighbors', title: 'Trees, ensembles, and nearest neighbors', href: 'lessons/79-trees-neighbors.html', minutes: 45 },
       { id: 'clustering', title: 'Unsupervised learning and clustering' },
     ],
   },
