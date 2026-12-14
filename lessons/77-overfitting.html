@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overfitting, regularization, and cross-validation | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ov-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; }
+  .ov-ctl { display: grid; grid-template-columns: 7rem 1fr 3.5rem; gap: .35rem .6rem; align-items: center; font: .85rem var(--sans); max-width: 560px; margin: .4rem 0 0; }
+  .ov-ctl input { width: 100%; }
+  .ov-ctl span:last-child { font-family: var(--mono); }
+  .ov-lab { font: .85rem var(--sans); }
+  .ov-out { font: .95rem/1.55 var(--sans); margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
+  .ov-tab { border-collapse: collapse; font: .85rem var(--mono); margin: .6rem 0; }
+  .ov-tab th, .ov-tab td { border: 1px solid var(--rule); padding: .25rem .5rem; text-align: right; }
+  .ov-tab th { font-family: var(--sans); font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 13: Machine learning, lesson 3 of 6</div>
+    <h1>Overfitting, regularization, and cross-validation</h1>
+    <p class="lede">A model with enough knobs can match its training data perfectly and still predict badly, because it learned the noise along with the pattern. Lesson 75 met this as the memorizer. This lesson explains why it happens, how to measure it, and the two standard defenses: a penalty that keeps weights small (regularization), and a way to choose settings that doesn't burn through your data (cross-validation).</p>
+  </header>
+
+  <section class="panel" aria-labelledby="ov-title">
+    <h2 id="ov-title" style="margin-top:0">Fit a polynomial, then check it on new points</h2>
+    <div class="try">Made-up data: the filled dots are 10 training points, drawn from a smooth curve plus random noise. Drag <strong>Degree</strong> to fit polynomials from a flat line (degree 0) up to degree 9, and watch the two errors below the plot. Press <strong>Show validation points</strong> to see the 30 points the fit never saw. Then pick a penalty λ other than 0 and go back to degree 9. Nothing is graded.</div>
+    <div class="ov-ctl">
+      <label for="ov-d">Degree</label><input type="range" id="ov-d" min="0" max="9" step="1" value="1"><span id="ov-d-v"></span>
+    </div>
+    <div class="ov-row"><span class="ov-lab" id="ov-lam-l">Penalty λ</span><div class="seg" id="ov-lam" role="group" aria-labelledby="ov-lam-l"><button type="button" data-l="0" aria-pressed="true">0</button><button type="button" data-l="0.0001" aria-pressed="false">0.0001</button><button type="button" data-l="0.001" aria-pressed="false">0.001</button><button type="button" data-l="0.01" aria-pressed="false">0.01</button><button type="button" data-l="0.1" aria-pressed="false">0.1</button><button type="button" data-l="1" aria-pressed="false">1</button></div></div>
+    <div class="ov-row"><button class="btn" type="button" id="ov-val" aria-pressed="false">Show validation points</button><button class="btn" type="button" id="ov-true" aria-pressed="false">Show the true curve</button></div>
+    <div id="ov-svg"></div>
+    <div class="ov-out" id="ov-out" aria-live="polite"></div>
+    <div id="ov-curve"></div>
+  </section>
+  <p>The second chart plots both errors for every degree at the current λ, on a log scale, with the current degree marked (a training MSE of 0 is drawn at the bottom edge). Training error only goes down as the degree rises. Validation error goes down, then turns around. That turn is the subject of this lesson.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Tell underfitting from overfitting by comparing training and validation error.</li>
+      <li>Explain overfitting in terms of bias and variance, and say why more data helps.</li>
+      <li>Write the ridge (L2) loss, compute a ridge weight by hand, and take a weight-decay step.</li>
+      <li>Run k-fold cross-validation in your head: what is trained, what is scored, how many fits it costs.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#fit">Underfitting and overfitting</a></li>
+      <li><a href="#why">Why flexible models overfit</a></li>
+      <li><a href="#ridge">Regularization</a></li>
+      <li><a href="#cv">Cross-validation</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="fit">Underfitting and overfitting</h2>
+  <p>The widget fits a <span class="hl">polynomial</span> of degree d: ŷ = w₀ + w₁x + w₂x² + … + w_d x^d. That looks nonlinear, but it is the linear regression of <a href="76-regression.html#linear">lesson 76</a> with features 1, x, x², …, x^d. The model is linear in its weights, so least squares fits it exactly as before. The degree is a <span class="hl">hyperparameter</span>: a setting you choose before training, not a weight the training finds.</p>
+  <p>Training error can only fall as the degree rises. A degree-4 polynomial can set w₄ = 0 and copy the best degree-3 fit, so its best fit is at least as good. In the widget (λ = 0), training MSE goes 0.49, 0.33, 0.32, 0.10, … down to 0.0000 at degree 9. Validation error tells a different story: it drops to 0.062 at degree 3, wanders between about 0.06 and 0.08 up to degree 7, then jumps to 0.25 at degree 8 and 2.51 at degree 9.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 220" role="img" aria-labelledby="ov-d1" style="max-width:640px">
+      <title id="ov-d1">Error against model complexity. Training error falls steadily. Validation error falls, reaches a minimum, then rises. The left region, where both are high, is labeled underfitting; the right region, where training error is low and validation error high, is labeled overfitting. The gap between the curves is the generalization gap.</title>
+      <path d="M60,20 V180 H560" fill="none" stroke="var(--ink)"/>
+      <rect x="250" y="20" width="70" height="160" fill="var(--hl)" opacity=".35"/>
+      <path d="M70,40 C150,120 250,150 320,160 S480,172 550,174" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M70,50 C150,125 230,140 285,140 S450,110 550,40" fill="none" stroke="var(--bad)" stroke-width="2.5"/>
+      <path d="M480,166 V82" stroke="var(--pencil)" stroke-dasharray="4 3"/>
+      <g class="gsmall"><text x="20" y="28">error</text><text x="430" y="200">model complexity (degree) →</text>
+        <text x="80" y="28">underfitting: both high</text><text x="400" y="28">overfitting: gap grows</text>
+        <text x="256" y="196">sweet spot</text><text x="170" y="172">training</text><text x="496" y="64" fill="var(--bad)">validation</text><text x="488" y="132">gap</text></g>
+    </svg>
+    <figcaption>The shape to look for. Training error alone always says "more complex is better"; validation error says when to stop.</figcaption>
+  </figure>
+  <p>Two failure modes, read off the two numbers:</p>
+  <ul>
+    <li><span class="hl">Underfitting</span>: training and validation error are both high. The model is too simple to follow the pattern. Degrees 0 to 2 can't bend into an S shape, so even the training points sit far from the fit.</li>
+    <li><span class="hl">Overfitting</span>: training error is low and validation error is much higher. The model fit the training points, noise included, and the noise doesn't repeat in new data. The difference, validation minus training, is the <em>generalization gap</em>.</li>
+  </ul>
+
+  <div class="problem" data-id="ovf-p1" data-answer="3">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget, keep λ = 0 and drag the degree from 0 to 9. Which degree gives the lowest validation MSE?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Read the validation line in the readout at each degree, or find the lowest point of the red curve in the second chart.</details>
+    <div class="solution" hidden><p><strong>3.</strong> Validation MSE is 0.062 there. A cubic is the simplest polynomial with the S shape of the data. Degrees 4 to 7 do about as well, and 8 and 9 are far worse, even though their training error is lower.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ovf-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A model scores a training MSE of 0.02 and a validation MSE of 0.90. What's the diagnosis?</p>
+    <div class="choices">
+      <button type="button" data-why="Underfitting shows as high training error too. This model fits its training data very well.">Underfitting: the model is too simple</button>
+      <button type="button">Overfitting: it fit the training data, noise included, and doesn't generalize</button>
+      <button type="button" data-why="Validation error is almost always somewhat higher than training error; a gap this large (45 times) is the signal of a problem.">Nothing is wrong; validation error is always higher</button>
+      <button type="button" data-why="A low training error is what you'd expect from a correct fit; it says nothing about a bug. The large gap says the fit doesn't carry over to new data.">The training code has a bug, because 0.02 is too low</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look at both numbers: is training error high or low? Is the gap small or large? Match them to the two bullets above.</details>
+    <div class="solution" hidden><p><strong>Overfitting.</strong> Low training error with a large gap is its signature: the widget's degree 9 has training MSE 0.0000 and validation MSE 2.51. Underfitting would show high error on both.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="why">Why flexible models overfit</h2>
+  <p>Degree 9 has 10 weights, and there are 10 training points. Asking the polynomial to pass through every point gives 10 linear equations in 10 unknowns. When the x values are distinct, those equations always have exactly one solution, so the fit goes through every point and training MSE is 0. In general, a polynomial of degree d can pass exactly through any d + 1 points with different x values. The model is flexible enough to treat every bump of noise as signal, and it needs large weights that cancel each other to do it: the degree-9 fit has weights over 1,000 in size, and between and beyond the training points it swings far from the data.</p>
+  <p>A cleaner way to see it: imagine collecting the 10 training points again, with fresh noise, and refitting. The diagram does exactly that three times.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 215" role="img" aria-labelledby="ov-d2" style="max-width:640px">
+      <title id="ov-d2">Three fits to three fresh training samples. Left, degree 1: three nearly parallel lines, all close to each other and all far from the S-shaped true curve, which shows high bias and low variance. Right, degree 9: three curves that disagree wildly with each other, especially near the edges, which shows low bias and high variance.</title>
+      <defs><clipPath id="ov-cl1"><rect x="20" y="20" width="240" height="160"/></clipPath><clipPath id="ov-cl2"><rect x="320" y="20" width="240" height="160"/></clipPath></defs>
+      <g fill="none" stroke="var(--rule)"><rect x="20" y="20" width="240" height="160"/><rect x="320" y="20" width="240" height="160"/></g>
+      <g clip-path="url(#ov-cl1)" fill="none" stroke-width="2"><polyline stroke="var(--pencil)" stroke-dasharray="6 4" points="26.0,106.3 28.4,108.7 30.8,111.2 33.2,113.5 35.6,115.9 38.0,118.2 40.4,120.4 42.8,122.5 45.2,124.5 47.6,126.5 50.0,128.3 52.4,130.0 54.8,131.6 57.2,133.1 59.6,134.4 62.0,135.6 64.4,136.7 66.8,137.6 69.2,138.4 71.6,139.0 74.0,139.5 76.4,139.8 78.8,140.0 81.2,140.0 83.6,139.8 86.0,139.5 88.4,139.0 90.8,138.4 93.2,137.6 95.6,136.7 98.0,135.6 100.4,134.4 102.8,133.1 105.2,131.6 107.6,130.0 110.0,128.3 112.4,126.5 114.8,124.5 117.2,122.5 119.6,120.4 122.0,118.2 124.4,115.9 126.8,113.5 129.2,111.2 131.6,108.7 134.0,106.3 136.4,103.8 138.8,101.3 141.2,98.7 143.6,96.2 146.0,93.7 148.4,91.3 150.8,88.8 153.2,86.5 155.6,84.1 158.0,81.8 160.4,79.6 162.8,77.5 165.2,75.5 167.6,73.5 170.0,71.7 172.4,70.0 174.8,68.4 177.2,66.9 179.6,65.6 182.0,64.4 184.4,63.3 186.8,62.4 189.2,61.6 191.6,61.0 194.0,60.5 196.4,60.2 198.8,60.0 201.2,60.0 203.6,60.2 206.0,60.5 208.4,61.0 210.8,61.6 213.2,62.4 215.6,63.3 218.0,64.4 220.4,65.6 222.8,66.9 225.2,68.4 227.6,70.0 230.0,71.7 232.4,73.5 234.8,75.5 237.2,77.5 239.6,79.6 242.0,81.8 244.4,84.1 246.8,86.5 249.2,88.8 251.6,91.3 254.0,93.7"/><polyline stroke="var(--ink)" points="26.0,133.6 28.4,132.8 30.8,132.1 33.2,131.3 35.6,130.5 38.0,129.8 40.4,129.0 42.8,128.2 45.2,127.4 47.6,126.7 50.0,125.9 52.4,125.1 54.8,124.3 57.2,123.6 59.6,122.8 62.0,122.0 64.4,121.3 66.8,120.5 69.2,119.7 71.6,118.9 74.0,118.2 76.4,117.4 78.8,116.6 81.2,115.8 83.6,115.1 86.0,114.3 88.4,113.5 90.8,112.8 93.2,112.0 95.6,111.2 98.0,110.4 100.4,109.7 102.8,108.9 105.2,108.1 107.6,107.3 110.0,106.6 112.4,105.8 114.8,105.0 117.2,104.3 119.6,103.5 122.0,102.7 124.4,101.9 126.8,101.2 129.2,100.4 131.6,99.6 134.0,98.8 136.4,98.1 138.8,97.3 141.2,96.5 143.6,95.8 146.0,95.0 148.4,94.2 150.8,93.4 153.2,92.7 155.6,91.9 158.0,91.1 160.4,90.3 162.8,89.6 165.2,88.8 167.6,88.0 170.0,87.3 172.4,86.5 174.8,85.7 177.2,84.9 179.6,84.2 182.0,83.4 184.4,82.6 186.8,81.8 189.2,81.1 191.6,80.3 194.0,79.5 196.4,78.8 198.8,78.0 201.2,77.2 203.6,76.4 206.0,75.7 208.4,74.9 210.8,74.1 213.2,73.3 215.6,72.6 218.0,71.8 220.4,71.0 222.8,70.3 225.2,69.5 227.6,68.7 230.0,67.9 232.4,67.2 234.8,66.4 237.2,65.6 239.6,64.8 242.0,64.1 244.4,63.3 246.8,62.5 249.2,61.8 251.6,61.0 254.0,60.2"/><polyline stroke="var(--bad)" points="26.0,113.7 28.4,113.4 30.8,113.0 33.2,112.7 35.6,112.3 38.0,111.9 40.4,111.6 42.8,111.2 45.2,110.9 47.6,110.5 50.0,110.1 52.4,109.8 54.8,109.4 57.2,109.1 59.6,108.7 62.0,108.3 64.4,108.0 66.8,107.6 69.2,107.3 71.6,106.9 74.0,106.5 76.4,106.2 78.8,105.8 81.2,105.5 83.6,105.1 86.0,104.8 88.4,104.4 90.8,104.0 93.2,103.7 95.6,103.3 98.0,103.0 100.4,102.6 102.8,102.2 105.2,101.9 107.6,101.5 110.0,101.2 112.4,100.8 114.8,100.4 117.2,100.1 119.6,99.7 122.0,99.4 124.4,99.0 126.8,98.6 129.2,98.3 131.6,97.9 134.0,97.6 136.4,97.2 138.8,96.8 141.2,96.5 143.6,96.1 146.0,95.8 148.4,95.4 150.8,95.0 153.2,94.7 155.6,94.3 158.0,94.0 160.4,93.6 162.8,93.2 165.2,92.9 167.6,92.5 170.0,92.2 172.4,91.8 174.8,91.4 177.2,91.1 179.6,90.7 182.0,90.4 184.4,90.0 186.8,89.6 189.2,89.3 191.6,88.9 194.0,88.6 196.4,88.2 198.8,87.8 201.2,87.5 203.6,87.1 206.0,86.8 208.4,86.4 210.8,86.0 213.2,85.7 215.6,85.3 218.0,85.0 220.4,84.6 222.8,84.3 225.2,83.9 227.6,83.5 230.0,83.2 232.4,82.8 234.8,82.5 237.2,82.1 239.6,81.7 242.0,81.4 244.4,81.0 246.8,80.7 249.2,80.3 251.6,79.9 254.0,79.6"/><polyline stroke="var(--good)" points="26.0,131.7 28.4,131.1 30.8,130.5 33.2,129.8 35.6,129.2 38.0,128.5 40.4,127.9 42.8,127.3 45.2,126.6 47.6,126.0 50.0,125.3 52.4,124.7 54.8,124.1 57.2,123.4 59.6,122.8 62.0,122.1 64.4,121.5 66.8,120.9 69.2,120.2 71.6,119.6 74.0,118.9 76.4,118.3 78.8,117.7 81.2,117.0 83.6,116.4 86.0,115.7 88.4,115.1 90.8,114.5 93.2,113.8 95.6,113.2 98.0,112.5 100.4,111.9 102.8,111.3 105.2,110.6 107.6,110.0 110.0,109.3 112.4,108.7 114.8,108.1 117.2,107.4 119.6,106.8 122.0,106.1 124.4,105.5 126.8,104.9 129.2,104.2 131.6,103.6 134.0,102.9 136.4,102.3 138.8,101.7 141.2,101.0 143.6,100.4 146.0,99.7 148.4,99.1 150.8,98.5 153.2,97.8 155.6,97.2 158.0,96.5 160.4,95.9 162.8,95.3 165.2,94.6 167.6,94.0 170.0,93.3 172.4,92.7 174.8,92.0 177.2,91.4 179.6,90.8 182.0,90.1 184.4,89.5 186.8,88.8 189.2,88.2 191.6,87.6 194.0,86.9 196.4,86.3 198.8,85.6 201.2,85.0 203.6,84.4 206.0,83.7 208.4,83.1 210.8,82.4 213.2,81.8 215.6,81.2 218.0,80.5 220.4,79.9 222.8,79.2 225.2,78.6 227.6,78.0 230.0,77.3 232.4,76.7 234.8,76.0 237.2,75.4 239.6,74.8 242.0,74.1 244.4,73.5 246.8,72.8 249.2,72.2 251.6,71.6 254.0,70.9"/></g>
+      <g clip-path="url(#ov-cl2)" fill="none" stroke-width="2"><polyline stroke="var(--pencil)" stroke-dasharray="6 4" points="326.0,106.3 328.4,108.7 330.8,111.2 333.2,113.5 335.6,115.9 338.0,118.2 340.4,120.4 342.8,122.5 345.2,124.5 347.6,126.5 350.0,128.3 352.4,130.0 354.8,131.6 357.2,133.1 359.6,134.4 362.0,135.6 364.4,136.7 366.8,137.6 369.2,138.4 371.6,139.0 374.0,139.5 376.4,139.8 378.8,140.0 381.2,140.0 383.6,139.8 386.0,139.5 388.4,139.0 390.8,138.4 393.2,137.6 395.6,136.7 398.0,135.6 400.4,134.4 402.8,133.1 405.2,131.6 407.6,130.0 410.0,128.3 412.4,126.5 414.8,124.5 417.2,122.5 419.6,120.4 422.0,118.2 424.4,115.9 426.8,113.5 429.2,111.2 431.6,108.7 434.0,106.3 436.4,103.8 438.8,101.3 441.2,98.7 443.6,96.2 446.0,93.7 448.4,91.3 450.8,88.8 453.2,86.5 455.6,84.1 458.0,81.8 460.4,79.6 462.8,77.5 465.2,75.5 467.6,73.5 470.0,71.7 472.4,70.0 474.8,68.4 477.2,66.9 479.6,65.6 482.0,64.4 484.4,63.3 486.8,62.4 489.2,61.6 491.6,61.0 494.0,60.5 496.4,60.2 498.8,60.0 501.2,60.0 503.6,60.2 506.0,60.5 508.4,61.0 510.8,61.6 513.2,62.4 515.6,63.3 518.0,64.4 520.4,65.6 522.8,66.9 525.2,68.4 527.6,70.0 530.0,71.7 532.4,73.5 534.8,75.5 537.2,77.5 539.6,79.6 542.0,81.8 544.4,84.1 546.8,86.5 549.2,88.8 551.6,91.3 554.0,93.7"/><polyline stroke="var(--ink)" points="326.0,30.1 328.4,87.3 330.8,122.6 333.2,142.2 335.6,150.7 338.0,151.9 340.4,148.7 342.8,143.3 345.2,137.2 347.6,131.5 350.0,127.0 352.4,123.9 354.8,122.6 357.2,122.8 359.6,124.5 362.0,127.4 364.4,131.2 366.8,135.6 369.2,140.3 371.6,145.0 374.0,149.4 376.4,153.3 378.8,156.5 381.2,158.9 383.6,160.4 386.0,160.9 388.4,160.5 390.8,159.1 393.2,156.9 395.6,153.9 398.0,150.3 400.4,146.1 402.8,141.5 405.2,136.7 407.6,131.7 410.0,126.7 412.4,121.8 414.8,117.0 417.2,112.6 419.6,108.4 422.0,104.6 424.4,101.3 426.8,98.2 429.2,95.6 431.6,93.3 434.0,91.3 436.4,89.5 438.8,87.9 441.2,86.3 443.6,84.8 446.0,83.2 448.4,81.5 450.8,79.5 453.2,77.4 455.6,75.0 458.0,72.3 460.4,69.3 462.8,66.1 465.2,62.6 467.6,59.0 470.0,55.3 472.4,51.7 474.8,48.2 477.2,45.0 479.6,42.2 482.0,39.9 484.4,38.3 486.8,37.5 489.2,37.6 491.6,38.7 494.0,40.8 496.4,43.9 498.8,48.2 501.2,53.3 503.6,59.4 506.0,66.1 508.4,73.3 510.8,80.7 513.2,87.9 515.6,94.6 518.0,100.3 520.4,104.7 522.8,107.2 525.2,107.6 527.6,105.5 530.0,100.5 532.4,92.7 534.8,82.2 537.2,69.2 539.6,54.6 542.0,39.6 544.4,25.8 546.8,20.0 549.2,20.0 551.6,20.0 554.0,43.6"/><polyline stroke="var(--bad)" points="326.0,123.1 328.4,144.8 330.8,154.9 333.2,156.7 335.6,153.2 338.0,146.5 340.4,138.3 342.8,129.7 345.2,121.6 347.6,114.7 350.0,109.3 352.4,105.4 354.8,103.1 357.2,102.3 359.6,102.8 362.0,104.5 364.4,107.0 366.8,110.2 369.2,113.7 371.6,117.3 374.0,120.9 376.4,124.2 378.8,127.2 381.2,129.6 383.6,131.5 386.0,132.7 388.4,133.3 390.8,133.2 393.2,132.5 395.6,131.2 398.0,129.5 400.4,127.3 402.8,124.7 405.2,121.9 407.6,119.0 410.0,115.9 412.4,112.8 414.8,109.8 417.2,107.0 419.6,104.3 422.0,101.8 424.4,99.6 426.8,97.6 429.2,95.9 431.6,94.4 434.0,93.2 436.4,92.2 438.8,91.3 441.2,90.6 443.6,90.0 446.0,89.5 448.4,88.9 450.8,88.3 453.2,87.7 455.6,86.9 458.0,86.1 460.4,85.1 462.8,84.0 465.2,82.7 467.6,81.4 470.0,79.9 472.4,78.5 474.8,77.0 477.2,75.6 479.6,74.3 482.0,73.1 484.4,72.1 486.8,71.4 489.2,71.0 491.6,71.0 494.0,71.2 496.4,71.9 498.8,72.8 501.2,74.0 503.6,75.5 506.0,77.0 508.4,78.6 510.8,80.0 513.2,81.2 515.6,81.8 518.0,81.9 520.4,81.0 522.8,79.2 525.2,76.3 527.6,72.2 530.0,66.9 532.4,60.5 534.8,53.3 537.2,45.8 539.6,38.6 542.0,32.7 544.4,29.5 546.8,30.6 549.2,38.5 551.6,56.0 554.0,86.7"/><polyline stroke="var(--good)" points="326.0,148.7 328.4,104.6 330.8,79.6 333.2,68.6 335.6,67.3 338.0,72.6 340.4,81.7 342.8,92.9 345.2,104.5 347.6,115.7 350.0,125.6 352.4,133.9 354.8,140.4 357.2,145.0 359.6,147.9 362.0,149.2 364.4,149.0 366.8,147.8 369.2,145.7 371.6,143.0 374.0,139.9 376.4,136.7 378.8,133.6 381.2,130.6 383.6,128.0 386.0,125.7 388.4,123.9 390.8,122.5 393.2,121.6 395.6,121.0 398.0,120.8 400.4,120.9 402.8,121.2 405.2,121.7 407.6,122.1 410.0,122.5 412.4,122.8 414.8,122.9 417.2,122.7 419.6,122.3 422.0,121.5 424.4,120.3 426.8,118.8 429.2,117.0 431.6,114.8 434.0,112.4 436.4,109.7 438.8,106.8 441.2,103.8 443.6,100.7 446.0,97.6 448.4,94.6 450.8,91.7 453.2,88.9 455.6,86.4 458.0,84.1 460.4,82.2 462.8,80.5 465.2,79.0 467.6,77.9 470.0,77.0 472.4,76.3 474.8,75.8 477.2,75.4 479.6,75.0 482.0,74.6 484.4,74.1 486.8,73.4 489.2,72.5 491.6,71.4 494.0,69.9 496.4,68.2 498.8,66.2 501.2,64.0 503.6,61.6 506.0,59.1 508.4,56.8 510.8,54.7 513.2,53.0 515.6,52.0 518.0,51.8 520.4,52.8 522.8,55.1 525.2,58.9 527.6,64.3 530.0,71.4 532.4,80.0 534.8,90.0 537.2,100.8 539.6,111.8 542.0,121.8 544.4,129.3 546.8,132.4 549.2,128.5 551.6,114.3 554.0,85.5"/></g>
+      <g class="gsmall"><text x="20" y="14">degree 1: high bias, low variance</text><text x="320" y="14">degree 9: low bias, high variance</text>
+        <text x="20" y="198">dashed: the true curve, sin(πx)</text><text x="320" y="198">solid: fits to three fresh samples</text></g>
+    </svg>
+    <figcaption>Real fits, computed in NumPy from three new samples of 10 points made the same way as the widget's. Curves that leave the box are cut off.</figcaption>
+  </figure>
+  <p>Two kinds of error show up:</p>
+  <ul>
+    <li><span class="hl">Bias</span>: error that remains even on average over many training sets, because the model can't express the true pattern. The three lines agree with each other, and they're all wrong in the same way.</li>
+    <li><span class="hl">Variance</span>: error from how much the fit changes when the training set changes. The degree-9 curves can each bend into the true shape, but which way they swing depends on that sample's noise.</li>
+  </ul>
+  <p>For squared error there is an exact statement, the <em>bias-variance decomposition</em>: averaged over training sets and noise, the expected error at a point is bias² + variance + σ², where σ² is the variance of the noise in the labels. The last term is the floor no model can get under. The widget's noise has standard deviation 0.25, so σ² = 0.0625, which is why the best validation MSE is around 0.06 and not near 0.</p>
+  <p>Simpler models trade variance for bias; more flexible ones trade bias for variance. The sweet spot balances them. Adding <em>data</em> is the one fix that doesn't trade: with 1,000 training points, a degree-9 polynomial can't pass through all of them, and averaging over many points cancels the noise, so variance falls. That's also the story of Google Flu Trends in <a href="75-learning.html">lesson 75</a>: 50 million candidate search terms against 1,152 data points is an extremely flexible model with very little data to pin it down.</p>
+
+  <div class="problem" data-id="ovf-p2" data-answer="24">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You have 25 training points, all with different x values. What is the lowest polynomial degree that is guaranteed to drive training MSE to exactly 0, whatever the labels are?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A degree-d polynomial has d + 1 weights and can pass through d + 1 points. The widget's version: 10 points, degree 9.</details>
+    <div class="solution" hidden><p><strong>24.</strong> Degree 24 has 25 weights, one per point, so the 25 equations have an exact solution. Lower degrees might happen to hit every point for special labels, but they aren't guaranteed to. A model with as many free weights as training examples can memorize, which is a warning sign, not an achievement.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ovf-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A model overfits: training error is low and validation error high. Which change is <em>least</em> likely to help?</p>
+    <div class="choices">
+      <button type="button" data-why="More data reduces variance, the source of overfitting; it's often the best fix when you can get it.">Collect more training data</button>
+      <button type="button" data-why="A simpler model has less variance; that moves left on the diagram in section 1, toward the sweet spot.">Use a simpler model, such as a lower degree</button>
+      <button type="button" data-why="That's the next section: a penalty on large weights is designed to reduce overfitting.">Add a penalty on large weights</button>
+      <button type="button">Add more features, such as higher powers of x</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Overfitting means too much variance. Which choice makes the model more flexible instead of less?</details>
+    <div class="solution" hidden><p><strong>More features.</strong> They make the model more flexible, which raises variance and moves further right on the complexity diagram. That would help an underfitting model, not this one.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="ridge">Regularization</h2>
+  <p>Dropping to a lower degree removes flexibility in big jumps. <span class="hl">Regularization</span> is a smoother dial: keep all the features, but charge the loss for large weights. The most common version is <span class="hl">ridge regression</span>, also called L2 regularization, which adds the sum of the squared weights, scaled by λ:</p>
+  <p style="text-align:center" class="mono">L(w) = (1/n) Σ (ŷᵢ − yᵢ)² + λ (w₁² + w₂² + … + w_d²)</p>
+  <p>The first term wants to fit the data; the second wants every weight near 0. λ sets the exchange rate. At λ = 0 this is plain least squares. As λ grows, the weights shrink, and with a huge λ every weight but the bias is pushed to 0 and the model predicts roughly the mean of the training labels. In the widget at λ = 1, every degree gives a nearly flat curve with validation MSE around 0.44: strong underfitting. The bias w₀ is left out of the penalty, because shifting every label up by 10 should shift the predictions by 10, not get charged as a "large weight."</p>
+  <p>Why does a size penalty fight overfitting? Wild wiggles need huge weights that cancel each other out. Here are the degree-9 weights on the widget's data:</p>
+  <table class="ov-tab" aria-label="Degree-9 weights with and without the penalty">
+    <thead><tr><th></th><th>w₁</th><th>w₂</th><th>w₃</th><th>w₄</th><th>w₅</th><th>w₆</th><th>w₇</th><th>w₈</th><th>w₉</th></tr></thead>
+    <tbody>
+      <tr><th>λ = 0</th><td>9.4</td><td>−6.5</td><td>−121.5</td><td>35.6</td><td>605.5</td><td>−39.7</td><td>−1084.6</td><td>2.6</td><td>616.1</td></tr>
+      <tr><th>λ = 0.0001</th><td>3.0</td><td>0.0</td><td>−4.2</td><td>1.6</td><td>−0.7</td><td>−1.1</td><td>0.5</td><td>−1.1</td><td>1.8</td></tr>
+    </tbody>
+  </table>
+  <p>A penalty of only 0.0001 makes those huge weights expensive. Training MSE rises from 0 to 0.080, because the curve no longer chases every point, and validation MSE falls from 2.51 to 0.065, about as good as the cubic. A flexible model, held back by a penalty, can do as well as a carefully chosen simple one.</p>
+  <p><strong>Solving it.</strong> Set the gradient to zero as in <a href="71-least-squares.html#least">lesson 71</a>. The normal equations gain one term: (XᵀX + nλI′) w = Xᵀy, where I′ is the identity matrix with a 0 in the bias position. Adding nλ to the diagonal also makes the matrix invertible, which fixes lesson 76's problem of two nearly identical features: ridge splits the credit between them roughly evenly instead of wildly. With one feature and no bias, the formula is short:</p>
+  <p style="text-align:center" class="mono">w = Σ xᵢyᵢ / (Σ xᵢ² + nλ)</p>
+  <p><strong>Worked example.</strong> Two points, (1, 2) and (2, 4), no bias. Σxy = 2 + 8 = 10 and Σx² = 1 + 4 = 5, with n = 2. At λ = 0, w = 10/5 = 2, the line through both points. At λ = 2.5, w = 10/(5 + 5) = 1: the penalty halved the slope, and the model now underfits two points it could fit exactly. That's the trade, made on purpose.</p>
+
+  <div class="problem" data-id="ovf-p3" data-answer="0.5|.5|1/2">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Two points, (1, 1) and (3, 3), fit with one weight and no bias. With ridge penalty λ = 5 (and the loss above), what is w?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compute Σxy, Σx², and nλ, then use w = Σxy / (Σx² + nλ), as in the worked example.</details>
+    <div class="solution" hidden><p><strong>0.5.</strong> Σxy = 1 + 9 = 10, Σx² = 1 + 9 = 10, nλ = 2 × 5 = 10, so w = 10/20. Without the penalty w would be 1, the line through both points.</p></div>
+  </div>
+
+  <p><strong>With gradient descent.</strong> The penalty adds 2λwⱼ to each weight's gradient (the derivative of λwⱼ²). So one step of <a href="73-gradients.html#descent">gradient descent</a> with learning rate η is</p>
+  <p style="text-align:center" class="mono">wⱼ ← wⱼ − η (∂MSE/∂wⱼ + 2λwⱼ) = (1 − 2ηλ) wⱼ − η ∂MSE/∂wⱼ</p>
+  <p>Read the second form: before the usual step, every weight is multiplied by a number a little below 1. That's why L2 regularization in neural networks is called <span class="hl">weight decay</span>. A weight that the data doesn't keep pushing up shrinks toward 0, step after step.</p>
+
+  <div class="problem" data-id="ovf-p4" data-answer="1.8">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A weight is currently w = 2, and the data's gradient for it happens to be 0 (∂MSE/∂w = 0). With η = 0.1 and λ = 0.5, what is w after one step?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Use the second form of the update. With the data gradient at 0, only the decay factor (1 − 2ηλ) acts.</details>
+    <div class="solution" hidden><p><strong>1.8.</strong> 1 − 2 × 0.1 × 0.5 = 0.9, and 0.9 × 2 = 1.8. With no pull from the data, the weight decays by 10% per step.</p></div>
+  </div>
+
+  <p><strong>Practical points.</strong></p>
+  <ul>
+    <li><strong>Standardize first.</strong> The penalty treats every weight the same, but a weight's size depends on its feature's units (a weight per meter is 1,000 times a weight per millimeter). Put features on one scale, with training-set statistics as in <a href="76-regression.html#gd">lesson 76</a>, so the penalty is fair.</li>
+    <li><strong>L1 is the other common choice.</strong> <span class="hl">Lasso</span> penalizes λ Σ |wⱼ| instead of squares. Its pull toward 0 doesn't weaken as a weight gets small, so it sets many weights to exactly 0, which selects features. Ridge shrinks weights but rarely zeroes them.</li>
+    <li><strong>It fixes logistic regression on separable data.</strong> Lesson 76 ended with a quirk: when a threshold separates the classes perfectly, cross-entropy keeps falling as the weights grow, forever. With λ Σ wⱼ² added, growing the weights eventually costs more than it saves, so the fit stops at finite weights and a sensible slope. scikit-learn, for one, applies an L2 penalty to logistic regression by default.</li>
+    <li><strong>λ is a hyperparameter.</strong> Choose it like the degree: try several values and keep the one with the lowest validation error, usually on a log scale (0.0001, 0.001, 0.01, …) as in the widget.</li>
+  </ul>
+
+  <div class="problem" data-id="ovf-p5" data-answer="0.0001|.0001|1e-4|10^-4">
+    <span class="qtag">Practice 5</span>
+    <p class="q">In the widget, set the degree to 9. Of the six λ values, which gives the lowest validation MSE?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Click through the λ buttons with the degree slider at 9, and read the validation line each time.</details>
+    <div class="solution" hidden><p><strong>0.0001</strong>, with validation MSE 0.065 (0.001 is close behind at 0.069). λ = 0 overfits (2.51), and λ from 0.01 up shrinks the weights so much that the model underfits (0.10, 0.25, 0.44). The validation error is U-shaped in λ too, mirrored: small λ means a flexible model, large λ a stiff one.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ovf-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You have 500 features and suspect only a few matter. You want the fitted model to use as few features as possible. Which penalty fits that goal?</p>
+    <div class="choices">
+      <button type="button" data-why="Ridge shrinks weights toward 0 but rarely makes any exactly 0, so all 500 features stay in the model.">Ridge (L2): λ Σ wⱼ²</button>
+      <button type="button" data-why="With no penalty, every feature gets some weight, and 500 weights on limited data is a recipe for overfitting.">No penalty, then read off the largest weights</button>
+      <button type="button">Lasso (L1): λ Σ |wⱼ|</button>
+      <button type="button" data-why="The bias is left out of the penalty on purpose, and penalizing it says nothing about which features matter.">A penalty on the bias only</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>See "L1 is the other common choice" above. Which penalty sets weights to exactly 0?</details>
+    <div class="solution" hidden><p><strong>Lasso.</strong> Its constant pull toward 0 drives the weights of unhelpful features all the way to 0, leaving a model that uses only the features that earn their place.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="cv">Cross-validation</h2>
+  <p>So far a separate validation set has picked the degree and λ, as <a href="75-learning.html#split">lesson 75</a> taught. That has two costs when data is scarce. The validation points can't be used for training, and with few of them the validation score is noisy: a lucky or unlucky split can pick the wrong setting. With 10 training points, setting aside even 3 for validation would leave 7 to fit.</p>
+  <p><span class="hl">k-fold cross-validation</span> uses every point for both jobs, at the cost of more training. Split the training data into k equal parts called <em>folds</em>. For each fold in turn, train on the other k − 1 folds and measure the error on the held-out one. Average the k errors. Every example is used for validation exactly once and for training k − 1 times.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 200" role="img" aria-labelledby="ov-d3" style="max-width:640px">
+      <title id="ov-d3">Five-fold cross-validation. The training data is cut into five folds. In each of five rounds, a different fold is held out for validation and the model is trained on the other four. The five validation errors, for example 0.30, 0.25, 0.35, 0.20, and 0.40, are averaged to give 0.30.</title>
+      <g class="gsmall"><text x="20" y="16">round</text><text x="90" y="16">the training data, in 5 folds</text><text x="470" y="16">error on held-out fold</text></g>
+      <g fill="var(--panel)" stroke="var(--ink)">
+        <rect x="140" y="26" width="60" height="26"/><rect x="200" y="26" width="60" height="26"/><rect x="260" y="26" width="60" height="26"/><rect x="320" y="26" width="60" height="26"/>
+        <rect x="80" y="58" width="60" height="26"/><rect x="200" y="58" width="60" height="26"/><rect x="260" y="58" width="60" height="26"/><rect x="320" y="58" width="60" height="26"/>
+        <rect x="80" y="90" width="60" height="26"/><rect x="140" y="90" width="60" height="26"/><rect x="260" y="90" width="60" height="26"/><rect x="320" y="90" width="60" height="26"/>
+        <rect x="80" y="122" width="60" height="26"/><rect x="140" y="122" width="60" height="26"/><rect x="200" y="122" width="60" height="26"/><rect x="320" y="122" width="60" height="26"/>
+        <rect x="80" y="154" width="60" height="26"/><rect x="140" y="154" width="60" height="26"/><rect x="200" y="154" width="60" height="26"/><rect x="260" y="154" width="60" height="26"/>
+      </g>
+      <g fill="var(--hl)" stroke="var(--ink)"><rect x="80" y="26" width="60" height="26"/><rect x="140" y="58" width="60" height="26"/><rect x="200" y="90" width="60" height="26"/><rect x="260" y="122" width="60" height="26"/><rect x="320" y="154" width="60" height="26"/></g>
+      <g class="gsmall" fill="#1b2a41"><text x="92" y="44">validate</text><text x="152" y="76">validate</text><text x="212" y="108">validate</text><text x="272" y="140">validate</text><text x="332" y="172">validate</text></g>
+      <g class="gsmall"><text x="30" y="44">1</text><text x="30" y="76">2</text><text x="30" y="108">3</text><text x="30" y="140">4</text><text x="30" y="172">5</text></g>
+      <g class="mono" style="font-size:13px"><text x="490" y="44">0.30</text><text x="490" y="76">0.25</text><text x="490" y="108">0.35</text><text x="490" y="140">0.20</text><text x="490" y="172">0.40</text></g>
+      <text class="gsmall" x="90" y="196">white folds: train on these four.  Cross-validation error = average = 0.30</text>
+    </svg>
+    <figcaption>Each round trains a fresh model from scratch on four folds and scores it on the fifth. The diagram's errors are made-up numbers to show the averaging.</figcaption>
+  </figure>
+  <p><strong>Choosing with it.</strong> For each candidate setting (each degree, or each λ), run the full k-fold procedure and get its average error. Keep the setting with the lowest average. Then train one final model with that setting on <em>all</em> the training data, since every point helps. The test set, set aside at the very start, is used once, at the end, to report how good that final model is.</p>
+  <p>Common choices are k = 5 or k = 10. The extreme, k = n, is <em>leave-one-out</em> cross-validation: each round holds out a single example. It wastes the least data but costs n fits. Two warnings from lesson 75 carry over. Any preprocessing that learns from data, such as standardizing, must be fit inside each round on the training folds only, or the held-out fold leaks in. And examples that belong together (the same patient, the same user) must go into the same fold, or the score is too optimistic.</p>
+  <p>One more trap, and the subject of the story below. Choosing the best of many settings by their validation scores means some of that winner's score is luck: among many similar candidates, the one that wins is partly the one whose errors happened to fall the right way on these particular folds. The more settings you try, the more the winning score overstates the truth. Cross-validation reduces that noise but can't remove it, which is why the test set stays locked away until the end.</p>
+
+  <div class="problem" data-id="ovf-p6" data-answer="800">
+    <span class="qtag">Practice 6</span>
+    <p class="q">You run 5-fold cross-validation on 1,000 training examples. How many examples does each round's model train on?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each fold is 1/5 of the data, and each round trains on k − 1 folds.</details>
+    <div class="solution" hidden><p><strong>800.</strong> Each fold holds 200 examples; a round trains on the other four folds, 800 examples, and scores on the 200 it held out.</p></div>
+  </div>
+
+  <div class="problem" data-id="ovf-p7" data-answer="21">
+    <span class="qtag">Practice 7</span>
+    <p class="q">You choose λ from 4 candidate values using 5-fold cross-validation, then train the final model. How many times is a model trained in total?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each candidate needs k fits. Don't forget the last step of "Choosing with it."</details>
+    <div class="solution" hidden><p><strong>21.</strong> 4 candidates × 5 folds = 20 fits to choose λ, plus 1 final fit on all the training data with the winner. That multiplication is the real cost of cross-validation, and why it's used less for models that take days to train.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ovf-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">You used 10-fold cross-validation to pick a degree, retrained on all the training data, and scored the test set once. The test error is worse than you hoped. What should you do with the test set now?</p>
+    <div class="choices">
+      <button type="button">Report its score as it is; if you go back and change the model, you need fresh test data for an honest number</button>
+      <button type="button" data-why="Then the degree is chosen by the test set, and its score is no longer an unbiased estimate; it has become a validation set.">Try other degrees and keep the one with the best test score</button>
+      <button type="button" data-why="Moving test examples into training means the final score is measured on less, or different, untouched data; it's choosing by the test set in disguise.">Move the hardest test examples into the training set and score again</button>
+      <button type="button" data-why="Cross-validation on the training data is what you already did; mixing test data into it leaks it into the choice of model.">Merge the test set into the folds and rerun cross-validation</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Reread the last paragraph above. What happens to a test score once it has been used to make a choice?</details>
+    <div class="solution" hidden><p><strong>Report it.</strong> The test set's only job is an honest final estimate. Each decision made by looking at it turns it a little more into a validation set, and its score starts to overstate how the model will do on truly new data.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Baidu and the ImageNet test server, 2015</h3>
+    <p>The ImageNet Large Scale Visual Recognition Challenge (ILSVRC) was the main benchmark for image recognition in the early 2010s. Its test labels were kept secret: teams uploaded predictions to an evaluation server, which returned a score, and the rules allowed two submissions per week. The limit existed for the reason in the last section. Every score you see helps you choose, and a test set used to choose stops measuring generalization.</p>
+    <p>In 2015 a team from Baidu reported a 4.58% error rate in a paper titled "Deep Image: Scaling up Image Recognition," which The Register noted was below the 4.8% Google and the 4.94% Microsoft had reached. On June 2, 2015, the organizers published what they had found: "During the period of November 28th, 2014 to May 13th, 2015, there were at least 30 accounts used by a team from Baidu to submit to the test server at least 200 times, far exceeding the specified limit of two submissions per week," including "more than 40 submissions over 5 days" in March.</p>
+    <p>The organizers spelled out why that matters. By testing many slightly different solutions on the test server, a team can "select the best out of a set of very similar solutions based on test performance and achieve a small but potentially significant advantage," and can "choose methods for further research and development based directly on the test data instead of using only the training and validation data for such choices." They concluded that the results "may not be directly comparable to results obtained and reported by other teams," and asked the team not to submit to the server or the challenge for the next 12 months. The team's statement apologized for exceeding "the allowable number of weekly submissions," and the paper on arXiv was later withdrawn "due to a mistake related to ImageNet server submissions."</p>
+    <p>Nobody needed to see the secret labels for this to be a problem. Choosing among 200 candidates by their test scores is exactly hyperparameter selection, done on the test set, and the winning score is partly luck. A coda adds nuance: in 2019, Benjamin Recht and colleagues built new ImageNet test sets by following the original process and found accuracy drops of 11% to 14%. Yet "accuracy gains on the original test sets translate to larger gains on the new test sets," and they concluded the drops were not caused by years of reusing the same test set. Careful reuse by a whole field did less harm than feared. The rule still holds for any one team: decide with validation data, and look at the test set last.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Training error always falls as a model gets more flexible; validation error falls, then rises. Both high: underfitting. Low training, high validation: overfitting.</li>
+    <li>A degree-d polynomial can pass through d + 1 points. As many weights as examples means the model can memorize the noise.</li>
+    <li>Expected squared error = bias² + variance + noise. Simple models have bias, flexible ones variance; more data cuts variance without adding bias.</li>
+    <li>Ridge: add λ Σ wⱼ² (not the bias). One-feature weight Σxy / (Σx² + nλ); in gradient descent, each step multiplies the weight by (1 − 2ηλ): weight decay. Lasso (L1) zeroes weights out.</li>
+    <li>k-fold CV: train on k − 1 folds, score the held-out one, average; k fits per setting, then one final fit on all the training data. The test set is used once, last.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>The widget's numbers, from NumPy. The ridge fit is solved as one least-squares problem: the penalty becomes extra rows that ask each weight to be 0, scaled by √(nλ).</p>
+<pre><code>import numpy as np
+
+# The widget's data: 10 training points and 30 validation points, y = sin(pi x) + noise.
+xt = np.array([-0.91, -0.74, -0.48, -0.36, -0.09, 0.09, 0.35, 0.5, 0.78, 0.95])
+yt = np.array([-0.23, -0.34, -0.92, -0.78, -0.67, 0.85, 0.41, 1.28, 0.56, -0.08])
+xv = np.array([-0.7, -0.63, -0.59, -0.54, -0.53, -0.52, -0.44, -0.29, -0.26, -0.22, -0.08, -0.05, -0.02, -0.01, 0.0,
+               0.0, 0.04, 0.16, 0.27, 0.31, 0.33, 0.37, 0.39, 0.51, 0.73, 0.82, 0.83, 0.84, 0.87, 0.88])
+yv = np.array([-0.3, -1.05, -1.03, -0.88, -1.23, -1.09, -0.98, -0.59, -1.06, -0.3, -0.33, -0.1, 0.16, 0.13, 0.25,
+               0.04, 0.13, 0.55, 0.5, 1.14, 0.67, 0.6, 1.45, 0.96, 0.46, 1.01, 0.41, 0.74, 0.19, 0.31])
+
+def ridge(x, y, d, lam):
+    X = np.vander(x, d + 1, increasing=True)        # columns 1, x, x^2, ..., x^d
+    P = np.sqrt(len(x) * lam) * np.eye(d + 1)[1:]   # penalty rows; the bias (column 0) is free
+    return np.linalg.lstsq(np.vstack([X, P]), np.concatenate([y, np.zeros(d)]), rcond=None)[0]
+
+def mse(w, x, y):
+    return np.mean((np.vander(x, len(w), increasing=True) @ w - y) ** 2)
+
+for lam in [0, 1e-4]:
+    for d in [1, 3, 9]:
+        w = ridge(xt, yt, d, lam)
+        print(f"lam={lam:g} degree={d}: train {mse(w, xt, yt):.4f}  validation {mse(w, xv, yv):.4f}")</code></pre>
+  <p>Output:</p>
+<pre><code>lam=0 degree=1: train 0.3251  validation 0.2593
+lam=0 degree=3: train 0.0975  validation 0.0622
+lam=0 degree=9: train 0.0000  validation 2.5110
+lam=0.0001 degree=1: train 0.3251  validation 0.2593
+lam=0.0001 degree=3: train 0.0975  validation 0.0626
+lam=0.0001 degree=9: train 0.0799  validation 0.0652</code></pre>
+  <p>Next, write a 5-fold loop around <code>ridge</code> (fold k holds the points at indices k, k + 5) and compare its choice of degree with the validation set's. With only 10 points, expect the two to disagree a little; that disagreement is the noise this section warned about.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="ovf-c1" data-answer="6">
+    <span class="qtag">Challenge</span>
+    <p class="q">The simplest possible model ignores the features and predicts the mean of its training labels. Run leave-one-out cross-validation for this model on three examples with labels 2, 4, and 6. What is the cross-validation MSE?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Leave-one-out means three rounds. In each, the "trained" model is the mean of the other two labels; square its error on the held-out label. Then average the three squared errors.</details>
+    <div class="solution" hidden><p><strong>6.</strong> Hold out 2: the model predicts mean(4, 6) = 5, squared error 9. Hold out 4: it predicts mean(2, 6) = 4, error 0. Hold out 6: it predicts 3, squared error 9. Average: 18/3 = 6. Compare the training MSE of the same model fit on all three labels: it predicts 4 everywhere, for an MSE of (4 + 0 + 4)/3 ≈ 2.67. Even a model this simple scores better on the data it saw than on held-out data, and cross-validation catches the difference.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="ovf-c2" data-answer="4.67|4.667|14/3|4.7">
+    <span class="qtag">Challenge</span>
+    <p class="q">Three points lie on a line through the origin: (1, 2), (2, 4), and (3, 6). Fit one weight with no bias, using the ridge loss from this lesson. What value of λ makes the fitted weight exactly half of its unpenalized value? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Find the unpenalized weight with w = Σxy / Σx². Then set Σxy / (Σx² + nλ) equal to half of it and solve for λ. Remember n = 3.</details>
+    <div class="solution" hidden><p><strong>14/3 ≈ 4.67.</strong> Σxy = 2 + 8 + 18 = 28 and Σx² = 1 + 4 + 9 = 14, so the unpenalized weight is 2. Halving it to 1 needs 28 / (14 + 3λ) = 1, so 3λ = 14 and λ = 14/3. The pattern is general for one feature: the weight halves when the penalty term nλ equals Σx². Data with a larger spread (larger Σx²) needs a larger λ for the same shrinkage, one more reason to standardize features before choosing λ.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="overfitting">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs229.stanford.edu/main_notes.pdf" target="_blank" rel="noopener">Stanford CS229 lecture notes</a><span>The bias-variance tradeoff, regularization, and model selection by cross-validation.</span></li>
+      <li><a href="https://introml.mit.edu/" target="_blank" rel="noopener">MIT 6.3900: Introduction to Machine Learning</a><span>Notes and exercises on regularization, ridge regression, and validation.</span></li>
+      <li><a href="https://developers.google.com/machine-learning/crash-course/overfitting" target="_blank" rel="noopener">Google Machine Learning Crash Course: overfitting</a><span>Generalization, loss curves, and model complexity, with exercises.</span></li>
+      <li><a href="https://developers.google.com/machine-learning/crash-course/overfitting/regularization" target="_blank" rel="noopener">Google Machine Learning Crash Course: L2 regularization</a><span>How the regularization rate changes the weights, interactively.</span></li>
+      <li><a href="https://scikit-learn.org/stable/modules/cross_validation.html" target="_blank" rel="noopener">scikit-learn: cross-validation</a><span>k-fold, leave-one-out, group folds, and why preprocessing goes inside the loop.</span></li>
+      <li><a href="https://hastie.su.domains/ElemStatLearn/" target="_blank" rel="noopener">The Elements of Statistical Learning</a><span>Hastie, Tibshirani, and Friedman, free online. Chapters 3 and 7 cover ridge, lasso, and model assessment in depth.</span></li>
+      <li><a href="https://www.theregister.com/2015/06/05/youve_been_a_baidu_boy_tech_giant_caught_cheating_on_ai_tests/" target="_blank" rel="noopener">The Register: the Baidu ImageNet story</a><span>June 2015 coverage, with the error rates and the team's statement.</span></li>
+      <li><a href="https://arxiv.org/abs/1501.02876" target="_blank" rel="noopener">Deep Image: Scaling up Image Recognition (withdrawn)</a><span>The withdrawn arXiv paper and its withdrawal note.</span></li>
+      <li><a href="https://arxiv.org/abs/1902.10811" target="_blank" rel="noopener">Recht et al. (2019): Do ImageNet Classifiers Generalize to ImageNet?</a><span>New test sets built the original way, and what they showed about test-set reuse.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Polynomial ridge fits on made-up data: y = sin(pi x) + noise (sd 0.25), NumPy seed 4. Numbers match NumPy's lstsq.
+  (function () {
+    const D = {"xt":[-0.91,-0.74,-0.48,-0.36,-0.09,0.09,0.35,0.5,0.78,0.95],"yt":[-0.23,-0.34,-0.92,-0.78,-0.67,0.85,0.41,1.28,0.56,-0.08],"xv":[-0.7,-0.63,-0.59,-0.54,-0.53,-0.52,-0.44,-0.29,-0.26,-0.22,-0.08,-0.05,-0.02,-0.01,0.0,0.0,0.04,0.16,0.27,0.31,0.33,0.37,0.39,0.51,0.73,0.82,0.83,0.84,0.87,0.88],"yv":[-0.3,-1.05,-1.03,-0.88,-1.23,-1.09,-0.98,-0.59,-1.06,-0.3,-0.33,-0.1,0.16,0.13,0.25,0.04,0.13,0.55,0.5,1.14,0.67,0.6,1.45,0.96,0.46,1.01,0.41,0.74,0.19,0.31]};
+    const $ = id => document.getElementById(id);
+    // Ridge as augmented least squares [X; sqrt(n*lam)*I'] w = [y; 0], solved by Householder QR (stable at degree 9).
+    function fit(xs, ys, d, lam) {
+      const n = xs.length, m = n + d, c = d + 1, s = Math.sqrt(n * lam), A = [], b = [];
+      xs.forEach((x, i) => { A.push(Array.from({ length: c }, (_, j) => x ** j)); b.push(ys[i]); });
+      for (let j = 1; j <= d; j++) { const r = new Array(c).fill(0); r[j] = s; A.push(r); b.push(0); }
+      for (let k = 0; k < c; k++) {
+        let nrm = 0; for (let i = k; i < m; i++) nrm += A[i][k] ** 2; nrm = Math.sqrt(nrm);
+        if (nrm === 0) continue;
+        const v = []; for (let i = k; i < m; i++) v.push(A[i][k]); v[0] -= A[k][k] > 0 ? -nrm : nrm;
+        const vv = v.reduce((t, e) => t + e * e, 0); if (vv === 0) continue;
+        for (let j = k; j < c; j++) { let t = 0; for (let i = k; i < m; i++) t += v[i - k] * A[i][j]; t *= 2 / vv; for (let i = k; i < m; i++) A[i][j] -= t * v[i - k]; }
+        let t = 0; for (let i = k; i < m; i++) t += v[i - k] * b[i]; t *= 2 / vv; for (let i = k; i < m; i++) b[i] -= t * v[i - k];
+      }
+      const w = new Array(c).fill(0);
+      for (let k = c - 1; k >= 0; k--) { let t = b[k]; for (let j = k + 1; j < c; j++) t -= A[k][j] * w[j]; w[k] = t / A[k][k]; }
+      return w;
+    }
+    const pred = (w, x) => w.reduce((t, wj, j) => t + wj * x ** j, 0);
+    const mse = (w, xs, ys) => xs.reduce((t, x, i) => t + (pred(w, x) - ys[i]) ** 2, 0) / xs.length;
+    const fmt = v => v < 0.00005 ? '0.0000' : v >= 100 ? v.toFixed(0) : v.toFixed(4);
+    let lam = 0, showVal = false, showTrue = false;
+    const X = x => 50 + (x + 1) * 245, Y = y => 150 - y * 60;
+    function render() {
+      const d = +$('ov-d').value; $('ov-d-v').textContent = d;
+      const w = fit(D.xt, D.yt, d, lam);
+      let s = `<svg viewBox="0 0 560 318" role="img" aria-label="Training points, optional validation points, and the fitted polynomial." style="width:100%;max-width:600px;display:block;margin:.8rem 0 0"><defs><clipPath id="ov-clip"><rect x="50" y="20" width="490" height="260"/></clipPath></defs>`;
+      for (let x = -1; x <= 1.001; x += 0.5) s += `<path d="M${X(x)},20 V280" stroke="var(--grid)"/><text class="gsmall" x="${X(x) - 8}" y="295">${x}</text>`;
+      for (let y = -2; y <= 2; y++) s += `<path d="M50,${Y(y)} H540" stroke="${y ? 'var(--grid)' : 'var(--rule)'}"/><text class="gsmall" x="28" y="${Y(y) + 4}">${y < 0 ? '−' + -y : y}</text>`;
+      s += `<path d="M50,20 V280 H540" fill="none" stroke="var(--ink)"/>`;
+      const line = g => { const p = []; for (let x = -1; x <= 1.0001; x += 0.005) p.push(X(x).toFixed(1) + ',' + Y(Math.max(-3, Math.min(3, g(x)))).toFixed(1)); return p.join(' '); };
+      s += `<g clip-path="url(#ov-clip)">`;
+      if (showTrue) s += `<polyline fill="none" stroke="var(--pencil)" stroke-width="2" stroke-dasharray="6 4" points="${line(x => Math.sin(Math.PI * x))}"/>`;
+      s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${line(x => pred(w, x))}"/></g>`;
+      if (showVal) D.xv.forEach((x, i) => s += `<circle cx="${X(x).toFixed(1)}" cy="${Y(D.yv[i]).toFixed(1)}" r="4" fill="var(--panel)" stroke="var(--bad)" stroke-width="1.5"/>`);
+      D.xt.forEach((x, i) => s += `<circle cx="${X(x).toFixed(1)}" cy="${Y(D.yt[i]).toFixed(1)}" r="5" fill="var(--ink)"/>`);
+      s += `<text class="gsmall" x="50" y="314">● training (10)${showVal ? '   ○ validation (30)' : ''}${showTrue ? '   dashed: true curve sin(πx)' : ''}</text></svg>`;
+      $('ov-svg').innerHTML = s;
+      const big = w.slice(1).reduce((t, e) => Math.max(t, Math.abs(e)), 0);
+      $('ov-out').innerHTML = `Degree ${d}, λ = ${lam}: ${d + 1} weight${d ? 's' : ''}<br>Training MSE (10 points): <b>${fmt(mse(w, D.xt, D.yt))}</b><br>Validation MSE (30 points): <b>${fmt(mse(w, D.xv, D.yv))}</b><br>Largest weight (bias excluded): ${d ? big.toFixed(1) : 'none'}`;
+      // Both errors against degree, log scale from 0.001 to 10; a training MSE of 0 is drawn at the bottom.
+      const CX = k => 70 + k * 50, CY = v => 20 + (1 - Math.log10(Math.max(v, 0.001))) * 35;
+      let c = `<svg viewBox="0 0 560 200" role="img" aria-label="Training and validation MSE for degrees 0 to 9 at the current penalty." style="width:100%;max-width:600px;display:block;margin:.8rem 0 0">`;
+      [10, 1, 0.1, 0.01, 0.001].forEach(v => c += `<path d="M60,${CY(v)} H530" stroke="var(--grid)"/><text class="gsmall" x="${v >= 1 ? 30 : 8}" y="${CY(v) + 4}">${v}</text>`);
+      c += `<rect x="${CX(d) - 14}" y="20" width="28" height="140" fill="var(--hl)" opacity=".45"/>`;
+      const tr = [], va = [];
+      for (let k = 0; k <= 9; k++) { const wk = fit(D.xt, D.yt, k, lam); tr.push([CX(k), CY(mse(wk, D.xt, D.yt))]); va.push([CX(k), CY(mse(wk, D.xv, D.yv))]); c += `<text class="gsmall" x="${CX(k) - 4}" y="176">${k}</text>`; }
+      [[tr, 'var(--ink)'], [va, 'var(--bad)']].forEach(([pts, col]) => { c += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.map(p => p.map(q => q.toFixed(1)).join(',')).join(' ')}"/>`; pts.forEach(p => c += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="${col}"/>`); });
+      c += `<text class="gsmall" x="240" y="194">degree</text><text class="gsmall" x="400" y="14">— training</text><text class="gsmall" x="470" y="14" fill="var(--bad)">— validation</text><text class="gsmall" x="60" y="14">MSE (log scale)</text></svg>`;
+      $('ov-curve').innerHTML = c;
+    }
+    $('ov-lam').querySelectorAll('button').forEach(btn => btn.onclick = () => {
+      lam = +btn.dataset.l;
+      $('ov-lam').querySelectorAll('button').forEach(b2 => b2.setAttribute('aria-pressed', String(b2 === btn)));
+      render();
+    });
+    $('ov-val').onclick = () => { showVal = !showVal; $('ov-val').setAttribute('aria-pressed', String(showVal)); $('ov-val').textContent = showVal ? 'Hide validation points' : 'Show validation points'; render(); };
+    $('ov-true').onclick = () => { showTrue = !showTrue; $('ov-true').setAttribute('aria-pressed', String(showTrue)); $('ov-true').textContent = showTrue ? 'Hide the true curve' : 'Show the true curve'; render(); };
+    $('ov-d').oninput = render;
+    render();
+  })();
+</script>
+</body>
+</html>
