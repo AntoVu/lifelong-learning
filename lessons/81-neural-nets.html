@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural networks: neurons, layers, and activations | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .nn-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; font: .85rem var(--sans); }
+  .nn-grid { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin: .8rem 0 0; }
+  .nn-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .6rem 0 0; }
+  .nn-tab { border-collapse: collapse; font: .9rem var(--sans); margin: .6rem 0; }
+  .nn-tab th, .nn-tab td { border: 1px solid var(--rule); padding: .3rem .6rem; text-align: left; }
+  .nn-tab td { font-family: var(--mono); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 14: Deep learning, lesson 1 of 6</div>
+    <h1>Neural networks: neurons, layers, and activations</h1>
+    <p class="lede">Logistic regression (<a href="76-regression.html">lesson 76</a>) draws one straight boundary. Some patterns need more than that. A neural network stacks many small logistic-regression-like units in layers, with a simple bend between them, and the stack can draw almost any boundary. This lesson builds one from a single neuron up: what a neuron computes, the classic problem a single one can't solve, how a hidden layer solves it, and why the bend between layers is what makes it all work.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="nn-title">
+    <h2 id="nn-title" style="margin-top:0">Train a tiny network</h2>
+    <div class="try">100 made-up points in four blobs. Blue and orange sit in opposite corners, so no straight line separates them. Press <strong>Train to 2,000</strong> with 0 hidden units (that's plain logistic regression), then add hidden units and train again. Switch the activation to <strong>None</strong>, and press <strong>New start</strong> a few times with 2 units. The shading is the network's answer: blue where it says blue, orange where it says orange. Nothing is graded.</div>
+    <div class="nn-row">
+      <span>Hidden units:</span><div class="seg" id="nn-h" role="group" aria-label="Hidden units"><button type="button" data-h="0" aria-pressed="true">0</button><button type="button" data-h="2" aria-pressed="false">2</button><button type="button" data-h="4" aria-pressed="false">4</button><button type="button" data-h="8" aria-pressed="false">8</button></div>
+      <span>Activation:</span><div class="seg" id="nn-act" role="group" aria-label="Activation"><button type="button" data-a="relu" aria-pressed="true">ReLU</button><button type="button" data-a="none" aria-pressed="false">None</button></div>
+    </div>
+    <div class="nn-row"><button type="button" class="btn" id="nn-step">Train 100 steps</button><button type="button" class="btn" id="nn-run">Train to 2,000</button><button type="button" class="btn" id="nn-new">New start</button></div>
+    <div class="nn-grid">
+      <div id="nn-plot" style="flex:0 1 400px;min-width:260px"></div>
+      <div style="flex:1 1 15rem"><div class="nn-out" id="nn-out" aria-live="polite"></div></div>
+    </div>
+  </section>
+  <p>Each training step is one step of gradient descent (<a href="73-gradients.html#descent">lesson 73</a>) on the cross-entropy loss (<a href="76-regression.html#loss">lesson 76</a>), using all 100 points. With no hidden units the shading can only ever be split by a straight line, and the model gives up at 50%. With a few ReLU units the boundary bends. The sections below explain why, and why "None" undoes it.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Compute a neuron's output from its weights, bias, and activation.</li>
+      <li>Explain why one neuron can't compute XOR, and build a two-layer network that can.</li>
+      <li>Write a layer as a matrix product, and count a network's parameters.</li>
+      <li>Explain why layers need a nonlinear activation, and compare sigmoid, tanh, and ReLU.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#neuron">One neuron</a></li>
+      <li><a href="#xor">What one neuron can't do</a></li>
+      <li><a href="#layers">Layers</a></li>
+      <li><a href="#activation">Why the activation matters</a></li>
+      <li><a href="#training">Training a network</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="neuron">One neuron</h2>
+  <p>An artificial <span class="hl">neuron</span> does two things. It takes a weighted sum of its inputs plus a bias, z = w · x + b, exactly the score of lesson 76. Then it passes z through an <span class="hl">activation function</span> f, and outputs a = f(z). The name comes from a loose analogy with brain cells, which add up signals from other cells and fire when the total is high enough. The analogy stops there; nothing below depends on biology.</p>
+  <p>With f = σ, the sigmoid, one neuron is logistic regression. Frank Rosenblatt's <em>perceptron</em> (1958) used a step: output 1 if z &gt; 0, else 0. Modern networks mostly use the <span class="hl">ReLU</span>, short for rectified linear unit:</p>
+  <p style="text-align:center" class="mono">ReLU(z) = max(0, z)</p>
+  <p>It passes positive scores through unchanged and replaces negative ones with 0. For example, with weights w = (2, −1), bias b = 0.5, and input x = (1, 1): z = 2·1 − 1·1 + 0.5 = 1.5, so a ReLU neuron outputs 1.5, and a sigmoid neuron outputs σ(1.5) ≈ 0.82.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 170" role="img" aria-labelledby="nn-d1" style="max-width:640px">
+      <title id="nn-d1">One neuron. Inputs x1 and x2 enter along arrows labeled with weights w1 and w2. A circle sums them with the bias, giving z equals w1 x1 plus w2 x2 plus b. A second box applies the activation f, giving the output a equals f of z.</title>
+      <defs><marker id="nn-arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="2"><circle cx="70" cy="50" r="22"/><circle cx="70" cy="125" r="22"/><circle cx="260" cy="88" r="34"/><rect x="360" y="63" width="80" height="50" rx="6"/></g>
+      <g stroke="var(--ink)" stroke-width="2" fill="none"><path d="M92,55 L227,82" marker-end="url(#nn-arr)"/><path d="M92,120 L227,95" marker-end="url(#nn-arr)"/><path d="M294,88 H357" marker-end="url(#nn-arr)"/><path d="M440,88 H517" marker-end="url(#nn-arr)"/></g>
+      <g class="mono"><text x="60" y="55">x₁</text><text x="60" y="130">x₂</text><text x="150" y="58">w₁</text><text x="150" y="126">w₂</text><text x="246" y="93">Σ, b</text><text x="383" y="93">f</text><text x="524" y="93">a</text></g>
+      <g class="gsmall"><text x="200" y="150">z = w₁x₁ + w₂x₂ + b</text><text x="360" y="135">activation</text><text x="300" y="80">z</text></g>
+    </svg>
+    <figcaption>A neuron: a weighted sum, then an activation. Everything in a network is built from copies of this.</figcaption>
+  </figure>
+
+  <div class="problem" data-id="nn-p1" data-answer="5.5">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A ReLU neuron has weights w = (2, −1) and bias b = 0.5. What does it output for the input x = (3, 1)?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>First z = w · x + b, as in the example above. Then apply max(0, z).</details>
+    <div class="solution" hidden><p><strong>5.5.</strong> z = 2·3 − 1·1 + 0.5 = 5.5. It's positive, so the ReLU passes it through unchanged.</p></div>
+  </div>
+
+  <div class="mcq" data-id="nn-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">The same neuron (w = (2, −1), b = 0.5, ReLU) gets the input x = (1, 3). What does it output?</p>
+    <div class="choices">
+      <button type="button" data-why="That's z, the weighted sum. The ReLU still has to act on it.">−0.5</button>
+      <button type="button">0</button>
+      <button type="button" data-why="ReLU doesn't flip the sign of a negative score; it replaces it with 0.">0.5</button>
+      <button type="button" data-why="That's σ(−0.5), what a sigmoid neuron would output. This one uses ReLU.">0.38</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compute z first. What does max(0, z) do to a negative number?</details>
+    <div class="solution" hidden><p><strong>0.</strong> z = 2·1 − 1·3 + 0.5 = −0.5, and max(0, −0.5) = 0. A ReLU neuron is silent on one side of the line w · x + b = 0 and grows linearly on the other.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="xor">What one neuron can't do</h2>
+  <p>Whatever its activation, a neuron's output depends on the input only through z = w · x + b. The inputs where z = 0 form a straight line in 2D (a plane, or hyperplane, in more dimensions), and the neuron says "yes" on one side and "no" on the other. That's the decision boundary of lesson 76. So one neuron can only separate classes that a straight line can separate, called <span class="hl">linearly separable</span> classes.</p>
+  <p>The classic counterexample is <span class="hl">XOR</span>, exclusive or: the output is 1 when exactly one of two bits is 1. AND and OR are easy: for AND, w = (1, 1), b = −1.5 puts only (1, 1) on the positive side. For XOR, the 1s sit at (0, 1) and (1, 0), the 0s at (0, 0) and (1, 1), on opposite corners of a square. Any line that puts both 1s on one side puts at least one 0 there too. The widget's data has the same shape, which is why 0 hidden units can't fit it.</p>
+
+  <div class="mcq" data-id="nn-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Inputs are two bits, x₁ and x₂. Which function can a single neuron <em>not</em> compute?</p>
+    <div class="choices">
+      <button type="button" data-why="w = (1, 1), b = −0.5 works: only (0, 0) has z below 0.">x₁ OR x₂</button>
+      <button type="button" data-why="w = (−1, 0), b = 0.5 works: positive when x₁ = 0, negative when x₁ = 1.">NOT x₁</button>
+      <button type="button">x₁ XOR x₂ (exactly one is 1)</button>
+      <button type="button" data-why="w = (1, −1), b = −0.5 works: only (1, 0) has z above 0.">x₁ AND NOT x₂</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Plot the four inputs as corners of a square and color them by the output. Which coloring can't be split by one straight line?</details>
+    <div class="solution" hidden><p><strong>XOR.</strong> Its 1s are on one diagonal and its 0s on the other, so no line separates them. Each of the other three puts one corner, or one side, of the square apart from the rest, and a line can do that.</p></div>
+  </div>
+
+  <div class="problem" data-id="nn-p2" data-answer="0.693|.693|0.69|ln2|ln 2">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In the widget, choose 0 hidden units and press <strong>Train to 2,000</strong>. What loss does it settle at? (Three decimal places.) Then explain the number to yourself.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Read the loss in the readout. In lesson 76, what did a model that says 50% for every example score on cross-entropy?</details>
+    <div class="solution" hidden><p><strong>0.693</strong>, which is ln 2. The data is symmetric: any tilt of the line that makes the model more confident on two blobs makes it confidently wrong on the other two, and cross-entropy punishes confident mistakes hardest. So the lowest loss a single neuron can reach is with its weights near 0, predicting 50% everywhere. The loss per example is then −ln 0.5 = ln 2 ≈ 0.693, and the accuracy is 50%: a coin flip.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="layers">Layers</h2>
+  <p>The fix is to put neurons in front of the output neuron. A <span class="hl">hidden layer</span> is a set of neurons that all read the same inputs; their outputs, not the raw inputs, feed the next layer. "Hidden" because the training data says nothing about what they should output; they only have to help the final answer. Write a layer as one matrix product (<a href="70-matrices.html">lesson 70</a>): row j of W holds hidden unit j's weights, so</p>
+  <p style="text-align:center" class="mono">h = ReLU(W x + b)&nbsp;&nbsp;&nbsp; then &nbsp;&nbsp;&nbsp;output = v · h + c</p>
+  <p>where the ReLU acts on each entry separately. For a classifier, the output goes through σ, as in logistic regression. This is a <span class="hl">multilayer perceptron</span> (MLP), also called a fully connected or feedforward network. A deep network repeats the pattern: layer after layer, each a matrix product and an activation.</p>
+  <p><strong>Worked example: XOR with two hidden units.</strong> Take W = [[1, 1], [1, 1]], b = (0, −1), v = (1, −2), c = 0. So h₁ = ReLU(x₁ + x₂), h₂ = ReLU(x₁ + x₂ − 1), and the output is h₁ − 2h₂. (This network is from Goodfellow, Bengio, and Courville's <em>Deep Learning</em>, chapter 6.)</p>
+  <table class="nn-tab">
+    <thead><tr><th>x</th><th>h₁ = ReLU(x₁ + x₂)</th><th>h₂ = ReLU(x₁ + x₂ − 1)</th><th>h₁ − 2h₂</th></tr></thead>
+    <tbody>
+      <tr><td>(0, 0)</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>(0, 1)</td><td>1</td><td>0</td><td>1</td></tr>
+      <tr><td>(1, 0)</td><td>1</td><td>0</td><td>1</td></tr>
+      <tr><td>(1, 1)</td><td>2</td><td>1</td><td>0</td></tr>
+    </tbody>
+  </table>
+  <p>The output is exactly XOR. Look at what the hidden layer did: it moved the four inputs to new points, and in the new space a straight line separates them.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 230" role="img" aria-labelledby="nn-d2" style="max-width:640px">
+      <title id="nn-d2">Left, input space: the four corners of a square. (0, 1) and (1, 0) are blue (XOR is 1); (0, 0) and (1, 1) are orange (XOR is 0). No line separates them. Right, hidden space after h equals ReLU of W x plus b: (0, 0) maps to (0, 0); (0, 1) and (1, 0) both map to (1, 0); (1, 1) maps to (2, 1). A dashed line, h1 minus 2 h2 equals one half, now separates the blue point from both orange points.</title>
+      <g stroke="var(--ink)" fill="none"><path d="M60,200 V50 M40,180 H200"/><path d="M360,200 V60 M340,180 H560"/></g>
+      <path d="M381,187 L563,96" stroke="var(--ink)" stroke-dasharray="6 4"/>
+      <g stroke="var(--ink)" stroke-width="1.5">
+        <circle cx="60" cy="180" r="8" fill="#d9480f"/><circle cx="160" cy="80" r="8" fill="#d9480f"/><circle cx="160" cy="180" r="8" fill="#2f6fd6"/><circle cx="60" cy="80" r="8" fill="#2f6fd6"/>
+        <circle cx="360" cy="180" r="8" fill="#d9480f"/><circle cx="500" cy="110" r="8" fill="#d9480f"/><circle cx="430" cy="180" r="8" fill="#2f6fd6"/>
+      </g>
+      <g class="gsmall"><text x="40" y="30">input space (x₁, x₂)</text><text x="340" y="30">hidden space (h₁, h₂)</text>
+        <text x="48" y="215">(0, 0)</text><text x="148" y="215">(1, 0)</text><text x="70" y="70">(0, 1)</text><text x="170" y="70">(1, 1)</text>
+        <text x="342" y="215">(0, 0)</text><text x="400" y="215">(0, 1) and (1, 0)</text><text x="460" y="96">(1, 1)</text>
+        <text x="490" y="162">h₁ − 2h₂ = ½</text></g>
+    </svg>
+    <figcaption>Blue: XOR is 1. Orange: XOR is 0. The hidden layer folds the square so that both blue inputs land on the same point, and one line finishes the job.</figcaption>
+  </figure>
+  <p>That's the general picture of what hidden layers do: they learn a new representation of the input in which the problem becomes simpler. In 1986 Rumelhart, Hinton, and Williams's point was exactly this (<a href="73-gradients.html">lesson 73</a>'s story): nobody tells the hidden units what to compute, and training finds useful ones.</p>
+
+  <div class="problem" data-id="nn-p3" data-answer="2">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A different network: h₁ = ReLU(x₁ − x₂), h₂ = ReLU(x₂ − x₁), output = h₁ + h₂. What does it output for x = (3, 5)?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work out each hidden unit first, as in the table, then add.</details>
+    <div class="solution" hidden><p><strong>2.</strong> h₁ = ReLU(3 − 5) = 0 and h₂ = ReLU(5 − 3) = 2, so the output is 2. This network computes |x₁ − x₂|: one unit handles each sign. On bits that's 1 exactly when they differ, so it's another XOR network.</p></div>
+  </div>
+
+  <p><strong>Counting parameters.</strong> A layer from n inputs to m units has an m × n weight matrix and m biases: mn + m parameters. The widget's largest network goes 2 → 8 → 1: (2·8 + 8) + (8·1 + 1) = 33 parameters. Real networks are larger; the parameters are what gradient descent adjusts.</p>
+
+  <div class="problem" data-id="nn-p4" data-answer="101770|101,770">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A network for 28 × 28 images of handwritten digits flattens each image to 784 numbers, then has one hidden layer of 128 units and an output layer of 10 units, one per digit. How many parameters does it have?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Two layers: 784 → 128 and 128 → 10. Each has mn weights and m biases.</details>
+    <div class="solution" hidden><p><strong>101,770.</strong> First layer: 784·128 + 128 = 100,480. Second: 128·10 + 10 = 1,290. Almost all the parameters are in the first layer, because every pixel connects to every hidden unit. That cost is one reason images use convolutional layers instead, later in this stage.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="activation">Why the activation matters</h2>
+  <p>Take the activation away and see what's left. Two layers become y = W₂(W₁x + b₁) + b₂ = (W₂W₁)x + (W₂b₁ + b₂). That's one matrix and one bias: a single linear layer. Composing linear maps gives a linear map (lesson 70), so a hundred layers without activations are no more powerful than one. In the widget, choose 8 hidden units and <strong>None</strong>, and train: it gets stuck at 50%, just like 0 hidden units.</p>
+  <p>The activation is the bend. A ReLU unit is zero on one side of its line and a ramp on the other, so a sum of ReLU units is a surface made of flat pieces joined along creases. With enough units, those pieces can approximate any smooth shape. That's the <span class="hl">universal approximation theorem</span> (George Cybenko proved one version in 1989, for sigmoids; Kurt Hornik generalized it in 1991): one hidden layer with enough units can approximate any continuous function on a bounded region as closely as you like. It doesn't say how many units that takes, or whether training will find the weights. In practice, deeper networks usually need far fewer units than one very wide layer.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 175" role="img" aria-labelledby="nn-d3" style="max-width:640px">
+      <title id="nn-d3">Three activation functions for z from minus 4 to 4. Sigmoid rises smoothly from 0 to 1, passing one half at z equals 0. Tanh rises from minus 1 to 1, passing 0 at z equals 0. ReLU is 0 for negative z and rises in a straight line for positive z.</title>
+      <g stroke="var(--grid)"><path d="M30,90 H190 M230,90 H390 M430,126 H590"/><path d="M110,25 V155 M310,25 V155 M510,25 V155"/></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="2.5">
+        <path d="M30.0,88.9 L34.0,88.7 L38.0,88.4 L42.0,88.1 L46.0,87.7 L50.0,87.2 L54.0,86.6 L58.0,85.9 L62.0,85.0 L66.0,84.0 L70.0,82.8 L74.0,81.5 L78.0,79.9 L82.0,78.1 L86.0,76.1 L90.0,73.9 L94.0,71.4 L98.0,68.7 L102.0,65.9 L106.0,63.0 L110.0,60.0 L114.0,57.0 L118.0,54.1 L122.0,51.3 L126.0,48.6 L130.0,46.1 L134.0,43.9 L138.0,41.9 L142.0,40.1 L146.0,38.5 L150.0,37.2 L154.0,36.0 L158.0,35.0 L162.0,34.1 L166.0,33.4 L170.0,32.8 L174.0,32.3 L178.0,31.9 L182.0,31.6 L186.0,31.3 L190.0,31.1"/>
+        <path d="M230.0,150.0 L234.0,149.9 L238.0,149.9 L242.0,149.9 L246.0,149.8 L250.0,149.7 L254.0,149.6 L258.0,149.3 L262.0,149.0 L266.0,148.5 L270.0,147.8 L274.0,146.8 L278.0,145.3 L282.0,143.1 L286.0,140.0 L290.0,135.7 L294.0,129.8 L298.0,122.2 L302.0,112.8 L306.0,101.8 L310.0,90.0 L314.0,78.2 L318.0,67.2 L322.0,57.8 L326.0,50.2 L330.0,44.3 L334.0,40.0 L338.0,36.9 L342.0,34.7 L346.0,33.2 L350.0,32.2 L354.0,31.5 L358.0,31.0 L362.0,30.7 L366.0,30.4 L370.0,30.3 L374.0,30.2 L378.0,30.1 L382.0,30.1 L386.0,30.1 L390.0,30.0"/>
+        <path d="M430,126 L510,126 L590,30"/>
+      </g>
+      <g class="gsmall"><text x="80" y="18">sigmoid σ(z)</text><text x="285" y="18">tanh(z)</text><text x="480" y="18">ReLU(z)</text>
+        <text x="16" y="34">1</text><text x="16" y="94">0</text><text x="216" y="34">1</text><text x="216" y="94">0</text><text x="210" y="154">−1</text><text x="416" y="130">0</text><text x="416" y="34">4</text>
+        <text x="26" y="170">−4</text><text x="184" y="170">4</text><text x="226" y="170">−4</text><text x="384" y="170">4</text><text x="426" y="170">−4</text><text x="584" y="170">4</text></g>
+    </svg>
+    <figcaption>Sigmoid and tanh flatten out for large |z|; ReLU never flattens for positive z.</figcaption>
+  </figure>
+  <p><strong>Which activation?</strong> Early networks used the sigmoid or tanh (a stretched sigmoid that runs from −1 to 1). Both flatten out for large |z|, and that matters for training. The sigmoid's slope is</p>
+  <p style="text-align:center" class="mono">σ′(z) = σ(z)(1 − σ(z))</p>
+  <p>which is largest at z = 0, where it's 0.5 · 0.5 = 0.25, and close to 0 once |z| is more than a few units. Backpropagation multiplies slopes along the chain from the loss back to each weight (lesson 73's chain rule), one factor per layer. With sigmoids, each factor includes at most 0.25, so in a deep network the gradient for the early layers can shrink toward 0 and those layers barely learn. That's the <span class="hl">vanishing gradient</span> problem. ReLU's slope is exactly 1 for any positive z, so it passes gradients back undiminished where the unit is active, and it's cheap to compute. It became the default in deep networks in the early 2010s. Its weakness is the other side: where z &lt; 0 its slope is 0, and a unit that's negative on every input gets no gradient at all and stops learning, a "dead" ReLU.</p>
+
+  <div class="problem" data-id="nn-p5" data-answer="0.105|.105|0.1048|0.10|0.1">
+    <span class="qtag">Practice 5</span>
+    <p class="q">σ(2) ≈ 0.881. What is the sigmoid's slope σ′(2)? (Three decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Use σ′(z) = σ(z)(1 − σ(z)) with σ(2) = 0.881.</details>
+    <div class="solution" hidden><p><strong>0.105.</strong> 0.881 · 0.119 ≈ 0.105, less than half the slope at z = 0. At z = 5 it's about 0.0066. A sigmoid unit whose score is far from 0 passes back almost no gradient.</p></div>
+  </div>
+
+  <div class="mcq" data-id="nn-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A teammate builds a 10-layer network with no activation functions, hoping the depth will let it fit a curved boundary. What will it be able to represent?</p>
+    <div class="choices">
+      <button type="button" data-why="Depth only helps when there's a bend between layers. Without one, the layers multiply into a single matrix.">Any boundary, given enough units per layer</button>
+      <button type="button" data-why="Width doesn't help either: W₂W₁ is still one matrix, however large W₁ is.">Curved boundaries, but only with very wide layers</button>
+      <button type="button" data-why="The products of the weight matrices don't make polynomials of x; the output stays linear in x.">Polynomials of degree 10, one degree per layer</button>
+      <button type="button">The same as a single linear layer: a straight boundary</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply out two linear layers, as in the first paragraph of this section. Then do it again for a third.</details>
+    <div class="solution" hidden><p><strong>A single linear layer.</strong> The ten layers collapse into one matrix W₁₀⋯W₂W₁ and one bias. The widget shows it: 8 hidden units with no activation do exactly as badly as 0.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="training">Training a network</h2>
+  <p>Nothing new is needed to train it. The recipe is the one from lessons 73 to 76: pick a loss (cross-entropy for a classifier), compute its gradient with respect to every weight and bias by backpropagation, step downhill, repeat. The next lesson opens up backpropagation itself.</p>
+  <p>What changes is the shape of the loss. Logistic regression's cross-entropy is a single bowl; a network's loss has many valleys, so where you end up depends on where you start. Every start in the widget is a different random choice of initial weights. With 2 ReLU units, start 1 ends at 75%. One working solution has one unit fire on the upper-right blob and the other on the lower-left one, with the output saying blue when either fires. From start 1, gradient descent pointed the two units in directions that can't be combined into any solution, and no small step improves on that. Press <strong>New start</strong> and start 4 finds 100%. With 8 units, all ten of the first ten starts reach 100%: more units means more ways to be right, so bad valleys are rarer. That's one reason practitioners make networks larger than the bare minimum.</p>
+  <p>Two more facts about starting points. The weights must start random: if every hidden unit started with the same weights, they'd all get the same gradient and stay identical forever, so 100 units would act like 1. And the random scale matters, for the reason in the previous section: too small and the signal fades layer by layer, too large and it blows up. Lesson 83 covers how frameworks choose it.</p>
+
+  <div class="mcq" data-id="nn-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A 2-unit ReLU network in the widget has trained for 2,000 steps and sits at 75% accuracy, with the loss barely moving. What's most likely to help?</p>
+    <div class="choices">
+      <button type="button">A new random start, or more hidden units</button>
+      <button type="button" data-why="The loss has stopped falling: gradient descent is at the bottom of its valley. More steps keep it there.">Training for 20,000 more steps</button>
+      <button type="button" data-why="Without the activation, the network becomes linear and can only reach 50%.">Switching the activation to None</button>
+      <button type="button" data-why="2 ReLU units are enough in principle (start 4 shows it). The problem is which valley this start fell into.">Nothing: 2 units can't represent this pattern</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Is the problem that the network is too small to represent the answer, or that this run got stuck? Try a few starts in the widget.</details>
+    <div class="solution" hidden><p><strong>A new start or more units.</strong> It's the same fix as k-means stuck in a local minimum in lesson 80: restart, or give the method more room. Two units can represent the pattern, but this start fell into a valley where they can't reach it.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The perceptron's promise, 1958 to 1969</h3>
+    <p>In July 1958, the US Office of Naval Research demonstrated Frank Rosenblatt's perceptron, a single layer of adjustable weights, simulated on an IBM 704, a room-sized computer. Fed punch cards, it taught itself after 50 trials to tell cards marked on the left from cards marked on the right, a task one straight line can solve. The press went much further. Based on Rosenblatt's statements, <cite>The New York Times</cite> reported the perceptron to be "the embryo of an electronic computer that [the Navy] expects will be able to walk, talk, see, write, reproduce itself and be conscious of its existence." <cite>The New Yorker</cite> called it "the first serious rival to the human brain ever devised." Rosenblatt's group went on to build the Mark I Perceptron, whose camera was a 20 × 20 grid of 400 photocells.</p>
+    <p>In 1969, Marvin Minsky and Seymour Papert published <cite>Perceptrons</cite>, a set of mathematical proofs about what such machines could and couldn't compute. The most famous limit was the one in this lesson: a single layer can't compute XOR. For perceptrons whose units each see only a small part of the image, they proved similar limits on telling whether a figure is connected and whether the number of lit pixels is even. Minsky and Papert knew that networks with more layers could compute XOR. What nobody had was a good way to train the hidden layers.</p>
+    <p>The book was widely read as proof that neural networks were a dead end, and it's often blamed for a sharp decline in interest and funding for the field. It took until the 1980s, and the 1986 backpropagation paper of lesson 73, for training hidden layers to become practical, and decades more for the hardware and data to make deep networks win. Rosenblatt did not see it; he died in 1971.</p>
+    <p>Both sides of the story overreached. The 1958 claims went far past what one straight-line boundary could do, and the 1969 proofs about single layers were stretched into a verdict on all networks. The working habit to take from it: before believing what a model will do, ask what boundaries its structure can draw, and before dismissing a model, check which version the limit was proved for.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A neuron computes a = f(w · x + b). With the sigmoid it's logistic regression; ReLU(z) = max(0, z) is the usual modern choice.</li>
+    <li>One neuron draws one straight boundary, so it can't compute XOR. A hidden layer re-represents the input so that a straight line can finish the job.</li>
+    <li>A layer is h = f(Wx + b). A layer from n to m units has mn + m parameters.</li>
+    <li>Without activations, stacked layers collapse into one linear layer. With them, one hidden layer can approximate any continuous function, given enough units.</li>
+    <li>Sigmoid slopes are at most 0.25, so gradients through many sigmoid layers vanish; ReLU's slope is 1 where it's active. Network losses have many valleys: random starts matter, and wider networks get stuck less.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>The XOR network from the worked example, then a check that two layers without an activation collapse into one matrix:</p>
+<pre><code>import numpy as np
+
+relu = lambda z: np.maximum(0, z)
+
+# The hand-built XOR network: two ReLU hidden units, then a weighted sum.
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])  # one input per row
+W = np.array([[1, 1], [1, 1]])                  # row j: weights into hidden unit j
+b = np.array([0, -1])
+v = np.array([1, -2])
+
+H = relu(X @ W.T + b)  # hidden layer: one row per input
+print(H.tolist())
+print((H @ v).tolist())  # XOR of each row of X
+
+# Without an activation, two layers collapse into one matrix.
+rng = np.random.default_rng(0)
+W1, W2 = rng.normal(size=(4, 2)), rng.normal(size=(1, 4))
+x = np.array([0.3, -1.2])
+print(W2 @ (W1 @ x), (W2 @ W1) @ x)</code></pre>
+  <p>Output:</p>
+<pre><code>[[0, 0], [1, 0], [1, 0], [2, 1]]
+[0, 1, 1, 0]
+[0.11787374] [0.11787374]</code></pre>
+  <p>To play with bigger networks in the browser, try the TensorFlow Playground linked below: the same kind of widget, with more datasets, layers, and activations.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="nn-c1" data-answer="1.5|3/2">
+    <span class="qtag">Challenge</span>
+    <p class="q">A network has 2 inputs, 3 ReLU hidden units, and one output score (no sigmoid). Hidden weights W = [[1, −1], [2, 1], [−1, 1]] (row j is unit j), hidden biases b = (0, −3, −1), output weights v = (3, −1, 5), and output bias c = 0.5. What score does it give the input x = (2, 1)?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compute Wx + b one row at a time, apply ReLU to each entry, then take v · h + c. Watch for a negative entry.</details>
+    <div class="solution" hidden><p><strong>1.5.</strong> Wx + b = (2 − 1 + 0, 4 + 1 − 3, −2 + 1 − 1) = (1, 2, −2). ReLU gives h = (1, 2, 0). Then v · h + c = 3·1 − 1·2 + 5·0 + 0.5 = 1.5. Unit 3's large output weight, 5, does nothing for this input, because the unit is off. It also gets no gradient from this example, since ReLU's slope is 0 there: if it were off for every input, it would be a dead unit.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="nn-c2" data-answer="0.015625|1/64|0.0156|0.016">
+    <span class="qtag">Challenge</span>
+    <p class="q">A chain of 6 sigmoid neurons, one per layer: the first reads the input x, and each later one reads only the previous neuron's output, always with weight 2. The biases are set so that every neuron's score z is exactly 0 for the current input. What is the derivative of the last neuron's output with respect to x?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Chain rule (lesson 73): multiply one factor per neuron. Each neuron is a = σ(2 · input + b), so its factor is 2 · σ′(z). What is σ′(0)?</details>
+    <div class="solution" hidden><p><strong>1/64 ≈ 0.0156.</strong> Each neuron contributes da/d(input) = σ′(z) · 2 = 0.25 · 2 = 0.5, at the sigmoid's steepest point. Six of them multiply to 0.5⁶ = 1/64. That's the best case: off-center scores make each factor smaller, and a deeper chain shrinks it further, which is the vanishing gradient. With ReLU at a positive score, each factor would be 2 · 1 = 2 and the product 2⁶ = 64: the gradient explodes instead. Keeping that product near 1 is what careful weight initialization is for.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="neural-nets">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs231n.github.io/neural-networks-1/" target="_blank" rel="noopener">Stanford CS231n: Neural Networks Part 1</a><span>Neurons, activation functions (with the case for ReLU), layers, and network size.</span></li>
+      <li><a href="https://www.deeplearningbook.org/contents/mlp.html" target="_blank" rel="noopener">Goodfellow, Bengio, and Courville: Deep Feedforward Networks</a><span>Chapter 6 of <em>Deep Learning</em>, free online; section 6.1 is the XOR example.</span></li>
+      <li><a href="https://introtodeeplearning.com/" target="_blank" rel="noopener">MIT 6.S191: Introduction to Deep Learning</a><span>Lecture 1 builds the perceptron up to a network, with slides and videos.</span></li>
+      <li><a href="https://playground.tensorflow.org/" target="_blank" rel="noopener">TensorFlow Playground</a><span>Train small networks in the browser on 2D datasets, like this lesson's widget with more knobs.</span></li>
+      <li><a href="https://news.cornell.edu/stories/2019/09/professors-perceptron-paved-way-ai-60-years-too-soon" target="_blank" rel="noopener">Cornell Chronicle (2019): Professor's perceptron paved the way for AI, 60 years too soon</a><span>Rosenblatt, the 1958 demonstration, and the press reaction.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Perceptrons_(book)" target="_blank" rel="noopener">Wikipedia: Perceptrons (book)</a><span>What Minsky and Papert proved, and the controversy over how it was read.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // A 2 → H → 1 network trained by full-batch gradient descent (learning rate 0.5) on cross-entropy.
+  // Engine fuzz-tested in Node (gradient check against finite differences) before pasting.
+  (function () {
+    const $ = id => document.getElementById(id);
+    function rng32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    const gauss = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+    // Four blobs of 25 at (±0.5, ±0.5); label 1 (blue) where x and y share a sign.
+    const D = [];
+    { const r = rng32(7); [[0.5, 0.5, 1], [-0.5, -0.5, 1], [0.5, -0.5, 0], [-0.5, 0.5, 0]].forEach(([cx, cy, y]) => { for (let i = 0; i < 25; i++) D.push([+(cx + 0.17 * gauss(r)).toFixed(3), +(cy + 0.17 * gauss(r)).toFixed(3), y]); }); }
+    const sig = z => 1 / (1 + Math.exp(-z));
+    // He-style random start, zero biases; H = 0 is logistic regression on x directly.
+    function init(H, seed) {
+      const r = rng32(seed * 7919 + H), W1 = [], b1 = [], w2 = [];
+      for (let j = 0; j < H; j++) { W1.push([gauss(r), gauss(r)]); b1.push(0); w2.push(gauss(r) * Math.sqrt(2 / H)); }
+      return { H, W1, b1, w2, b2: 0, w: H ? null : [gauss(r), gauss(r)] };
+    }
+    function forward(m, act, x) {
+      if (!m.H) return { p: sig(m.w[0] * x[0] + m.w[1] * x[1] + m.b2) };
+      const z1 = m.W1.map((w, j) => w[0] * x[0] + w[1] * x[1] + m.b1[j]);
+      const h = z1.map(z => act === 'relu' ? Math.max(0, z) : z);
+      return { z1, h, p: sig(h.reduce((s, v, j) => s + v * m.w2[j], m.b2)) };
+    }
+    function score(m, act) {
+      let L = 0, ok = 0;
+      D.forEach(d => { const p = Math.min(1 - 1e-12, Math.max(1e-12, forward(m, act, d).p)); L -= d[2] ? Math.log(p) : Math.log(1 - p); ok += (p >= 0.5) === (d[2] === 1); });
+      return { loss: L / D.length, acc: ok / D.length };
+    }
+    // One step of gradient descent: backpropagate through the output sigmoid and the hidden activation.
+    function step(m, act, lr) {
+      const n = D.length, g = { W1: m.W1.map(() => [0, 0]), b1: m.b1.map(() => 0), w2: m.w2.map(() => 0), b2: 0, w: [0, 0] };
+      D.forEach(d => {
+        const f = forward(m, act, d), dz2 = (f.p - d[2]) / n;
+        g.b2 += dz2;
+        if (!m.H) { g.w[0] += dz2 * d[0]; g.w[1] += dz2 * d[1]; return; }
+        for (let j = 0; j < m.H; j++) {
+          g.w2[j] += dz2 * f.h[j];
+          const dz1 = dz2 * m.w2[j] * (act === 'relu' ? (f.z1[j] > 0 ? 1 : 0) : 1);
+          g.W1[j][0] += dz1 * d[0]; g.W1[j][1] += dz1 * d[1]; g.b1[j] += dz1;
+        }
+      });
+      m.b2 -= lr * g.b2;
+      if (!m.H) { m.w[0] -= lr * g.w[0]; m.w[1] -= lr * g.w[1]; return; }
+      for (let j = 0; j < m.H; j++) { m.w2[j] -= lr * g.w2[j]; m.b1[j] -= lr * g.b1[j]; m.W1[j][0] -= lr * g.W1[j][0]; m.W1[j][1] -= lr * g.W1[j][1]; }
+    }
+    const LR = 0.5, END = 2000, BLUE = '#2f6fd6', ORANGE = '#d9480f';
+    let H = 0, act = 'relu', seed = 1, m, steps;
+    function reset() { m = init(H, seed); steps = 0; render(); }
+    function train(k) { for (let i = 0; i < k; i++) step(m, act, LR); steps += k; render(); }
+    const PX = x => 200 + x * 158, PY = y => 200 - y * 158;
+    function render() {
+      let s = `<svg viewBox="0 0 400 400" role="img" aria-label="Data points and the network's decision regions." style="width:100%;display:block">`;
+      const N = 32, c = 380 / N;
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const x = (10 + (i + 0.5) * c - 200) / 158, y = (200 - (10 + (j + 0.5) * c)) / 158, p = forward(m, act, [x, y]).p;
+        s += `<rect x="${(10 + i * c).toFixed(2)}" y="${(10 + j * c).toFixed(2)}" width="${(c + 0.3).toFixed(2)}" height="${(c + 0.3).toFixed(2)}" fill="${p >= 0.5 ? BLUE : ORANGE}" fill-opacity="${(0.08 + 0.32 * Math.abs(2 * p - 1)).toFixed(2)}"/>`;
+      }
+      s += `<rect x="10" y="10" width="380" height="380" fill="none" stroke="var(--ink)"/>`;
+      D.forEach(d => s += `<circle cx="${PX(d[0]).toFixed(1)}" cy="${PY(d[1]).toFixed(1)}" r="4.5" fill="${d[2] ? BLUE : ORANGE}" stroke="var(--ink)" stroke-width="0.8"/>`);
+      $('nn-plot').innerHTML = s + `</svg>`;
+      const r = score(m, act), what = H ? `${H} hidden units, activation ${act === 'relu' ? 'ReLU' : 'none'}` : 'no hidden layer (logistic regression)';
+      $('nn-out').innerHTML = `Start ${seed}: ${what}, ${H ? 2 * H + H + H + 1 : 3} parameters.<br>Steps: ${steps}<br>Loss: <b>${r.loss.toFixed(3)}</b><br>Training accuracy: <b>${Math.round(r.acc * 100)}%</b>`;
+    }
+    $('nn-step').onclick = () => train(100);
+    $('nn-run').onclick = () => train(Math.max(0, END - steps));
+    $('nn-new').onclick = () => { seed++; reset(); };
+    const seg = (id, set) => $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+      set(b.dataset); seed = 1;
+      $(id).querySelectorAll('button').forEach(b2 => b2.setAttribute('aria-pressed', String(b2 === b)));
+      reset();
+    });
+    seg('nn-h', d => H = +d.h);
+    seg('nn-act', d => act = d.a);
+    reset();
+  })();
+</script>
+</body>
+</html>

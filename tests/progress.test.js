@@ -161,6 +161,14 @@ test('stage-13 achievement needs every stage 13 lesson finished', () => {
   assert.ok(P.checkAchievements(s, '2026-12-13').includes('stage-13'));
 });
 
+test('stage-14 achievement needs every stage 14 lesson finished', () => {
+  const s = P.fresh();
+  ['neural-nets', 'backprop', 'training-nets', 'cnns', 'transfer'].forEach(id => P.completeLesson(s, id, false, '2026-12-14'));
+  assert.ok(!P.checkAchievements(s, '2026-12-14').includes('stage-14'));
+  P.completeLesson(s, 'debugging-nets', false, '2026-12-14');
+  assert.ok(P.checkAchievements(s, '2026-12-14').includes('stage-14'));
+});
+
 const stageChallenges = n => P.STAGES[n].flatMap(l => P.CHALLENGES[l] || []);
 
 test('stage challenge achievement needs every challenge in the stage solved without revealing', () => {
