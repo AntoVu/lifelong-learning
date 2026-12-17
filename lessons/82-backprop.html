@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backpropagation and automatic differentiation | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .bp-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; font: .85rem var(--sans); }
+  .bp-row label { display: inline-flex; align-items: center; gap: .3rem; }
+  .bp-row input[type=number] { width: 4.5rem; font: .85rem var(--mono); padding: .2rem .3rem; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); }
+  .bp-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .6rem 0 0; min-height: 3.2em; }
+  .bp-tab { border-collapse: collapse; font: .9rem var(--sans); margin: .6rem 0; }
+  .bp-tab th, .bp-tab td { border: 1px solid var(--rule); padding: .3rem .6rem; text-align: left; }
+  .bp-tab td { font-family: var(--mono); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 14: Deep learning, lesson 2 of 6</div>
+    <h1>Backpropagation and automatic differentiation</h1>
+    <p class="lede">Training a network needs the gradient of the loss with respect to every weight, sometimes billions of them, at every step. <a href="73-gradients.html#chain">Lesson 73</a> said backpropagation gets them all with the chain rule for about the cost of one extra pass. This lesson opens that up: break any computation into a graph of small operations, push values forward, push gradients backward, and see why that's exactly what libraries like PyTorch do for you when you call <code>loss.backward()</code>.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bp-title">
+    <h2 id="bp-title" style="margin-top:0">Backpropagate through one neuron</h2>
+    <div class="try">The neuron from <a href="81-neural-nets.html">lesson 81</a>, with one input x, weight w, bias b, a sigmoid, and a squared-error loss against the target y. Press <strong>Forward pass</strong> to fill in the values (above each wire), then <strong>Backward step</strong> repeatedly to send gradients back from the loss: below each wire, in red, g is ∂L/∂(that wire), how much the loss changes per unit change of that value. Then press <strong>Update w and b</strong> and watch the loss fall. You can change the inputs at any time. Nothing is graded.</div>
+    <div class="bp-row">
+      <label>w <input type="number" id="bp-w" step="0.1" value="0.5"></label>
+      <label>x <input type="number" id="bp-x" step="0.1" value="2"></label>
+      <label>b <input type="number" id="bp-b" step="0.1" value="-1"></label>
+      <label>y <input type="number" id="bp-y" step="0.1" value="1"></label>
+    </div>
+    <div class="bp-row"><button type="button" class="btn" id="bp-fwd">Forward pass</button><button type="button" class="btn" id="bp-back">Backward step</button><button type="button" class="btn" id="bp-all">Run backward</button><button type="button" class="btn" id="bp-upd">Update w and b</button><button type="button" class="btn" id="bp-reset">Reset</button></div>
+    <div id="bp-svg"></div>
+    <div class="bp-out" id="bp-out" aria-live="polite"></div>
+  </section>
+  <p>The loss here is L = (σ(w·x + b) − y)², squared error instead of lesson 76's cross-entropy, to keep the arithmetic short. The update uses a learning rate of 1: w becomes w − ∂L/∂w, and b becomes b − ∂L/∂b. That one step is all of training, repeated. The sections below explain each backward step.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Draw a computation as a graph and run its forward pass.</li>
+      <li>Run the backward pass by hand: upstream gradient times local gradient, node by node.</li>
+      <li>Handle a value used twice, and explain why backpropagation is reverse mode, not forward mode.</li>
+      <li>Give the gradients of a matrix layer and check their shapes.</li>
+      <li>Explain what autograd does, why gradients accumulate, and how to check a gradient numerically.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#graph">Computation graphs</a></li>
+      <li><a href="#backward">The backward pass</a></li>
+      <li><a href="#branches">Branches, and why backward</a></li>
+      <li><a href="#matrices">Gradients of a layer</a></li>
+      <li><a href="#autograd">Automatic differentiation in practice</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="graph">Computation graphs</h2>
+  <p>Any formula a program computes is a sequence of small operations: add, multiply, sigmoid, square. Draw each operation as a node and each intermediate value as a wire between nodes, and you have a <span class="hl">computation graph</span>. The widget's graph has five nodes: ×, +, σ, −, and square. A whole network is the same thing with millions of nodes.</p>
+  <p>The <span class="hl">forward pass</span> evaluates the graph from the inputs to the output, each node as soon as its inputs are known. Take f(x, y, z) = (x + y) · z with x = −2, y = 5, z = −4 (the example from Stanford CS231n's notes). Name the middle value q = x + y. Forward: q = 3, then f = q · z = −12.</p>
+
+  <div class="problem" data-id="bp-p1" data-answer="8">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Same graph, f = (x + y) · z, now with x = 3, y = −1, z = 4. What does the forward pass give for f?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>First q = x + y, then f = q · z.</details>
+    <div class="solution" hidden><p><strong>8.</strong> q = 3 + (−1) = 2, and f = 2 · 4 = 8.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="backward">The backward pass</h2>
+  <p>Now we want ∂f/∂x, ∂f/∂y, and ∂f/∂z: how much f changes per unit change of each input. The chain rule (lesson 73) says: to get the derivative through a chain, multiply the derivatives of the links. The backward pass applies that one node at a time, starting from the output:</p>
+  <ul>
+    <li>The output's gradient with respect to itself is 1.</li>
+    <li>Each node receives the <span class="hl">upstream gradient</span>, ∂f/∂(its output), from the node after it.</li>
+    <li>It multiplies that by its <span class="hl">local gradient</span>, ∂(its output)/∂(each input), which it can compute from its own inputs alone, and sends the result back along each input wire.</li>
+  </ul>
+  <p>No node needs to know anything about the rest of the graph. That's what makes it automatic.</p>
+  <p><strong>Worked example.</strong> f = q · z with q = 3, z = −4. Start with ∂f/∂f = 1. The multiply node's local gradients are ∂f/∂q = z = −4 and ∂f/∂z = q = 3; times the upstream 1, those are the gradients. Next the add node, q = x + y. Its local gradients are both 1, so it passes its upstream gradient, −4, unchanged to x and to y. Result: ∂f/∂x = −4, ∂f/∂y = −4, ∂f/∂z = 3. Check one by hand: raise x by 0.01 and q becomes 3.01, f becomes −12.04, a change of −0.04, which is −4 times 0.01.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 220" role="img" aria-labelledby="bp-d1" style="max-width:640px">
+      <title id="bp-d1">The graph for f equals (x plus y) times z. Wires x and y feed an add node, whose output q feeds a multiply node together with z. Values above the wires: x equals minus 2, y equals 5, q equals 3, z equals minus 4, f equals minus 12. Gradients below the wires, in red: x minus 4, y minus 4, q minus 4, z 3, f 1.</title>
+      <g fill="none" stroke="var(--ink)" stroke-width="2"><path d="M20,50 H110 L182,92"/><path d="M20,150 H110 L182,128"/><path d="M218,110 H362"/><path d="M250,190 H330 L382,128"/><path d="M418,110 H560"/></g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="2"><circle cx="200" cy="110" r="18"/><circle cx="400" cy="110" r="18"/></g>
+      <g class="mono"><text x="194" y="115">+</text><text x="394" y="115">×</text></g>
+      <g class="gsmall">
+        <text x="22" y="42">x = −2</text><text x="22" y="142">y = 5</text><text x="240" y="102">q = 3</text><text x="252" y="182">z = −4</text><text x="440" y="102">f = −12</text>
+        <g fill="var(--bad)"><text x="22" y="68">∂f/∂x = −4</text><text x="22" y="168">∂f/∂y = −4</text><text x="240" y="128">∂f/∂q = −4</text><text x="252" y="208">∂f/∂z = 3</text><text x="440" y="128">∂f/∂f = 1</text></g>
+      </g>
+    </svg>
+    <figcaption>Values flow forward (black, above the wires); gradients flow backward (red, below).</figcaption>
+  </figure>
+  <p>Three node types cover a lot of ground, and it's worth knowing their patterns by heart:</p>
+  <ul>
+    <li><strong>Add</strong> distributes: every input gets the upstream gradient unchanged.</li>
+    <li><strong>Multiply</strong> swaps: each input gets the upstream gradient times the <em>other</em> input.</li>
+    <li><strong>Max</strong> routes: the larger input gets the whole upstream gradient, the smaller gets 0. ReLU is max(0, z), so it passes the gradient where z &gt; 0 and blocks it where z &lt; 0, as lesson 81 said.</li>
+  </ul>
+
+  <div class="problem" data-id="bp-p2" data-answer="4">
+    <span class="qtag">Practice 2</span>
+    <p class="q">For Practice 1's inputs (x = 3, y = −1, z = 4), what is ∂f/∂x?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Follow the worked example: the multiply node sends z back to q, and the add node passes it to x unchanged.</details>
+    <div class="solution" hidden><p><strong>4.</strong> The multiply node gives ∂f/∂q = z = 4. The add node distributes it, so ∂f/∂x = 4 (and ∂f/∂y = 4). For completeness, ∂f/∂z = q = 2.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bp-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A node computes m = max(x, y) with x = 4 and y = 1. The upstream gradient arriving at m is 2. What gradients does it send back to x and y?</p>
+    <div class="choices">
+      <button type="button" data-why="That's the add pattern. Max sends everything to the input that won.">2 to x and 2 to y</button>
+      <button type="button" data-why="That's the multiply pattern, upstream times the other input. Max doesn't multiply by anything.">2 · 1 = 2 to x and 2 · 4 = 8 to y</button>
+      <button type="button">2 to x and 0 to y</button>
+      <button type="button" data-why="The gradient isn't split; nudging x changes m one-for-one, so x gets all of it.">1 to x and 1 to y</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>If you nudge x a little, how much does max(x, y) change? And if you nudge y?</details>
+    <div class="solution" hidden><p><strong>2 to x and 0 to y.</strong> Near these inputs, m = x, so ∂m/∂x = 1 and ∂m/∂y = 0. Times the upstream 2, x gets 2 and y gets nothing: a small change to y doesn't change the output at all.</p></div>
+  </div>
+
+  <p>Now the widget's graph, step by step, at its starting values (w = 0.5, x = 2, b = −1, y = 1). Forward: p = w·x = 1, z = p + b = 0, a = σ(0) = 0.5, e = a − y = −0.5, L = e² = 0.25. Backward:</p>
+  <table class="bp-tab">
+    <thead><tr><th>Node</th><th>Local gradient</th><th>Gradient sent back</th></tr></thead>
+    <tbody>
+      <tr><td>square: L = e²</td><td>2e = −1</td><td>∂L/∂e = 1 · (−1) = −1</td></tr>
+      <tr><td>subtract: e = a − y</td><td>1 for a, −1 for y</td><td>∂L/∂a = −1, ∂L/∂y = 1</td></tr>
+      <tr><td>sigmoid: a = σ(z)</td><td>a(1 − a) = 0.25</td><td>∂L/∂z = −1 · 0.25 = −0.25</td></tr>
+      <tr><td>add: z = p + b</td><td>1 and 1</td><td>∂L/∂p = ∂L/∂b = −0.25</td></tr>
+      <tr><td>multiply: p = w · x</td><td>x for w, w for x</td><td>∂L/∂w = −0.25 · 2 = −0.5</td></tr>
+    </tbody>
+  </table>
+  <p>The sigmoid's local gradient, a(1 − a), is the slope from <a href="81-neural-nets.html#activation">lesson 81</a>. Both gradients for the parameters are negative, so increasing w and b lowers the loss: the update step raises w to 1 and b to −0.75, and the loss drops from 0.25 to 0.0496.</p>
+
+  <div class="problem" data-id="bp-p3" data-answer="-0.125|-.125|-1/8">
+    <span class="qtag">Practice 3</span>
+    <p class="q">The table stops at ∂L/∂w. At the widget's starting values, what is ∂L/∂x? Work it out, then check it in the widget.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The multiply node sends x the upstream gradient times the other input, w.</details>
+    <div class="solution" hidden><p><strong>−0.125.</strong> ∂L/∂x = ∂L/∂p · w = −0.25 · 0.5. We don't update x, since it's data, not a parameter, but gradients with respect to inputs are useful too: they tell you which input features the output is most sensitive to, and lesson 81's deeper networks need them, because one layer's input is the previous layer's output.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="branches">Branches, and why backward</h2>
+  <p><strong>A value used twice.</strong> In f = x · y + x, the input x feeds two nodes. Nudge x and both paths change f, so the effects add: the gradient arriving at a wire is the <em>sum</em> of the gradients from every place it's used. (That's the multivariable chain rule.) Here, the multiply path gives y and the add path gives 1, so ∂f/∂x = y + 1. In a network, every input to a layer is used by every unit of that layer, so this summing happens everywhere.</p>
+
+  <div class="problem" data-id="bp-p4" data-answer="3">
+    <span class="qtag">Practice 4</span>
+    <p class="q">f = x · y + x. What is ∂f/∂x at x = 3, y = 2?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add the gradient from each use of x: the multiply node gives the other input, and the add node gives 1.</details>
+    <div class="solution" hidden><p><strong>3.</strong> y + 1 = 2 + 1. Check it: at x = 3, f = 9; at x = 3.01, f = 3.01 · 2 + 3.01 = 9.03. That's 0.03 for a 0.01 change, a slope of 3. If you'd kept only one path, you'd get 2 or 1, both wrong.</p></div>
+  </div>
+
+  <p><strong>Why backward?</strong> You could also apply the chain rule forward: pick one input, push "how much does each value change per unit of this input" through the graph alongside the values. That's <span class="hl">forward-mode</span> differentiation, and it gives the derivative of every output with respect to <em>one</em> input per pass. The backward pass is <span class="hl">reverse mode</span>: it gives the derivative of <em>one</em> output with respect to every input per pass. A 2018 survey by Atılım Güneş Baydin and colleagues puts numbers on it: for a function with n inputs and m outputs, forward mode costs about n · c times one evaluation and reverse mode m · c times, with c "guaranteed to be c &lt; 6 and typically c ∼ [2, 3]." Training has one output, the loss, and millions of inputs, the weights. Reverse mode gets the whole gradient in one backward pass; forward mode would need a pass per weight.</p>
+  <p>The price is memory. Each node's local gradient needs values from the forward pass (the multiply node needs w and x, the sigmoid needs a), so they all have to be kept until the backward pass reaches them. That's why training a network needs much more memory than running it.</p>
+
+  <div class="mcq" data-id="bp-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A model has 10 million weights and one scalar loss. About how many passes through the graph does it take to get the full gradient with reverse mode, and with forward mode?</p>
+    <div class="choices">
+      <button type="button" data-why="Forward mode handles one input per pass, and there are 10 million inputs here.">One backward pass for reverse mode; one forward pass for forward mode</button>
+      <button type="button">One backward pass (after the forward pass) for reverse mode; about 10 million for forward mode</button>
+      <button type="button" data-why="Reverse mode handles one output per pass, and there's only one output, the loss.">About 10 million for reverse mode; one for forward mode</button>
+      <button type="button" data-why="That's what estimating each derivative by nudging one weight at a time would cost. Reverse mode reuses the shared parts of the chain instead.">About 10 million for both</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Forward mode: one input per pass. Reverse mode: one output per pass. Count the inputs and outputs here.</details>
+    <div class="solution" hidden><p><strong>One backward pass versus about 10 million.</strong> Reverse mode starts from the single output and reaches every weight in one sweep, at a small constant multiple of the forward pass's cost. That gap is why every deep learning library uses reverse mode for training.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="matrices">Gradients of a layer</h2>
+  <p>Libraries don't build a node for every scalar multiply; a whole layer is one node. For a layer y = Wx + b, with upstream gradient g = ∂L/∂y (one entry per output), the rules are the multiply and add patterns, applied to every entry at once:</p>
+  <p style="text-align:center" class="mono">∂L/∂W = g xᵀ &nbsp;&nbsp;&nbsp; ∂L/∂b = g &nbsp;&nbsp;&nbsp; ∂L/∂x = Wᵀ g</p>
+  <p>Read the first one entry by entry: y<sub>i</sub> uses W<sub>ij</sub> only in the product W<sub>ij</sub>x<sub>j</sub>, so ∂L/∂W<sub>ij</sub> = g<sub>i</sub> · x<sub>j</sub>, the multiply pattern. The third is the branch rule: x<sub>j</sub> is used by every output y<sub>i</sub>, so its gradient sums g<sub>i</sub>W<sub>ij</sub> over i. You don't need to memorize these: a gradient always has the same shape as the thing it's the gradient of, and that pins down the formula. W is m × n, g is m × 1, x is n × 1, so the only way to make an m × n matrix out of g and x is g xᵀ (an outer product). In lesson 81's digit network, W is 128 × 784, and so is its gradient.</p>
+
+  <div class="problem" data-id="bp-p5" data-answer="-2">
+    <span class="qtag">Practice 5</span>
+    <p class="q">A layer y = Wx has input x = (1, 2) and receives the upstream gradient g = ∂L/∂y = (3, −1). What is the entry of ∂L/∂W in row 2, column 2?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>∂L/∂W<sub>ij</sub> = g<sub>i</sub> · x<sub>j</sub>. Here i = 2 and j = 2.</details>
+    <div class="solution" hidden><p><strong>−2.</strong> g₂ · x₂ = −1 · 2. The whole gradient is g xᵀ = [[3, 6], [−1, −2]]: row i is g<sub>i</sub> times the input. A weight's gradient is large when its input was large and its output mattered a lot to the loss.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="autograd">Automatic differentiation in practice</h2>
+  <p>You never write a backward pass by hand in practice. <span class="hl">Automatic differentiation</span> (autodiff, or autograd) records the graph while your code runs the forward pass, then runs the backward pass for you. In PyTorch, you mark parameters with <code>requires_grad=True</code>, compute the loss with ordinary code (loops and <code>if</code> statements included: the graph is built fresh on every run), and call <code>loss.backward()</code>. Each parameter's gradient appears in its <code>.grad</code>. The same idea, in about 30 lines of pure Python, is at the end of this lesson.</p>
+  <p>Autodiff is neither of the two methods you might reach for first. It isn't <em>symbolic</em> differentiation, which builds a formula for the derivative and can blow up in size. And it isn't <em>numerical</em> differentiation, which estimates each derivative by nudging one input: that needs a pass per weight, and the answer is only approximate. Autodiff computes exact derivatives (up to floating-point rounding) of the computation your code actually ran.</p>
+  <p><strong>Gradients accumulate.</strong> Backpropagation adds into each <code>.grad</code>, because of the branch rule. PyTorch keeps adding across calls: its tutorial warns that "PyTorch <em>accumulates the gradients</em>, i.e. the value of computed gradients is added to the <code>grad</code> property of all leaf nodes." Run the widget's neuron through <code>backward()</code> twice and w's gradient reads −1.0, not −0.5. That's why every training loop calls <code>optimizer.zero_grad()</code> before each backward pass.</p>
+  <p>It's also a feature. When a batch is too large to fit in memory, you can split it into micro-batches, run backward on each, and let the gradients add up before taking one step: <span class="hl">gradient accumulation</span>. For that to equal the full batch, the pieces must add up to the full batch's loss. If the loss is a mean over n examples, each micro-batch's loss has to be divided by the total n, not by its own size. The story below is what happened when that went wrong.</p>
+  <p><strong>Checking a gradient.</strong> When you write your own node or backward rule, compare it with a numerical estimate. The centered difference (f(x + h) − f(x − h)) / 2h is far more accurate than the one-sided (f(x + h) − f(x)) / h, because its first-order error terms cancel. For f(x) = x³ at x = 2, whose true derivative is 12, with h = 0.01 the one-sided estimate is 12.0601 and the centered one 12.0001. (That's how this lesson's widget, and lesson 81's, were tested.)</p>
+
+  <div class="problem" data-id="bp-p6" data-answer="12.0001">
+    <span class="qtag">Practice 6</span>
+    <p class="q">Verify the centered estimate yourself: compute (f(2.01) − f(1.99)) / 0.02 for f(x) = x³. Give four decimal places.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>2.01³ = 8.120601 and 1.99³ = 7.880599.</details>
+    <div class="solution" hidden><p><strong>12.0001.</strong> (8.120601 − 7.880599) / 0.02 = 0.240002 / 0.02. The error, 0.0001, is h², as the centered formula promises. Don't make h too small, though: around h = 10⁻⁸ in double precision, the subtraction of two nearly equal numbers loses most of its digits to rounding.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bp-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A training loop calls <code>loss.backward()</code> and <code>optimizer.step()</code> each iteration but never zeroes the gradients. What happens?</p>
+    <div class="choices">
+      <button type="button">Each step uses the sum of the current gradient and every earlier one, so the steps grow and point in stale directions</button>
+      <button type="button" data-why="PyTorch doesn't reset .grad on its own; its tutorial says it adds to the grad property.">Nothing: PyTorch resets the gradients before each backward pass</button>
+      <button type="button" data-why="The forward pass doesn't read .grad at all; the losses would be computed correctly, from badly updated weights.">The forward pass computes the wrong loss</button>
+      <button type="button" data-why="Accumulation is the normal behavior, so no error is raised; that's what makes the bug quiet.">PyTorch raises an error on the second backward pass</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Reread "Gradients accumulate." What does <code>.grad</code> hold after the second, third, and hundredth call?</details>
+    <div class="solution" hidden><p><strong>The gradients pile up.</strong> After k iterations, <code>.grad</code> holds the sum of k gradients, each computed at an older set of weights. The effective learning rate keeps growing and the direction lags behind, so training usually diverges or wanders. No error is raised, which is what makes it a classic bug.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Gradient accumulation in Transformers, 2024</h3>
+    <p>Hugging Face's Transformers library is one of the most widely used ways to train and fine-tune language models, and its <code>Trainer</code> supports gradient accumulation with one setting. In October 2024, the team behind Unsloth, another fine-tuning library, shared a problem with Hugging Face that a user (@bnjmn_marie) had first reported. As Hugging Face's write-up of October 16, 2024 put it: "Gradient accumulation is supposed to be mathematically equivalent to full batch training; however, losses did not match between training runs where the setting was toggled on and off."</p>
+    <p>The cause was the averaging. A language model's loss is a mean over tokens, and sequences have different numbers of real (non-padding) tokens. Each model's default loss averaged over the tokens in its own micro-batch, and the accumulated result combined those averages. In Hugging Face's words, "the correct loss should be computed by the total loss across all batches in a gradient accumulation step divided by the total number of all non padding tokens in those batches. This is not the same as the average of the per-batch loss values." An average of averages gives each token in a short micro-batch more weight than each token in a long one, so the model was optimizing a slightly different objective than the one it reported.</p>
+    <p>The fix was one line in spirit: sum the per-token losses (<code>reduction="sum"</code>) and divide by the total token count for the whole accumulation step. Hugging Face said the problem "has been in Transformers for some time" and shipped a fix in under 24 hours. Nothing crashed, and runs still converged, which is why it went unnoticed: the only symptom was a loss curve that should have matched another one and didn't. Comparing a setting that should change nothing (accumulation on and off) is the same idea as gradient checking: two computations that must agree, checked against each other.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A computation is a graph of small operations. The forward pass computes values; the backward pass computes gradients from the output back.</li>
+    <li>At each node: gradient sent back = upstream gradient × local gradient. Add distributes, multiply swaps, max routes.</li>
+    <li>A value used in several places gets the sum of their gradients.</li>
+    <li>Reverse mode gives all the gradients of one output in one backward pass, at a small multiple of the forward cost, which is why training uses it. It costs memory for the stored forward values.</li>
+    <li>For y = Wx + b: ∂L/∂W = g xᵀ, ∂L/∂b = g, ∂L/∂x = Wᵀg. A gradient has the shape of its variable.</li>
+    <li>Autograd accumulates into <code>.grad</code>: zero it every step, and scale losses by the total count when accumulating on purpose. Check new gradients with a centered difference.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>A tiny autograd engine, in the spirit of Andrej Karpathy's micrograd: each value remembers its parents and its local gradients, and <code>backward()</code> visits the graph from the output back. It runs the widget's neuron. Note that <code>e * e</code> uses e twice, and the <code>+=</code> adds both paths' gradients, giving 2e.</p>
+<pre><code>import math
+
+class Value:
+    """A number that remembers how it was made, so it can backpropagate."""
+    def __init__(self, data, parents=(), local_grads=()):
+        self.data, self.grad = data, 0.0
+        self.parents, self.local_grads = parents, local_grads
+
+    def __add__(self, other):
+        return Value(self.data + other.data, (self, other), (1.0, 1.0))
+
+    def __sub__(self, other):
+        return Value(self.data - other.data, (self, other), (1.0, -1.0))
+
+    def __mul__(self, other):
+        return Value(self.data * other.data, (self, other), (other.data, self.data))
+
+    def sigmoid(self):
+        s = 1 / (1 + math.exp(-self.data))
+        return Value(s, (self,), (s * (1 - s),))
+
+    def backward(self):
+        # Order the graph so each node comes after everything it was made from.
+        order, seen = [], set()
+        def visit(v):
+            if id(v) not in seen:
+                seen.add(id(v))
+                for p in v.parents:
+                    visit(p)
+                order.append(v)
+        visit(self)
+        self.grad = 1.0
+        for v in reversed(order):  # output first, inputs last
+            for p, local in zip(v.parents, v.local_grads):
+                p.grad += v.grad * local  # chain rule; += because a value can be used twice
+
+# The widget's neuron: L = (sigmoid(w*x + b) - y)^2
+w, x, b, y = Value(0.5), Value(2.0), Value(-1.0), Value(1.0)
+e = (w * x + b).sigmoid() - y
+L = e * e
+L.backward()
+print("L =", L.data)
+print("dL/dw =", w.grad, " dL/db =", b.grad, " dL/dx =", x.grad)</code></pre>
+  <p>Output:</p>
+<pre><code>L = 0.25
+dL/dw = -0.5  dL/db = -0.25  dL/dx = -0.125</code></pre>
+  <p>The same in PyTorch, if you have it installed: <code>w = torch.tensor(0.5, requires_grad=True)</code> (and likewise b), compute <code>L = (torch.sigmoid(w * x + b) - y) ** 2</code>, call <code>L.backward()</code>, and read <code>w.grad</code> (−0.5) and <code>b.grad</code> (−0.25). Compute L and call <code>L.backward()</code> a second time without zeroing, and they read −1.0 and −0.5.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="bp-c1" data-answer="8">
+    <span class="qtag">Challenge</span>
+    <p class="q">f = (a + b) · (b + c), with a = 1, b = 2, c = 3. What is ∂f/∂b?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Draw the graph: two add nodes feed one multiply node, and b feeds both add nodes. Run the backward pass, then sum b's two gradients.</details>
+    <div class="solution" hidden><p><strong>8.</strong> Let u = a + b = 3 and v = b + c = 5, so f = u · v = 15. The multiply node swaps: ∂f/∂u = v = 5 and ∂f/∂v = u = 3. Each add node distributes, so b receives 5 through u and 3 through v, and the branch rule sums them: 8. Check: at b = 2.01, f = 3.01 · 5.01 = 15.0801, a change of 0.0801 for 0.01, a slope of about 8. Expanding f = ab + ac + b² + bc gives ∂f/∂b = a + 2b + c = 8 too, but in a real network there's no formula to expand, and the graph method still works.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="bp-c2" data-answer="3|three">
+    <span class="qtag">Challenge</span>
+    <p class="q">You accumulate gradients over two micro-batches. Micro-batch A has 2 tokens, B has 6. The buggy method averages each micro-batch's loss over its own tokens, then averages the two results. In the gradient that produces, how many times more weight does a single token in A get than a single token in B?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Write the buggy loss as a weighted sum of the 8 per-token losses. The gradient of a weighted sum is the same weighted sum of gradients (the branch rule).</details>
+    <div class="solution" hidden><p><strong>3.</strong> The buggy loss is ½ · (sum over A)/2 + ½ · (sum over B)/6, so each token in A has weight 1/4 and each token in B has weight 1/12: three times less. The correct loss, (sum over all 8)/8, gives every token 1/8. Since the gradient of a sum is the sum of the gradients, those weights carry straight into the update: the short micro-batch's tokens pull three times harder than they should. If both had 4 tokens, both methods would agree, which is why the bug only shows up when lengths vary.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="backprop">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs231n.github.io/optimization-2/" target="_blank" rel="noopener">Stanford CS231n: Backpropagation, Intuitions</a><span>Computation graphs, gate patterns, and gradients of matrix products, with the (x + y)z example.</span></li>
+      <li><a href="https://github.com/karpathy/micrograd" target="_blank" rel="noopener">Andrej Karpathy: micrograd</a><span>A complete autograd engine and small neural network library in about 150 lines, with a video walkthrough.</span></li>
+      <li><a href="https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html" target="_blank" rel="noopener">PyTorch: Automatic differentiation with torch.autograd</a><span>requires_grad, backward, and why gradients accumulate.</span></li>
+      <li><a href="https://www.jmlr.org/papers/v18/17-468.html" target="_blank" rel="noopener">Baydin et al. (2018): Automatic Differentiation in Machine Learning, a Survey</a><span>Forward and reverse mode, their costs, and the history of backpropagation (JMLR).</span></li>
+      <li><a href="https://huggingface.co/blog/gradient_accumulation" target="_blank" rel="noopener">Hugging Face (2024): Fixing Gradient Accumulation</a><span>The write-up behind the story, with the one-line fix.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Step-by-step forward and backward pass for L = (sigmoid(w*x + b) - y)^2.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const DEF = { w: 0.5, x: 2, b: -1, y: 1 };
+    const f = v => { const r = +v.toFixed(4); return (r < 0 ? '−' : '') + Math.abs(r); };
+    const fp = v => v < 0 ? `(${f(v)})` : f(v);  // a right-hand factor, parenthesized when negative
+    let val = null, grad = {}, bstep = 0, fresh = [], msg = '';
+    const inp = k => { const v = parseFloat($('bp-' + k).value); return isFinite(v) ? v : 0; };
+    function forward() {
+      const w = inp('w'), x = inp('x'), b = inp('b'), y = inp('y');
+      const p = w * x, z = p + b, a = 1 / (1 + Math.exp(-z)), e = a - y;
+      val = { w, x, b, y, p, z, a, e, L: e * e }; grad = {}; bstep = 0; fresh = [];
+    }
+    // Backward steps, output first: each sets some gradients and explains the node it used.
+    const STEPS = [
+      () => { grad.L = 1; fresh = ['L']; return 'Start at the output: ∂L/∂L = 1.'; },
+      () => { grad.e = grad.L * 2 * val.e; fresh = ['e']; return `Square node: local gradient 2e = ${f(2 * val.e)}, so ∂L/∂e = 1 × ${fp(2 * val.e)} = ${f(grad.e)}.`; },
+      () => { grad.a = grad.e; grad.y = -grad.e; fresh = ['a', 'y']; return `Subtract node: local gradients 1 for a and −1 for y, so ∂L/∂a = ${f(grad.a)} and ∂L/∂y = ${f(grad.y)}.`; },
+      () => { const s = val.a * (1 - val.a); grad.z = grad.a * s; fresh = ['z']; return `Sigmoid node: local gradient a(1 − a) = ${f(s)}, so ∂L/∂z = ${f(grad.a)} × ${f(s)} = ${f(grad.z)}.`; },
+      () => { grad.p = grad.z; grad.b = grad.z; fresh = ['p', 'b']; return `Add node: copies the upstream gradient to both inputs, so ∂L/∂p = ∂L/∂b = ${f(grad.z)}.`; },
+      () => { grad.w = grad.p * val.x; grad.x = grad.p * val.w; fresh = ['w', 'x']; return `Multiply node: each input gets the upstream gradient times the other input. ∂L/∂w = ${f(grad.p)} × ${fp(val.x)} = ${f(grad.w)}; ∂L/∂x = ${f(grad.p)} × ${fp(val.w)} = ${f(grad.x)}. Done: press Update w and b.`; },
+    ];
+    function back() {
+      if (!val) { forward(); msg = 'Forward pass done first. '; } else msg = '';
+      if (bstep >= STEPS.length) { msg = 'The backward pass is complete. Press Update w and b, or change an input.'; return; }
+      msg += STEPS[bstep++]();
+    }
+    // Wires: [name, path, value-label x, y, gradient-label y]
+    const W = [
+      ['w', 'M10,50 H120 L174,100', 12, 42, 72], ['x', 'M10,170 H120 L174,120', 12, 162, 192],
+      ['p', 'M208,110 H322', 214, 102, 132], ['b', 'M235,200 H290 L327,124', 237, 192, 222],
+      ['z', 'M358,110 H472', 364, 102, 132], ['a', 'M508,110 H622', 514, 102, 132],
+      ['y', 'M535,200 H590 L627,124', 537, 192, 222], ['e', 'M658,110 H772', 664, 102, 132],
+      ['L', 'M808,110 H925', 814, 102, 132],
+    ];
+    const OPS = [[190, '×'], [340, '+'], [490, 'σ'], [640, '−'], [790, 'x²']];
+    function render() {
+      let s = `<svg viewBox="0 0 930 230" role="img" aria-label="Computation graph of the neuron with values above and gradients below each wire." style="width:100%;display:block">`;
+      W.forEach(([n, d]) => s += `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/>`);
+      OPS.forEach(([cx, t]) => s += `<circle cx="${cx}" cy="110" r="21" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text class="mono" x="${cx}" y="116" text-anchor="middle" style="font-size:24px">${t}</text>`);
+      W.forEach(([n, , lx, vy, gy]) => {
+        s += `<text class="gsmall" x="${lx}" y="${vy}" style="font-size:19px">${n}${val ? ' = ' + f(val[n]) : ''}</text>`;
+        if (grad[n] !== undefined) s += `<text class="gsmall" x="${lx}" y="${gy}" fill="var(--bad)" style="font-size:19px;font-weight:${fresh.includes(n) ? 700 : 400}">g = ${f(grad[n])}</text>`;
+      });
+      $('bp-svg').innerHTML = s + `</svg>`;
+      $('bp-out').innerHTML = msg + (val ? `<br>Loss L = <b>${f(val.L)}</b>` : '');
+    }
+    $('bp-fwd').onclick = () => { forward(); msg = 'Forward pass: each node computed its output from its inputs, left to right. Now press Backward step.'; render(); };
+    $('bp-back').onclick = () => { back(); render(); };
+    $('bp-all').onclick = () => { if (!val) forward(); msg = ''; while (bstep < STEPS.length) msg = STEPS[bstep++](); fresh = []; msg = 'Backward pass complete: every wire has its gradient. Press Update w and b.'; render(); };
+    $('bp-upd').onclick = () => {
+      if (!val || bstep < STEPS.length) { msg = 'Run the forward and backward passes first: the update needs ∂L/∂w and ∂L/∂b.'; render(); return; }
+      const old = val.L, nw = val.w - grad.w, nb = val.b - grad.b;
+      $('bp-w').value = +nw.toFixed(4); $('bp-b').value = +nb.toFixed(4);
+      forward(); msg = `Updated w to ${f(nw)} and b to ${f(nb)} (learning rate 1), then ran the forward pass again. The loss went from ${f(old)} to ${f(val.L)}.`; render();
+    };
+    $('bp-reset').onclick = () => { Object.keys(DEF).forEach(k => $('bp-' + k).value = DEF[k]); val = null; grad = {}; bstep = 0; msg = 'Press Forward pass to start.'; render(); };
+    ['w', 'x', 'b', 'y'].forEach(k => $('bp-' + k).addEventListener('input', () => { val = null; grad = {}; bstep = 0; msg = 'Inputs changed. Press Forward pass.'; render(); }));
+    msg = 'Press Forward pass to start.'; render();
+  })();
+</script>
+</body>
+</html>
