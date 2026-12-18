@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training deep networks | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tr-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; font: .85rem var(--sans); }
+  .tr-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .6rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 14: Deep learning, lesson 3 of 6</div>
+    <h1>Training deep networks</h1>
+    <p class="lede">Backpropagation (<a href="82-backprop.html">lesson 82</a>) gives the gradient. Turning gradients into a trained deep network takes more: a starting point that doesn't make signals vanish or explode, small random batches instead of the whole dataset, an optimizer smarter than plain gradient descent, a learning rate that changes over time, and a few tricks that keep the numbers in a healthy range. This lesson covers the standard recipe, piece by piece, and ends with a real training run that needed every piece.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="tr-title">
+    <h2 id="tr-title" style="margin-top:0">Race three optimizers down a narrow valley</h2>
+    <div class="try">The ovals are contour lines of a loss with two weights, steep in w₂ (up and down) and shallow in w₁ (left to right), like the bowl in <a href="73-gradients.html#descent">lesson 73</a> but narrower. Pick an optimizer and a learning rate, then press <strong>Step</strong> a few times or <strong>Run to 100</strong>. Compare the final loss of all three at learning rate 0.03, and try 0.1 with each. Nothing is graded.</div>
+    <div class="tr-row"><span>Optimizer:</span><div class="seg" id="tr-opt" role="group" aria-label="Optimizer"><button type="button" data-o="gd" aria-pressed="true">Gradient descent</button><button type="button" data-o="mom" aria-pressed="false">Momentum</button><button type="button" data-o="adam" aria-pressed="false">Adam</button></div></div>
+    <div class="tr-row"><span>Learning rate:</span><div class="seg" id="tr-lr" role="group" aria-label="Learning rate"><button type="button" data-l="0.01" aria-pressed="false">0.01</button><button type="button" data-l="0.03" aria-pressed="true">0.03</button><button type="button" data-l="0.1" aria-pressed="false">0.1</button><button type="button" data-l="0.3" aria-pressed="false">0.3</button></div></div>
+    <div class="tr-row"><button type="button" class="btn" id="tr-step">Step</button><button type="button" class="btn" id="tr-run">Run to 100</button><button type="button" class="btn" id="tr-reset">Reset</button></div>
+    <div id="tr-svg"></div>
+    <div class="tr-out" id="tr-out" aria-live="polite"></div>
+  </section>
+  <p>The loss is f(w₁, w₂) = (w₁² + 50w₂²)/2, starting at (−8, 1.5), where it's 88.25. A real network's loss has millions of directions, some steep and some shallow, so this two-weight valley is a small model of the real problem. Section 3 explains why the three optimizers behave so differently on it.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Choose an initialization scale that keeps signals steady through many layers.</li>
+      <li>Explain minibatches, epochs, and why gradient noise is acceptable.</li>
+      <li>Compute momentum and Adam updates, and say what problem each solves.</li>
+      <li>Use learning rate warmup, decay, and gradient clipping.</li>
+      <li>Explain batch normalization and dropout, and why both behave differently at test time.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#init">Where to start: initialization</a></li>
+      <li><a href="#batches">Minibatches</a></li>
+      <li><a href="#optimizers">Momentum and Adam</a></li>
+      <li><a href="#schedules">Learning rate schedules and clipping</a></li>
+      <li><a href="#norm">Normalization and dropout</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="init">Where to start: initialization</h2>
+  <p><a href="81-neural-nets.html#training">Lesson 81</a> said the weights must start random, so the hidden units differ, and that the random <em>scale</em> matters. Here's why. A layer computes each output as a sum over its n inputs. If each weight is drawn with standard deviation σ, the sum's spread grows with both σ and n. Pick σ too small and each layer shrinks the signal; too large and each layer grows it. Over many layers, the effect compounds.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 250" role="img" aria-labelledby="tr-d1" style="max-width:640px">
+      <title id="tr-d1">Size (root mean square) of the activations at each of 10 ReLU layers, 256 units wide, on a log scale. With He initialization the size stays near 1 at every layer. With half the He scale it halves at each layer, reaching about 0.001 at layer 10. With twice the He scale it doubles each layer, reaching about 1,160.</title>
+      <g stroke="var(--grid)"><path d="M70,30 H540 M70,60 H540 M70,90 H540 M70,150 H540 M70,180 H540 M70,210 H540"/></g>
+      <path d="M70,20 V220 M70,120 H540" stroke="var(--ink)" fill="none"/>
+      <g fill="none" stroke-width="2.5">
+        <path d="M80,111.0 L130,101.6 L180,92.3 L230,82.3 L280,72.5 L330,63.2 L380,54.0 L430,47.4 L480,38.0 L530,28.1" stroke="#d9480f"/>
+        <path d="M80,120.0 L130,120.2 L180,120.7 L230,120.3 L280,119.9 L330,120.3 L380,121.1 L430,121.1 L480,121.7 L530,121.4" stroke="var(--ink)"/>
+        <path d="M80,129.0 L130,138.2 L180,146.9 L230,155.6 L280,165.6 L330,175.5 L380,183.7 L430,193.1 L480,201.6 L530,210.4" stroke="#2f6fd6"/>
+      </g>
+      <g class="gsmall"><text x="30" y="34">1000</text><text x="38" y="94">10</text><text x="50" y="124">1</text><text x="36" y="154">0.1</text><text x="22" y="214">0.001</text>
+        <text x="76" y="240">layer 1</text><text x="508" y="240">layer 10</text>
+        <text x="190" y="50" fill="#d9480f">2 × He: explodes</text><text x="390" y="112">He: steady</text><text x="390" y="215" fill="#2f6fd6">½ × He: vanishes</text></g>
+    </svg>
+    <figcaption>Simulated with NumPy: 1,000 random inputs through 10 ReLU layers, 256 units each, with weights drawn at three scales.</figcaption>
+  </figure>
+  <p>The fix is to scale σ with the layer's <span class="hl">fan-in</span> n, its number of inputs. For tanh or sigmoid layers, <em>Xavier</em> (or Glorot) initialization, from Xavier Glorot and Yoshua Bengio in 2010, uses a variance of about 1/n. For ReLU layers, which zero out about half their inputs, Kaiming He and colleagues showed in 2015 that the variance should be doubled:</p>
+  <p style="text-align:center" class="mono">He initialization: σ = √(2 / n)</p>
+  <p>In the figure, each layer multiplies the activation size by the ratio of σ to the He value: ½ halves it, 2 doubles it, and ten layers turn that into a factor of about 1,000 either way. Frameworks apply a sensible default (PyTorch's <code>nn.Linear</code>, for instance, draws weights uniformly between ±1/√n), but anyone building an unusual architecture has to think about it. This is lesson 81's challenge again: keep the product of per-layer factors near 1, for signals going forward and gradients going back.</p>
+
+  <div class="problem" data-id="tr-p1" data-answer="0.0625|.0625|1/16">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A ReLU layer has 512 inputs. What standard deviation does He initialization use for its weights?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>σ = √(2 / n) with n = 512.</details>
+    <div class="solution" hidden><p><strong>0.0625.</strong> √(2/512) = √(1/256) = 1/16. A layer with 4 times as many inputs gets half the standard deviation, so the sum over inputs stays about the same size.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tr-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A 20-layer ReLU network, 1,000 units per layer, is initialized with every weight drawn with σ = 0.01. Training barely moves the loss. What's the most likely cause?</p>
+    <div class="choices">
+      <button type="button" data-why="The weights are random, so the units differ; symmetry is what happens when they're all equal.">The units are all identical, because of symmetry</button>
+      <button type="button">He would use σ = √(2/1000) ≈ 0.045, so each layer shrinks the signal to about a fifth, and after 20 layers almost nothing reaches the output or flows back</button>
+      <button type="button" data-why="Too large would make signals explode. 0.01 is smaller than the He value here.">σ = 0.01 is too large, so the activations explode</button>
+      <button type="button" data-why="ReLU's slope is 1 wherever a unit is active. The problem is the scale of the weights, not the activation.">ReLU's gradient vanishes, as the sigmoid's does</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compute the He value for n = 1,000 and compare it with 0.01. What happens to a factor smaller than 1 multiplied 20 times?</details>
+    <div class="solution" hidden><p><strong>Vanishing signals.</strong> 0.01 / 0.045 ≈ 0.22, and 0.22²⁰ is about 10⁻¹³. The output barely depends on the input, and the gradients reaching the early layers are just as tiny. Rescaling to He initialization fixes it.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="batches">Minibatches</h2>
+  <p>The loss is an average over all the training examples, so its exact gradient needs a pass over all of them for every step. Instead, training uses <span class="hl">minibatch</span> stochastic gradient descent (lesson 73's SGD): shuffle the data, cut it into batches of B examples (commonly 32 to a few thousand), and take one step per batch using that batch's average gradient. One pass over the whole dataset is an <span class="hl">epoch</span>; training usually runs many epochs, reshuffling each time.</p>
+  <p>A batch's gradient is a noisy estimate of the full one. Its noise shrinks like 1/√B, the same law as any sample mean (lesson 74): 4 times the batch size halves the noise, but costs 4 times the compute per step. Small batches give many cheap, noisy steps; large batches give fewer, more accurate ones and use a GPU's parallelism better. The noise is tolerable, sometimes even helpful, because the steps average out over time.</p>
+
+  <div class="problem" data-id="tr-p2" data-answer="391">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A dataset has 50,000 training images and the batch size is 128. How many steps make one epoch, counting a final, smaller batch?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide and round up.</details>
+    <div class="solution" hidden><p><strong>391.</strong> 50,000 / 128 = 390.6, so 390 full batches and one of 80. (Libraries let you drop that last partial batch instead, with <code>drop_last=True</code> in PyTorch's DataLoader.)</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="optimizers">Momentum and Adam</h2>
+  <p><strong>The problem.</strong> Lesson 73 showed that on a bowl, gradient descent multiplies the distance along a direction with curvature λ by (1 − ηλ) each step. It only converges if |1 − ηλ| &lt; 1, that is η &lt; 2/λ. In the widget the steep direction has λ = 50, so the learning rate must stay below 2/50 = 0.04, and at 0.1 gradient descent explodes. But the shallow direction has λ = 1, and at η = 0.03 it shrinks by only 3% per step. One learning rate can't suit both, as lesson 73 put it. After 100 steps at 0.03, gradient descent's loss is still 0.072.</p>
+  <p><strong>Momentum</strong> keeps a running velocity: v ← βv + g, then w ← w − ηv, usually with β = 0.9. In the steep direction, gradients flip sign from step to step and mostly cancel in v. In the shallow direction they all point the same way and pile up: with a constant gradient g, v grows toward g/(1 − β) = 10g, so momentum takes steps up to 10 times larger there. In the widget, at the same learning rate of 0.03, momentum ends at a loss of 0.00027, about 270 times lower. The price is overshoot: watch it swing past the bottom before settling.</p>
+
+  <div class="problem" data-id="tr-p3" data-answer="100">
+    <span class="qtag">Practice 3</span>
+    <p class="q">With momentum β = 0.99 and a gradient that stays constant at g, the velocity grows toward what multiple of g?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The velocity stops changing when v = βv + g. Solve for v.</details>
+    <div class="solution" hidden><p><strong>100.</strong> v = g / (1 − 0.99). Higher β remembers more of the past: bigger speedups along consistent directions, but more overshoot and slower reaction to changes.</p></div>
+  </div>
+
+  <p><strong>Adam</strong> (Diederik Kingma and Jimmy Ba, 2014) gives every weight its own step size. It keeps two running averages per weight: m, of the gradient (momentum, β₁ = 0.9), and s, of the squared gradient (β₂ = 0.999). Then it steps</p>
+  <p style="text-align:center" class="mono">w ← w − η · m̂ / (√ŝ + ε)</p>
+  <p>where m̂ and ŝ are m and s with a correction for starting at 0 (dividing by 1 − β<sup>t</sup> at step t), and ε is a tiny number that prevents division by 0. Dividing by √ŝ, the typical size of that weight's gradient, makes the step about η in size whether the gradient is huge or tiny. Steep and shallow directions move at similar speeds. On the very first step, m̂ = g and ŝ = g², so each weight moves by exactly η against the sign of its gradient.</p>
+  <p>That also means Adam's learning rate is in different units: it's roughly the step size in each weight, not a multiplier on the gradient. In the widget, Adam at 0.01 or 0.03 crawls (100 steps of about 0.03 can't cross 8 units), but at 0.3 it reaches 0.0013 after 100 steps, while gradient descent and momentum explode at that rate. Adam, and AdamW (Ilya Loshchilov and Frank Hutter's variant, which applies the weight decay of <a href="77-overfitting.html#ridge">lesson 77</a> directly to the weights rather than through the gradient), is the default optimizer for most deep learning today. PyTorch's default Adam learning rate is 0.001.</p>
+
+  <div class="problem" data-id="tr-p4" data-answer="-7.7">
+    <span class="qtag">Practice 4</span>
+    <p class="q">In the widget, Adam starts at w₁ = −8 with learning rate 0.3. Where is w₁ after the first step? Work it out, then press <strong>Step</strong> once to check.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>On the first step each weight moves by exactly η, against the sign of its gradient. The gradient in w₁ is w₁ = −8, negative.</details>
+    <div class="solution" hidden><p><strong>−7.7.</strong> The gradient is negative, so w₁ moves up by 0.3. w₂ moves down by 0.3 too, from 1.5 to 1.2, even though its gradient, 75, is almost 10 times larger. Gradient descent at 0.03 would move w₁ by 0.24 and w₂ by 2.25, a jump past the valley floor.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tr-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">In the widget, gradient descent at learning rate 0.1 explodes. Which change would let plain gradient descent converge?</p>
+    <div class="choices">
+      <button type="button">Lower the learning rate below 0.04, the limit set by the steepest direction</button>
+      <button type="button" data-why="More steps of an unstable update only explode further.">Run more steps</button>
+      <button type="button" data-why="The steep direction sets the limit; at 0.1, ηλ = 5 there, and the distance grows by a factor of 4 each step regardless of where you start.">Start closer to the minimum</button>
+      <button type="button" data-why="The shallow direction is stable at 0.1 (factor 0.9). The steep one is the problem.">Lower the curvature of the shallow direction</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Gradient descent converges along a direction when η &lt; 2/λ. Which direction has the largest λ?</details>
+    <div class="solution" hidden><p><strong>Lower the learning rate below 0.04.</strong> In the steep direction, each step multiplies w₂ by 1 − 50 · 0.1 = −4: it flips sign and quadruples. The steepest direction always sets the maximum learning rate, and the shallow ones then crawl, which is exactly what momentum and Adam are designed to work around.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="schedules">Learning rate schedules and clipping</h2>
+  <p>The best learning rate changes during training, so most runs use a <span class="hl">schedule</span>:</p>
+  <ul>
+    <li><strong>Warmup</strong>: start near 0 and raise the rate linearly over the first few hundred or thousand steps. Early on, the weights are random, the gradients are large and erratic, and Adam's running averages haven't settled, so full-size steps can throw training somewhere it never recovers from.</li>
+    <li><strong>Decay</strong>: lower the rate as training goes on, by steps, linearly, or along a cosine curve. Large steps make fast progress early; small steps settle into the bottom of a valley late, reducing the bouncing caused by minibatch noise.</li>
+  </ul>
+  <p><span class="hl">Gradient clipping</span> is a seat belt for the occasional huge gradient: if the gradient's length ‖g‖ is above a threshold c, scale it down to length c, keeping its direction. That turns one wild batch from a catastrophe into a normal-sized step.</p>
+
+  <div class="problem" data-id="tr-p5" data-answer="0.6|.6">
+    <span class="qtag">Practice 5</span>
+    <p class="q">The gradient is g = (6, 8) and the clipping threshold is 1. What is the first component of the clipped gradient?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>‖g‖ = √(6² + 8²). Multiply g by c / ‖g‖.</details>
+    <div class="solution" hidden><p><strong>0.6.</strong> ‖g‖ = 10, so g is scaled by 1/10 to (0.6, 0.8): same direction, length 1. A gradient with length below 1 would pass through unchanged.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="norm">Normalization and dropout</h2>
+  <p><strong>Batch normalization</strong> (Sergey Ioffe and Christian Szegedy, 2015) attacks the scale problem from section 1 directly, during training: after a layer, standardize each unit's output across the batch, subtracting the batch mean and dividing by the batch standard deviation (lesson 79's standardizing, applied inside the network). Then multiply by a learned scale γ and add a learned shift β, so the network can still choose any range it needs. Activations stay in a healthy range however the weights drift, which allows higher learning rates and makes initialization less delicate. <em>Layer normalization</em> does the same across a single example's units instead of across the batch, and is what transformers use (stage 15).</p>
+  <p><strong>Dropout</strong> (Nitish Srivastava, Geoffrey Hinton, and colleagues, 2014) is a regularizer, in lesson 77's sense: during training, each unit's output is set to 0 with probability p, a fresh random choice for every example. No unit can rely on any particular other unit being present, which discourages fragile, co-adapted features that overfit. To keep each unit's expected output unchanged, the surviving outputs are divided by 1 − p ("inverted dropout").</p>
+  <p>Both behave differently at test time. Dropout turns off completely, so predictions are deterministic. Batch normalization can't use the statistics of a test batch (there might be only one example), so it uses running averages of the mean and standard deviation collected during training. In PyTorch, <code>model.train()</code> and <code>model.eval()</code> switch between the two behaviors. Forgetting <code>model.eval()</code> before evaluating is a classic bug: predictions become random and depend on whatever else is in the batch.</p>
+
+  <div class="problem" data-id="tr-p6" data-answer="1|1.0">
+    <span class="qtag">Practice 6</span>
+    <p class="q">During training with dropout p = 0.1, a unit computes the value 0.9 and is not dropped. What value does it pass on?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Surviving outputs are divided by 1 − p.</details>
+    <div class="solution" hidden><p><strong>1.</strong> 0.9 / (1 − 0.1) = 1. Its expected output is 0.9 · 1 · 0.9 (kept) + 0 · 0.1 (dropped) = 0.9, the same as at test time, when dropout is off and the unit simply outputs 0.9.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tr-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A model with dropout and batch normalization scores well in validation during training, but a deployed service that calls it on one example at a time gives erratic predictions that change when the same input is sent twice. What's the most likely cause?</p>
+    <div class="choices">
+      <button type="button" data-why="Overfitting would make predictions consistently wrong, not different for the same input.">The model overfit the training data</button>
+      <button type="button" data-why="The weights don't change during inference. Something in the forward pass itself is random.">The weights are still being updated by the service</button>
+      <button type="button">The model was left in training mode, so dropout is still active and batch norm uses the one-example batch's statistics</button>
+      <button type="button" data-why="Adam affects only training updates. A trained model's predictions don't depend on the optimizer.">Adam's learning rate was too high</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which two parts of the network act differently during training, and which of them is random?</details>
+    <div class="solution" hidden><p><strong>Training mode.</strong> Active dropout makes each call random. And batch norm standardizing a batch of one subtracts the example's own values, destroying the signal. Calling <code>model.eval()</code> before serving fixes both.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The OPT-175B logbook, 2022</h3>
+    <p>In May 2022, Meta AI released OPT, a family of language models up to 175 billion parameters, roughly the size of OpenAI's GPT-3. Unusually, the team also published how the training actually went, including a logbook of the run. OPT-175B trained on 992 NVIDIA A100 GPUs with 80 GB of memory each. Its recipe is this lesson's: AdamW with β₁ = 0.9 and β₂ = 0.95, weight decay 0.1, a learning rate warmed up linearly over the first 2,000 steps and then decayed, dropout of 0.1, gradient clipping at 1.0, and ReLU activations, with weights drawn from a normal distribution with standard deviation 0.006.</p>
+    <p>The paper reports that "hardware failures contributed to at least 35 manual restarts and the cycling of over 100 hosts over the course of 2 months," and the team estimated more than 70 further automatic restarts. Then there was the math. "Loss divergences were also an issue in our training run. When the loss diverged, we found that lowering the learning rate and restarting from an earlier checkpoint allowed for the job to recover and continue training." They watched the size of the last layer's activations: divergences went with "the l2-norm of the activations of the final layer spiking," and they chose restart points after which activation norms "would trend downward instead of growing unboundedly." Early in training, "lowering gradient clipping from 1.0 to 0.3 helped with stability." They also tried "switching to vanilla SGD (optimization plateaued quickly, and we reverted back to AdamW)."</p>
+    <p>The paper calls its learning rate plot an "empirical LR schedule": the planned schedule, plus the cuts made mid-flight. Every tool in this lesson appears in it: initialization scale, Adam versus SGD, warmup and decay, clipping, and watching activation sizes for signs of explosion. At this scale, a training run isn't a single command; it's something people supervise and repair for weeks, and the published logbook is one of the few honest records of what that looks like.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Initialize so each layer keeps the signal's size: He initialization, σ = √(2/n), for ReLU layers. Too small vanishes, too large explodes, and depth compounds it.</li>
+    <li>Train on shuffled minibatches; an epoch is one pass over the data. Gradient noise shrinks like 1/√B.</li>
+    <li>Gradient descent's learning rate is capped by the steepest direction (η &lt; 2/λ). Momentum builds speed along consistent directions (up to 1/(1 − β) times); Adam scales each weight's step by its own gradient size.</li>
+    <li>Warm up the learning rate, then decay it. Clip gradients to a maximum length.</li>
+    <li>Batch norm standardizes activations over the batch; dropout zeroes units at random and rescales the rest. Both change at test time: call <code>model.eval()</code>.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>The widget's three optimizers in NumPy, 100 steps each at learning rates 0.03, 0.03, and 0.3:</p>
+<pre><code>import numpy as np
+
+curv = np.array([1.0, 50.0])           # loss = sum(curv * w**2) / 2
+loss = lambda w: (curv * w**2).sum() / 2
+
+def train(opt, lr, steps=100):
+    w = np.array([-8.0, 1.5])
+    v, m, s = np.zeros(2), np.zeros(2), np.zeros(2)
+    for t in range(1, steps + 1):
+        g = curv * w                    # the gradient
+        if opt == "gd":
+            w -= lr * g
+        elif opt == "momentum":
+            v = 0.9 * v + g
+            w -= lr * v
+        else:                           # Adam
+            m = 0.9 * m + 0.1 * g
+            s = 0.999 * s + 0.001 * g**2
+            m_hat, s_hat = m / (1 - 0.9**t), s / (1 - 0.999**t)
+            w -= lr * m_hat / (np.sqrt(s_hat) + 1e-8)
+    return loss(w)
+
+for opt, lr in [("gd", 0.03), ("momentum", 0.03), ("adam", 0.3)]:
+    print(f"{opt:9} lr {lr}: loss after 100 steps = {train(opt, lr):.2g}")</code></pre>
+  <p>Output:</p>
+<pre><code>gd        lr 0.03: loss after 100 steps = 0.072
+momentum  lr 0.03: loss after 100 steps = 0.00027
+adam      lr 0.3: loss after 100 steps = 0.0013</code></pre>
+  <p>In PyTorch the same choices are one line each: <code>torch.optim.SGD(params, lr=0.03, momentum=0.9)</code>, <code>torch.optim.AdamW(params, lr=1e-3)</code>, a scheduler from <code>torch.optim.lr_scheduler</code>, <code>torch.nn.utils.clip_grad_norm_(params, 1.0)</code>, and the layers <code>nn.BatchNorm1d</code> and <code>nn.Dropout</code>.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="tr-c1" data-answer="-0.73|-.73">
+    <span class="qtag">Challenge</span>
+    <p class="q">One weight, loss f(w) = w²/2 (so the gradient is w), starting at w = 1, velocity 0. Run three steps of momentum with β = 0.9 and learning rate 0.5. Where is w after the third step?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each step: g = w, then v = 0.9v + g, then w = w − 0.5v. Keep v from step to step.</details>
+    <div class="solution" hidden><p><strong>−0.73.</strong> Step 1: g = 1, v = 1, w = 0.5. Step 2: g = 0.5, v = 0.9 + 0.5 = 1.4, w = 0.5 − 0.7 = −0.2. Step 3: g = −0.2, v = 1.26 − 0.2 = 1.06, w = −0.2 − 0.53 = −0.73. The gradient pointed back toward 0 after step 2, but the stored velocity carried w further past the minimum. Plain gradient descent at the same rate would go 1, 0.5, 0.25, 0.125, never overshooting. That's the trade: speed along consistent directions, at the cost of overshoot like the widget's swings.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="tr-c2" data-answer="0.0004|.0004|4e-4|1/2500">
+    <span class="qtag">Challenge</span>
+    <p class="q">Someone multiplies the widget's loss by 100 (for example, by summing a batch's losses instead of averaging them). What is now the largest learning rate at which plain gradient descent still converges?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiplying the loss by 100 multiplies every curvature by 100. Use η &lt; 2/λ with the new steepest λ.</details>
+    <div class="solution" hidden><p><strong>0.0004.</strong> The steepest curvature becomes 50 · 100 = 5,000, so η must be below 2/5,000. A learning rate tuned for the averaged loss, 0.03, would now explode immediately. Adam would barely notice: scaling every gradient by 100 scales m̂ by 100 and √ŝ by 100, and the ratio stays the same. That insensitivity to the loss's scale is part of why Adam is the forgiving default, and why switching from mean to sum (lesson 82's story is a cousin of this) breaks SGD setups much more visibly than Adam ones.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="training-nets">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs231n.github.io/neural-networks-2/" target="_blank" rel="noopener">Stanford CS231n: Neural Networks Part 2</a><span>Data preprocessing, weight initialization, batch normalization, and dropout.</span></li>
+      <li><a href="https://cs231n.github.io/neural-networks-3/" target="_blank" rel="noopener">Stanford CS231n: Neural Networks Part 3</a><span>Gradient checks, babysitting the learning process, momentum, Adam, and annealing the learning rate.</span></li>
+      <li><a href="https://arxiv.org/abs/1412.6980" target="_blank" rel="noopener">Kingma and Ba (2014): Adam, a Method for Stochastic Optimization</a><span>The Adam paper, with the update rule and bias correction.</span></li>
+      <li><a href="https://arxiv.org/abs/1502.01852" target="_blank" rel="noopener">He et al. (2015): Delving Deep into Rectifiers</a><span>The paper behind He initialization for ReLU networks.</span></li>
+      <li><a href="https://arxiv.org/abs/1502.03167" target="_blank" rel="noopener">Ioffe and Szegedy (2015): Batch Normalization</a><span>Normalizing activations inside the network.</span></li>
+      <li><a href="https://jmlr.org/papers/v15/srivastava14a.html" target="_blank" rel="noopener">Srivastava et al. (2014): Dropout</a><span>The dropout paper, in the Journal of Machine Learning Research.</span></li>
+      <li><a href="https://arxiv.org/abs/2205.01068" target="_blank" rel="noopener">Zhang et al. (2022): OPT, Open Pre-trained Transformer Language Models</a><span>The paper behind the story; section 2.5 describes the training run's problems.</span></li>
+      <li><a href="https://github.com/facebookresearch/metaseq/tree/main/projects/OPT/chronicles" target="_blank" rel="noopener">OPT-175B chronicles</a><span>The team's published logbook of the training run.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Gradient descent, momentum (beta 0.9), and Adam (0.9, 0.999) on loss = (w1^2 + 50 w2^2) / 2.
+  // Engine checked against a Python version before pasting.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const K = 50, START = [-8, 1.5], END = 100, COL = { gd: '#d9480f', mom: '#2f6fd6', adam: '#2b8a3e' };
+    const NAME = { gd: 'Gradient descent', mom: 'Momentum', adam: 'Adam' };
+    const loss = p => (p[0] ** 2 + K * p[1] ** 2) / 2;
+    let opt = 'gd', lr = 0.03, p, v, m, s, t, path;
+    function reset() { p = START.slice(); v = [0, 0]; m = [0, 0]; s = [0, 0]; t = 0; path = [p.slice()]; render(); }
+    function step() {
+      if (!isFinite(loss(p)) || loss(p) > 1e12) return;
+      t++; const g = [p[0], K * p[1]];
+      for (let i = 0; i < 2; i++) {
+        if (opt === 'gd') p[i] -= lr * g[i];
+        else if (opt === 'mom') { v[i] = 0.9 * v[i] + g[i]; p[i] -= lr * v[i]; }
+        else { m[i] = 0.9 * m[i] + 0.1 * g[i]; s[i] = 0.999 * s[i] + 0.001 * g[i] ** 2; p[i] -= lr * (m[i] / (1 - 0.9 ** t)) / (Math.sqrt(s[i] / (1 - 0.999 ** t)) + 1e-8); }
+      }
+      path.push(p.slice());
+    }
+    // View: w1 in [-9, 3], w2 in [-2.5, 2.5], 45 px per unit.
+    const X = w => 20 + (w + 9) * 45, Y = w => 125 - w * 45, cl = (a, lo, hi) => Math.max(lo, Math.min(hi, a));
+    function render() {
+      let s2 = `<svg viewBox="0 0 580 250" role="img" aria-label="Contour lines of the loss, with the optimizer's path." style="width:100%;display:block"><defs><clipPath id="tr-clip"><rect x="20" y="12" width="540" height="226"/></clipPath></defs>`;
+      s2 += `<rect x="20" y="12" width="540" height="226" fill="var(--panel)" stroke="var(--ink)"/><g clip-path="url(#tr-clip)">`;
+      [0.5, 3, 10, 30, 88.25, 200].forEach(c => { const a = Math.sqrt(2 * c), b = Math.sqrt(2 * c / K); s2 += `<ellipse cx="${X(0)}" cy="${Y(0)}" rx="${(a * 45).toFixed(1)}" ry="${(b * 45).toFixed(1)}" fill="none" stroke="var(--grid)" stroke-width="1.5"/>`; });
+      s2 += `<path d="M${X(-9)},${Y(0)} H${X(3)} M${X(0)},12 V238" stroke="var(--pencil)" stroke-dasharray="3 4"/>`;
+      const pts = path.map(q => `${cl(X(q[0]), -2000, 2600).toFixed(1)},${cl(Y(q[1]), -2000, 2300).toFixed(1)}`);
+      s2 += `<polyline points="${pts.join(' ')}" fill="none" stroke="${COL[opt]}" stroke-width="2"/>`;
+      path.forEach(q => { if (Math.abs(q[0]) < 50 && Math.abs(q[1]) < 50) s2 += `<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="2.5" fill="${COL[opt]}"/>`; });
+      s2 += `<circle cx="${X(0)}" cy="${Y(0)}" r="5" fill="var(--hl)" stroke="var(--ink)"/></g>`;
+      s2 += `<text class="gsmall" x="${X(0) + 8}" y="${Y(0) + 18}">minimum</text><text class="gsmall" x="26" y="246">w₁ (shallow)</text><text class="gsmall" x="${X(0) + 6}" y="26">w₂ (steep)</text></svg>`;
+      $('tr-svg').innerHTML = s2;
+      const L = loss(p), blown = !isFinite(L) || L > 1e12;
+      const fmt = x => Math.abs(x) >= 1e5 ? x.toExponential(2) : (+x.toPrecision(3)).toString().replace('-', '−');
+      $('tr-out').innerHTML = `${NAME[opt]}, learning rate ${lr}. Steps: ${t}<br>Loss: <b>${blown ? 'diverged (far too large to show)' : fmt(L)}</b>${blown ? '' : `<br>Position: (${fmt(p[0])}, ${fmt(p[1])})`}`;
+    }
+    $('tr-step').onclick = () => { step(); render(); };
+    $('tr-run').onclick = () => { while (t < END && !(loss(p) > 1e12)) step(); render(); };
+    $('tr-reset').onclick = reset;
+    const seg = (id, set) => $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+      set(b.dataset); $(id).querySelectorAll('button').forEach(b2 => b2.setAttribute('aria-pressed', String(b2 === b))); reset();
+    });
+    seg('tr-opt', d => opt = d.o);
+    seg('tr-lr', d => lr = +d.l);
+    reset();
+  })();
+</script>
+</body>
+</html>
