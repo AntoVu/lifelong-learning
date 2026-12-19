@@ -193,7 +193,7 @@ window.CURRICULUM = [
       { id: 'backprop', title: 'Backpropagation and automatic differentiation', href: 'lessons/82-backprop.html', minutes: 45 },
       { id: 'training-nets', title: 'Training deep networks', href: 'lessons/83-training-nets.html', minutes: 45 },
       { id: 'cnns', title: 'Convolutional networks', href: 'lessons/84-cnns.html', minutes: 50 },
-      { id: 'transfer', title: 'Transfer learning and data augmentation' },
+      { id: 'transfer', title: 'Transfer learning and data augmentation', href: 'lessons/85-transfer.html', minutes: 45 },
       { id: 'debugging-nets', title: 'Debugging a neural network' },
     ],
   },

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transfer learning and data augmentation | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tf-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; font: .85rem var(--sans); }
+  .tf-row input[type=range] { flex: 1 1 10rem; max-width: 20rem; accent-color: var(--ink); }
+  .tf-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .6rem 0 0; }
+  .tf-aug { display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; align-items: center; }
+  .tf-aug svg { flex: none; border: 1.5px solid var(--ink); background: #fff; }
+  .tf-aug > div { flex: 1 1 16rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 14: Deep learning, lesson 5 of 6</div>
+    <h1>Transfer learning and data augmentation</h1>
+    <p class="lede">AlexNet learned from 1.2 million labeled images. You'll usually have a few hundred. Two techniques close much of that gap: start from a network someone already trained on a big dataset, and stretch the examples you do have by altering them in ways that don't change the answer. Together they're how most practical image models get built, and both can quietly go wrong.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="tf-title">
+    <h2 id="tf-title" style="margin-top:0">Five ways to learn from a handful of examples</h2>
+    <div class="try">The task: tell the handwritten digits 5, 6, 7, 8, and 9 apart. Pick how many labeled examples of each digit the network gets, and watch how the five strategies compare. Then change the augmentation. You aren't meant to know every term yet; the sections below explain them. Nothing is graded.</div>
+    <div class="tf-row"><span>Examples per digit:</span><div class="seg" id="tf-n" role="group" aria-label="Examples per digit"><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="5" aria-pressed="true">5</button><button type="button" data-v="20" aria-pressed="false">20</button><button type="button" data-v="100" aria-pressed="false">100</button><button type="button" data-v="500" aria-pressed="false">500</button></div></div>
+    <div class="tf-row"><span>Augmentation:</span><div class="seg" id="tf-a" role="group" aria-label="Augmentation"><button type="button" data-v="none" aria-pressed="false">None</button><button type="button" data-v="small" aria-pressed="true">Small shifts and tilts</button><button type="button" data-v="full" aria-pressed="false">Any rotation</button></div></div>
+    <div id="tf-svg"></div>
+    <div class="tf-out" id="tf-out" aria-live="polite"></div>
+  </section>
+  <p>These are real results, not a simulation. A small convolutional network (three convolutional layers, 23,296 weights and biases) was trained in PyTorch for every combination, five times each with different examples, and scored on 4,861 test digits. Bars show the average; the thin line runs from the worst run to the best. "Pretrained" networks first learned a different task: either the digits 0 to 4, which is similar, or ten kinds of clothing, which isn't.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain why features learned on one task help with another, and when they don't.</li>
+      <li>Choose between training from scratch, freezing a pretrained network, and fine-tuning it.</li>
+      <li>Set up fine-tuning correctly: a new head, small learning rates, matching preprocessing.</li>
+      <li>Pick augmentations that keep the label true, and spot ones that don't.</li>
+      <li>Recognize when a model with excellent scores has learned a shortcut.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#why">Why features transfer</a></li>
+      <li><a href="#how">Freeze or fine-tune</a></li>
+      <li><a href="#details">Getting fine-tuning right</a></li>
+      <li><a href="#augment">Data augmentation</a></li>
+      <li><a href="#augment-traps">Augmentation traps</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="why">Why features transfer</h2>
+  <p><a href="84-cnns.html#pooling">Lesson 84</a> showed that early convolutional layers see small patches, so they can only learn edges, colors, and simple textures. Those are useful for nearly any image task. A network that learned to spot edges in order to recognize dogs doesn't need to learn them again to recognize screws.</p>
+  <p>In 2014 Jason Yosinski and colleagues measured this. They trained networks on ImageNet, copied the first few layers into new networks, and tested how well those layers served a different set of classes. Features from the first two layers were <em>general</em>: they worked almost perfectly for the other classes too. Later layers became more and more <em>specific</em> to the original classes. The further apart the two tasks were, the less transferred, but even features from a distant task could beat random ones.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="tf-d1" style="max-width:640px">
+      <title id="tf-d1">A pretrained network as a row of layers from general to specific: edges, textures, parts, then a head for 1,000 ImageNet classes. For the new task the first three are copied and the head is replaced by a new random one with 5 classes.</title>
+      <defs><marker id="tf-ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)">
+        <rect x="100" y="30" width="100" height="42"/><rect x="215" y="30" width="100" height="42"/><rect x="330" y="30" width="100" height="42"/><rect x="455" y="30" width="125" height="42"/>
+        <rect x="100" y="120" width="100" height="42"/><rect x="215" y="120" width="100" height="42"/><rect x="330" y="120" width="100" height="42"/>
+      </g>
+      <rect x="455" y="120" width="125" height="42" fill="var(--hl)" stroke="var(--ink)"/>
+      <g stroke="var(--ink)" fill="none"><path d="M150,72 V116" marker-end="url(#tf-ar)"/><path d="M265,72 V116" marker-end="url(#tf-ar)"/><path d="M380,72 V116" marker-end="url(#tf-ar)"/></g>
+      <g text-anchor="middle">
+        <text class="gsmall" x="150" y="55">edges</text><text class="gsmall" x="265" y="55">textures</text><text class="gsmall" x="380" y="55">parts</text><text class="gsmall" x="517" y="55">1,000 classes</text>
+        <text class="gsmall" x="150" y="145">edges</text><text class="gsmall" x="265" y="145">textures</text><text class="gsmall" x="380" y="145">parts</text><text class="gsmall" x="517" y="145" fill="#1b2a41">new head, 5 classes</text>
+        <text class="gsmall" x="190" y="99">copy</text><text class="gsmall" x="305" y="99">copy</text><text class="gsmall" x="420" y="99">copy</text><text class="gsmall" x="517" y="99">replace</text>
+        <text class="gsmall" x="150" y="18">general</text><text class="gsmall" x="517" y="18">specific</text>
+      </g>
+      <g><text class="gsmall" x="8" y="55">pretrained</text><text class="gsmall" x="8" y="145">your task</text></g>
+    </svg>
+    <figcaption>Transfer learning keeps the layers whose features carry over and replaces the last one, whose outputs are tied to the old classes.</figcaption>
+  </figure>
+  <p>That gives the standard recipe, called <span class="hl">transfer learning</span>. Take a network already trained on a large dataset (<span class="hl">pretrained</span>). Remove its last layer, the <span class="hl">head</span>, which outputs scores for classes you don't care about. Attach a new, randomly initialized head with one output per class of your own. What's left of the old network, often called the <em>backbone</em>, turns an image into a list of features, and the head is just softmax regression on them.</p>
+  <p>The widget shows both the benefit and its limits. With 1 example per digit and small shifts and tilts, the network trained from scratch averages 56.4% and the one pretrained on digits and fine-tuned gets 70.8%. By 20 examples per digit the advantage is gone. These are tiny images that a tiny network can learn quickly, so scratch training catches up fast. With large photos and networks of 25 million parameters, it takes far more data to catch up.</p>
+
+  <div class="problem" data-id="tf-p1" data-answer="10245">
+    <span class="qtag">Practice 1</span>
+    <p class="q">The ResNet-50 backbone turns each image into 2,048 features. You attach a new fully connected head for 5 kinds of plant disease. How many parameters does the head have, counting biases?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A fully connected layer has inputs · outputs weights and one bias per output.</details>
+    <div class="solution" hidden><p><strong>10,245.</strong> 2,048 · 5 + 5. The whole original ResNet-50 has 25,557,032. If only the head is trained, a few hundred images have about 10,000 numbers to pin down instead of 25 million, which is why this works on small datasets.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="how">Freeze or fine-tune</h2>
+  <p>With the new head attached, you have a choice about the backbone:</p>
+  <ul>
+    <li><span class="hl">Frozen</span> (or "feature extraction"): keep the backbone's weights fixed and train only the head. It's fast and hard to overfit, but you're stuck with the old features.</li>
+    <li><span class="hl">Fine-tuning</span>: continue training the backbone too, starting from the pretrained weights, with a small learning rate. The features adapt to your task, but there are far more parameters to overfit.</li>
+  </ul>
+  <p>Set the widget to 500 examples per digit with no augmentation. The frozen digit network is stuck at 93.0%, below training from scratch at 97.2%: its features were made for 0 to 4, and more data for the head can't change them. The frozen clothing network does worse still, 88.5%, since its features come from a less similar task. Fine-tuning repairs most of that, reaching 95.8% from the clothing start.</p>
+  <p>Stanford's CS231n sums up the choice by two questions, how much data you have and how similar it is to the original:</p>
+  <table>
+    <thead><tr><th></th><th>Similar to the original data</th><th>Very different</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Small dataset</strong></td><td>Freeze the backbone, train a new head</td><td>Freeze, but take features from an earlier, more general layer</td></tr>
+      <tr><td><strong>Large dataset</strong></td><td>Fine-tune the whole network</td><td>Fine-tune the whole network, or train from scratch and compare</td></tr>
+    </tbody>
+  </table>
+  <p>These are starting points, not laws. In the widget with 5 examples per digit, fine-tuning beats freezing even on that small dataset (90.4% to 87.1% with small shifts and tilts). Freezing first is still the right opening move, because it takes minutes and gives you a baseline to beat.</p>
+
+  <div class="mcq" data-id="tf-q1" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">You have 200 labeled photos, 40 for each of 5 bird species, and a ResNet-50 pretrained on ImageNet, which includes many birds. What's the best first thing to try?</p>
+    <div class="choices">
+      <button type="button">Freeze the backbone and train a new 5-class head</button>
+      <button type="button" data-why="200 images can't pin down 25 million randomly initialized parameters. It would memorize them.">Train a ResNet-50 from scratch on the 200 photos</button>
+      <button type="button" data-why="The existing head scores 1,000 ImageNet classes. Your 5 species need their own outputs.">Keep the 1,000-class head and use its predictions directly</button>
+      <button type="button" data-why="A large learning rate would wreck the pretrained weights within a few steps, throwing away what makes them useful.">Fine-tune every layer with a large learning rate, so it adapts quickly</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Find the cell of the table: how much data is there, and how similar is it to ImageNet?</details>
+    <div class="solution" hidden><p><strong>Freeze and train a new head.</strong> The dataset is small and similar to the original, so the pretrained features should already separate birds well. Once that baseline is working, try fine-tuning with a small learning rate and keep it if validation improves.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="details">Getting fine-tuning right</h2>
+  <p>Fine-tuning fails in a few predictable ways, and each has a standard fix.</p>
+  <p><strong>The new head can wreck the backbone.</strong> At first the head is random, so its predictions are bad and it sends large, meaningless gradients back into carefully trained weights. The fix is to train in two phases: first the head alone with the backbone frozen, then unfreeze and train everything. fast.ai's <code>fine_tune</code> method does this by default, with one frozen epoch before the rest.</p>
+  <p><strong>Learning rates must be small, and smaller for earlier layers.</strong> The pretrained weights are already good, so they should move only a little, and the general early layers least of all. With <em>discriminative learning rates</em>, each group of layers gets its own rate. For example, use 0.001 for the head and divide by 10 for each group before it. If a fine-tuned model gets worse than the frozen one, the learning rate is the first suspect.</p>
+  <p><strong>Preprocessing must match.</strong> The backbone learned from images prepared in a particular way: a certain size, pixel range, and color normalization (subtracting a mean and dividing by a standard deviation for each channel). Feed it raw 0 to 255 values when it expects numbers near 0, and it runs without any error and gives poor features. Pretrained models publish their preprocessing; in torchvision it's <code>weights.transforms()</code>.</p>
+  <p><strong>Frozen isn't fully frozen with batch norm.</strong> <a href="83-training-nets.html#norm">Lesson 83</a>'s batch normalization layers keep running averages of the mean and standard deviation, and those aren't trained by gradients. They update on every forward pass in training mode. So turning off gradients for the backbone still lets its batch norm statistics drift toward your data, and with small batches the estimates are noisy. To freeze a backbone completely, also put it in evaluation mode with <code>.eval()</code>.</p>
+
+  <div class="problem" data-id="tf-p2" data-answer="0.00001|.00001|1e-5|1e-05|10^-5">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You split a pretrained network into an early group and a late group, followed by the new head. The head's learning rate is 0.001, and each group's rate is a tenth of the one after it. What is the early group's learning rate?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work backward from the head: head, late group, early group.</details>
+    <div class="solution" hidden><p><strong>0.00001.</strong> Head 0.001, late group 0.0001, early group 0.00001. The edge detectors barely move, while the head, which starts from nothing, learns 100 times faster.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tf-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">You turn off gradients for a pretrained ResNet's backbone, call <code>model.train()</code>, and train only the new head. Afterward, you find that the backbone gives different features for the same image than it did before training. What changed?</p>
+    <div class="choices">
+      <button type="button" data-why="With gradients off, the optimizer has nothing to apply to those weights.">The convolution weights, through the optimizer</button>
+      <button type="button" data-why="The head comes after the backbone. It can't affect the features going into it.">The head's weights, which feed back into the features</button>
+      <button type="button" data-why="Evaluation mode is deterministic, and the same weights give the same output every time.">Nothing; features vary randomly from run to run</button>
+      <button type="button">The batch norm layers' running means and standard deviations</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What in the network updates during a forward pass in training mode, with no gradient involved?</details>
+    <div class="solution" hidden><p><strong>The batch norm statistics.</strong> They're updated by the forward pass itself, so turning off gradients doesn't stop them. Keep the frozen backbone in <code>.eval()</code> mode while the head trains.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="augment">Data augmentation</h2>
+  <p>A photo of a cat, shifted a little or mirrored, is still a photo of a cat. <span class="hl">Data augmentation</span> uses that: each time a training image is loaded, alter it at random in a way that keeps its label true. Over many epochs, the network never sees exactly the same pixels twice, so it can't memorize them and has to rely on what the versions have in common. In <a href="77-overfitting.html">lesson 77</a>'s terms, it's a regularizer.</p>
+  <p>It's also how you teach invariances the architecture lacks. Lesson 84 noted that convolution handles shifts but not rotation or scale. Showing the network slightly rotated and rescaled examples teaches it to ignore those too. Common choices for photos:</p>
+  <ul>
+    <li><strong>Random resized crop</strong>: cut out a random region and scale it to the input size.</li>
+    <li><strong>Horizontal flip</strong>, half the time.</li>
+    <li><strong>Small rotations</strong> and changes in brightness, contrast, and color.</li>
+  </ul>
+  <p>In the widget, with 5 examples per digit, small shifts and tilts raise fine-tuning from 83.9% to 90.4%. With 500 examples, they add only 0.2 points. Augmentation stands in for variety that's missing from the data, so it helps most when data is scarce.</p>
+  <p>Validation and test images are <em>not</em> randomly augmented. You want to measure performance on real inputs, and to get the same score each time you measure.</p>
+
+  <div class="problem" data-id="tf-p3" data-answer="60000">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You train on 2,000 images for 30 epochs, with a fresh random augmentation each time an image is loaded. Assuming no two random alterations come out the same, how many different images does the network see?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many times is each image loaded over the whole run?</details>
+    <div class="solution" hidden><p><strong>60,000.</strong> 2,000 · 30. An epoch still has 2,000 images, so training takes no more steps than before. But don't mistake this for 60,000 real examples: they're all variations on the same 2,000 scenes, and no augmentation adds a cat you never photographed.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="augment-traps">Augmentation traps</h2>
+  <p>The rule is that the label must stay true. Whether an alteration is safe depends on the task, not on the alteration. Try it on this 6:</p>
+  <div class="panel">
+    <div class="tf-aug">
+      <svg id="tf-digit" viewBox="-14 -14 28 28" width="170" height="170" role="img" aria-label="A handwritten 6, altered by the controls"></svg>
+      <div>
+        <div class="tf-row"><label for="tf-rot">Rotation:</label><input id="tf-rot" type="range" min="-180" max="180" step="5" value="0"><span class="mono" id="tf-deg">0°</span></div>
+        <div class="tf-row"><button type="button" class="btn" id="tf-flip">Flip left to right</button><button type="button" class="btn" id="tf-rand">Random small change</button><button type="button" class="btn" id="tf-reset">Reset</button></div>
+        <div class="tf-out" id="tf-msg" aria-live="polite" style="min-height:4.6em"></div>
+      </div>
+    </div>
+  </div>
+  <p>Turned upside down, a 6 is a 9, but the training label still says 6. Now set the first widget to <strong>Any rotation</strong>. With 5 examples per digit, fine-tuning falls from 90.4% to 64.5%, and even 500 examples don't rescue it. The output below the chart shows how often 6 and 9 get swapped: around 18% of the time, up from about half a percent. The network was told, in effect, that the difference doesn't matter. The same trap catches real projects: flipping a "turn left" sign, mirroring text, or shifting the colors when color is what tells a ripe fruit from an unripe one.</p>
+  <p>Two subtler traps:</p>
+  <ul>
+    <li><strong>Leakage.</strong> If you create augmented copies first and split into training and test sets afterward, versions of the same photo land on both sides, and the test score measures memory. This is <a href="75-learning.html">lesson 75</a>'s leakage again. Split first, then augment only the training part.</li>
+    <li><strong>Averages hide harm.</strong> In 2022 Randall Balestriero, Leon Bottou, and Yann LeCun reported that adding random crops when training a ResNet-50 on ImageNet cut its accuracy on one class, "barn spider," from 68% to 46%. Techniques chosen because they raise the average can still hurt particular classes, so check accuracy per class.</li>
+  </ul>
+
+  <div class="mcq" data-id="tf-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You're training a model to read a photo of an analog clock and report the time. Which augmentation is <em>not</em> safe?</p>
+    <div class="choices">
+      <button type="button" data-why="A slightly darker clock shows the same time.">Small random changes in brightness</button>
+      <button type="button">A random horizontal flip</button>
+      <button type="button" data-why="Moving the clock within the frame doesn't move its hands relative to its face.">Shifting the image a few pixels</button>
+      <button type="button" data-why="A clock photographed from a little closer shows the same time.">Zooming in or out by up to 10%</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each one, imagine a clock showing 3:00. Does the altered image still show 3:00?</details>
+    <div class="solution" hidden><p><strong>The flip.</strong> Mirrored, 3:00 looks like 9:00, but the label still says 3:00. Horizontal flips are a default for photos of animals and objects, which is exactly why they get left on for tasks where they're wrong.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tf-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A colleague makes 10 augmented copies of each of 500 photos, shuffles all 5,000, and holds out 1,000 as a test set. The model scores 99% there and 78% on newly taken photos. What's the likeliest explanation?</p>
+    <div class="choices">
+      <button type="button" data-why="Unsafe augmentations would confuse the labels and lower the held-out score too.">The augmentations changed the labels</button>
+      <button type="button" data-why="1,000 test images would give a fairly precise score if they were independent of the training set. They aren't.">The test set is too small to trust</button>
+      <button type="button">Copies of the same photos are in both sets, so the 99% measures memorization</button>
+      <button type="button" data-why="Pretraining might raise the real accuracy, but it wouldn't explain the gap between 99% and 78%.">The model wasn't pretrained</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Take one photo in the test set. Where are its other nine copies likely to be?</details>
+    <div class="solution" hidden><p><strong>Leakage.</strong> With 80% of the copies in training, almost every test image has close relatives there. Split the 500 originals first, then augment only the training ones. The honest score is probably near 78%.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The X-ray model that recognized the hospital, 2018</h3>
+    <p>John Zech and colleagues followed this lesson's recipe: a DenseNet-121 network pretrained on ImageNet, fine-tuned to detect pneumonia in chest X-rays. They had 158,323 X-rays from three sources: the National Institutes of Health (NIH), Mount Sinai Hospital, and Indiana University. Trained on NIH and Mount Sinai together, the model scored an AUC of 0.931 on held-out X-rays from those same two places. On Indiana's, it scored 0.815.</p>
+    <p>The likely reason is unsettling. At Mount Sinai, 34.2% of the X-rays showed pneumonia; at NIH, 1.2%. So knowing the hospital tells you a lot. The authors checked a "model" that ignores the image and just ranks patients by which hospital they came from, and it got an AUC of 0.861 on the combined data. And networks turned out to be superb at telling hospitals apart: one trained for it identified 22,050 of 22,062 NIH test images correctly. Among the clues it used was a metal token that technicians place in the corner of the frame, but most regions of the image gave the hospital away even without it.</p>
+    <p>The more the authors skewed pneumonia rates between the two hospitals in the training data, the better the model scored on data from those hospitals, with no matching gain on outside data. The usual held-out test set couldn't reveal the problem, because it had the same shortcut in it. Transfer learning makes a strong model cheap to build, and it will happily fine-tune toward whatever predicts the label, including things you'd call cheating. The defense is the one that caught it here: test on data collected somewhere else.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Early layers learn general features and late layers specific ones, so keep a pretrained backbone and replace the head.</li>
+    <li>Small dataset: freeze the backbone first. More data: fine-tune. The less similar the original task, the more the features need to adapt.</li>
+    <li>Train the new head first, use small learning rates (smallest for early layers), and match the pretrained model's preprocessing.</li>
+    <li>To freeze batch norm, use <code>.eval()</code> as well as turning off gradients.</li>
+    <li>Augment only the training set, only after splitting, and only in ways that keep the label true.</li>
+    <li>A held-out set from the same source shares its shortcuts. Test on data from elsewhere, and look at accuracy per class.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>The setup in PyTorch, with a ResNet-18 pretrained on ImageNet and a new head for 10 classes. It needs the <code>torch</code> and <code>torchvision</code> packages.</p>
+<pre><code>import torch
+from torch import nn
+from torchvision.models import resnet18, ResNet18_Weights
+from torchvision.transforms import v2
+
+weights = ResNet18_Weights.DEFAULT
+model = resnet18(weights=weights)            # downloads about 45 MB once
+
+for p in model.parameters():                 # freeze everything...
+    p.requires_grad = False
+model.fc = nn.Linear(model.fc.in_features, 10)   # ...then add a new head
+
+count = lambda ps: sum(p.numel() for p in ps)
+print("trainable:", count(p for p in model.parameters() if p.requires_grad))
+print("total:    ", count(model.parameters()))
+
+# Random versions for training; the pretrained model's own preprocessing for testing.
+train_tf = v2.Compose([
+    v2.RandomResizedCrop(224),
+    v2.RandomHorizontalFlip(),
+    v2.ToImage(), v2.ToDtype(torch.float32, scale=True),
+    v2.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+])
+test_tf = weights.transforms()
+
+# Later, to fine-tune: unfreeze, with a much smaller rate for the old layers.
+for p in model.parameters():
+    p.requires_grad = True
+old = [p for name, p in model.named_parameters() if not name.startswith("fc.")]
+optimizer = torch.optim.AdamW([
+    {"params": old, "lr": 1e-5},
+    {"params": model.fc.parameters(), "lr": 1e-3},
+])</code></pre>
+  <p>Output:</p>
+<pre><code>trainable: 5130
+total:     11181642</code></pre>
+  <p>Point <code>torchvision.datasets.ImageFolder</code> at a folder of your own photos, one subfolder per class, and lesson 83's training loop does the rest.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="tf-c1" data-answer="200|200s|200seconds">
+    <span class="qtag">Challenge</span>
+    <p class="q">Your laptop takes 20 ms to push one image through a frozen backbone, and training the head on ready-made features takes almost no time. With 2,000 images, 30 epochs, and fresh random augmentation every epoch, the backbone runs for 1,200 seconds. A colleague points out that a frozen backbone always gives the same features for the same image, so features can be computed once and saved. You settle on a compromise: make 5 fixed augmented versions of each image, save their features, and train the head on those for as many epochs as you like. How many seconds does the backbone run for now?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Check the 1,200 first: images · epochs · time per image. Then count how many different images the backbone must process in the new plan.</details>
+    <div class="solution" hidden><p><strong>200.</strong> 2,000 · 5 · 0.02 s = 200 s, whatever the number of epochs. Without augmentation, it would be 2,000 · 0.02 = 40 s. Fresh augmentation makes every input new, so nothing can be reused, and fine-tuning rules saving out entirely, because the backbone changes at every step. Saving features is why freezing first is such a cheap baseline: after one pass, you can try dozens of heads in seconds.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="tf-c2" data-answer="0.75|.75|75%|0.751|.751">
+    <span class="qtag">Challenge</span>
+    <p class="q">Two clinics each contribute 1,000 scans. At clinic A, 40% of patients are sick; at clinic B, 5%. A useless model ignores the scan and outputs 0.4 for clinic A and 0.05 for clinic B. Within either clinic alone its AUC is 0.5. What is its AUC on all 2,000 scans together? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>From <a href="78-evaluation.html#roc">lesson 78</a>: AUC is the chance that a random sick patient scores higher than a random healthy one, with ties counting half. Of the 450 sick patients, what share are from A? Of the 1,550 healthy ones?</details>
+    <div class="solution" hidden><p><strong>0.75.</strong> The sick: 400 from A and 50 from B, so 400/450 = 0.889 are from A. The healthy: 600 from A and 950 from B, so 0.387 are from A. The sick patient scores higher when they're from A and the healthy one from B: 0.889 · 0.613 = 0.545. They tie when both are from the same clinic: 0.889 · 0.387 + 0.111 · 0.613 = 0.412, which counts half, 0.206. Total: 0.751. A model that never looks at a scan appears respectable, purely because the clinics were pooled. Always compute the metric within each source as well as overall.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="transfer">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs231n.github.io/transfer-learning/" target="_blank" rel="noopener">Stanford CS231n: Transfer Learning</a><span>The freeze-or-fine-tune scenarios and practical advice.</span></li>
+      <li><a href="https://course.fast.ai/Lessons/lesson1.html" target="_blank" rel="noopener">fast.ai: Practical Deep Learning, lesson 1</a><span>Fine-tune a pretrained model on your own photos, start to finish.</span></li>
+      <li><a href="https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html" target="_blank" rel="noopener">PyTorch: Transfer Learning for Computer Vision</a><span>Both strategies on a small image dataset, with full training code.</span></li>
+      <li><a href="https://docs.pytorch.org/vision/stable/transforms.html" target="_blank" rel="noopener">torchvision: Transforms</a><span>The available augmentations and how to combine them.</span></li>
+      <li><a href="https://arxiv.org/abs/1411.1792" target="_blank" rel="noopener">Yosinski et al. (2014): How Transferable Are Features in Deep Neural Networks?</a><span>The layer-by-layer measurements of general and specific features.</span></li>
+      <li><a href="https://arxiv.org/abs/1801.06146" target="_blank" rel="noopener">Howard and Ruder (2018): Universal Language Model Fine-tuning</a><span>Discriminative learning rates and gradual unfreezing, applied to text.</span></li>
+      <li><a href="https://arxiv.org/abs/2204.03632" target="_blank" rel="noopener">Balestriero, Bottou, and LeCun (2022): The Effects of Regularization and Data Augmentation Are Class Dependent</a><span>Where the barn spider numbers come from.</span></li>
+      <li><a href="https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002683" target="_blank" rel="noopener">Zech et al. (2018): Variable Generalization Performance of a Deep Learning Model to Detect Pneumonia</a><span>The study behind the story, free to read.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Results of real PyTorch runs: [mean, min, max accuracy %, % of 6s and 9s swapped] over 5 seeds.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const NAMES = ['From scratch', 'Pretrained on digits, frozen', 'Pretrained on digits, fine-tuned', 'Pretrained on clothing, frozen', 'Pretrained on clothing, fine-tuned'];
+    const COL = ['#7d8b99', '#2f6fd6', '#2f6fd6', '#d9480f', '#d9480f'];
+    const RES = {
+      '1|none': [[61.7,47.0,68.7,4.3],[66.6,62.7,70.3,2.9],[65.2,58.6,68.5,3.5],[48.6,36.8,57.4,10.4],[50.3,38.5,60.9,10.5]],
+      '1|small': [[56.4,49.4,67.0,6.1],[69.6,61.6,77.5,2.1],[70.8,63.6,74.1,2.5],[50.3,45.3,58.5,6.9],[54.9,47.5,64.9,7.0]],
+      '1|full': [[31.4,25.9,33.8,21.6],[43.6,37.3,50.2,25.7],[45.7,38.0,51.7,26.4],[31.3,20.5,36.7,29.5],[35.4,26.2,44.1,28.7]],
+      '5|none': [[82.6,79.5,84.5,0.5],[82.7,80.1,85.2,1.1],[83.9,77.6,86.3,1.0],[70.9,69.2,73.3,0.9],[73.7,68.3,76.3,0.8]],
+      '5|small': [[85.7,80.4,88.7,0.4],[87.1,83.8,89.7,0.8],[90.4,87.9,91.4,0.5],[72.8,68.2,75.2,0.9],[81.0,72.4,85.8,0.4]],
+      '5|full': [[59.4,47.3,66.8,30.9],[59.4,56.3,61.9,20.3],[64.5,60.4,69.2,18.3],[43.0,35.9,53.1,22.7],[57.6,51.7,64.7,24.6]],
+      '20|none': [[92.2,91.6,93.3,0.3],[90.1,89.0,92.5,0.8],[92.6,91.2,93.3,0.4],[80.8,78.0,83.5,0.4],[87.1,85.9,89.0,0.2]],
+      '20|small': [[94.4,93.2,95.8,0.2],[90.2,89.0,91.3,0.6],[94.2,92.2,95.4,0.3],[82.1,79.5,84.3,0.4],[92.4,90.6,93.8,0.4]],
+      '20|full': [[78.5,75.0,81.5,17.6],[59.5,54.1,62.7,15.5],[70.8,67.4,73.2,20.2],[47.8,43.7,53.1,13.8],[66.4,63.1,69.2,19.2]],
+      '100|none': [[96.0,95.2,96.4,0.1],[92.3,90.1,94.1,0.5],[95.5,94.8,95.8,0.3],[86.4,85.4,86.9,0.2],[94.2,93.8,94.5,0.1]],
+      '100|small': [[96.5,94.5,97.9,0.1],[92.4,90.4,93.7,0.3],[95.0,94.3,95.9,0.2],[85.0,83.3,86.0,0.2],[95.5,94.2,95.9,0.1]],
+      '100|full': [[73.7,66.0,82.3,23.7],[55.0,50.8,60.6,35.3],[65.8,61.2,69.7,34.8],[51.6,46.6,55.5,13.7],[69.9,62.9,73.8,16.8]],
+      '500|none': [[97.2,96.3,98.0,0.2],[93.0,92.3,94.2,0.6],[96.0,95.1,96.4,0.3],[88.5,88.1,89.1,0.1],[95.8,95.3,96.6,0.1]],
+      '500|small': [[97.6,97.3,97.9,0.1],[92.7,91.5,93.9,0.4],[96.2,94.7,96.8,0.2],[86.2,85.1,87.1,0.3],[96.3,95.7,96.7,0.2]],
+      '500|full': [[80.2,75.3,82.9,17.5],[58.6,51.5,63.9,24.4],[68.1,63.5,74.0,27.4],[53.7,48.8,56.2,14.8],[70.4,63.5,74.1,18.5]]
+    };
+    let n = '5', a = 'small';
+    function render() {
+      const rows = RES[`${n}|${a}`], X = v => 10 + v * 4.9;
+      let s = '<svg viewBox="0 0 580 262" role="img" aria-label="Test accuracy of the five strategies; the numbers are in the text below." style="width:100%;display:block">';
+      [0, 20, 40, 60, 80, 100].forEach(v => { s += `<path d="M${X(v)},4 V236" stroke="var(--grid)"/><text class="gsmall" x="${X(v)}" y="254" text-anchor="middle">${v}%</text>`; });
+      rows.forEach((r, i) => {
+        const y = 8 + i * 46;
+        s += `<text class="gsmall" x="${X(0)}" y="${y + 11}">${NAMES[i]}</text>`;
+        s += `<rect x="${X(0)}" y="${y + 17}" width="${(r[0] * 4.9).toFixed(1)}" height="18" fill="${COL[i]}" fill-opacity="${i % 2 ? .45 : .85}" stroke="${COL[i]}"/>`;
+        s += `<path d="M${X(r[1])},${y + 26} H${X(r[2])} M${X(r[1])},${y + 21} v10 M${X(r[2])},${y + 21} v10" stroke="var(--ink)" stroke-width="1.5"/>`;
+        s += `<text class="glabel" x="${X(r[2]) + 7}" y="${y + 31}">${r[0].toFixed(1)}%</text>`;
+      });
+      $('tf-svg').innerHTML = s + '</svg>';
+      const best = rows.reduce((b, r, i) => r[0] > rows[b][0] ? i : b, 0);
+      $('tf-out').innerHTML = `${n} example${n === '1' ? '' : 's'} per digit, ${5 * n} in all. Best on average: <b>${NAMES[best].toLowerCase()}</b>, ${rows[best][0].toFixed(1)}%.<br>From scratch: ${rows[0][0].toFixed(1)}%. Digits, fine-tuned: ${rows[2][0].toFixed(1)}%.<br>6s and 9s mistaken for each other (digits, fine-tuned): ${rows[2][3].toFixed(1)}% of the time.`;
+    }
+    const seg = (id, set) => $(id).querySelectorAll('button').forEach((b, _, all) => { b.onclick = () => { set(b.dataset.v); all.forEach(x => x.setAttribute('aria-pressed', String(x === b))); render(); }; });
+    seg('tf-n', v => { n = v; }); seg('tf-a', v => { a = v; });
+    render();
+
+    // One MNIST 6, gray levels 0-9.
+    const SIX = '0000000000000000000000000000|0000000000000000000000000000|0000000000000000000000000000|0000000000000000169200000000|0000000000000001899200000000|0000000000000004995000000000|0000000000000029970000000000|0000000000000059700000000000|0000000000000399100000000000|0000000000000794000000000000|0000000000003970000000000000|0000000000075810000000000000|0000000000199300000000000000|0000000000897000011000000000|0000000000993005898200000000|0000000002992055699800000000|0000000007970000089920000000|0000000007930000099800000000|0000000007950000099500000000|0000000007973000299200000000|0000000005899636995000000000|0000000000279999980000000000|0000000000002787200000000000|0000000000000000000000000000|0000000000000000000000000000|0000000000000000000000000000|0000000000000000000000000000|0000000000000000000000000000'.split('|');
+    let flip = false, dx = 0, dy = 0;
+    const px = SIX.map((row, r) => [...row].map((v, c) => +v ? `<rect x="${c - 14}" y="${r - 14}" width="1.03" height="1.03" fill="#1b2a41" fill-opacity="${(v / 9).toFixed(2)}"/>` : '').join('')).join('');
+    function draw() {
+      const rot = +$('tf-rot').value, t = Math.abs(rot);
+      $('tf-deg').textContent = `${String(rot).replace('-', '−')}°`;
+      $('tf-digit').innerHTML = `<g transform="translate(${dx} ${dy}) rotate(${rot}) scale(${flip ? -1 : 1} 1)">${px}</g>`;
+      $('tf-msg').innerHTML = 'Label in the training set: <b>6</b>.<br>' + (flip ? 'A mirrored 6 isn\'t any digit. The network would spend effort on images it will never meet.'
+        : t <= 15 ? 'Still clearly a 6, so the label is true. This is the range used by "Small shifts and tilts."'
+        : t < 120 ? 'Tilted further than people write. It\'s of little use, and getting risky.'
+        : 'This now looks like a 9, and the label is wrong.');
+    }
+    $('tf-rot').oninput = draw;
+    $('tf-flip').onclick = () => { flip = !flip; draw(); };
+    $('tf-rand').onclick = () => { flip = false; $('tf-rot').value = Math.round(Math.random() * 6 - 3) * 5; dx = Math.random() * 4 - 2; dy = Math.random() * 4 - 2; draw(); };
+    $('tf-reset').onclick = () => { flip = false; dx = dy = 0; $('tf-rot').value = 0; draw(); };
+    draw();
+  })();
+</script>
+</body>
+</html>
