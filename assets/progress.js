@@ -48,6 +48,7 @@
     'neural-nets': ['nn-c1', 'nn-c2'],
     backprop: ['bp-c1', 'bp-c2'],
     'training-nets': ['tr-c1', 'tr-c2'],
+    cnns: ['cn-c1', 'cn-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';

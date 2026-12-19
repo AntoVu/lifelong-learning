@@ -41,7 +41,7 @@ Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 | 11 | Security | 6 lessons |
 | 12 | Math for machine learning | 6 lessons |
 | 13 | Machine learning | 6 lessons |
-| 14 | Deep learning | 3 of 6 lessons |
+| 14 | Deep learning | 4 of 6 lessons |
 | 15 | Language models | Coming soon |
 | 16 | Building with AI | Coming soon |
 | 17 | Where AI is heading | Coming soon |

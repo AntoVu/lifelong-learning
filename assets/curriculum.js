@@ -192,7 +192,7 @@ window.CURRICULUM = [
       { id: 'neural-nets', title: 'Neural networks: neurons, layers, and activations', href: 'lessons/81-neural-nets.html', minutes: 45 },
       { id: 'backprop', title: 'Backpropagation and automatic differentiation', href: 'lessons/82-backprop.html', minutes: 45 },
       { id: 'training-nets', title: 'Training deep networks', href: 'lessons/83-training-nets.html', minutes: 45 },
-      { id: 'cnns', title: 'Convolutional networks' },
+      { id: 'cnns', title: 'Convolutional networks', href: 'lessons/84-cnns.html', minutes: 50 },
       { id: 'transfer', title: 'Transfer learning and data augmentation' },
       { id: 'debugging-nets', title: 'Debugging a neural network' },
     ],

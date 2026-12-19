@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convolutional networks | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .cn-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; font: .85rem var(--sans); }
+  .cn-maps { display: flex; flex-wrap: wrap; gap: 1rem 1.4rem; align-items: flex-start; margin: .8rem 0; }
+  .cn-maps figure { margin: 0; font: .85rem var(--sans); }
+  .cn-maps svg { display: block; margin-top: .3rem; max-width: 100%; cursor: pointer; }
+  #cn-in { touch-action: none; }
+  #cn-pool { cursor: default; }
+  .cn-k { display: grid; grid-template-columns: repeat(3, 3.6rem); gap: .25rem; }
+  .cn-k input { width: 100%; box-sizing: border-box; font: .85rem var(--mono); text-align: center; padding: .25em; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--ink); }
+  .cn-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .6rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 14: Deep learning, lesson 4 of 6</div>
+    <h1>Convolutional networks</h1>
+    <p class="lede">The networks so far treat an image as a flat list of numbers, with no idea which pixels are neighbors. A convolutional network builds in two facts about images: nearby pixels belong together, and a pattern means the same thing wherever it appears. That cuts the number of weights enormously, and it's how neural networks took over computer vision in 2012. This lesson covers the operation, the shape arithmetic you'll do every time you build one, and the designs that made them work.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cn-title">
+    <h2 id="cn-title" style="margin-top:0">Slide a filter over an image</h2>
+    <div class="try">Click or drag on the image to draw (1 is ink, 0 is blank). The 3 × 3 filter slides over it, and each position produces one number in the feature map. Click a number there to see which pixels it came from and the arithmetic. Then switch filters, and press <strong>Shift right</strong> to see what moves. Nothing is graded.</div>
+    <div class="cn-row"><span>Drawing:</span><div class="seg" id="cn-img" role="group" aria-label="Drawing"><button type="button" data-v="block">Block</button><button type="button" data-v="seven">Seven</button><button type="button" data-v="diag">Diagonal</button><button type="button" data-v="clear">Clear</button><button type="button" data-v="shift">Shift right</button></div></div>
+    <div class="cn-row"><span>Filter:</span><div class="seg" id="cn-f" role="group" aria-label="Filter"><button type="button" data-v="vert" aria-pressed="true">Vertical edges</button><button type="button" data-v="horiz" aria-pressed="false">Horizontal edges</button><button type="button" data-v="blur" aria-pressed="false">Blur</button></div></div>
+    <div class="cn-row"><span>Filter weights<br>(edit them):</span><div class="cn-k" id="cn-k"></div></div>
+    <div class="cn-row"><span>Stride:</span><div class="seg" id="cn-s" role="group" aria-label="Stride"><button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="2" aria-pressed="false">2</button></div><span>Padding:</span><div class="seg" id="cn-p" role="group" aria-label="Padding"><button type="button" data-v="0" aria-pressed="true">0</button><button type="button" data-v="1" aria-pressed="false">1</button></div></div>
+    <div class="cn-maps">
+      <figure><span id="cn-inlab">Image, 10 × 10</span><svg id="cn-in" tabindex="0" role="group" aria-label="Image. Arrow keys move the cursor, space draws or erases."></svg></figure>
+      <figure><span id="cn-outlab"></span><svg id="cn-fm" tabindex="0" role="group" aria-label="Feature map. Arrow keys choose a position."></svg></figure>
+      <figure><span id="cn-poollab"></span><svg id="cn-pool" role="img" aria-label="Feature map after ReLU and max pooling"></svg></figure>
+    </div>
+    <div class="cn-out" id="cn-out" aria-live="polite"></div>
+  </section>
+  <p>Blue numbers are positive, orange ones negative. The vertical-edge filter responds along the left and right sides of the block and nowhere else. The last grid keeps only the strongest positive response in each 2 × 2 area; section 4 explains why. Stride and padding come in section 2.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain why fully connected layers suit images badly, and which two ideas fix it.</li>
+      <li>Compute a convolution by hand and say what a simple filter detects.</li>
+      <li>Work out output sizes from filter size, stride, and padding, and count a layer's parameters.</li>
+      <li>Explain what pooling keeps and discards, and compute a receptive field.</li>
+      <li>Describe what AlexNet and ResNet each contributed, and why residual connections allow very deep networks.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#conv">From fully connected to convolution</a></li>
+      <li><a href="#shape">Stride, padding, and output size</a></li>
+      <li><a href="#channels">Channels and parameters</a></li>
+      <li><a href="#pooling">Pooling, shifts, and receptive fields</a></li>
+      <li><a href="#networks">Whole networks: LeNet, AlexNet, ResNet</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="conv">From fully connected to convolution</h2>
+  <p><a href="81-neural-nets.html">Lesson 81</a> counted 101,770 parameters in a small network for 28 × 28 digits, nearly all of them in the first layer, because every pixel connects to every hidden unit. A modest color photo makes that far worse. At 224 × 224 pixels with 3 color values each, it has 150,528 inputs, so a fully connected layer of 1,000 units needs about 150 million weights. That's slow, and it invites overfitting. It's also wasteful: a unit that learns to spot an eye in the top left corner knows nothing about eyes anywhere else.</p>
+  <p>A convolutional layer makes two changes:</p>
+  <ul>
+    <li><strong>Local connections.</strong> Each unit looks at only a small patch, such as 3 × 3 pixels. Edges, corners, and textures are local, so a small patch is enough to detect them.</li>
+    <li><strong>Shared weights.</strong> Every unit uses the <em>same</em> weights on its own patch. One set of weights, called a <span class="hl">filter</span> or <em>kernel</em>, slides across the whole image. Whatever it learns to detect, it detects everywhere.</li>
+  </ul>
+  <p>At each position, the layer takes the <a href="69-vectors.html">dot product</a> of the filter and the patch under it: multiply matching entries and add them up (plus one bias, as in any neuron). The grid of results is a <span class="hl">feature map</span>. Here's one position worked out:</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="cn-d1" style="max-width:640px">
+      <title id="cn-d1">A 3 by 3 image patch with rows 0 0 1, 0 0 1, 0 1 1, times a filter with every row minus 1, 0, 1, gives 3. The right column adds 3 and the left column subtracts 0.</title>
+      <g fill="var(--panel)" stroke="var(--ink)">
+        <rect x="30" y="40" width="120" height="120"/><rect x="220" y="40" width="120" height="120"/>
+        <path d="M70,40 V160 M110,40 V160 M30,80 H150 M30,120 H150 M260,40 V160 M300,40 V160 M220,80 H340 M220,120 H340" fill="none"/>
+      </g>
+      <rect x="500" y="75" width="50" height="50" fill="var(--hl)" stroke="var(--ink)"/>
+      <g class="mono" text-anchor="middle">
+        <text class="mono" x="50" y="65">0</text><text class="mono" x="90" y="65">0</text><text class="mono" x="130" y="65">1</text>
+        <text class="mono" x="50" y="105">0</text><text class="mono" x="90" y="105">0</text><text class="mono" x="130" y="105">1</text>
+        <text class="mono" x="50" y="145">0</text><text class="mono" x="90" y="145">1</text><text class="mono" x="130" y="145">1</text>
+        <text class="mono" x="240" y="65">−1</text><text class="mono" x="280" y="65">0</text><text class="mono" x="320" y="65">1</text>
+        <text class="mono" x="240" y="105">−1</text><text class="mono" x="280" y="105">0</text><text class="mono" x="320" y="105">1</text>
+        <text class="mono" x="240" y="145">−1</text><text class="mono" x="280" y="145">0</text><text class="mono" x="320" y="145">1</text>
+        <text class="mono" x="525" y="105" fill="#1b2a41">3</text>
+      </g>
+      <g class="glabel" text-anchor="middle"><text class="glabel" x="185" y="106">·</text><text class="glabel" x="425" y="106">= (1+1+1) − (0+0+0) =</text></g>
+      <g text-anchor="middle"><text class="gsmall" x="90" y="28">image patch</text><text class="gsmall" x="280" y="28">filter</text><text class="gsmall" x="525" y="65">output</text></g>
+    </svg>
+    <figcaption>This filter computes the right column minus the left column. It's large where the image goes from blank to ink, left to right.</figcaption>
+  </figure>
+  <p>The middle column has weight 0, so the stray 1 at the bottom doesn't matter. On a patch with no left-to-right change the two columns cancel and the output is 0. On the far side of the block, where ink turns to blank, the output is −3.</p>
+  <p>People designed filters like this by hand for decades. In a convolutional network, nobody does. The filter's nine weights are ordinary parameters that start random and are learned by gradient descent, like any others. The backward pass is <a href="82-backprop.html">lesson 82</a>'s rule for a value used in several places: a shared weight's gradient is the sum of the gradients from every position where it was used.</p>
+  <p>One naming note: in mathematics, "convolution" flips the filter before sliding it. What deep learning libraries compute, without the flip, is properly called <em>cross-correlation</em>. Since the weights are learned, it makes no practical difference; the network would simply learn the flipped version.</p>
+
+  <div class="problem" data-id="cn-p1" data-answer="-11">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Apply the same vertical-edge filter (every row is −1, 0, 1) to a patch with rows (5, 5, 1), (4, 2, 0), and (6, 1, 3). What is the output?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add the right column, then subtract the sum of the left column. The middle column doesn't count.</details>
+    <div class="solution" hidden><p><strong>−11.</strong> Right column: 1 + 0 + 3 = 4. Left column: 5 + 4 + 6 = 15. 4 − 15 = −11. The values drop from left to right, so the response is strongly negative.</p></div>
+  </div>
+
+  <div class="mcq" data-id="cn-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You brighten a photo by adding 50 to every pixel. How does the vertical-edge filter's feature map change, away from the image's border?</p>
+    <div class="choices">
+      <button type="button" data-why="Adding 50 to each pixel adds 50 times the sum of the weights. What is the sum of this filter's weights?">Every value goes up by 50</button>
+      <button type="button" data-why="Three pixels in the right column gain 50 each, but the left column gains just as much and is subtracted.">Every value goes up by 150</button>
+      <button type="button">It doesn't change</button>
+      <button type="button" data-why="The filter responds to differences between columns, and adding a constant leaves differences alone.">The edges get stronger</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work out how much the right column's sum gains, and how much the left column's sum gains.</details>
+    <div class="solution" hidden><p><strong>It doesn't change.</strong> The right column gains 150 and the left gains 150, so the difference is the same. The filter's weights add up to 0, which makes it blind to overall brightness and sensitive only to change. The blur filter's weights add up to 1, so its output would go up by exactly 50.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="shape">Stride, padding, and output size</h2>
+  <p>In the widget, a 10 × 10 image becomes an 8 × 8 feature map, because a 3 × 3 filter has only 8 places to stand along each side. Two settings change that:</p>
+  <ul>
+    <li><span class="hl">Padding</span> p adds a border of p zeros around the image. With p = 1 and a 3 × 3 filter, the output is the same size as the input. Without padding, every layer trims the image, and border pixels are seen by fewer positions than central ones.</li>
+    <li><span class="hl">Stride</span> s is how far the filter moves each time. With s = 2 it visits every other position, so the output is about half as wide and half as tall. That saves computation in all the later layers.</li>
+  </ul>
+  <p>For an input n pixels wide and a filter f wide:</p>
+  <p style="text-align:center" class="mono">output width = ⌊(n + 2p − f) / s⌋ + 1</p>
+  <p>Read it from the inside out. The padded image is n + 2p wide. The filter's left edge can move n + 2p − f pixels before the filter hits the end. Divide by the stride for the number of moves, rounding down (⌊ ⌋) because a partial move doesn't fit, and add 1 for the starting position. Height works the same way.</p>
+  <p>Example: a 10-wide image, a 3-wide filter, stride 2, padding 1 gives ⌊(10 + 2 − 3) / 2⌋ + 1 = ⌊4.5⌋ + 1 = 5. Set those values in the widget to check.</p>
+
+  <div class="problem" data-id="cn-p2" data-answer="55|55x55|55×55">
+    <span class="qtag">Practice 2</span>
+    <p class="q">The first layer of AlexNet, which you'll meet in section 5, slides an 11 × 11 filter over a 227 × 227 image with stride 4 and no padding. How wide is the feature map?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>⌊(n + 2p − f) / s⌋ + 1 with n = 227, p = 0, f = 11, s = 4.</details>
+    <div class="solution" hidden><p><strong>55.</strong> (227 − 11) / 4 + 1 = 54 + 1 = 55. The AlexNet paper actually says the images are 224 × 224, but that gives ⌊53.25⌋ + 1 = 54, which doesn't match the rest of the paper's sizes. Stanford's CS231n notes use 227, which does. Doing this arithmetic is how readers caught it.</p></div>
+  </div>
+
+  <div class="problem" data-id="cn-p3" data-answer="2|p=2">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You want a layer of 5 × 5 filters with stride 1 to keep a 32 × 32 input at 32 × 32. How much padding does it need?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>With stride 1 the output width is n + 2p − f + 1. Set it equal to n and solve for p.</details>
+    <div class="solution" hidden><p><strong>2.</strong> n + 2p − 5 + 1 = n gives p = 2. In general p = (f − 1) / 2 keeps the size at stride 1, which is one reason filters nearly always have odd widths: 3 needs 1, 5 needs 2, 7 needs 3.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="channels">Channels and parameters</h2>
+  <p>A color image isn't one grid but three, one each for red, green, and blue. These are its <span class="hl">channels</span>. A filter always spans all the input channels, so a "3 × 3 filter" on a color image really has 3 × 3 × 3 = 27 weights. It multiplies all 27 by the values under it and adds everything into <em>one</em> number per position. So one filter produces one feature map, however many channels go in.</p>
+  <p>One filter detects one kind of pattern, so a layer has many filters, 64 for example. Their 64 feature maps are stacked to form the output, which then has 64 channels, and the next layer's filters span all 64. That's how later layers combine simple patterns into complex ones: a corner is a horizontal edge and a vertical edge in the same place.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 210" role="img" aria-labelledby="cn-d2" style="max-width:640px">
+      <title id="cn-d2">An input with 3 channels, 224 by 224. A 3 by 3 by 3 patch goes into 64 filters, each with 27 weights and a bias. The output has 64 channels, 224 by 224, one per filter.</title>
+      <defs><marker id="cn-ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)">
+        <rect x="54" y="36" width="100" height="100"/><rect x="42" y="48" width="100" height="100"/><rect x="30" y="60" width="100" height="100"/>
+      </g>
+      <rect x="66" y="92" width="26" height="26" fill="var(--hl)" stroke="var(--ink)"/>
+      <path d="M92,105 H232" stroke="var(--ink)" fill="none" marker-end="url(#cn-ar)"/>
+      <g fill="var(--panel)" stroke="var(--ink)"><rect x="240" y="48" width="110" height="28"/><rect x="240" y="84" width="110" height="28"/><rect x="240" y="138" width="110" height="28"/></g>
+      <path d="M356,105 H414" stroke="var(--ink)" fill="none" marker-end="url(#cn-ar)"/>
+      <g fill="var(--panel)" stroke="var(--ink)">
+        <rect x="466" y="30" width="100" height="100"/><rect x="458" y="38" width="100" height="100"/><rect x="450" y="46" width="100" height="100"/><rect x="442" y="54" width="100" height="100"/><rect x="434" y="62" width="100" height="100"/><rect x="426" y="70" width="100" height="100"/>
+      </g>
+      <rect x="470" y="112" width="9" height="9" fill="var(--hl)" stroke="var(--ink)"/>
+      <g text-anchor="middle">
+        <text class="gsmall" x="295" y="67">filter 1</text><text class="gsmall" x="295" y="103">filter 2</text><text class="gsmall" x="295" y="130">⋮</text><text class="gsmall" x="295" y="157">filter 64</text>
+        <text class="gsmall" x="90" y="186">3 channels, 224 × 224</text><text class="gsmall" x="295" y="186">27 weights + 1 bias each</text><text class="gsmall" x="490" y="192">64 channels, 224 × 224</text>
+      </g>
+    </svg>
+    <figcaption>Each filter reads the full depth of the input and writes one channel of the output (padding 1, stride 1).</figcaption>
+  </figure>
+  <p>So a layer with C<sub>in</sub> input channels, C<sub>out</sub> filters, and filter width f has this many parameters, counting one bias per filter:</p>
+  <p style="text-align:center" class="mono">(f · f · C_in + 1) · C_out</p>
+  <p>For the layer in the figure: (3 · 3 · 3 + 1) · 64 = 28 · 64 = 1,792. The image size doesn't appear in the formula at all. The same 1,792 parameters handle a thumbnail or a poster, where the fully connected layer needed 150 million.</p>
+  <p>The savings are in parameters, not free computation. Each of the 224 · 224 positions still does 27 multiplications for each of 64 filters, about 87 million in all. Convolutional layers are cheap to store and expensive to run, which is why they needed GPUs.</p>
+
+  <div class="problem" data-id="cn-p4" data-answer="18496">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A layer takes 32 channels in and produces 64 channels out, using 3 × 3 filters with biases. How many parameters does it have?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each filter spans all 32 input channels. Count one filter's weights, add its bias, then multiply by the number of filters.</details>
+    <div class="solution" hidden><p><strong>18,496.</strong> One filter has 3 · 3 · 32 = 288 weights plus 1 bias, 289 in all. 289 · 64 = 18,496. PyTorch's <code>nn.Conv2d(32, 64, 3)</code> reports the same number.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="pooling">Pooling, shifts, and receptive fields</h2>
+  <p>Knowing that there's an edge around here is usually more useful than knowing its exact pixel. <span class="hl">Max pooling</span> throws the extra precision away: cut each feature map into 2 × 2 squares and keep only the largest value in each. Width and height are halved, the number of channels stays the same, and there are no parameters to learn. For example:</p>
+<pre><code>1 3 | 2 0
+4 2 | 1 5        4 5
+----+----   →    6 8
+0 6 | 7 2
+1 2 | 3 8</code></pre>
+  <p>The usual block is convolution, then ReLU, then sometimes pooling. <em>Average pooling</em> takes the mean instead of the maximum. <em>Global</em> pooling collapses each whole feature map to a single number, which answers "did this pattern appear anywhere?" (max) or "how much of it was there?" (average). Many modern networks shrink with stride-2 convolutions instead of pooling layers and finish with one global average pool.</p>
+
+  <div class="problem" data-id="cn-p5" data-answer="6">
+    <span class="qtag">Practice 5</span>
+    <p class="q">A 4 × 4 feature map has rows (2, 9, 1, 0), (3, 1, 4, 4), (5, 0, 2, 6), and (1, 3, 0, 2). After 2 × 2 max pooling with stride 2, what is the bottom right value?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The bottom right square covers the last two rows and the last two columns.</details>
+    <div class="solution" hidden><p><strong>6.</strong> The square holds 2, 6, 0, and 2. The whole pooled map is (9, 4) over (5, 6).</p></div>
+  </div>
+
+  <h3>What happens when the image shifts</h3>
+  <p>Press <strong>Shift right</strong> in the widget. The drawing moves one column and, with stride 1, so does the entire feature map: same numbers, new place. This property is called translation <span class="hl">equivariance</span>, and it follows directly from sharing weights. Pooling adds some <span class="hl">invariance</span>, meaning the output doesn't change at all. Pooling over 2 × 2 squares absorbs only some small shifts, as the widget's last grid shows. A global max pool absorbs all of them, as long as the pattern stays clear of the border.</p>
+  <p>Does that matter in practice? For the figure below, two small networks were trained on scikit-learn's 8 × 8 handwritten digits, each placed in the middle of a 16 × 16 canvas, then tested on digits moved right by a few pixels. They have a similar number of parameters: 17,098 for a fully connected network and 19,466 for a convolutional one ending in a global max pool.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 250" role="img" aria-labelledby="cn-d3" style="max-width:640px">
+      <title id="cn-d3">Test accuracy against shift in pixels. The convolutional network stays at 99.1 percent for shifts 0 to 4. The fully connected network falls from 97.5 percent to 44.8, 14.4, 15.0, and 16.0 percent.</title>
+      <path d="M80,30 H540 M80,75 H540 M80,120 H540 M80,165 H540" stroke="var(--grid)"/>
+      <path d="M80,20 V210 H540" stroke="var(--ink)" fill="none"/>
+      <path d="M90,31.6 H530" stroke="#2f6fd6" stroke-width="2.5" fill="none"/>
+      <path d="M90,34.5 L200,129.4 L310,184.1 L420,183 L530,181.2" stroke="#d9480f" stroke-width="2.5" fill="none"/>
+      <g fill="#2f6fd6"><circle cx="90" cy="31.6" r="4"/><circle cx="200" cy="31.6" r="4"/><circle cx="310" cy="31.6" r="4"/><circle cx="420" cy="31.6" r="4"/><circle cx="530" cy="31.6" r="4"/></g>
+      <g fill="#d9480f"><circle cx="90" cy="34.5" r="4"/><circle cx="200" cy="129.4" r="4"/><circle cx="310" cy="184.1" r="4"/><circle cx="420" cy="183" r="4"/><circle cx="530" cy="181.2" r="4"/></g>
+      <g text-anchor="end"><text class="gsmall" x="72" y="34">100%</text><text class="gsmall" x="72" y="124">50%</text><text class="gsmall" x="72" y="214">0%</text></g>
+      <g text-anchor="middle"><text class="gsmall" x="90" y="228">0</text><text class="gsmall" x="200" y="228">1</text><text class="gsmall" x="310" y="228">2</text><text class="gsmall" x="420" y="228">3</text><text class="gsmall" x="530" y="228">4</text><text class="gsmall" x="310" y="246">shift, in pixels</text></g>
+      <text class="gsmall" x="330" y="52" fill="#2f6fd6">convolutional</text><text class="gsmall" x="215" y="124" fill="#d9480f">fully connected</text>
+    </svg>
+    <figcaption>Accuracy on 540 test digits, averaged over 5 training runs. Neither network ever saw a shifted digit in training.</figcaption>
+  </figure>
+  <p>A one-pixel shift drops the fully connected network from 97.5% to 44.8%, because each weight is tied to a fixed pixel. The convolutional network doesn't notice. But this one was built to make that true: stride 1 everywhere, then a global pool. Real networks downsample along the way, and a shift by one pixel changes which positions a stride of 2 lands on. In 2018 Aharon Azulay and Yair Weiss measured how much that matters in networks trained on real photos, and found that the chance of the output changing after a one-pixel shift "can be as high as 30%." Convolution also gives no built-in help with rotation or scale. Those have to be learned from varied examples, a topic for the next lesson.</p>
+
+  <div class="mcq" data-id="cn-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A convolutional network ending in a global max pool reliably says whether a photo of a metal plate contains a crack. Now you want it to report <em>where</em> the crack is. What's the main obstacle?</p>
+    <div class="choices">
+      <button type="button" data-why="Shared weights are what make the feature map move with the crack, so the position is still there after a convolution.">Shared weights erase the position in the first layer</button>
+      <button type="button">The global pool keeps the strongest response but discards where it happened</button>
+      <button type="button" data-why="ReLU acts on each value separately and leaves the positions alone.">ReLU removes the position information</button>
+      <button type="button" data-why="More filters detect more kinds of pattern. The position is still thrown away at the end.">The network has too few filters</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which step gives exactly the same output for a crack on the left and the same crack on the right?</details>
+    <div class="solution" hidden><p><strong>The global pool.</strong> Invariance means the output can't depend on position, which is good for "is there one?" and fatal for "where is it?" The feature maps just before the pool still have the answer, so networks that locate objects work from those instead.</p></div>
+  </div>
+
+  <h3>Receptive fields</h3>
+  <p>A unit's <span class="hl">receptive field</span> is the region of the original image that can affect it. After one 3 × 3 layer, that's 3 × 3 pixels. A unit in a second 3 × 3 layer looks at 3 × 3 units of the first, whose own patches overlap, for a total of 5 × 5. To compute it in general, track two numbers through the layers, starting from r = 1 and j = 1:</p>
+  <ul>
+    <li><strong>r</strong>, the receptive field so far. A layer with width f adds (f − 1) · j to it.</li>
+    <li><strong>j</strong>, the <em>jump</em>: how many image pixels apart two neighboring units are. After the layer, multiply j by its stride.</li>
+  </ul>
+  <p>Example: a 3 × 3 convolution, a 2 × 2 pool with stride 2, then another 3 × 3 convolution. The first gives r = 1 + 2 · 1 = 3, j = 1. The pool gives r = 3 + 1 · 1 = 4, then j = 2. The last gives r = 4 + 2 · 2 = 8. After the pool, each step covers twice as much of the image, so downsampling makes receptive fields grow much faster. This is why early layers can only detect edges and textures, while later ones can respond to whole objects.</p>
+
+  <div class="problem" data-id="cn-p6" data-answer="7|7x7|7×7">
+    <span class="qtag">Practice 6</span>
+    <p class="q">Three 3 × 3 convolutions are stacked, all with stride 1. How wide is the receptive field of a unit in the third layer?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Start with r = 1. With stride 1 everywhere, j stays 1, so each layer adds f − 1.</details>
+    <div class="solution" hidden><p><strong>7.</strong> 1 + 2 + 2 + 2 = 7. So three 3 × 3 layers see as much as one 7 × 7 layer. With C channels in and out, they use 3 · 9 · C² = 27C² weights instead of 49C², and they get three ReLUs instead of one. That's why most networks since about 2014 are stacks of small filters.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="networks">Whole networks: LeNet, AlexNet, ResNet</h2>
+  <p>The classic layout alternates convolution and pooling, so the maps get smaller while the channels get more numerous, then flattens the result into a few fully connected layers that make the decision. Yann LeCun's group at Bell Labs trained networks like this with backpropagation in 1989 to read handwritten ZIP codes. By 1998 their design, LeNet-5, was part of systems reading millions of checks a day.</p>
+  <p><strong>AlexNet, 2012.</strong> For years this didn't scale to ordinary photos. The test was ImageNet's yearly contest: about 1.2 million training images, 1,000 categories, and a "top-5" error that counts a miss only if the right label isn't among the model's five best guesses. In 2012 Alex Krizhevsky, Ilya Sutskever, and Geoffrey Hinton entered convolutional networks, with five convolutional layers and three fully connected ones. Their entry, an average of seven networks, had a top-5 error of 15.3%. The second-best entry, built on hand-designed image features, had 26.2%. (A single network of theirs scored 18.2%.)</p>
+  <p>Little of the recipe was new: ReLU, dropout, momentum, and training images randomly shifted and mirrored. What changed was scale, with far more labeled data and two gaming GPUs with 3 GB of memory each, running for five to six days. Computer vision switched to learned features within a few years.</p>
+  <p>AlexNet also shows the parameter story clearly. Of its roughly 61 million parameters, all five convolutional layers together have 2.3 million. The other 58.6 million, 96%, sit in the three fully connected layers at the end. Later networks replaced most of those with a global average pool.</p>
+  <p><strong>ResNet, 2015.</strong> The obvious next step was more layers, and it stopped working. Kaiming He and colleagues trained a plain 56-layer network and a plain 20-layer one on the same small images, and the deeper one did worse, even on the <em>training</em> set. That's strange, because the 56-layer network could copy the 20-layer one and have its extra layers pass their input through unchanged. The solution exists; gradient descent wasn't finding it.</p>
+  <p>Their fix was to make "pass it through unchanged" the easy default. A <span class="hl">residual connection</span> adds a block's input to its output:</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 150" role="img" aria-labelledby="cn-d4" style="max-width:640px">
+      <title id="cn-d4">A residual block. The input x goes through convolution, ReLU, and convolution to give F of x. A second path carries x around the block unchanged. The two are added, giving x plus F of x.</title>
+      <defs><marker id="cn-ar2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/></marker></defs>
+      <g stroke="var(--ink)" fill="none">
+        <path d="M50,95 H112" marker-end="url(#cn-ar2)"/><path d="M200,95 H222" marker-end="url(#cn-ar2)"/><path d="M290,95 H312" marker-end="url(#cn-ar2)"/><path d="M400,95 H452" marker-end="url(#cn-ar2)"/><path d="M490,95 H540" marker-end="url(#cn-ar2)"/>
+        <path d="M80,95 V30 H472 V75" stroke-width="2.5" marker-end="url(#cn-ar2)"/>
+      </g>
+      <g fill="var(--panel)" stroke="var(--ink)"><rect x="114" y="75" width="86" height="40"/><rect x="224" y="75" width="66" height="40"/><rect x="314" y="75" width="86" height="40"/></g>
+      <circle cx="472" cy="95" r="18" fill="var(--hl)" stroke="var(--ink)"/>
+      <g text-anchor="middle"><text class="glabel" x="38" y="100">x</text><text class="gsmall" x="157" y="99">convolution</text><text class="gsmall" x="257" y="99">ReLU</text><text class="gsmall" x="357" y="99">convolution</text><text class="glabel" x="472" y="101" fill="#1b2a41">+</text><text class="gsmall" x="425" y="86">F(x)</text><text class="gsmall" x="276" y="22">x, unchanged</text><text class="glabel" x="566" y="100">x + F(x)</text></g>
+    </svg>
+    <figcaption>The block learns only the change to make, F(x). If no change is needed, it can push its weights toward 0.</figcaption>
+  </figure>
+  <p>The backward pass gains too. The derivative of x + F(x) is 1 + F′(x), so by lesson 82's rules the gradient always has a direct path back through the "+", which copies it, however small F′ is. That's a strong answer to <a href="81-neural-nets.html">lesson 81</a>'s vanishing gradients. He's team trained networks up to 152 layers deep, and an average of several reached 3.57% top-5 error and won the 2015 contest. Residual connections outlived the contest: every transformer in stage 15 uses them.</p>
+  <p>The addition needs x and F(x) to have the same shape. When a block changes the number of channels, a <em>1 × 1 convolution</em> on the shortcut fixes that. It has no spatial extent at all; it just mixes the channels at each position with learned weights.</p>
+
+  <div class="mcq" data-id="cn-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">You compare a plain 20-layer network with a plain 56-layer one. The 56-layer network has higher test error <em>and</em> higher training error. What does that tell you?</p>
+    <div class="choices">
+      <button type="button" data-why="Overfitting means low training error with high test error. Here the training error is high too.">The deeper network is overfitting, so add dropout</button>
+      <button type="button" data-why="More data mainly closes the gap between training and test error. This network can't even fit the data it has.">There isn't enough training data for 56 layers</button>
+      <button type="button" data-why="It could copy the 20-layer network and pass values through the rest, so it can represent something at least as good.">The deeper network can't represent as good a solution</button>
+      <button type="button">It's an optimization problem: a solution at least as good exists, but training doesn't find it</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Recall how <a href="77-overfitting.html">lesson 77</a> tells overfitting from underfitting, then ask what the extra 36 layers would have to do to match the smaller network.</details>
+    <div class="solution" hidden><p><strong>An optimization problem.</strong> High training error rules out overfitting. And since the extra layers could just pass their input through, the deeper network can represent anything the shallower one can. Residual connections make that pass-through the starting point instead of something to be learned.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The cat with elephant skin, 2019</h3>
+    <p>The usual explanation of convolutional networks is the one hinted at above: early layers find edges, middle layers find parts, late layers find whole shapes. Robert Geirhos and colleagues at the University of Tübingen tested it. They made images whose shape and texture disagreed, such as a cat's outline filled with elephant skin, and asked both people and networks trained on ImageNet what they saw. A ResNet-50 that called the original photo a tabby cat with 71.1% confidence gave the altered one 63.9% for Indian elephant. Its next two guesses were an indri (a lemur) and a black swan. No cat.</p>
+    <p>It wasn't a fluke. Across 1,280 such images, counting the answers that matched either the shape or the texture, people went with the shape 95.9% of the time. ResNet-50 did so 22.1% of the time and AlexNet 42.9%. In the paper's words, "a cat with an elephant texture is an elephant to CNNs, and still a cat to humans."</p>
+    <p>The networks weren't broken. They had learned what the training data rewarded, and texture turns out to be nearly enough. The paper cites networks whose receptive fields were capped at 9 × 9 pixels, far too small to see any object's shape, that still reached 70.0% top-5 accuracy on ImageNet. Nothing in the accuracy score revealed that the model was using a different strategy from ours, one that fails on drawings and silhouettes that people find easy. When the authors repainted the training images in random artistic styles, so that texture stopped being a useful clue, the same ResNet-50 architecture learned to use shape, and became more robust to many kinds of image distortion. The architecture decides what a network <em>can</em> see. The data decides what it bothers to look at.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A convolutional layer slides small learned filters over its input. Local connections and shared weights are what make it cheap in parameters.</li>
+    <li>Output width = ⌊(n + 2p − f) / s⌋ + 1. Padding (f − 1) / 2 keeps the size at stride 1.</li>
+    <li>Parameters = (f · f · C<sub>in</sub> + 1) · C<sub>out</sub>, regardless of image size. The computation does grow with image size.</li>
+    <li>Convolution is equivariant to shifts (the output moves too). Pooling adds some invariance (the output stays the same) by discarding position.</li>
+    <li>Receptive fields grow with depth, and faster after downsampling.</li>
+    <li>Residual connections compute x + F(x), so doing nothing is easy to learn and gradients have a direct path back.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>A convolution in NumPy, applied to an image whose right half is ink. Then the claim from section 1: starting from random weights and seeing only a picture and its filtered version, gradient descent recovers the edge filter. (Give the loop a few seconds.)</p>
+<pre><code>import numpy as np
+
+def conv2d(image, kernel):              # stride 1, no padding
+    f = kernel.shape[0]
+    h, w = image.shape[0] - f + 1, image.shape[1] - f + 1
+    return np.array([[(image[r:r+f, c:c+f] * kernel).sum()
+                      for c in range(w)] for r in range(h)])
+
+image = np.zeros((6, 6))
+image[:, 3:] = 1                        # left half 0, right half 1
+edge = np.array([[-1, 0, 1]] * 3)
+print(conv2d(image, edge))
+
+# Learn the filter from an example instead of designing it.
+rng = np.random.default_rng(0)
+photo = rng.random((20, 20))
+target = conv2d(photo, edge)
+k = rng.normal(0, 0.1, (3, 3))
+for step in range(2000):
+    err = conv2d(photo, k) - target     # 18 x 18 positions
+    # weight (i, j) touched photo[r+i, c+j] at every position (r, c)
+    grad = np.array([[(err * photo[i:i+18, j:j+18]).mean()
+                      for j in range(3)] for i in range(3)])
+    k -= 0.5 * grad
+print(k.round(2) + 0.0)</code></pre>
+  <p>Output:</p>
+<pre><code>[[0. 3. 3. 0.]
+ [0. 3. 3. 0.]
+ [0. 3. 3. 0.]
+ [0. 3. 3. 0.]]
+[[-1.  0.  1.]
+ [-1.  0.  1.]
+ [-1.  0.  1.]]</code></pre>
+  <p>In PyTorch these are <code>nn.Conv2d(3, 64, kernel_size=3, padding=1)</code> and <code>nn.MaxPool2d(2)</code>. Inputs have the shape (batch, channels, height, width).</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="cn-c1" data-answer="800">
+    <span class="qtag">Challenge</span>
+    <p class="q">A network for 32 × 32 color images runs: 5 × 5 convolution with 16 filters, 2 × 2 max pool (stride 2), 5 × 5 convolution with 32 filters, 2 × 2 max pool (stride 2), flatten, then a fully connected layer declared with 2,048 inputs. It worked while both convolutions (stride 1) used padding 2. Someone removed the padding from both, and now it crashes with a shape mismatch. How many inputs must the fully connected layer have now?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Follow the width through all four layers with padding 0. Flattening gives width · height · channels. First check that your method gives 2,048 for the old version.</details>
+    <div class="solution" hidden><p><strong>800.</strong> With padding 2 the convolutions kept the size: 32 → 32 → 16 → 16 → 8, and 8 · 8 · 32 = 2,048. Without it: 32 → 28 → 14 → 10 → 5, and 5 · 5 · 32 = 800. The convolutions themselves accept any size, since their parameters don't depend on it. Only the fully connected layer is tied to one, which is why it's the layer that crashes. A global pool before it would leave 32 inputs either way and avoid the problem.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="cn-c2" data-answer="18|18x18|18×18">
+    <span class="qtag">Challenge</span>
+    <p class="q">An inspection model runs: 3 × 3 convolution, 2 × 2 pool, 3 × 3 convolution, 2 × 2 pool, 3 × 3 convolution, with stride 1 for the convolutions and 2 for the pools. Each final unit then decides on its own whether it sees a defect. It finds small scratches but misses dents about 30 pixels wide, and more training doesn't help. To find out why, compute how many pixels wide the final units' receptive field is.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Track r and j through all five layers, starting at 1 and 1. The first three layers are the example in section 4.</details>
+    <div class="solution" hidden><p><strong>18.</strong> Convolution: r = 3, j = 1. Pool: r = 4, j = 2. Convolution: r = 4 + 2 · 2 = 8. Pool: r = 8 + 1 · 2 = 10, j = 4. Convolution: r = 10 + 2 · 4 = 18. No final unit can ever see a whole 30-pixel dent, so no amount of training or data will teach it to recognize one by its full outline. The fix is in the architecture: one more pool and convolution gives r = 18 + 4 = 22, j = 8, then 22 + 16 = 38, which is enough.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="cnns">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://cs231n.github.io/convolutional-networks/" target="_blank" rel="noopener">Stanford CS231n: Convolutional Networks</a><span>Layers, shape arithmetic, parameter sharing, and case studies, with an animated demo.</span></li>
+      <li><a href="https://cs231n.github.io/understanding-cnn/" target="_blank" rel="noopener">Stanford CS231n: Visualizing what ConvNets learn</a><span>AlexNet's learned filters and ways to look inside a trained network.</span></li>
+      <li><a href="https://course.fast.ai/Lessons/lesson8.html" target="_blank" rel="noopener">fast.ai: Practical Deep Learning, lesson 8</a><span>Convolutions, worked through in a spreadsheet and in code.</span></li>
+      <li><a href="https://arxiv.org/abs/1603.07285" target="_blank" rel="noopener">Dumoulin and Visin (2016): A Guide to Convolution Arithmetic</a><span>Every combination of size, stride, and padding, illustrated.</span></li>
+      <li><a href="https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" target="_blank" rel="noopener">Krizhevsky, Sutskever, and Hinton (2012): ImageNet Classification with Deep Convolutional Neural Networks</a><span>The AlexNet paper.</span></li>
+      <li><a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener">He et al. (2015): Deep Residual Learning for Image Recognition</a><span>The ResNet paper; figure 1 shows the 20-layer and 56-layer comparison.</span></li>
+      <li><a href="https://arxiv.org/abs/1805.12177" target="_blank" rel="noopener">Azulay and Weiss (2018): Why Do Deep Convolutional Networks Generalize So Poorly to Small Image Transformations?</a><span>The one-pixel-shift measurements.</span></li>
+      <li><a href="https://arxiv.org/abs/1811.12231" target="_blank" rel="noopener">Geirhos et al. (2019): ImageNet-trained CNNs Are Biased Towards Texture</a><span>The paper behind the story, with the cat and elephant image on its first page.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/LeNet" target="_blank" rel="noopener">Wikipedia: LeNet</a><span>The history of the Bell Labs networks, from ZIP codes to checks.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Paint an image, slide a 3x3 filter over it, then ReLU and 2x2 max pooling.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const N = 10, F = 3, C = 24, BLUE = '#2f6fd6', ORANGE = '#d9480f';
+    const grid = f => Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => +f(r, c)));
+    const IMAGES = {
+      block: () => grid((r, c) => r >= 3 && r <= 6 && c >= 3 && c <= 6),
+      seven: () => grid((r, c) => (r === 1 && c >= 2 && c <= 6) || (r > 1 && r < 9 && c === 6 - ((r - 1) >> 1))),
+      diag: () => grid((r, c) => r === c && r > 0 && r < 9),
+      clear: () => grid(() => 0),
+    };
+    const FILTERS = { vert: [-1, 0, 1, -1, 0, 1, -1, 0, 1], horiz: [-1, -1, -1, 0, 0, 0, 1, 1, 1], blur: Array(9).fill(1 / 9) };
+
+    // engine:start
+    function conv(img, k, s, p) {
+      const n = img.length, m = Math.floor((n + 2 * p - F) / s) + 1, at = (r, c) => (img[r] && img[r][c]) || 0;
+      return Array.from({ length: m }, (_, r) => Array.from({ length: m }, (_, c) => {
+        let sum = 0;
+        for (let i = 0; i < 9; i++) sum += k[i] * at(r * s - p + Math.floor(i / 3), c * s - p + i % 3);
+        return sum;
+      }));
+    }
+    function reluPool(a) {
+      const m = a.length >> 1;
+      return Array.from({ length: m }, (_, r) => Array.from({ length: m }, (_, c) =>
+        Math.max(0, a[2 * r][2 * c], a[2 * r][2 * c + 1], a[2 * r + 1][2 * c], a[2 * r + 1][2 * c + 1])));
+    }
+    // engine:end
+
+    let img = IMAGES.block(), k = FILTERS.vert.slice(), s = 1, p = 0, sel = [2, 1], cur = [0, 0], out;
+    const fmt = v => String(+v.toFixed(2)).replace('-', '−');
+    const short = v => String(+v.toFixed(1)).replace('-', '−');
+    const minus = v => v < 0 ? `(${fmt(v)})` : fmt(v);
+
+    function heat(el, a, big, selected) {
+      const m = a.length;
+      let h = '';
+      a.forEach((row, r) => row.forEach((v, c) => {
+        h += `<rect x="${c * C + 1}" y="${r * C + 1}" width="${C}" height="${C}" fill="var(--panel)" stroke="var(--rule)"/>`;
+        if (Math.abs(v) > 1e-9) h += `<rect x="${c * C + 1}" y="${r * C + 1}" width="${C}" height="${C}" fill="${v > 0 ? BLUE : ORANGE}" fill-opacity="${(0.12 + 0.38 * Math.abs(v) / big).toFixed(2)}"/>`;
+        h += `<text class="mono" x="${c * C + 1 + C / 2}" y="${r * C + 17}" text-anchor="middle" style="font-size:10.5px">${short(v)}</text>`;
+      }));
+      if (selected) h += `<rect x="${selected[1] * C + 1}" y="${selected[0] * C + 1}" width="${C}" height="${C}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+      setSize(el, m, 0); el.innerHTML = h;
+    }
+    function setSize(el, m, pad) {
+      const w = (m + 2 * pad) * C + 2;
+      el.setAttribute('viewBox', `${-pad * C} ${-pad * C} ${w} ${w}`); el.setAttribute('width', w); el.setAttribute('height', w);
+    }
+    function render() {
+      out = conv(img, k, s, p);
+      const m = out.length;
+      sel = sel.map(v => Math.min(v, m - 1));
+      const r0 = sel[0] * s - p, c0 = sel[1] * s - p;
+      let h = '';
+      for (let r = -p; r < N + p; r++) for (let c = -p; c < N + p; c++) {
+        const inside = img[r] && c >= 0 && c < N;
+        h += `<rect data-r="${r}" data-c="${c}" x="${c * C + 1}" y="${r * C + 1}" width="${C}" height="${C}" fill="${inside && img[r][c] ? 'var(--ink)' : 'var(--panel)'}" stroke="var(--rule)"${inside ? '' : ' stroke-dasharray="3 3"'}/>`;
+      }
+      h += `<rect x="${c0 * C + 1}" y="${r0 * C + 1}" width="${F * C}" height="${F * C}" fill="var(--hl)" fill-opacity=".35" stroke="var(--ink)" stroke-width="3" pointer-events="none"/>`;
+      if (document.activeElement === $('cn-in')) h += `<circle cx="${cur[1] * C + 1 + C / 2}" cy="${cur[0] * C + 1 + C / 2}" r="5" fill="${ORANGE}" pointer-events="none"/>`;
+      setSize($('cn-in'), N, p); $('cn-in').innerHTML = h;
+      const big = Math.max(1e-9, ...out.flat().map(Math.abs)), pooled = reluPool(out);
+      heat($('cn-fm'), out, big, sel);
+      heat($('cn-pool'), pooled, big);
+      $('cn-inlab').textContent = p ? 'Image, 10 × 10, plus a border of 0s' : 'Image, 10 × 10';
+      $('cn-outlab').textContent = `Feature map, ${m} × ${m}`;
+      $('cn-poollab').textContent = `After ReLU and 2 × 2 max pooling, ${pooled.length} × ${pooled.length}`;
+      const terms = [];
+      for (let i = 0; i < 9; i++) if (k[i] && (img[r0 + Math.floor(i / 3)] || [])[c0 + i % 3]) terms.push(minus(k[i]));
+      $('cn-out').innerHTML = `Selected output: row ${sel[0] + 1}, column ${sel[1] + 1}. The patch under the filter is outlined on the image.<br>Weights that land on ink: ${terms.length ? terms.join(' + ') : 'none'}. Sum: <b>${fmt(out[sel[0]][sel[1]])}</b><br>Output width: ⌊(10 + 2·${p} − 3) / ${s}⌋ + 1 = ${m}`;
+    }
+
+    // Painting: the first cell pressed decides whether the drag draws or erases.
+    let ink = null;
+    const paint = e => {
+      const t = document.elementFromPoint(e.clientX, e.clientY);
+      if (!t || t.parentNode !== $('cn-in') || t.dataset.r === undefined) return;
+      const r = +t.dataset.r, c = +t.dataset.c;
+      if (!img[r] || c < 0 || c >= N) return;
+      if (ink === null) ink = 1 - img[r][c];
+      if (img[r][c] !== ink) { img[r][c] = ink; render(); }
+    };
+    $('cn-in').addEventListener('pointerdown', e => { ink = null; paint(e); });
+    $('cn-in').addEventListener('pointermove', e => { if (e.buttons & 1 && ink !== null) paint(e); });
+    window.addEventListener('pointerup', () => { ink = null; });
+    $('cn-fm').addEventListener('click', e => {
+      const b = $('cn-fm').getBoundingClientRect(), m = out.length, i = v => Math.max(0, Math.min(m - 1, Math.floor(v * m)));
+      sel = [i((e.clientY - b.top) / b.height), i((e.clientX - b.left) / b.width)]; render();
+    });
+    const MOVE = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    const keys = (el, get, set, size) => el.addEventListener('keydown', e => {
+      const d = MOVE[e.key];
+      if (d) set(get().map((v, i) => Math.max(0, Math.min(size() - 1, v + d[i]))));
+      else if (e.key === ' ' && el.id === 'cn-in') img[cur[0]][cur[1]] = 1 - img[cur[0]][cur[1]];
+      else return;
+      e.preventDefault(); render();
+    });
+    keys($('cn-in'), () => cur, v => { cur = v; }, () => N);
+    keys($('cn-fm'), () => sel, v => { sel = v; }, () => out.length);
+    ['focus', 'blur'].forEach(ev => $('cn-in').addEventListener(ev, render));
+
+    const press = (id, on) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === on)));
+    const showK = () => $('cn-k').querySelectorAll('input').forEach((inp, i) => { inp.value = +k[i].toFixed(3); });
+    $('cn-k').innerHTML = k.map((_, i) => `<input type="number" step="any" aria-label="Filter weight, row ${Math.floor(i / 3) + 1}, column ${i % 3 + 1}">`).join('');
+    $('cn-k').querySelectorAll('input').forEach((inp, i) => { inp.oninput = () => { k[i] = Number.isFinite(inp.valueAsNumber) ? inp.valueAsNumber : 0; press('cn-f', null); render(); }; });
+    $('cn-img').querySelectorAll('button').forEach(b => { b.onclick = () => {
+      img = b.dataset.v === 'shift' ? img.map(row => [0, ...row.slice(0, N - 1)]) : IMAGES[b.dataset.v](); render();
+    }; });
+    $('cn-f').querySelectorAll('button').forEach(b => { b.onclick = () => { k = FILTERS[b.dataset.v].slice(); press('cn-f', b); showK(); render(); }; });
+    $('cn-s').querySelectorAll('button').forEach(b => { b.onclick = () => { s = +b.dataset.v; press('cn-s', b); render(); }; });
+    $('cn-p').querySelectorAll('button').forEach(b => { b.onclick = () => { p = +b.dataset.v; press('cn-p', b); render(); }; });
+    showK(); render();
+  })();
+</script>
+</body>
+</html>
