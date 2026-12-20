@@ -84,7 +84,7 @@
     </svg>
     <figcaption>Transfer learning keeps the layers whose features carry over and replaces the last one, whose outputs are tied to the old classes.</figcaption>
   </figure>
-  <p>That gives the standard recipe, called <span class="hl">transfer learning</span>. Take a network already trained on a large dataset (<span class="hl">pretrained</span>). Remove its last layer, the <span class="hl">head</span>, which outputs scores for classes you don't care about. Attach a new, randomly initialized head with one output per class of your own. What's left of the old network, often called the <em>backbone</em>, turns an image into a list of features, and the head is just softmax regression on them.</p>
+  <p>That gives the standard recipe, called <span class="hl">transfer learning</span>. Take a network already trained on a large dataset (<span class="hl">pretrained</span>). Remove its last layer, the <span class="hl">head</span>, which outputs scores for classes you don't care about. Attach a new, randomly initialized head with one output per class of your own. What's left of the old network, often called the <em>backbone</em>, turns an image into a list of features, and the head is just a linear classifier on them.</p>
   <p>The widget shows both the benefit and its limits. With 1 example per digit and small shifts and tilts, the network trained from scratch averages 56.4% and the one pretrained on digits and fine-tuned gets 70.8%. By 20 examples per digit the advantage is gone. These are tiny images that a tiny network can learn quickly, so scratch training catches up fast. With large photos and networks of 25 million parameters, it takes far more data to catch up.</p>
 
   <div class="problem" data-id="tf-p1" data-answer="10245">

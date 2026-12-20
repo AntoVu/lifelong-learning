@@ -194,7 +194,7 @@ window.CURRICULUM = [
       { id: 'training-nets', title: 'Training deep networks', href: 'lessons/83-training-nets.html', minutes: 45 },
       { id: 'cnns', title: 'Convolutional networks', href: 'lessons/84-cnns.html', minutes: 50 },
       { id: 'transfer', title: 'Transfer learning and data augmentation', href: 'lessons/85-transfer.html', minutes: 45 },
-      { id: 'debugging-nets', title: 'Debugging a neural network' },
+      { id: 'debugging-nets', title: 'Debugging a neural network', href: 'lessons/86-debugging-nets.html', minutes: 45 },
     ],
   },
   { title: 'Language models', summary: 'Tokens, embeddings, attention, transformers, and how LLMs are trained and tuned.', sources: ['Stanford CS224N', 'Stanford CS336', 'Karpathy: Zero to Hero'] },

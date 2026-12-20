@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging a neural network | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .db-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; font: .85rem var(--sans); }
+  .db-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .6rem 0 0; }
+  .db-out p { margin: .3rem 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 14: Deep learning, lesson 6 of 6</div>
+    <h1>Debugging a neural network</h1>
+    <p class="lede">Most broken programs crash or print something wrong. A broken neural network usually trains anyway and just ends up worse than it should be, with nothing to tell you so. This lesson gives you a set of cheap tests that turn "it doesn't work very well" into a specific cause, and a way of working that keeps bugs from piling up. It's the last lesson of the stage, and it uses nearly everything before it.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="db-title">
+    <h2 id="db-title" style="margin-top:0">Diagnose five sick networks</h2>
+    <div class="try">Each patient is the same small digit classifier with one thing wrong. Pick a patient, look at its loss curves next to a healthy network's (gray), and run the three tests. Guess the cause before you press <strong>Reveal the cause</strong>. You aren't meant to know what the tests mean yet: <a href="#sanity">section 2</a> explains them, so read on and come back. Nothing is graded.</div>
+    <div class="db-row"><span>Patient:</span><div class="seg" id="db-p" role="group" aria-label="Patient"></div></div>
+    <div id="db-svg"></div>
+    <div class="db-row"><button type="button" class="btn" data-t="init">Check the initial loss</button><button type="button" class="btn" data-t="one">Overfit one batch</button><button type="button" class="btn" data-t="blank">Train on blank inputs</button><button type="button" class="btn" data-t="why">Reveal the cause</button></div>
+    <div class="db-out" id="db-out" aria-live="polite"></div>
+  </section>
+  <p>All of these are real training runs: 800 steps of SGD with batches of 64, on 5,000 handwritten digits (or fewer, for one patient), with 2,000 other digits for validation. The healthy network reaches 94.1% validation accuracy.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain why neural network bugs are silent, and where they tend to hide.</li>
+      <li>Predict what the loss should be before training starts.</li>
+      <li>Use three quick tests to tell a code bug, a data bug, and a tuning problem apart.</li>
+      <li>Read training and validation curves and choose the next step.</li>
+      <li>Work in small, checked steps, and search for hyperparameters sensibly.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#silent">Why the bugs are silent</a></li>
+      <li><a href="#sanity">Three tests before real training</a></li>
+      <li><a href="#data">Look at what goes in</a></li>
+      <li><a href="#curves">Reading loss curves</a></li>
+      <li><a href="#process">A process that prevents bugs</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="silent">Why the bugs are silent</h2>
+  <p>In April 2019 Andrej Karpathy, then leading AI at Tesla, published "A Recipe for Training Neural Networks," which much of this lesson follows. One of its two starting points is that "neural net training fails silently." Shapes can match and types can be right while the whole thing is put together wrong. In his words, "Most of the time it will train but silently work a bit worse."</p>
+  <p>The reason is that gradient descent works around mistakes. It only tries to lower whatever number you call the loss, using whatever inputs you give it. If one feature is garbage, it learns to lean on the others. If the loss is slightly wrong, it optimizes that wrong loss. You've already met several bugs like this:</p>
+  <ul>
+    <li>Forgetting to reset gradients between steps (<a href="82-backprop.html">lesson 82</a>).</li>
+    <li>Leaving dropout on, or batch norm in training mode, during evaluation (<a href="83-training-nets.html#norm">lesson 83</a>).</li>
+    <li>Preprocessing images differently from how the pretrained model expects (<a href="85-transfer.html#details">lesson 85</a>).</li>
+    <li>Test data leaking into training (<a href="75-learning.html">lesson 75</a>), which makes results look <em>better</em>, so nobody goes looking.</li>
+  </ul>
+  <p>None of these raises an error. So instead of waiting for a symptom, you check each piece deliberately, by predicting a number and then measuring it. A prediction that fails is your error message.</p>
+
+  <div class="mcq" data-id="db-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A training script runs to the end with no errors, and the loss goes down the whole time. What can you conclude?</p>
+    <div class="choices">
+      <button type="button" data-why="Matching shapes only means the operations could be carried out, not that they were the right ones.">The code is correct, because a wrong shape would have crashed</button>
+      <button type="button" data-why="A falling loss shows that the optimizer is improving something. A buggy loss or a leak falls too.">The model has learned the task</button>
+      <button type="button">Only that the optimizer is lowering the number it was given; bugs may still be costing you accuracy</button>
+      <button type="button" data-why="It's weak evidence, but still evidence: something is being optimized. It just doesn't rule out bugs.">Nothing at all</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which of the bugs listed above would stop the loss from falling?</details>
+    <div class="solution" hidden><p><strong>Only that a number is being lowered.</strong> Patient C in the widget is a good example: its loss falls steadily and it reaches 82% accuracy, which looks like a mediocre model rather than a bug. The healthy version gets 94%.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="sanity">Three tests before real training</h2>
+  <p>First, a piece of background. A classifier with C classes outputs C raw scores, called <span class="hl">logits</span>. <span class="hl">Softmax</span> turns them into probabilities: raise e to each score, then divide by the total, so they're all positive and add up to 1. It's <a href="76-regression.html">lesson 76</a>'s sigmoid, extended to more than two classes. The cross-entropy loss is then −ln(p), where p is the probability given to the right class.</p>
+
+  <h3>Test 1: check the initial loss</h3>
+  <p>Before any training, a sensibly initialized network has no opinion, so it should give each of the C classes a probability of about 1/C. The loss should then be</p>
+  <p style="text-align:center" class="mono">−ln(1/C) = ln(C)</p>
+  <p>For 10 classes, that's ln 10 ≈ 2.30. If your first loss is 2.3, then the output layer, the loss function, and the averaging are probably put together sensibly. If it's 15, the network starts out confidently wrong, which usually means the last layer's weights are too large. If it's far <em>below</em> 2.3, something is leaking the answer.</p>
+
+  <div class="problem" data-id="db-p1" data-answer="1.61|1.6|1.609|1.6094">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You're about to train a classifier with 5 classes. What cross-entropy loss do you expect at step 0? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each class gets a probability of 1/5, and the loss is the negative natural log of that.</details>
+    <div class="solution" hidden><p><strong>1.61.</strong> −ln(1/5) = ln 5 ≈ 1.609. The same reasoning gives ln 2 ≈ 0.69 for two classes and ln 1000 ≈ 6.91 for ImageNet.</p></div>
+  </div>
+
+  <p>When classes are unbalanced, an even guess is a poor start, and the first few hundred steps go to learning how common each class is. You can hand the network that fact instead, by setting the last layer's bias. For a sigmoid output with a small random weighted sum, the starting probability is about σ(b), so for a positive rate of r, set b = ln(r / (1 − r)), the log-odds.</p>
+
+  <div class="problem" data-id="db-p2" data-answer="-2.2|-2.20|-2.197">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In a fraud dataset, 10% of examples are positive. What should you set the output layer's bias to, so that the network starts by predicting a probability of 0.1? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Use b = ln(r / (1 − r)) with r = 0.1. The answer is negative, because the positive class is the rarer one.</details>
+    <div class="solution" hidden><p><strong>−2.2.</strong> ln(0.1 / 0.9) = ln(0.111) ≈ −2.197. Check: σ(−2.197) = 1 / (1 + e<sup>2.197</sup>) = 1 / (1 + 9) = 0.1.</p></div>
+  </div>
+
+  <h3>Test 2: overfit one batch</h3>
+  <p>Take a handful of examples, turn off dropout and augmentation, and train on just those until the loss is almost 0. A network with thousands of parameters can easily memorize 32 examples. If yours can't, there's a bug in the model, the loss, or the update step. More data, more epochs, and a better architecture won't help, so stop and find it. This is the most useful test in the lesson, and it takes seconds.</p>
+  <p>Passing doesn't prove everything is right, though. Memorizing works even when the labels are wrong, since any label can be memorized. That's what the third test is for.</p>
+
+  <h3>Test 3: train on blank inputs</h3>
+  <p>Replace every input with zeros and train normally. All the network can learn now is how common each class is, so this gives you a <span class="hl">baseline</span>: the best loss possible without looking at the input. For the widget's digits, it's 2.30. Then train on the real inputs. If the loss isn't clearly lower, the network is getting nothing from them, either because they're damaged on the way in or because they don't match their labels.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 250" role="img" aria-labelledby="db-d1" style="max-width:640px">
+      <title id="db-d1">Decision chart. Is the initial loss near ln C? If not, check the last layer's scale and the loss. If yes, can it overfit one batch? If not, there is a bug in the model, loss, or update. If yes, does it beat blank inputs? If not, the inputs are damaged or don't match the labels. If yes, train for real and read the curves.</title>
+      <defs><marker id="db-ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)"><rect x="20" y="10" width="230" height="38"/><rect x="20" y="78" width="230" height="38"/><rect x="20" y="146" width="230" height="38"/></g>
+      <rect x="20" y="206" width="230" height="38" fill="var(--hl)" stroke="var(--ink)"/>
+      <g stroke="var(--ink)" fill="none"><path d="M135,48 V74" marker-end="url(#db-ar)"/><path d="M135,116 V142" marker-end="url(#db-ar)"/><path d="M135,184 V202" marker-end="url(#db-ar)"/><path d="M250,29 H316" marker-end="url(#db-ar)"/><path d="M250,97 H316" marker-end="url(#db-ar)"/><path d="M250,165 H316" marker-end="url(#db-ar)"/></g>
+      <g text-anchor="middle"><text class="gsmall" x="135" y="33">Initial loss near ln(C)?</text><text class="gsmall" x="135" y="101">Can it overfit one batch?</text><text class="gsmall" x="135" y="169">Does it beat blank inputs?</text><text class="gsmall" x="135" y="229" fill="#1b2a41">Train for real, read the curves</text>
+        <text class="gsmall" x="282" y="22">no</text><text class="gsmall" x="282" y="90">no</text><text class="gsmall" x="282" y="158">no</text></g>
+      <g><text class="gsmall" x="144" y="66">yes</text><text class="gsmall" x="144" y="134">yes</text><text class="gsmall" x="144" y="198">yes</text>
+        <text class="gsmall" x="324" y="33">last layer's scale, or the loss</text><text class="gsmall" x="324" y="101">bug in the model, loss, or update step</text><text class="gsmall" x="324" y="161">inputs damaged, or they</text><text class="gsmall" x="324" y="179">don't match their labels</text></g>
+    </svg>
+    <figcaption>Run the tests in this order. Each one narrows down where the problem can be.</figcaption>
+  </figure>
+  <p><strong>Worked example, patient E.</strong> The initial loss is 2.303, as expected, so test 1 passes. One batch: the loss stops at 2.21 instead of 0, so there's a bug in the model, the loss, or the update. On real inputs it ends at 2.30, the same as on blank ones. Something is keeping the input from having any effect. The cause is that every weight was initialized to 0. As <a href="81-neural-nets.html#training">lesson 81</a> warned, that leaves the hidden units identical, and here it's worse: with zero weights, every hidden unit outputs 0 and no gradient reaches the weights at all. Only the final layer's bias ever learns.</p>
+  <p>Now go back and try the other four.</p>
+
+  <div class="mcq" data-id="db-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A 10-class image model starts at a loss of 2.30 and overfits one batch perfectly. But when you train it on the full dataset, validation loss never gets below 2.30, the same as with blank inputs. Where should you look first?</p>
+    <div class="choices">
+      <button type="button" data-why="It drove one batch's loss to 0, so the loss and the update step both work.">The optimizer and the loss function</button>
+      <button type="button">The step that pairs images with labels, such as shuffling one without the other</button>
+      <button type="button" data-why="A model that can memorize a batch but learns nothing general from thousands of images isn't short of capacity.">The size of the network, which must be too small</button>
+      <button type="button" data-why="A bad last layer would show up as a wrong initial loss. 2.30 is right for 10 classes.">The initialization of the last layer</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Follow the chart. Which test failed, and what does that leave?</details>
+    <div class="solution" hidden><p><strong>The pairing of images and labels.</strong> Memorizing one batch works even with scrambled labels, so passing test 2 clears the model, loss, and optimizer but not the data. Failing to beat blank inputs says the images tell the network nothing about the labels it's given. This is patient D.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="data">Look at what goes in</h2>
+  <p>Karpathy's first step isn't a test at all. It's to spend hours looking through the data by hand, for duplicates, wrong labels, class imbalance, and odd outliers. After that, his advice is to look at the data once more <em>immediately before it enters the network</em>: take the actual array passed to the model, turn it back into an image or text, and print the label next to it. Bugs in cropping, normalizing, augmenting, and shuffling all happen after the point where you'd usually look.</p>
+  <p>Another place where data goes wrong is inside the model, when a reshape or a broadcast mixes up examples in the same batch. Each example's prediction should depend only on that example. (Batch norm in training mode is the deliberate exception.) Backpropagation gives you an exact test for this: make the loss the sum of example i's outputs, run the backward pass to the <em>inputs</em>, and see which examples have nonzero gradients. Only example i should.</p>
+
+  <div class="mcq" data-id="db-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">You run that test on a batch of 4 with a model that has no batch norm, using the outputs of example 2 (counting from 0). The input gradients are nonzero for examples 0, 1, 2, and 3. What does this tell you?</p>
+    <div class="choices">
+      <button type="button" data-why="Sharing weights is normal and doesn't link examples: example 0's pixels never enter example 2's computation.">Nothing is wrong, because all the examples share the same weights</button>
+      <button type="button" data-why="Vanishing gradients would be close to 0. The surprise here is gradients that shouldn't exist at all.">The gradients are vanishing</button>
+      <button type="button" data-why="The learning rate isn't involved. No update was made in this test.">The learning rate is too high</button>
+      <button type="button">Example 2's prediction depends on the other examples, so something mixes data across the batch</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A nonzero gradient for example 0's input means that changing example 0 would change the output. Whose output is it?</details>
+    <div class="solution" hidden><p><strong>Data is mixing across the batch.</strong> A typical cause is a mean taken over the wrong axis, or a reshape used where a transpose was needed. Such a model often trains reasonably well by learning to ignore the contamination, and then behaves differently when it's served one example at a time.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="curves">Reading loss curves</h2>
+  <p>Once the tests pass, plot training and validation loss together, always. Four shapes cover most situations:</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="db-d2" style="max-width:680px">
+      <title id="db-d2">Four sketches of training loss (solid) and validation loss (dashed). Overfitting: training falls to zero while validation falls then rises. Underfitting: both level off high and close together. Learning rate too high: loss jumps around or shoots up. Learning rate too low: both fall slowly in nearly straight lines.</title>
+      <g stroke="var(--ink)" fill="none"><path d="M20,30 V140 H140 M168,30 V140 H288 M316,30 V140 H436 M464,30 V140 H584"/></g>
+      <g fill="none" stroke="#2f6fd6" stroke-width="2.5"><path d="M22,40 C40,115 70,132 138,136"/><path d="M170,40 C185,75 210,82 286,84"/><path d="M318,60 L330,85 L342,55 L354,92 L366,62 L378,88 L390,50 L402,72 L414,34"/><path d="M466,40 L582,78"/></g>
+      <g fill="none" stroke="#d9480f" stroke-width="2.5" stroke-dasharray="6 4"><path d="M22,40 C40,95 60,108 75,106 C95,102 115,88 138,76"/><path d="M170,40 C185,68 210,75 286,76"/><path d="M466,38 L582,73"/></g>
+      <g text-anchor="middle"><text class="glabel" x="80" y="20">Overfitting</text><text class="glabel" x="228" y="20">Underfitting</text><text class="glabel" x="376" y="20">Rate too high</text><text class="glabel" x="524" y="20">Rate too low</text>
+        <text class="gsmall" x="80" y="158">more data, augment,</text><text class="gsmall" x="80" y="174">regularize, stop early</text><text class="gsmall" x="228" y="158">bigger model,</text><text class="gsmall" x="228" y="174">better features</text><text class="gsmall" x="376" y="158">lower it, warm up,</text><text class="gsmall" x="376" y="174">clip gradients</text><text class="gsmall" x="524" y="158">raise it, or</text><text class="gsmall" x="524" y="174">train longer</text></g>
+    </svg>
+    <figcaption>Solid blue is training loss, dashed orange is validation loss. Below each sketch is what to try.</figcaption>
+  </figure>
+  <p>The first two are <a href="77-overfitting.html">lesson 77</a>'s variance and bias. The gap between the curves tells you about overfitting; the height of the training curve tells you about underfitting. A loss that becomes <code>NaN</code> ("not a number") means some value grew past what floating point can hold (<a href="01-bits-and-bytes.html#floats">lesson 1</a>), or something took the log of 0. The learning rate is the usual suspect.</p>
+  <p>One thing that isn't a bug: with dropout or strong augmentation, validation loss can sit <em>below</em> training loss, because training is done under a handicap that's removed for validation.</p>
+
+  <div class="mcq" data-id="db-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">All the sanity tests pass. After a long run, training loss has leveled off at 0.90 and validation loss at 0.93. People do this task almost perfectly. What should you try next?</p>
+    <div class="choices">
+      <button type="button">A larger model</button>
+      <button type="button" data-why="Dropout fights overfitting by making training harder. Here the gap is tiny and training loss is already too high.">Adding dropout</button>
+      <button type="button" data-why="More data closes the gap between training and validation. The gap is only 0.03; the model can't fit what it already has.">Collecting more training data</button>
+      <button type="button" data-why="Early stopping helps when validation loss has begun to rise. It hasn't.">Stopping training earlier</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Is the problem the gap between the two curves, or the height of both?</details>
+    <div class="solution" hidden><p><strong>A larger model.</strong> The curves are close together and both high: underfitting. The model needs more capacity, or an architecture better suited to the data. The other three are all treatments for overfitting, and dropout would make this worse.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="process">A process that prevents bugs</h2>
+  <p>Finding a bug among twenty changes is miserable. Finding it in one is easy. Karpathy's recipe is mostly about never being in the first situation:</p>
+  <ol>
+    <li><strong>Start with something simple you can't get wrong.</strong> Use a tiny model, no augmentation, no learning rate schedule, and a fixed random seed, so that running it twice gives the same result. Get dumb baselines too: blank inputs, always guessing the most common class, a linear model.</li>
+    <li><strong>Overfit.</strong> Use a model big enough to drive training loss down. Copy a proven architecture instead of inventing one. (His phrase is "Don't be a hero.")</li>
+    <li><strong>Regularize.</strong> Give up some training loss for better validation loss, first by getting more data if you can, then with augmentation, pretraining, weight decay, dropout, and early stopping.</li>
+    <li><strong>Tune</strong> the hyperparameters.</li>
+  </ol>
+  <p>Throughout, change <em>one thing at a time</em>, and before each run write down what you expect to happen. If you add three improvements and the result gets better, one of them may still be hurting. Removing pieces one at a time to see what each contributes is called an <span class="hl">ablation</span>. And before you celebrate a small gain, rerun with a few different seeds: if the scores vary by 1% from seed to seed, a 0.3% improvement isn't one yet.</p>
+  <p><strong>Tuning.</strong> The learning rate usually matters most, so start there. Two habits help:</p>
+  <ul>
+    <li><strong>Search on a log scale.</strong> Going from 0.001 to 0.002 matters far more than going from 0.1 to 0.101. So choose the <em>exponent</em> evenly at random, as in <code>10 ** uniform(-5, -1)</code>.</li>
+    <li><strong>Search at random, not on a grid.</strong> James Bergstra and Yoshua Bengio showed in 2012 that random trials are more efficient. Usually only a few hyperparameters matter, and you don't know which. A 3 × 3 grid spends 9 runs on just 3 different learning rates. Nine random points try 9.</li>
+  </ul>
+
+  <div class="problem" data-id="db-p3" data-answer="50|50%|0.5|1/2">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You sample learning rates with <code>10 ** uniform(-5, -1)</code>. On average, what percent of your trials use a learning rate below 0.001?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>0.001 = 10<sup>−3</sup>. What share of the range from −5 to −1 lies below −3?</details>
+    <div class="solution" hidden><p><strong>50%.</strong> The exponents from −5 to −3 are half the range. Sampling the learning rate itself evenly between 0.00001 and 0.1 would put only about 1% of trials below 0.001, and nearly all of them above 0.01, where many networks diverge.</p></div>
+  </div>
+
+  <div class="problem" data-id="db-p4" data-answer="5">
+    <span class="qtag">Practice 4</span>
+    <p class="q">You have time for 25 runs to tune the learning rate and the weight decay. If you use a 5 × 5 grid, how many different learning rates do you get to try?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>In a grid, each learning rate is repeated once for every weight decay.</details>
+    <div class="solution" hidden><p><strong>5.</strong> If weight decay turns out to make little difference, 20 of the 25 runs were near repeats. With random sampling, all 25 would have tried a different learning rate, for the same cost.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The augmentation bug in thousands of projects, 2021</h3>
+    <p>In April 2021 the engineer Tanel Pärnamaa wrote about a bug that had just bitten him for the second time. PyTorch can load data in several worker processes at once. On Linux, those workers were copies of the main process, including the state of NumPy's random number generator. So if your code used NumPy to pick random crops and flips, every worker started from the same state and drew the <em>same</em> random numbers. With 4 workers, each random draw was used four times.</p>
+    <p>There was a second layer. By default the workers were shut down after every epoch and copied afresh from the main process, whose generator hadn't moved. So epoch 2 used exactly the same random numbers as epoch 1, and so did every epoch after it. Augmentation that was meant to be fresh each time, the whole point of <a href="85-transfer.html#augment">lesson 85</a>'s section 4, kept repeating one short list.</p>
+    <p>Nothing crashed. The images looked properly augmented if you checked a few. Training worked, only less well than it should have; Pärnamaa reported that his performance "improved significantly" after the fix. Wondering how common it was, he downloaded over a hundred thousand GitHub repositories that import PyTorch and kept the ones that used NumPy's generator in custom, multi-process data loading and were straightforward to analyze. Over 95% of those had the bug, among them PyTorch's official tutorial and projects by OpenAI and NVIDIA. "Even Karpathy admitted falling prey to it," he wrote.</p>
+    <p>PyTorch has since been changed to give each worker its own NumPy seed. But notice what would have caught it: looking at the data just before it enters the network, across several batches <em>and</em> more than one epoch. The bug was invisible in the code, and obvious in the data.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Neural networks fail silently. Predict a number, then measure it.</li>
+    <li>The initial loss should be about ln(C) for C classes.</li>
+    <li>Overfit one batch. If you can't, there's a bug in the model, loss, or update.</li>
+    <li>Compare with blank inputs. If real inputs are no better, suspect the data or its labels.</li>
+    <li>Look at the data right before it enters the network, and use input gradients to check what depends on what.</li>
+    <li>A gap between the curves means overfitting; a high training loss means underfitting.</li>
+    <li>Start simple, change one thing at a time, and tune at random on a log scale.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>The tests in PyTorch, on scikit-learn's small digits. Copy the pattern into your own projects: it takes seconds to run. It needs the <code>torch</code> and <code>scikit-learn</code> packages.</p>
+<pre><code>import math, torch
+from torch import nn
+from torch.nn.functional import cross_entropy
+from sklearn.datasets import load_digits
+
+X, y = load_digits(return_X_y=True)          # 1,797 images, 8 x 8, 10 classes
+X = torch.tensor(X / 16, dtype=torch.float32)
+y = torch.tensor(y)
+
+def make_model():
+    torch.manual_seed(0)                     # same start every time
+    return nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))
+
+def train(X, y, steps=500):
+    model = make_model()
+    optimizer = torch.optim.Adam(model.parameters(), lr=3e-3)
+    for _ in range(steps):
+        optimizer.zero_grad()
+        loss = cross_entropy(model(X), y)
+        loss.backward()
+        optimizer.step()
+    return loss.item()
+
+print(f"1. initial loss    {cross_entropy(make_model()(X), y).item():.2f}"
+      f"  (expect {math.log(10):.2f})")
+print(f"2. overfit 8       {train(X[:8], y[:8]):.3f}  (expect about 0)")
+print(f"3. blank inputs    {train(X * 0, y):.2f}")
+print(f"   real inputs     {train(X, y):.2f}  (expect far lower)")
+
+batch = X[:4].clone().requires_grad_()
+make_model()(batch)[2].sum().backward()      # only example 2's outputs
+print("4. who affects 2? ", (batch.grad.abs().sum(1) &gt; 0).tolist())</code></pre>
+  <p>Output (the last digits may differ on your machine):</p>
+<pre><code>1. initial loss    2.31  (expect 2.30)
+2. overfit 8       0.001  (expect about 0)
+3. blank inputs    2.30
+   real inputs     0.01  (expect far lower)
+4. who affects 2?  [False, False, True, False]</code></pre>
+  <p>Then break it on purpose. Put <code>nn.Softmax(dim=1)</code> at the end of the model, or shuffle <code>y</code>, and see which lines change.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="db-c1" data-answer="0.31|.31|0.313|.313|0.3133">
+    <span class="qtag">Challenge</span>
+    <p class="q">A colleague's two-class model gets every training example right, yet its training loss creeps down toward a certain value and never goes below it. You find that the model ends with a softmax layer, and that the loss function, like PyTorch's <code>cross_entropy</code>, applies softmax to whatever it receives. So softmax is applied twice. What is the lowest loss this model can approach? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The best the first softmax can output is probabilities of 1 for the right class and 0 for the wrong one. The loss treats those as raw scores. Apply softmax to the scores 1 and 0, then take −ln of the right class's share.</details>
+    <div class="solution" hidden><p><strong>0.31.</strong> Softmax of (1, 0) gives the right class e¹ / (e¹ + e⁰) = 2.718 / 3.718 ≈ 0.731, and −ln 0.731 ≈ 0.313. Even a perfect model looks only 73% sure. With 10 classes the best case is e / (e + 9) ≈ 0.232, a loss of 1.46, and that's patient C, whose one-batch test stopped at 1.463. The predicted class is still usually right, so accuracy looks passable. But the gradients are weak, and training is slow and ends up worse. Overfitting one batch exposes it at once, because the loss stops at a number that isn't 0.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="db-c2" data-answer="2000">
+    <span class="qtag">Challenge</span>
+    <p class="q">A project has the bug from the story, in both its layers. It has 8,000 training images, each needing one random draw per epoch to choose its crop, and 4 workers that split the images evenly. It trains for 10 epochs, so it was meant to use 80,000 different random draws. How many different draws does it really use?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many draws does one worker make in an epoch? Then ask whether the other workers, and the other epochs, add any new ones.</details>
+    <div class="solution" hidden><p><strong>2,000.</strong> Each worker handles 8,000 / 4 = 2,000 images and makes 2,000 draws. The other three workers make the same 2,000, because they started from the same state. Every later epoch starts from that state again and repeats them. That's 1/40 of the intended variety: a factor of 4 from the workers and 10 from the epochs. And adding workers to speed up loading, which shouldn't change the results at all, makes it worse.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p>This is the last lesson of stage 14. You can now build, train, reuse, and debug neural networks. Stage 15 uses all of it to build language models.</p>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="debugging-nets">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://karpathy.github.io/2019/04/25/recipe/" target="_blank" rel="noopener">Andrej Karpathy (2019): A Recipe for Training Neural Networks</a><span>The process this lesson follows, with many more tips.</span></li>
+      <li><a href="https://cs231n.github.io/neural-networks-3/" target="_blank" rel="noopener">Stanford CS231n: Neural Networks Part 3</a><span>Sanity checks, watching the learning process, and hyperparameter search.</span></li>
+      <li><a href="https://github.com/google-research/tuning_playbook" target="_blank" rel="noopener">Google Research: Deep Learning Tuning Playbook</a><span>A systematic approach to improving a model that already works.</span></li>
+      <li><a href="https://www.jmlr.org/papers/v13/bergstra12a.html" target="_blank" rel="noopener">Bergstra and Bengio (2012): Random Search for Hyper-Parameter Optimization</a><span>Why random trials beat a grid.</span></li>
+      <li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html" target="_blank" rel="noopener">PyTorch: CrossEntropyLoss</a><span>Expects raw scores, not probabilities.</span></li>
+      <li><a href="https://docs.pytorch.org/docs/stable/notes/randomness.html" target="_blank" rel="noopener">PyTorch: Reproducibility</a><span>Fixing seeds, including in data loading workers.</span></li>
+      <li><a href="https://tanelp.github.io/posts/a-bug-that-plagues-thousands-of-open-source-ml-projects/" target="_blank" rel="noopener">Tanel Pärnamaa (2021): Using PyTorch + NumPy? You're Making a Mistake</a><span>The post behind the story, with code that shows the bug.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Real PyTorch runs (784-128-128-10 ReLU network, SGD). tr/va: loss every 20 steps; null means NaN.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const RUNS = {
+      ok: {"tr":[2.303,1.253,0.614,0.517,0.48,0.411,0.355,0.279,0.35,0.26,0.243,0.231,0.225,0.219,0.197,0.193,0.175,0.156,0.159,0.143,0.135,0.141,0.136,0.119,0.117,0.109,0.118,0.136,0.093,0.092,0.1,0.078,0.072,0.073,0.065,0.058,0.053,0.051,0.051,0.047,0.044],"va":[2.303,1.296,0.66,0.562,0.492,0.43,0.389,0.341,0.397,0.336,0.321,0.319,0.286,0.306,0.292,0.284,0.267,0.246,0.261,0.258,0.253,0.257,0.258,0.249,0.247,0.242,0.237,0.276,0.23,0.233,0.24,0.226,0.224,0.232,0.224,0.219,0.218,0.22,0.222,0.216,0.215],"acc":0.941,"one":0.001,"blank":2.3},
+      overfit: {"tr":[2.3,0.877,0.272,0.089,0.041,0.026,0.018,0.013,0.01,0.008,0.007,0.006,0.005,0.005,0.004,0.004,0.004,0.003,0.003,0.003,0.003,0.002,0.002,0.002,0.002,0.002,0.002,0.002,0.002,0.002,0.002,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001],"va":[2.303,1.31,0.904,0.808,0.837,0.834,0.878,0.892,0.902,0.919,0.935,0.941,0.952,0.98,0.976,0.986,0.994,1.004,1.011,1.007,1.012,1.021,1.023,1.029,1.037,1.044,1.046,1.056,1.066,1.071,1.069,1.068,1.072,1.08,1.079,1.08,1.087,1.091,1.096,1.099,1.101],"acc":0.754,"one":0.001,"blank":2.287},
+      lr: {"tr":[2.303,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"va":[2.303,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"acc":0.101,"one":2.212,"blank":2.307},
+      soft: {"tr":[2.302,2.295,2.284,2.255,2.192,2.131,2.051,1.955,1.885,1.83,1.792,1.761,1.758,1.739,1.735,1.727,1.718,1.714,1.711,1.709,1.704,1.706,1.701,1.697,1.696,1.696,1.695,1.691,1.692,1.693,1.688,1.687,1.685,1.685,1.682,1.653,1.642,1.634,1.629,1.626,1.624],"va":[2.302,2.296,2.285,2.257,2.195,2.137,2.061,1.97,1.904,1.851,1.819,1.79,1.783,1.767,1.769,1.76,1.751,1.746,1.745,1.74,1.74,1.741,1.735,1.734,1.733,1.735,1.729,1.73,1.729,1.728,1.727,1.726,1.726,1.726,1.721,1.683,1.666,1.66,1.656,1.655,1.654],"acc":0.82,"one":1.463,"blank":2.302},
+      labels: {"tr":[2.306,2.3,2.295,2.29,2.283,2.283,2.275,2.277,2.265,2.263,2.257,2.258,2.248,2.244,2.239,2.227,2.233,2.207,2.203,2.206,2.198,2.183,2.186,2.186,2.168,2.162,2.188,2.135,2.146,2.128,2.127,2.114,2.124,2.073,2.099,2.062,2.054,2.057,2.057,2.027,1.992],"va":[2.303,2.284,2.268,2.262,2.274,2.265,2.258,2.272,2.264,2.279,2.276,2.28,2.296,2.268,2.273,2.283,2.32,2.299,2.331,2.314,2.289,2.242,2.307,2.351,2.388,2.365,2.355,2.328,2.353,2.319,2.375,2.342,2.443,2.344,2.434,2.436,2.396,2.354,2.453,2.524,2.433],"acc":0.115,"one":0.002,"blank":2.301},
+      zero: {"tr":[2.303,2.301,2.301,2.301,2.301,2.3,2.3,2.3,2.3,2.3,2.3,2.3,2.3,2.3,2.3,2.3,2.3,2.301,2.301,2.301,2.301,2.301,2.301,2.301,2.3,2.3,2.301,2.301,2.301,2.301,2.301,2.3,2.301,2.301,2.301,2.301,2.301,2.301,2.3,2.3,2.3],"va":[2.303,2.302,2.302,2.302,2.303,2.303,2.303,2.304,2.304,2.303,2.303,2.304,2.304,2.304,2.304,2.305,2.305,2.304,2.305,2.305,2.305,2.305,2.304,2.305,2.306,2.307,2.307,2.306,2.306,2.305,2.304,2.304,2.304,2.305,2.305,2.305,2.305,2.306,2.306,2.305,2.305],"acc":0.102,"one":2.212,"blank":2.3}
+    };
+    const PATIENTS = [
+      { k: 'overfit', why: '<b>Overfitting.</b> This patient got only 200 training images. Every test passes, because the code is fine. Training loss goes to 0 while validation loss bottoms out early and then climbs. It needs more data, augmentation, or early stopping.' },
+      { k: 'lr', why: '<b>The learning rate is 3.0, 30 times too high.</b> The loss became NaN before the first measurement at step 20, and nothing recovers from that. In the one-batch test it didn\'t blow up, but it was knocked into a state where it only knows how common each label is.' },
+      { k: 'soft', why: '<b>Softmax is applied twice</b>, once in the model and once inside the loss. The one-batch test catches it: the loss can\'t go below 1.46. Without that test, this looks like a working but mediocre model. See the first challenge.' },
+      { k: 'labels', why: '<b>The labels were shuffled separately from the images.</b> One batch can still be memorized, but the images say nothing about the labels, so validation loss hovers around the blank-input level of 2.30 and then climbs. The slow fall in training loss is the network memorizing.' },
+      { k: 'zero', why: '<b>Every weight was initialized to 0.</b> Hidden units output 0 and get no gradient, so only the last layer\'s bias learns. The result is the same as with blank inputs, and one batch can\'t be overfit.' },
+    ];
+    let cur = 0, shown = new Set();
+    const X = i => 46 + i * 12.6, Y = v => 200 - v * 60;
+    const f = (v, d = 2) => v === null ? 'NaN' : v.toFixed(d);
+    function line(a, col, dash) {
+      const pts = a.map((v, i) => v === null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);
+      return `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.5"${dash ? ' stroke-dasharray="6 4"' : ''}/>` + (pts.length === 1 ? `<circle cx="${X(0)}" cy="${Y(a[0])}" r="4" fill="${col}"/>` : '');
+    }
+    function render() {
+      const r = RUNS[PATIENTS[cur].k], ok = RUNS.ok;
+      let s = '<svg viewBox="0 0 580 244" role="img" aria-label="Loss curves for this patient and a healthy network" style="width:100%;display:block">';
+      [0, 1, 2, 3].forEach(v => { s += `<path d="M46,${Y(v)} H550" stroke="var(--grid)"/><text class="gsmall" x="38" y="${Y(v) + 4}" text-anchor="end">${v}</text>`; });
+      s += `<path d="M46,14 V200 H550" stroke="var(--ink)" fill="none"/>`;
+      s += line(ok.tr, 'var(--rule)') + line(ok.va, 'var(--rule)', true) + line(r.va, '#d9480f', true) + line(r.tr, '#2f6fd6');
+      if (r.tr[1] === null) s += `<text class="glabel" x="${X(1) + 2}" y="${Y(2.3) + 5}">NaN from here on</text>`;
+      [0, 200, 400, 600, 800].forEach(t => { s += `<text class="gsmall" x="${X(t / 20)}" y="217" text-anchor="middle">${t}</text>`; });
+      s += `<text class="gsmall" x="298" y="236" text-anchor="middle">training step</text>`;
+      s += `<path d="M250,24 h24" stroke="#2f6fd6" stroke-width="2.5"/><text class="gsmall" x="279" y="28">training loss</text><path d="M372,24 h24" stroke="#d9480f" stroke-width="2.5" stroke-dasharray="6 4"/><text class="gsmall" x="401" y="28">validation loss</text></svg>`;
+      $('db-svg').innerHTML = s;
+      const L = [`<p>Patient ${'ABCDE'[cur]}. Final training loss ${f(r.tr[40])}, validation loss ${f(r.va[40])}, validation accuracy ${(r.acc * 100).toFixed(1)}% (healthy: ${(ok.acc * 100).toFixed(1)}%).</p>`];
+      if (shown.has('init')) L.push(`<p>Initial loss: <b>${f(r.tr[0])}</b>. Expected ln 10 = 2.30.</p>`);
+      if (shown.has('one')) L.push(`<p>Loss after 400 steps on the same 32 images: <b>${f(r.one, 3)}</b>. Expected about 0 (healthy: ${f(ok.one, 3)}).</p>`);
+      if (shown.has('blank')) L.push(`<p>Final training loss with blank inputs: <b>${f(r.blank)}</b>. With real inputs: ${f(r.tr[40])}. Validation loss: ${f(r.va[40])}.</p>`);
+      if (shown.has('why')) L.push(`<p>${PATIENTS[cur].why}</p>`);
+      $('db-out').innerHTML = L.join('');
+    }
+    $('db-p').innerHTML = PATIENTS.map((_, i) => `<button type="button" aria-pressed="${i === 0}">${'ABCDE'[i]}</button>`).join('');
+    const tabs = $('db-p').querySelectorAll('button');
+    tabs.forEach((b, i) => { b.onclick = () => { cur = i; shown = new Set(); tabs.forEach(x => x.setAttribute('aria-pressed', String(x === b))); render(); }; });
+    document.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { shown.add(b.dataset.t); render(); }; });
+    render();
+  })();
+</script>
+</body>
+</html>
