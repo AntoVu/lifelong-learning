@@ -203,7 +203,7 @@ window.CURRICULUM = [
     sources: ['Stanford CS224N', 'Stanford CS336', 'Karpathy: Zero to Hero'],
     lessons: [
       { id: 'tokens', title: 'Text as tokens', href: 'lessons/87-tokens.html', minutes: 45 },
-      { id: 'embeddings', title: 'Embeddings: words as vectors' },
+      { id: 'embeddings', title: 'Embeddings: words as vectors', href: 'lessons/88-embeddings.html', minutes: 45 },
       { id: 'language-models', title: 'Predicting the next token' },
       { id: 'attention', title: 'Attention' },
       { id: 'transformers', title: 'The transformer' },
