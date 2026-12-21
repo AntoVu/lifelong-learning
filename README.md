@@ -42,7 +42,7 @@ Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 | 12 | Math for machine learning | 6 lessons |
 | 13 | Machine learning | 6 lessons |
 | 14 | Deep learning | 6 lessons |
-| 15 | Language models | 2 of 7 lessons |
+| 15 | Language models | 3 of 7 lessons |
 | 16 | Building with AI | Coming soon |
 | 17 | Where AI is heading | Coming soon |
 
@@ -54,6 +54,7 @@ A plain static site with no build step and no dependencies: HTML, CSS, and JavaS
 - `assets/curriculum.js`: the list of stages and lessons.
 - `assets/progress.js`: XP, streaks, and achievements.
 - `assets/shell.js`: the in-browser practice terminal (a simulated shell and Git) used by stages 0 and 8.
+- `assets/alice.js`: the text of *Alice's Adventures in Wonderland*, for the word predictor in lesson 89.
 - `lessons/`: one HTML file per lesson.
 - `tests/`: run with `node --test`.
 - Each lesson ends with optional challenge questions (stage 0 and new lessons so far). They don't block finishing a lesson, but

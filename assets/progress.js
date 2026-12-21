@@ -54,6 +54,7 @@
     'debugging-nets': ['db-c1', 'db-c2'],
     tokens: ['tk-c1', 'tk-c2'],
     embeddings: ['em-c1', 'em-c2'],
+    'language-models': ['lm-c1', 'lm-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';

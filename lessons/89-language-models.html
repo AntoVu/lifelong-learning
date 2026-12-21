@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting the next token | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .lm-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; font: .85rem var(--sans); }
+  .lm-row input[type=range] { flex: 1 1 6rem; min-width: 0; max-width: 12rem; accent-color: var(--ink); }
+  .lm-text { font: 1.02rem/1.6 var(--serif, Literata, serif); padding: .7rem .9rem; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); margin: .7rem 0; min-height: 3.2em; overflow-wrap: anywhere; }
+  .lm-text mark { background: var(--hl); color: #1b2a41; padding: 0 .1em; }
+  .lm-next { display: grid; gap: .25rem; margin: .4rem 0; }
+  .lm-next button { display: grid; grid-template-columns: 7.5rem 1fr 3.4rem; align-items: center; gap: .6rem; font: .85rem var(--mono); text-align: left; padding: .22rem .5rem; border: 1px solid var(--rule); border-radius: 5px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .lm-next button:hover { border-color: var(--ink); }
+  .lm-next i { display: block; height: .7rem; background: #2f6fd6; border-radius: 2px; min-width: 1px; }
+  .lm-next span:last-child { text-align: right; }
+  .lm-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .6rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 15: Language models, lesson 3 of 7</div>
+    <h1>Predicting the next token</h1>
+    <p class="lede">Every large language model is trained on one simple task: given some text, guess what comes next. You can do that with nothing but counting, and people did for decades. This lesson builds that version first, because it makes three things easy to see: what a language model is, how to measure one, and why its answers depend on how you pick from its guesses. Then a neural network takes over from the counting.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="lm-title">
+    <h2 id="lm-title" style="margin-top:0">Write like Lewis Carroll, by counting</h2>
+    <div class="try">Press "Add 20 words." Then change how many words the model looks back at, start over, and compare. Click a word in the list to choose it yourself. Nothing is graded.</div>
+    <div class="lm-row"><span>Words it looks at:</span><div class="seg" id="lm-k" role="group" aria-label="Words of context"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div></div>
+    <div class="lm-row"><label for="lm-t">Temperature:</label><input id="lm-t" type="range" min="0" max="2" step="0.1" value="1"><span class="mono" id="lm-tv">1.0</span></div>
+    <div class="lm-row"><button class="btn" type="button" id="lm-one">Add 1 word</button><button class="btn" type="button" id="lm-many">Add 20 words</button><button class="btn" type="button" id="lm-reset">Start over</button></div>
+    <div class="lm-text" id="lm-text" aria-live="polite"></div>
+    <div class="lm-row" id="lm-ctx"></div>
+    <div class="lm-next" id="lm-next"></div>
+    <div class="lm-out" id="lm-out"></div>
+  </section>
+  <p>The model here is <em>Alice's Adventures in Wonderland</em>, cut into 31,091 words and punctuation marks, and a program that counts. To choose the next word, it finds every place in the book where the last few words occur, and looks at what came next. The bars show those proportions, adjusted by the temperature, which <a href="#sampling">section 5</a> explains. The yellow highlight marks the longest stretch copied word for word from the book. With 3 words of context, watch how long that gets.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say precisely what a language model computes, and get the probability of a whole text from it.</li>
+      <li>Build an n-gram model by counting, and explain why longer contexts stop helping.</li>
+      <li>Compute perplexity, and say when two perplexities can be compared.</li>
+      <li>Explain what a neural language model does that a table of counts can't.</li>
+      <li>Work out what temperature and top-p do to a set of probabilities, and choose between them.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#task">The task</a></li>
+      <li><a href="#counting">Counting: n-gram models</a></li>
+      <li><a href="#perplexity">Perplexity: how surprised is it?</a></li>
+      <li><a href="#neural">From counts to a neural network</a></li>
+      <li><a href="#sampling">Choosing the next token</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="task">The task</h2>
+  <p>A <span class="hl">language model</span> takes a sequence of tokens and gives a probability to every token in its vocabulary: how likely is each one to come next? After "the cat sat on the," a good model gives "mat" and "floor" a fair amount, and "algorithm" very little. The probabilities add up to 1. That's the entire interface.</p>
+  <p>It can do two jobs. First, it can <strong>score</strong> a text. By <a href="74-probability.html#conditional">lesson 74</a>'s conditional probability, the probability of a sequence is a product, with each token judged given the ones before it:</p>
+  <p style="text-align:center" class="mono">P(the cat sat) = P(the) · P(cat | the) · P(sat | the cat)</p>
+  <p>This is the <span class="hl">chain rule of probability</span>, and it's exact, not an approximation. A speech recognizer can use it to prefer "recognize speech" over "wreck a nice beach," which sounds much the same.</p>
+  <p>Second, it can <strong>generate</strong>. Pick a token according to the probabilities, add it to the end, and ask again with the longer text. A model that feeds on its own output like this is called <span class="hl">autoregressive</span>. When a chatbot's answer appears piece by piece, you're watching that loop.</p>
+  <p>The training data costs nothing to label. In any text, each token is the right answer for the tokens before it. So the inputs and the answers are the same sequence, shifted by one place:</p>
+  <table>
+    <tbody>
+      <tr><th>Input</th><td>the</td><td>cat</td><td>sat</td><td>on</td><td>the</td></tr>
+      <tr><th>Answer</th><td>cat</td><td>sat</td><td>on</td><td>the</td><td>mat</td></tr>
+    </tbody>
+  </table>
+  <p>In each column, the model may use that input and everything to the left of it. This is <span class="hl">self-supervised learning</span>: it's trained like supervised learning, with labels that come from the data itself.</p>
+
+  <div class="problem" data-id="lm-p1" data-answer="0.0004|.0004|4e-4|0.04%|1/2500">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A model gives P(the) = 0.1 for the first word, P(cat | the) = 0.02, and P(sat | the cat) = 0.2. What probability does it give to the text "the cat sat"?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply the three, by the chain rule.</details>
+    <div class="solution" hidden><p><strong>0.0004.</strong> 0.1 · 0.02 · 0.2. Even a completely ordinary three-word text has a tiny probability, and every extra word makes it smaller. So programs add up logarithms instead of multiplying, and section 3 needs a way to compare texts of different lengths.</p></div>
+  </div>
+
+  <div class="mcq" data-id="lm-q1" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">You train a model that, at each position, sees every token up to and including that one. The loss falls to almost 0 within minutes. When you generate text, it repeats the last token forever. What's the most likely bug?</p>
+    <div class="choices">
+      <button type="button" data-why="A learning rate that's too high makes the loss jump around or blow up. It doesn't give a near-perfect loss.">The learning rate is too high</button>
+      <button type="button" data-why="Overfitting takes far longer than minutes on a normal dataset, and it leads to copied passages, not one repeated token.">The model has overfit</button>
+      <button type="button" data-why="A small vocabulary makes the task somewhat easier, but not nearly free.">The vocabulary is too small</button>
+      <button type="button">The answers weren't shifted, so each token is asked to predict itself</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look at the input and answer table. What would the model learn if both rows were the same?</details>
+    <div class="solution" hidden><p><strong>The answers weren't shifted.</strong> The input already contains the answer, so copying it is a perfect strategy, and copying is just what it does when it generates. It's a leak, like the ones in <a href="86-debugging-nets.html#sanity">lesson 86</a>: a loss that's too good is a bug report.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="counting">Counting: n-gram models</h2>
+  <p>How do you estimate P(next | everything before it)? You can't count how often the whole text so far has occurred, since most texts have never been written before. The shortcut is to pretend that only the last few tokens matter. That's called a Markov assumption, after Andrey Markov, who in 1913 studied how vowels and consonants follow one another in 20,000 letters of Pushkin's <em>Eugene Onegin</em>.</p>
+  <p>An <span class="hl">n-gram</span> is a run of n tokens in a row. A <strong>bigram</strong> model (n = 2) predicts from the 1 token before, a <strong>trigram</strong> model (n = 3) from the 2 before, and so on. So 2 words of context in the widget is a trigram model. The estimate is a proportion:</p>
+  <p style="text-align:center" class="mono">P(cat | the) = count(the cat) / count(the)</p>
+  <p><strong>Worked example.</strong> Take this text of 12 tokens, counting the periods: "the cat sat . the cat ran . the dog sat ." The word "the" occurs 3 times, and is followed by "cat" twice and "dog" once. So P(cat | the) = 2/3 and P(dog | the) = 1/3. "Cat" is followed by "sat" once and "ran" once, so each gets 1/2.</p>
+
+  <div class="problem" data-id="lm-p2" data-answer="1/3|0.33|.33|0.333|.333|33%|33.3%|2/6">
+    <span class="qtag">Practice 2</span>
+    <p class="q">With that same bigram model, start from "the." What's the probability that the next three tokens are "cat sat ."?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>You need P(cat | the) · P(sat | cat) · P(. | sat). What follows "sat" in the text?</details>
+    <div class="solution" hidden><p><strong>1/3.</strong> 2/3 · 1/2 · 1, since "sat" is always followed by a period. Notice that the model could also write "the dog sat ." or "the cat ran .", but never "the dog ran ." It has seen "dog" once, followed by "sat," and that's all it knows about dogs.</p></div>
+  </div>
+
+  <h3>Why not just use more context?</h3>
+  <p>More context makes better sentences, as the widget shows. It also makes the table of counts hopeless. With a vocabulary of 50,000, there are 50,000² = 2.5 billion possible two-token contexts, and 50,000 times as many with three. No text covers more than a sliver. In <em>Alice</em>, 76% of the two-word contexts have only ever one next word, and with three words it's 91%. There's nothing left to predict: the model follows the book like a railroad track until it reaches a phrase that occurs twice. That's why the yellow highlight grows. The output reads better because more of it is Carroll's.</p>
+  <p>The other side of the problem is anything new. A sequence the table hasn't seen gets a count of 0, so a probability of 0, and by the chain rule the whole text gets 0 with it. Two standard repairs:</p>
+  <ul>
+    <li><span class="hl">Smoothing</span>: pretend you've seen everything a little. <strong>Add-one</strong> smoothing adds 1 to each count, so P(w | context) = (count + 1) / (total + V), where V is the vocabulary size.</li>
+    <li><strong>Backoff</strong> and <strong>interpolation</strong>: if the long context is rare or unseen, use the shorter one, or a weighted blend of all lengths. The widget backs off.</li>
+  </ul>
+
+  <div class="problem" data-id="lm-p3" data-answer="1/7|0.14|.14|0.143|.143|14%|14.3%">
+    <span class="qtag">Practice 3</span>
+    <p class="q">In the 12-token text above, V = 6 (the, cat, sat, ran, dog, and the period). With add-one smoothing, what is P(ran | dog)?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>"dog ran" occurs 0 times, and "dog" is followed by something 1 time.</details>
+    <div class="solution" hidden><p><strong>1/7.</strong> (0 + 1) / (1 + 6). It's no longer impossible. But P(sat | dog) dropped from 1 to 2/7, which shows the cost: with a large V, adding 1 to everything hands most of the probability to things that never happened. Practical systems used gentler methods.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="perplexity">Perplexity: how surprised is it?</h2>
+  <p>To compare models, give them text they weren't trained on and see how much probability they give to what was actually written. The loss is <a href="76-regression.html#loss">lesson 76</a>'s cross-entropy: the average of −ln(p) over all tokens, where p is the probability the model gave to the token that really came next. <span class="hl">Perplexity</span> is e raised to that loss:</p>
+  <p style="text-align:center" class="mono">perplexity = e^(average of −ln p) = (1 / (p₁ · p₂ · … · pₙ))^(1/n)</p>
+  <p>The second form says the same without logs: multiply the probabilities, take the nth root, and flip it over. Taking the nth root is what makes long and short texts comparable.</p>
+  <p>The number has a friendly meaning. A model that always spreads its bets evenly over k options has a perplexity of exactly k. So a perplexity of 20 means "as unsure, on average, as if it were choosing among 20 equally likely tokens." Lower is better, and 1 would be a perfect prophet. A model that knows nothing scores the size of its vocabulary, matching the starting loss of ln(C) from lesson 86.</p>
+  <p><strong>Worked example.</strong> A model gives the three tokens of a text the probabilities 1/2, 1/4, and 1/8. Their product is 1/64, the cube root of 64 is 4, and so the perplexity is 4.</p>
+
+  <div class="problem" data-id="lm-p4" data-answer="10|10.0">
+    <span class="qtag">Practice 4</span>
+    <p class="q">Another text has four tokens, and the model gives them 0.5, 0.1, 0.2, and 0.01. What's the perplexity?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The product is 0.0001. Flip it, then take the fourth root.</details>
+    <div class="solution" hidden><p><strong>10.</strong> 1 / 0.0001 = 10,000, and the fourth root of that is 10. Without the last token, it would have been about 4.6. One badly surprising token pulls the average up a lot, and a single 0 would make the perplexity infinite. That's why smoothing isn't optional.</p></div>
+  </div>
+
+  <div class="problem" data-id="lm-p5" data-answer="20.1|20|20.09|20.086">
+    <span class="qtag">Practice 5</span>
+    <p class="q">Your training log says the held-out cross-entropy loss is 3.0 (natural log). What perplexity is that? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>e ≈ 2.718. Raise it to the loss.</details>
+    <div class="solution" hidden><p><strong>20.1.</strong> e³ ≈ 20.09. Getting the loss down from 3.0 to 2.9 may look like nothing, but it brings the perplexity to 18.2, about a tenth lower.</p></div>
+  </div>
+
+  <h3>More context, measured</h3>
+  <p>In Jurafsky and Martin's textbook, models trained on 38 million words of the <em>Wall Street Journal</em> get these perplexities on new articles: 962 with no context, 170 with one word, and 109 with two. Context clearly helps. To see where it stops, here's an experiment with characters instead of words: 1 million characters of Shakespeare to count from, and the next 111,540 held out. The model blends each context length with the shorter ones.</p>
+  <table>
+    <thead><tr><th>Characters of context</th><th>Perplexity, training text</th><th>Perplexity, held-out text</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>27.25</td><td>28.42</td></tr>
+      <tr><td>1</td><td>11.57</td><td>12.01</td></tr>
+      <tr><td>2</td><td>6.80</td><td>7.76</td></tr>
+      <tr><td>3</td><td>4.48</td><td>5.89</td></tr>
+      <tr><td>4</td><td>3.47</td><td><strong>5.31</strong></td></tr>
+      <tr><td>5</td><td>2.81</td><td>5.46</td></tr>
+      <tr><td>6</td><td>2.30</td><td>5.93</td></tr>
+      <tr><td>7</td><td>1.90</td><td>6.53</td></tr>
+    </tbody>
+  </table>
+  <p>(The training column is measured on the first 120,000 characters of the training text.) You know this picture from <a href="77-overfitting.html#fit">lesson 77</a>. Training perplexity keeps falling, because longer contexts memorize more. Held-out perplexity turns around after 4 characters.</p>
+  <p>One warning: perplexities can be compared only on the <em>same text</em> with the <em>same tokens</em>. The 5.31 here doesn't make this toy better than the newspaper model with its 109. One is choosing among 65 characters, the other among thousands of words.</p>
+
+  <div class="mcq" data-id="lm-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Two teams evaluate on the same held-out articles. Team A reports a perplexity of 30 with a 50,000-token vocabulary. Team B reports 12 with a 256-token, byte-level vocabulary. Whose model is better?</p>
+    <div class="choices">
+      <button type="button" data-why="Team B's model has a far easier choice at each step, but has to make many more of them.">Team B's, since 12 is lower</button>
+      <button type="button">You can't tell from these numbers, because they're averages over different tokens</button>
+      <button type="button" data-why="A larger vocabulary makes each step harder, but that alone doesn't show who predicts the text better.">Team A's, since its vocabulary is larger</button>
+      <button type="button" data-why="The perplexities differ because the units differ. That doesn't show the models are equal.">They're equally good, because the text is the same</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Perplexity is an average per token. How many tokens does each team cut the same article into?</details>
+    <div class="solution" hidden><p><strong>You can't tell yet.</strong> To compare them, add up the total −ln(p) over the whole text for each model, or divide it by something they share, such as the number of characters. By that measure, B looks much worse here. At about 4 bytes per token, A pays ln 30 ≈ 3.4 for a stretch of text that costs B about 4 · ln 12 ≈ 9.9.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="neural">From counts to a neural network</h2>
+  <p>A table of counts has a deeper flaw than running out of data: it treats every context as unrelated to every other. Suppose the training text has "the cat is sleeping in the bedroom" but never "the dog is sleeping in the." To a table, the second is simply unseen. To you, it's nearly the same sentence.</p>
+  <p><a href="88-embeddings.html">Lesson 88</a> gives us the fix. If "cat" and "dog" have similar vectors, then a smooth function of those vectors gives similar predictions for both. In 2003 Yoshua Bengio and colleagues built just that, a <span class="hl">neural language model</span>:</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 236" role="img" aria-labelledby="lm-d1" style="max-width:640px">
+      <title id="lm-d1">Three context tokens, "the", "dog", and "is", are each looked up in the same embedding table. The three vectors are joined into one long vector, which goes through a hidden layer and an output layer with softmax, giving a probability for every token in the vocabulary.</title>
+      <defs><marker id="lm-ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--panel)" stroke="var(--ink)"><rect x="8" y="42" width="56" height="32"/><rect x="8" y="92" width="56" height="32"/><rect x="8" y="142" width="56" height="32"/><rect x="258" y="62" width="70" height="92"/><rect x="376" y="40" width="70" height="136"/></g>
+      <g fill="var(--hl)" stroke="var(--ink)"><rect x="126" y="42" width="84" height="32"/><rect x="126" y="92" width="84" height="32"/><rect x="126" y="142" width="84" height="32"/></g>
+      <path d="M147,42 v32 M168,42 v32 M189,42 v32 M147,92 v32 M168,92 v32 M189,92 v32 M147,142 v32 M168,142 v32 M189,142 v32" stroke="#1b2a41" stroke-opacity=".5"/>
+      <g text-anchor="middle"><text class="mono" x="36" y="63">the</text><text class="mono" x="36" y="113">dog</text><text class="mono" x="36" y="163">is</text><text class="gsmall" x="293" y="105">hidden</text><text class="gsmall" x="293" y="121">layer</text><text class="gsmall" x="411" y="105">output,</text><text class="gsmall" x="411" y="121">softmax</text></g>
+      <g stroke="var(--ink)" fill="none"><path d="M66,58 H120" marker-end="url(#lm-ar)"/><path d="M66,108 H120" marker-end="url(#lm-ar)"/><path d="M66,158 H120" marker-end="url(#lm-ar)"/><path d="M212,58 L252,84" marker-end="url(#lm-ar)"/><path d="M212,108 H252" marker-end="url(#lm-ar)"/><path d="M212,158 L252,132" marker-end="url(#lm-ar)"/><path d="M330,108 H370" marker-end="url(#lm-ar)"/></g>
+      <g fill="#2f6fd6"><rect x="462" y="48" width="70" height="14"/><rect x="462" y="78" width="40" height="14"/><rect x="462" y="108" width="24" height="14"/><rect x="462" y="138" width="3" height="14"/></g>
+      <g class="gsmall"><text class="gsmall" x="538" y="60">sleeping</text><text class="gsmall" x="508" y="90">barking</text><text class="gsmall" x="492" y="120">happy</text><text class="gsmall" x="471" y="150">algorithm</text></g>
+      <g text-anchor="middle"><text class="gsmall" x="36" y="204">context</text><text class="gsmall" x="168" y="204">embeddings, one</text><text class="gsmall" x="168" y="220">shared table</text><text class="gsmall" x="500" y="204">one probability</text><text class="gsmall" x="500" y="220">per vocabulary entry</text></g>
+    </svg>
+    <figcaption>A neural language model with a context of 3. The bars are made up for illustration. The parts are all familiar: lesson 88's table, a layer from lesson 81, and lesson 86's softmax.</figcaption>
+  </figure>
+  <p>It's trained exactly like the classifiers of stage 14, with one class per token, on cross-entropy. The embedding table learns along with everything else.</p>
+  <p>Its size is modest too. A bigger table of counts needs new entries for each longer context, but here one more token of context only makes the hidden layer's input a bit wider.</p>
+
+  <div class="problem" data-id="lm-p6" data-answer="63050">
+    <span class="qtag">Practice 6</span>
+    <p class="q">A neural language model has a vocabulary of 1,000, embeddings of 10 numbers, a context of 4 tokens, a hidden layer of 50 units, and an output layer. Both layers have biases. How many parameters does it have?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Three parts. The hidden layer's input is the 4 embeddings joined together. The output layer has one unit per vocabulary entry.</details>
+    <div class="solution" hidden><p><strong>63,050.</strong> The table has 1,000 · 10 = 10,000, the hidden layer 40 · 50 + 50 = 2,050, and the output layer 50 · 1,000 + 1,000 = 51,000. A table of counts for 4-token contexts would have 1,000⁴, a trillion, possible rows. Also notice where the parameters are: the output layer has most of them.</p></div>
+  </div>
+
+  <h3>Does it win?</h3>
+  <p>It did in 2003. On the Brown corpus, about 1.2 million words, the best n-gram model had a test perplexity of 312, and the best neural one 252. (That one also averaged in a trigram model's predictions.) It took a lot of computing for the time: on a larger set of news text, 5 passes over the data took about three weeks on 40 CPUs.</p>
+  <p>But don't take "neural is better" for granted. On the Shakespeare split from the table above, a network like this one with 8 characters of context and 256 hidden units reached 5.55 on the held-out text. That's <em>worse</em> than the 5.31 from well-blended counts. With 1,024 hidden units and dropout, it got 5.25, a narrow win from a single run. On small data, careful counting is a strong baseline, and you should always run it. The neural model's real advantage is that it goes on improving with more data, more parameters, and more context, long after the tables have stopped.</p>
+  <p>This design still has a hard limit. It sees a fixed number of tokens, and each position has its own weights, so what it learns about a word two places back doesn't carry over to three places back. Recurrent networks (RNNs) removed the fixed window by carrying a summary of everything so far from one token to the next, but the summary has a fixed size, and early details fade. The next lesson is about the idea that replaced both: attention.</p>
+
+  <div class="mcq" data-id="lm-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">The training text contains "the cat is sleeping" many times and "dog" in many other sentences, but never "the dog is sleeping." Why can a neural language model still give "sleeping" a good probability after "the dog is"?</p>
+    <div class="choices">
+      <button type="button">"Dog" and "cat" get similar embeddings from their other uses, and similar inputs give similar outputs</button>
+      <button type="button" data-why="Add-one smoothing would give 'sleeping' the same small bonus as 'algorithm.' The network does better than that.">It adds a small count to every unseen sequence</button>
+      <button type="button" data-why="Dropping 'dog' and using only 'is' is backoff, which is what n-gram models do.">It ignores "dog" and predicts from "is" alone</button>
+      <button type="button" data-why="Nobody supplies categories. If anything like 'animal' exists in the model, it was learned from text.">It has a built-in list of which words are animals</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did lesson 88 say happens to words that keep the same company?</details>
+    <div class="solution" hidden><p><strong>Similar embeddings.</strong> Every sentence about cats teaches the model a little about dogs. The authors put it this way: each training sentence can "inform the model about an exponential number of semantically neighboring sentences."</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="sampling">Choosing the next token</h2>
+  <p>The model's output is a list of probabilities. Something still has to pick, and that step, called <span class="hl">decoding</span>, isn't part of the model. The same model can sound dull or deranged depending on it.</p>
+  <p><strong>Greedy decoding</strong> always takes the most likely token. It sounds like the obvious choice, but set the widget to 1 word of context and temperature 0, and Alice gets stuck: "alice, and the queen, and the queen, and the queen." Once the context repeats, a rule with no randomness has to repeat too. Large models have a much longer context, and they still do it. In a 2020 paper, Ari Holtzman and colleagues showed GPT-2 repeating the name of a Mexican university over and over when made to search for the most likely text. Human writing isn't the most likely text. It's full of small surprises.</p>
+  <p><strong>Sampling</strong> draws at random, following the probabilities. That's lively, but the vocabulary has a long tail of thousands of poor choices. Each is very unlikely, but together they add up, and one odd word can send the rest of the text off course.</p>
+  <p><span class="hl">Temperature</span> is a dial between the two. Divide each logit by T before the softmax. That's the same as raising each probability to the power 1/T and rescaling so they add up to 1:</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 190" role="img" aria-labelledby="lm-d2" style="max-width:640px">
+      <title id="lm-d2">Probabilities of four tokens at three temperatures. At 0.5: 0.68, 0.25, 0.06, 0.01. At 1: 0.50, 0.30, 0.15, 0.05. At 2: 0.38, 0.29, 0.21, 0.12.</title>
+      <g fill="#2f6fd6"><rect x="24" y="48" width="32" height="103"/><rect x="64" y="114" width="32" height="37"/><rect x="104" y="142" width="32" height="9"/><rect x="144" y="150" width="32" height="1"/>
+        <rect x="224" y="76" width="32" height="75"/><rect x="264" y="106" width="32" height="45"/><rect x="304" y="128" width="32" height="23"/><rect x="344" y="143" width="32" height="8"/>
+        <rect x="424" y="94" width="32" height="57"/><rect x="464" y="107" width="32" height="44"/><rect x="504" y="120" width="32" height="31"/><rect x="544" y="133" width="32" height="18"/></g>
+      <path d="M16,151 H184 M216,151 H384 M416,151 H584" stroke="var(--ink)"/>
+      <g text-anchor="middle"><text class="gsmall" x="40" y="42">0.68</text><text class="gsmall" x="80" y="108">0.25</text><text class="gsmall" x="120" y="136">0.06</text><text class="gsmall" x="160" y="144">0.01</text>
+        <text class="gsmall" x="240" y="70">0.50</text><text class="gsmall" x="280" y="100">0.30</text><text class="gsmall" x="320" y="122">0.15</text><text class="gsmall" x="360" y="137">0.05</text>
+        <text class="gsmall" x="440" y="88">0.38</text><text class="gsmall" x="480" y="101">0.29</text><text class="gsmall" x="520" y="114">0.21</text><text class="gsmall" x="560" y="127">0.12</text>
+        <text class="glabel" x="100" y="176">T = 0.5</text><text class="glabel" x="300" y="176">T = 1</text><text class="glabel" x="500" y="176">T = 2</text></g>
+    </svg>
+    <figcaption>The same four tokens at three temperatures. Low temperatures favor the front-runner, and high ones level the field. The order never changes.</figcaption>
+  </figure>
+  <p>T = 1 leaves the model's probabilities alone. As T goes to 0, sampling turns into greedy decoding. Above 1, unlikely tokens get more of a chance.</p>
+  <p><strong>Worked example.</strong> The probabilities are 0.5, 0.25, and 0.25, with T = 0.5. The power is 1/0.5 = 2, so square them: 0.25, 0.0625, 0.0625. These add up to 0.375. Divide, and the first token's probability is 0.25 / 0.375 = 0.67.</p>
+
+  <div class="problem" data-id="lm-p7" data-answer="0.78|.78|0.783|.783|78%|78.3%|0.7826">
+    <span class="qtag">Practice 7</span>
+    <p class="q">A model gives three tokens the probabilities 0.6, 0.3, and 0.1. At T = 0.5, what's the probability of the first one? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Square all three, add them up, and divide.</details>
+    <div class="solution" hidden><p><strong>0.78.</strong> The squares are 0.36, 0.09, and 0.01, which add up to 0.46, and 0.36 / 0.46 = 0.78. The last token fell from 0.10 to 0.02. Low temperature hits the tail hardest.</p></div>
+  </div>
+
+  <p>The other approach is to cut the tail off. <span class="hl">Top-k</span> sampling keeps the k most likely tokens, rescales them, and samples among those. But a fixed k doesn't suit every situation: after "the United States of," one token is plenty, while after "she opened the," there are dozens of good ones. <span class="hl">Top-p</span>, or nucleus sampling, from the Holtzman paper, adapts. Go down the list from the most likely token, and stop as soon as the total reaches p. When the model is sure, that keeps very few tokens, and when it isn't, many.</p>
+
+  <div class="problem" data-id="lm-p8" data-answer="3|three">
+    <span class="qtag">Practice 8</span>
+    <p class="q">The probabilities, sorted, are 0.50, 0.25, 0.15, 0.07, and 0.03. How many tokens does top-p with p = 0.85 keep?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Keep a running total. The token that brings it to p or past it is included.</details>
+    <div class="solution" hidden><p><strong>3.</strong> The running total is 0.50, 0.75, 0.90, and 0.90 is the first to reach 0.85. After rescaling, the first token has 0.50 / 0.90 = 0.56.</p></div>
+  </div>
+
+  <p>As a rule of thumb, use a low temperature when there's one right answer, as in extracting a date from an invoice, and a higher one when you want variety, as in brainstorming names. Just don't mistake a low temperature for accuracy. It makes the model more <em>consistent</em>: if its favorite answer is wrong, you'll get that wrong answer every time.</p>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The strangers' details in GPT-2, 2020</h3>
+    <p>With three words of context, the widget copies whole phrases of <em>Alice</em>. It was long assumed that large neural models wouldn't do that. They train on huge datasets, often seeing each document only once, and they show little overfitting: their loss on new text is about the same as on training text.</p>
+    <p>In December 2020 Nicholas Carlini and colleagues, from Google, OpenAI, Apple, and several universities, put that to the test on GPT-2. They generated a great deal of text by ordinary next-token sampling, then used perplexity to find the suspicious parts. A passage that GPT-2 finds oddly easy to predict, compared with what a smaller model or a compression program makes of it, was probably in the training data. They checked 1,800 candidates by hand, with help from OpenAI, and 604 of them turned out to be word-for-word training text.</p>
+    <p>Much of that was harmless, such as news headlines and software licenses. But 46 examples contained the names of individuals, and 32 had contact details, 16 of those belonging to private people. In one case, GPT-2 gave a person's full name, address, email, phone number, and fax number, all of it correct. And repetition across the web wasn't needed: one random string of 87 characters appeared in just a single document, 10 times.</p>
+    <p>So a good <em>average</em> can hide memorized exceptions. The authors also found that larger models were more vulnerable than smaller ones. Among their suggestions were to remove duplicates and sensitive content from training data, and to test for memorization before release. For you as an engineer, the rule is simple: treat anything you train a model on as something it may say out loud to any user.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A language model gives a probability to every possible next token. Multiply them to score a text, and sample from them to write one.</li>
+    <li>The training labels are the text itself, shifted by one.</li>
+    <li>N-gram models count. Long contexts are mostly unseen, so they memorize instead of generalizing.</li>
+    <li>Perplexity is e to the cross-entropy: the number of equally likely options the model is torn between. Compare it only on the same text and tokens.</li>
+    <li>Neural language models share what they learn between similar contexts through embeddings.</li>
+    <li>Greedy decoding loops. Temperature reshapes the probabilities, and top-k and top-p cut off the tail.</li>
+    <li>A low temperature gives consistent answers, not correct ones.</li>
+    <li>Models can repeat their training data word for word.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>A character model of the Zen of Python, a text that comes with every Python installation. It needs Python 3.10 or later and nothing else.</p>
+<pre><code>import codecs, contextlib, io, math, random
+from collections import Counter, defaultdict
+
+with contextlib.redirect_stdout(io.StringIO()):
+    import this                                   # the Zen of Python, stored in ROT13
+text = codecs.decode(this.s, "rot13").lower()
+train, test = text[:700], text[700:]
+V = len(set(text))
+
+def fit(k):
+    """Count which character follows each k-character context."""
+    counts = defaultdict(Counter)
+    for i in range(k, len(train)):
+        counts[train[i-k:i]][train[i]] += 1
+    return counts
+
+def prob(counts, context, char, a=0.1):
+    """Relative frequency, with a added to every count so nothing gets 0."""
+    c = counts.get(context, Counter())
+    return (c[char] + a) / (c.total() + a * V)
+
+def perplexity(counts, k, s):
+    logs = [math.log(prob(counts, s[i-k:i], s[i])) for i in range(k, len(s))]
+    return math.exp(-sum(logs) / len(logs))
+
+print("context  train   test")
+for k in range(5):
+    counts = fit(k)
+    print(f"{k:7}  {perplexity(counts, k, train):5.1f}  {perplexity(counts, k, test):5.1f}")
+
+def generate(k, temperature, n=60, seed=0):
+    rng, counts, out = random.Random(seed), fit(k), train[:k]
+    while len(out) &lt; n:
+        c = counts.get(out[len(out)-k:]) or fit(0)[""]
+        if temperature == 0:
+            out += c.most_common(1)[0][0]
+        else:
+            out += rng.choices(list(c), [x ** (1 / temperature) for x in c.values()])[0]
+    return out
+
+for t in (0, 0.5, 1):
+    print(t, repr(generate(2, t)))</code></pre>
+  <p>Output:</p>
+<pre><code>context  train   test
+      0   20.0   21.2
+      1    7.6   18.4
+      2    3.8   16.1
+      3    3.2   18.5
+      4    3.2   21.1
+0 'than is better than is better than is better than is better '
+0.5 'than is ambigh prably complicialthe of ats.\nin than the on n'
+1 'than is way never ity, refuless.\nin ne--obvion betted.\ncough'</code></pre>
+  <p>The held-out column turns around after 2 characters here, earlier than with Shakespeare, since 700 characters of training text run out much sooner. And at temperature 0, it loops.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="lm-c1" data-answer="5.6|5.61|5.612">
+    <span class="qtag">Challenge</span>
+    <p class="q">Train a bigram model with add-one smoothing on "the cat sat . the cat ran . the dog sat ." (V = 6). Now evaluate it on "the dog ran": it's given "the" and has to predict the other two tokens. What's its perplexity on those two? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Find P(dog | the) and P(ran | dog), both smoothed. You have the second from Practice 3. Then multiply, flip, and take the square root.</details>
+    <div class="solution" hidden><p><strong>5.6.</strong> P(dog | the) = (1 + 1) / (3 + 6) = 2/9, and P(ran | dog) = 1/7. The product is 2/63, and √(63/2) = √31.5 ≈ 5.6. A model that knew nothing would score 6, the vocabulary size, so on this perfectly sensible sentence the counts barely help. Without smoothing, the perplexity would be infinite. This is the small version of the problem that embeddings solve.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="lm-c2" data-answer="12|12%|11.6|11.6%|0.12|.12|0.116|.116">
+    <span class="qtag">Challenge</span>
+    <p class="q">At every step, a model gives one good token a probability of 0.9 and each of ten junk tokens 0.01. At T = 1, a 100-token answer almost certainly contains some junk. You lower the temperature to 0.5. Now what's the chance, in percent, that a 100-token answer contains at least one junk token? (Nearest whole percent. Assume the steps are independent.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>First find the good token's new probability, as in Practice 7, with all eleven tokens in the sum. Then find the chance that 100 steps in a row are all good.</details>
+    <div class="solution" hidden><p><strong>12%.</strong> Squared, the good token has 0.81 and the junk 10 · 0.0001 = 0.001. So the good token now gets 0.81 / 0.811 ≈ 0.99877 per step. All 100 are good with probability 0.99877¹⁰⁰ ≈ 0.884, which leaves about 12%. At T = 1, it was 1 − 0.9¹⁰⁰, or 99.997%. Small risks per token pile up over a long answer. Top-p with p = 0.9 would keep only the good token, and the junk would be gone entirely.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="language-models">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://web.stanford.edu/~jurafsky/slp3/" target="_blank" rel="noopener">Jurafsky and Martin: Speech and Language Processing, 3rd edition draft</a><span>Chapter 3 covers n-grams, smoothing, and perplexity, including the newspaper numbers used here.</span></li>
+      <li><a href="https://web.stanford.edu/class/cs224n/" target="_blank" rel="noopener">Stanford CS224N: Natural Language Processing with Deep Learning</a><span>The language modeling lectures go from n-grams to RNNs.</span></li>
+      <li><a href="https://karpathy.ai/zero-to-hero.html" target="_blank" rel="noopener">Andrej Karpathy: Neural Networks: Zero to Hero</a><span>The "makemore" videos build a bigram model and then Bengio's network, line by line.</span></li>
+      <li><a href="https://www.jmlr.org/papers/v3/bengio03a.html" target="_blank" rel="noopener">Bengio et al. (2003): A Neural Probabilistic Language Model</a><span>The first section is a clear statement of why counting isn't enough.</span></li>
+      <li><a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener">Holtzman et al. (2020): The Curious Case of Neural Text Degeneration</a><span>Why the most likely text is bad text, and where top-p comes from.</span></li>
+      <li><a href="https://arxiv.org/abs/2012.07805" target="_blank" rel="noopener">Carlini et al. (2021): Extracting Training Data from Large Language Models</a><span>The memorization story, in full.</span></li>
+      <li><a href="https://www.gutenberg.org/ebooks/11" target="_blank" rel="noopener">Project Gutenberg: Alice's Adventures in Wonderland</a><span>The text behind the widget.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/alice.js"></script>
+<script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    // Word-level n-gram model of the book. TOK is the book as a list of words; index[k] maps a k-word context to the places right after it.
+    const TOK = ALICE.split(' '), index = [0, 1, 2, 3].map(k => {
+      const m = new Map();
+      for (let i = k; i < TOK.length; i++) { const c = TOK.slice(i - k, i).join(' '); if (m.has(c)) m.get(c).push(i); else m.set(c, [i]); }
+      return m;
+    });
+    // Next-word counts after the last k words, using fewer words if that context isn't in the book.
+    function predict(words, k) {
+      k = Math.min(k, words.length);
+      while (!index[k].has(words.slice(words.length - k).join(' '))) k--;
+      const ctx = words.slice(words.length - k), at = index[k].get(ctx.join(' ')), n = new Map();
+      at.forEach(i => n.set(TOK[i], (n.get(TOK[i]) || 0) + 1));
+      return { ctx, total: at.length, next: [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)) };
+    }
+    // Raise each probability to the power 1/T and rescale. T = 0 means: always the top word.
+    function heat(next, T) {
+      const w = next.map(([, c], i) => T === 0 ? +(i === 0) : (c / next[0][1]) ** (1 / T)), s = w.reduce((a, b) => a + b, 0);
+      return w.map(x => x / s);
+    }
+    function pick(p, r) { for (let i = 0; i < p.length; i++) if ((r -= p[i]) < 0) return i; return 0; }
+    const BOOK = ' ' + ALICE + ' ';
+    // Longest run of words that also occurs, word for word, in the book.
+    function longestCopy(words) {
+      let best = [0, 0];
+      for (let a = 0, b = 1; b <= words.length; b++) {
+        while (a < b && !BOOK.includes(' ' + words.slice(a, b).join(' ') + ' ')) a++;
+        if (b - a > best[1] - best[0]) best = [a, b];
+      }
+      return best;
+    }
+    let words, k = 1, T = 1;
+    const show = a => a.join(' ').replace(/ ([.,;:!?])/g, '$1');
+    function draw() {
+      const r = predict(words, k), p = heat(r.next, T), [a, b] = longestCopy(words);
+      const before = show(words.slice(0, a)), run = show(words.slice(a, b)), after = show(words.slice(b));
+      const gap = s => !s || /^[.,;:!?]/.test(s) ? '' : ' ';
+      $('lm-text').innerHTML = `${before}${before ? gap(run) : ''}<mark>${run}</mark>${gap(after)}${after}`;
+      $('lm-ctx').innerHTML = r.ctx.length
+        ? `<span>What follows <b class="mono">${r.ctx.join(' ')}</b> in the book, where it occurs ${r.total === 1 ? 'once' : r.total + ' times'}:</span>`
+        : '<span>Next word, ignoring the context:</span>';
+      $('lm-next').innerHTML = r.next.slice(0, 6).map(([w], i) => `<button type="button" data-w="${w}" aria-label="Add ${w}"><span>${w}</span><i style="width:${(p[i] * 100).toFixed(1)}%"></i><span>${(p[i] * 100).toFixed(1)}%</span></button>`).join('');
+      const more = r.next.length - 6, n = b - a;
+      $('lm-out').innerHTML = `${more > 0 ? `${more} more word${more > 1 ? 's' : ''} can follow. ` : ''}Longest stretch copied from the book: <b>${n} word${n > 1 ? 's' : ''}</b> out of ${words.length}, counting punctuation.`;
+      $('lm-tv').textContent = T.toFixed(1);
+      $('lm-k').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === k)));
+    }
+    function add(n) {
+      while (n--) { const r = predict(words, k); words.push(r.next[pick(heat(r.next, T), Math.random())][0]); }
+      draw();
+    }
+    function reset() { words = ['alice']; draw(); }
+    $('lm-k').querySelectorAll('button').forEach(b => { b.onclick = () => { k = +b.dataset.v; draw(); }; });
+    $('lm-t').oninput = e => { T = +e.target.value; draw(); };
+    $('lm-one').onclick = () => add(1);
+    $('lm-many').onclick = () => add(20);
+    $('lm-reset').onclick = reset;
+    $('lm-next').onclick = e => { const b = e.target.closest('button'); if (b) { words.push(b.dataset.w); draw(); } };
+    reset();
+  })();
+</script>
+</body>
+</html>
