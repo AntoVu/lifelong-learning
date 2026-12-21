@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pretraining and scaling | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pt-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .5rem 0; font: .85rem var(--sans); }
+  .pt-row label { flex: 0 0 8.5rem; }
+  .pt-row input[type=range] { flex: 1 1 8rem; min-width: 0; max-width: 20rem; accent-color: var(--ink); }
+  .pt-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .6rem 0 0; }
+  .pt-sample { font: .9rem/1.6 var(--mono); padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 15: Language models, lesson 6 of 7</div>
+    <h1>Pretraining and scaling</h1>
+    <p class="lede">You know how a transformer works. What turns one into something useful is mostly scale: trillions of tokens, thousands of processors, and weeks of running time. You get one shot, so how do you decide what to build before you spend the money? This lesson covers what goes into a pretraining run, the simple formulas that predict how it will turn out, and what the result can and can't do.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pt-title">
+    <h2 id="pt-title" style="margin-top:0">Plan a training run</h2>
+    <div class="try">Your computing budget is fixed. Drag "model size" to find the lowest predicted loss: a bigger model means fewer tokens to train it on. Then load a real model and see how close its makers came. Nothing is graded.</div>
+    <div class="pt-row"><span>Load:</span><div class="seg" id="pt-m" role="group" aria-label="Real models"></div></div>
+    <div class="pt-row"><label for="pt-c">Computing budget:</label><input id="pt-c" type="range" min="19" max="26" step="0.02"><span class="mono" id="pt-cv"></span></div>
+    <div class="pt-row"><label for="pt-n">Model size:</label><input id="pt-n" type="range" min="7" max="13" step="0.01"><span class="mono" id="pt-nv"></span></div>
+    <div id="pt-svg"></div>
+    <div class="pt-out" id="pt-out" aria-live="polite"></div>
+  </section>
+  <p>The curve comes from a published formula, fitted to hundreds of real training runs. <a href="#scaling">Section 4</a> explains it. The budget is measured in FLOPs, single multiplications or additions. The loss is <a href="89-language-models.html#perplexity">lesson 89</a>'s cross-entropy per token. Take the exact values with a grain of salt: they hold for one kind of model on one mix of data, and the largest runs lie beyond anything that was measured. The shape is what matters. Too small a model can't learn enough, and too big a model doesn't get to read enough.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what pretraining produces, and why a base model doesn't simply answer questions.</li>
+      <li>Describe how raw web pages become training data, and what can go wrong on the way.</li>
+      <li>Estimate the computation and time of a training run with 6 · N · D.</li>
+      <li>Split a computing budget between model size and data, and explain when to break the rule.</li>
+      <li>Explain in-context learning, and how it differs from training.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#base">What pretraining makes</a></li>
+      <li><a href="#data">The data</a></li>
+      <li><a href="#compute">The computation</a></li>
+      <li><a href="#scaling">Scaling laws</a></li>
+      <li><a href="#icl">Learning from the prompt</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="base">What pretraining makes</h2>
+  <p><span class="hl">Pretraining</span> is lesson 89's task at full size: take an enormous amount of text and learn to predict each next token. There's no list of facts to learn and no grammar lessons. But think about what predicting well demands. To continue "The capital of Peru is," it helps to know geography. To continue "17 + 25 =," it helps to add. To continue a mystery novel after "and the murderer was," it helps to have followed the plot. Whatever lowers the loss gets learned, as far as the model's size allows.</p>
+  <p>The result is a <span class="hl">base model</span>. It does one thing: it continues text in the way its training data would. That's not the same as being helpful. Here's what GPT-2, a base model, wrote after a question:</p>
+  <div class="pt-sample"><b>What is the capital of France?</b>
+
+The capital of France is not the capital of France. It is the capital of Portugal, the capital of Spain, the capital of Italy and the capital of Greece. It is the capital of the Czech Republic.</div>
+  <p>Only the first line is the prompt. GPT-2 is small, so its geography is a mess, but notice what it's <em>doing</em>. It isn't answering a person. It's writing the kind of paragraph that might follow such a heading. A larger base model gets the facts right far more often, but it has the same habit: after one question, it may just as well write four more, because many web pages with a question on them are quizzes. Making it answer is a separate step, called post-training, and that's the next lesson.</p>
+
+  <div class="mcq" data-id="pt-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You want a base model to translate "good morning" into French. Which prompt is most likely to work?</p>
+    <div class="choices">
+      <button type="button" data-why="A base model isn't trained to follow orders. It may continue with more instructions, as if this were a worksheet.">Translate "good morning" into French.</button>
+      <button type="button" data-why="Politeness matters no more than an order does. The model asks what text comes next, not what you want.">Please could you tell me how to say "good morning" in French?</button>
+      <button type="button">English: thank you. French: merci. English: good morning. French:</button>
+      <button type="button" data-why="This describes the model instead of giving it a text where the translation is the natural next thing.">You are an expert French translator.</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>In which text is the French translation the most likely <em>next</em> thing?</details>
+    <div class="solution" hidden><p><strong>The one with the pattern.</strong> It sets up a document in which the translation is what comes next. With a base model, you don't ask. You write the beginning of a text whose continuation is your answer.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="data">The data</h2>
+  <p>Most training text comes from the web, much of it by way of <strong>Common Crawl</strong>, a nonprofit that has been saving copies of web pages since 2007. The raw copies are unusable: menus, ads, error pages, spam, and the same text over and over. Turning them into training data is a pipeline (<a href="87-tokens.html">lesson 87</a>'s tokenizer comes at the very end):</p>
+  <ol>
+    <li><strong>Extract</strong> the main text from the HTML, and drop the navigation.</li>
+    <li><strong>Filter</strong> by language and quality, with simple rules (does it have full sentences?) or with a small classifier.</li>
+    <li><span class="hl">Deduplicate</span>. Copies waste computing time, and as you saw in <a href="89-language-models.html">lesson 89</a>'s story, repeated text is more likely to be memorized.</li>
+    <li><span class="hl">Decontaminate</span>: remove the questions and answers of the benchmarks that you'll later test on. Otherwise you're measuring memory, which is lesson 77's leak between training and test sets.</li>
+    <li><strong>Mix</strong> in other sources, such as books, code, and Wikipedia, in chosen proportions.</li>
+  </ol>
+  <p>FineWeb, a public dataset from 2024, ran 96 snapshots of Common Crawl through such a pipeline and ended up with 15 trillion tokens. Along the way its authors trained models of 1.7 billion parameters on many versions of the data, to test which filters really helped, because what looks like "clean" text to a person isn't always what gives the best model.</p>
+  <p>Mistakes here are expensive, since you can't cheaply run again. OpenAI's GPT-3 team tried to remove benchmark questions from their data, and wrote in their 2020 paper: "Unfortunately, a bug in the filtering caused us to ignore some overlaps, and due to the cost of training it was not feasible to retrain the model." They then measured how much the overlaps had affected each result and published that too, which is the right way to handle it.</p>
+
+  <div class="problem" data-id="pt-p1" data-answer="0.44|.44|44%|0.439">
+    <span class="qtag">Practice 1</span>
+    <p class="q">GPT-3 was trained on 300 billion tokens. 60% of them were drawn from a filtered Common Crawl dataset of 410 billion tokens. On average, how many times was each token of that dataset seen? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many tokens were drawn from it? Divide by how many it has.</details>
+    <div class="solution" hidden><p><strong>0.44.</strong> 180 billion / 410 billion. So more than half of the dataset was never used at all. Compare that with the networks of stage 14, which saw each example dozens of times. With data seen about once, ordinary overfitting is hardly an issue, and the training loss is nearly an honest test. (Smaller, better sources were repeated: Wikipedia was seen about 3 times.)</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="compute">The computation</h2>
+  <p>How much arithmetic does a training run take? There's a famously simple estimate:</p>
+  <p style="text-align:center" class="mono">C ≈ 6 · N · D</p>
+  <p>N is the number of parameters, D the number of training tokens, and C the number of FLOPs. The 6 is easy to explain. In the forward pass, each weight is used once per token, in one multiplication and one addition: 2. The backward pass (<a href="82-backprop.html">lesson 82</a>) computes gradients for both the inputs and the weights of each layer, which costs twice as much: 4. This leaves out lesson 90's attention scores, which add little unless the texts are very long.</p>
+  <p><strong>Worked example.</strong> GPT-3 has 175 billion parameters and was trained on 300 billion tokens. C ≈ 6 · 175·10⁹ · 300·10⁹ = 3.15 · 10²³.</p>
+
+  <div class="problem" data-id="pt-p2" data-answer="3.8|3.79|3.8e25|3.79e25|3.791">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Llama 3 405B, from Meta in 2024, has 405 billion parameters and was trained on 15.6 trillion tokens. By this estimate, C is how many times 10²⁵? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>6 · 4.05 · 1.56, and count the powers of ten: 10¹¹ and 10¹³.</details>
+    <div class="solution" hidden><p><strong>3.8.</strong> 6 · 4.05·10¹¹ · 1.56·10¹³ = 3.79 · 10²⁵. Meta's paper reports 3.8 · 10²⁵. That's 120 times GPT-3, four years later.</p></div>
+  </div>
+
+  <p>To turn that into time, divide by the speed. A chip never reaches its advertised speed for long, because it waits for memory and for other chips. Meta reported about 41% on 16,000 GPUs, and that's good.</p>
+
+  <div class="problem" data-id="pt-p3" data-answer="17|17.0|17days|17.01">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A run needs 5.88 · 10²³ FLOPs. You have 1,000 GPUs, each really getting 4 · 10¹⁴ FLOPs per second done. How many days does it take? (Nearest whole number. A day has 86,400 seconds.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>All GPUs together do 4 · 10¹⁷ per second. Find the seconds first.</details>
+    <div class="solution" hidden><p><strong>17.</strong> 5.88·10²³ / 4·10¹⁷ = 1.47 million seconds, and that's 17.0 days. This assumes that nothing breaks, which brings us to the next paragraph.</p></div>
+  </div>
+
+  <p>With thousands of machines, something breaks all the time. During one 54-day stretch, the Llama 3 405B run had 419 unexpected interruptions, close to 8 a day, and about 78% were traced to hardware. The work is split across machines so tightly that one failure stops them all. So the run saves its full state often, a <span class="hl">checkpoint</span>, and restarts from the last one. It's the reliability thinking of stage 10, applied to one program that has to run for weeks.</p>
+
+  <!-- 4 -->
+  <h2 id="scaling">Scaling laws</h2>
+  <p>Now the main question. Given a budget C, how big should the model be? Since C ≈ 6ND, twice the model means half the data. You can't try it out at full size. But you can train many small models and look for a pattern, and the pattern turns out to be very regular. That's a <span class="hl">scaling law</span>:</p>
+  <p style="text-align:center" class="mono">loss(N, D) = 1.82 + 482 / N^0.348 + 2085 / D^0.366</p>
+  <p>Read it as three parts:</p>
+  <ul>
+    <li><strong>1.82</strong> can't be removed. Language is partly unpredictable, so even a perfect model would be surprised sometimes.</li>
+    <li>The <strong>N term</strong> is the price of a model that's too small.</li>
+    <li>The <strong>D term</strong> is the price of not having read enough.</li>
+  </ul>
+  <p>On a fixed budget, one term falls as the other rises, and the best split is in between. The two exponents are nearly equal, so the best split grows both together: with 4 times the budget, use about twice the parameters and twice the tokens. In 2022 Jordan Hoffmann and colleagues at DeepMind found this in more than 400 training runs. To prove the point, they trained <strong>Chinchilla</strong>: 70 billion parameters on 1.4 trillion tokens. It beat their own Gopher, which was 4 times as large and had cost about as much to train. That's where the rule of thumb comes from: <strong>about 20 training tokens per parameter</strong>.</p>
+
+  <div class="problem" data-id="pt-p4" data-answer="200|200billion|0.2trillion|200b">
+    <span class="qtag">Practice 4</span>
+    <p class="q">By the rule of thumb, how many billion tokens should a model with 10 billion parameters be trained on?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>20 for each parameter.</details>
+    <div class="solution" hidden><p><strong>200.</strong> Set the widget to 10 billion parameters and look for the budget where that's the best size. It's about 1.2 · 10²², which is 6 · 10¹⁰ · 2·10¹¹.</p></div>
+  </div>
+
+  <h3>The same thing, on a desktop</h3>
+  <p>You can see the trade-off at a tiny scale. For this lesson, five transformers like lesson 91's were trained to predict the next character of Wikipedia text. They have the same 4 blocks, but vectors of 16, 32, 64, 128, and 256 numbers. The chart shows each one's loss on held-out text against the computation spent so far.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 306" role="img" aria-labelledby="pt-d1" style="max-width:640px">
+      <title id="pt-d1">Held-out loss against training computation for five model sizes, on a logarithmic scale. The smallest model is best at first, then the 55-thousand-parameter model from about 1.3 trillion FLOPs, then the 208-thousand-parameter model from about 9 trillion. The two largest are still behind but falling.</title>
+      <path d="M52,219.7 H552" stroke="var(--rule)"/><text class="gsmall" x="44" y="223.7" text-anchor="end">1.6</text>
+      <path d="M52,179.4 H552" stroke="var(--rule)"/><text class="gsmall" x="44" y="183.4" text-anchor="end">1.8</text>
+      <path d="M52,139.0 H552" stroke="var(--rule)"/><text class="gsmall" x="44" y="143.0" text-anchor="end">2.0</text>
+      <path d="M52,98.7 H552" stroke="var(--rule)"/><text class="gsmall" x="44" y="102.7" text-anchor="end">2.2</text>
+      <path d="M52,58.3 H552" stroke="var(--rule)"/><text class="gsmall" x="44" y="62.3" text-anchor="end">2.4</text>
+      <path d="M160.7,18 V250" stroke="var(--rule)"/><text class="gsmall" x="160.7" y="267" text-anchor="middle">10¹²</text>
+      <path d="M378.1,18 V250" stroke="var(--rule)"/><text class="gsmall" x="378.1" y="267" text-anchor="middle">10¹³</text>
+      <path d="M63.1,115.2 L95.8,130.2 L128.5,141.1 L161.2,149.6 L194.0,156.0 L226.7,162.0 L259.4,168.1 L292.1,172.1 L294.3,172.5" fill="none" stroke="#8a5bd6" stroke-width="2.5"/><text class="gsmall" x="69.1" y="109.2" fill="#8a5bd6">15K</text>
+      <path d="M54.3,67.4 L86.7,86.7 L119.5,108.7 L152.1,133.1 L184.8,154.7 L217.5,174.7 L250.2,190.9 L282.9,203.7 L315.7,210.7 L348.4,217.7 L381.1,223.1 L413.8,226.8 L440.6,230.5" fill="none" stroke="#d6662f" stroke-width="2.5"/><text class="gsmall" x="60.3" y="61.4" fill="#d6662f">55K</text>
+      <path d="M81.8,48.2 L115.2,58.7 L147.3,70.9 L180.2,90.9 L212.7,120.2 L245.5,145.9 L278.0,169.1 L310.8,191.3 L343.5,209.2 L376.2,223.7 L408.9,231.9 L441.6,241.0 L474.3,246.1 L507.1,250.7 L510.8,251.6" fill="none" stroke="#2f9e6f" stroke-width="2.5"/><text class="gsmall" x="87.8" y="42.2" fill="#2f9e6f">208K</text>
+      <path d="M111.8,18.4 L145.8,41.4 L178.8,52.8 L210.2,60.2 L243.5,72.5 L275.6,93.1 L308.6,123.6 L341.1,151.2 L373.8,178.5 L406.4,199.2 L439.2,217.9 L471.8,231.9 L474.8,233.3" fill="none" stroke="#2f6fd6" stroke-width="2.5"/><text class="gsmall" x="136" y="29" fill="#2f6fd6">808K</text>
+      <path d="M241.4,46.4 L275.4,55.8 L306.9,63.0 L339.8,64.3 L372.3,92.7 L405.2,122.8 L437.8,152.8 L470.6,173.4 L503.2,195.6 L535.9,216.1 L537.6,216.2" fill="none" stroke="var(--ink)" stroke-width="2.5"/><text class="gsmall" x="247.4" y="40.4" fill="var(--ink)">3.2M</text>
+      <path d="M52,18 V250 H552" fill="none" stroke="var(--ink)"/><text class="gsmall" x="302" y="292" text-anchor="middle">computation spent on training (FLOPs)</text><text class="gsmall" x="58" y="13">held-out loss</text>
+    </svg>
+    <figcaption>Measured, one run per size. The labels are parameter counts.</figcaption>
+  </figure>
+  <p>With a tiny budget, the tiniest model wins: it's cheap per step, so it gets through far more text. But it soon runs out of ability. From about 1.3 · 10¹² FLOPs on, the model with 55 thousand parameters is ahead of it, and from about 9 · 10¹², the one with 208 thousand. The two largest never caught up in the few minutes they had, but they were still falling fast. So "which size is best?" has no answer until you say "for which budget?" And these runs are much too small to check the formula's numbers, but they show the same trade-off.</p>
+
+  <div class="mcq" data-id="pt-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">In the formula, a model is trained on so many tokens that the D term is almost 0. The team wants a lower loss and doubles the data again. What happens?</p>
+    <div class="choices">
+      <button type="button" data-why="Data can only shrink the D term, and that's nearly gone.">The loss falls by about half</button>
+      <button type="button">Hardly anything, because what's left is the N term and the 1.82</button>
+      <button type="button" data-why="In this formula, more data never hurts. And with fresh text, a model doesn't overfit.">The loss rises, because the model overfits</button>
+      <button type="button" data-why="The 1.82 stands for the unpredictability of language itself. No amount of data changes that.">The 1.82 starts to shrink</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which of the three parts depend on D?</details>
+    <div class="solution" hidden><p><strong>Hardly anything.</strong> The model is now the bottleneck. This is why scaling laws are useful: they tell you which resource you're short of before you pay for more of the other.</p></div>
+  </div>
+
+  <h3>When to break the rule</h3>
+  <p>The rule finds the lowest loss for a <em>training</em> budget. But a popular model is trained once and then used trillions of times, and using a small model is cheaper. So it can pay to choose a smaller model and train it far past the best split. Meta did just that with Llama 3: the 405B model was sized for its budget, while the smaller ones were trained "for much longer than is compute-optimal." The second challenge works out when that pays off.</p>
+  <p>Notice what the formula promises and what it doesn't. Gains keep coming, but each one costs more. By the widget's numbers, 100 times the budget takes the loss from 2.55 to 2.14, the next 100 times to 1.96, and the next to 1.88. And it predicts <em>loss</em>, not whether the model can do your task.</p>
+
+  <!-- 5 -->
+  <h2 id="icl">Learning from the prompt</h2>
+  <p>The GPT-3 paper's title was "Language Models are Few-Shot Learners." It showed that a big enough base model can pick up a task from a few examples in its prompt, with no training at all. This is <span class="hl">in-context learning</span>. A prompt with no examples is called <strong>zero-shot</strong>, with one <strong>one-shot</strong>, and with several <strong>few-shot</strong>.</p>
+  <p>Even the smallest GPT-2 shows traces of it. For this lesson it was given lists such as "France: Paris," one pair per line, and then a new country with a colon. Each task had 30 words, tested with 3 random choices of examples. An answer counted only if the model's top guess was exactly right:</p>
+  <table>
+    <thead><tr><th>Examples given</th><th>0</th><th>1</th><th>2</th><th>4</th><th>8</th></tr></thead>
+    <tbody>
+      <tr><td>Capital</td><td>0%</td><td>68%</td><td>80%</td><td>80%</td><td>80%</td></tr>
+      <tr><td>Plural</td><td>0%</td><td>16%</td><td>44%</td><td>57%</td><td>70%</td></tr>
+      <tr><td>Past tense</td><td>0%</td><td>22%</td><td>53%</td><td>89%</td><td>86%</td></tr>
+      <tr><td>Opposite</td><td>0%</td><td>2%</td><td>3%</td><td>4%</td><td>3%</td></tr>
+    </tbody>
+  </table>
+  <p>Look at the capitals. The model didn't learn geography from one example. It knew the capitals already, from pretraining, and the example told it <em>which</em> task this was. And look at the opposites, where more examples hardly help: this small model never catches on. Bigger models do far better at all of this, but they can fail in the same way, so test on your own task.</p>
+  <p>What happens inside? No weight changes. The examples are just tokens, and later tokens attend to them. <a href="90-attention.html#heads">Lesson 90</a>'s induction heads, which continue patterns from earlier in the text, are thought to be a large part of the mechanism. So this kind of "learning" is gone as soon as the prompt is.</p>
+
+  <div class="mcq" data-id="pt-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">You put 5 examples of sorting support tickets into a prompt, and the model sorts the sixth correctly. In a new conversation, you send only a ticket. What should you expect?</p>
+    <div class="choices">
+      <button type="button">It has no trace of the examples, since they were never stored in the weights</button>
+      <button type="button" data-why="Fine-tuning would do that. A prompt only affects the tokens that come after it.">It still sorts correctly, because the weights were updated</button>
+      <button type="button" data-why="Using a model doesn't run backpropagation, so there's no update of any size.">It sorts somewhat worse, because 5 examples are only a small update</button>
+      <button type="button" data-why="The KV cache speeds up a repeated beginning. It never carries meaning over to a prompt without the examples.">It sorts correctly if the examples are still in the KV cache</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which part of the model changes when it reads a prompt?</details>
+    <div class="solution" hidden><p><strong>No trace.</strong> Using a model leaves its weights alone. Whatever it needs to know has to be in the prompt every time, or be trained in. (A chat product may save notes and paste them into later prompts, but that's the product, not the model.)</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Three papers, three answers, 2020 to 2024</h3>
+    <p>In January 2020 Jared Kaplan and colleagues at OpenAI published the first big study of scaling laws. Its advice for a growing budget was to put most of it into size: with 10 times the compute, make the model about 5.4 times larger, and use only 1.9 times the data. The models that followed look like it. GPT-3 (175 billion parameters), Jurassic-1 (178 billion), and Gopher (280 billion) were all trained on about 300 billion tokens.</p>
+    <p>In March 2022 the Chinchilla paper disagreed, and named a likely cause. Training normally ends with a slowly falling learning rate (<a href="83-training-nets.html">lesson 83</a>), and that final stretch lowers the loss a good deal. The earlier study had used the same schedule for every run and read off the loss partway through for smaller amounts of data. Those readings were too high, because the learning rate hadn't come down yet. So training on less data looked worse than it is, and that tilted the result. By the corrected law, some of the most expensive models in the world had been too big for the data they were given. In the widget, GPT-3's budget would have been better spent on a model less than a third its size.</p>
+    <p>The correction had an error of its own. The Chinchilla paper reached its answer in three ways, and the third was a formula like the one you've been using. In 2024 Tamay Besiroglu and colleagues at Epoch AI reconstructed the data from the paper's charts and found that the printed formula didn't fit it. The fitting program had stopped too early, and the printed numbers had been rounded too much. Taken at its word, the printed formula calls for about 90 tokens per parameter at Chinchilla's budget. That contradicts the paper's own 20. With the fit redone, all three methods agree. (The widget uses the 2024 numbers.)</p>
+    <p>None of this was carelessness by beginners. It's what lesson 86 warned about, on the largest scale: training code and fitting code fail silently, and the output looks like a result. What caught both errors was somebody checking one method against another. If two ways of getting a number disagree, you've learned something. If you have only one way, you don't know what you have.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Pretraining is next-token prediction on trillions of tokens. The result, a base model, continues text. It doesn't answer you.</li>
+    <li>Web data has to be extracted, filtered, deduplicated, and decontaminated. Mistakes there can't be fixed cheaply later.</li>
+    <li>Training takes about 6 · N · D FLOPs. Large runs need checkpoints, because hardware fails every day.</li>
+    <li>Loss falls smoothly and predictably with size and data. For the lowest loss on a budget, grow both together, at about 20 tokens per parameter.</li>
+    <li>If the model will be used a lot, a smaller one trained for longer can be cheaper overall.</li>
+    <li>In-context learning picks up a task from examples in the prompt. No weights change, and nothing is kept.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>The widget's planner in plain Python.</p>
+<pre><code>def loss(n, d):
+    """Predicted loss for n parameters and d training tokens (Besiroglu et al., 2024)."""
+    return 1.8172 + 482.01 / n ** 0.3478 + 2085.43 / d ** 0.3658
+
+def best(compute):
+    """Try many model sizes. Each one gets all the tokens the budget still allows."""
+    sizes = [10 ** (e / 200) for e in range(1400, 2600)]
+    return min((loss(n, compute / 6 / n), n) for n in sizes)
+
+models = [("GPT-3", 175e9, 300e9), ("Gopher", 280e9, 300e9), ("Chinchilla", 70e9, 1.4e12)]
+print("model       compute  tokens/param  loss   best size  its loss")
+for name, n, d in models:
+    c = 6 * n * d
+    l, size = best(c)
+    print(f"{name:10} {c:8.1e} {d / n:13.1f} {loss(n, d):6.3f} {size / 1e9:9.0f}B {l:9.3f}")
+
+print("\nEach row has 100 times the compute of the row above:")
+for c in (1e20, 1e22, 1e24, 1e26):
+    l, n = best(c)
+    print(f"{c:.0e}  best size {n / 1e9:6.1f}B  tokens {c / 6 / n / 1e9:8.0f}B  loss {l:.2f}")</code></pre>
+  <p>Output:</p>
+<pre><code>model       compute  tokens/param  loss   best size  its loss
+GPT-3       3.2e+23           1.7  2.009        53B     1.992
+Gopher      5.0e+23           1.1  2.000        68B     1.978
+Chinchilla  5.9e+23          20.0  1.974        73B     1.974
+
+Each row has 100 times the compute of the row above:
+1e+20  best size    0.9B  tokens       20B  loss 2.55
+1e+22  best size    9.0B  tokens      185B  loss 2.14
+1e+24  best size   95.5B  tokens     1745B  loss 1.96
+1e+26  best size 1011.6B  tokens    16476B  loss 1.88</code></pre>
+  <p>GPT-3 and Gopher were 3 to 4 times larger than the best size for their budgets. Chinchilla was right on it. But look at the losses: even a wrong size costs only 0.02. The curve is flat near the bottom, so you don't need to hit the best size exactly. The better reason to avoid an oversized model is that you'll pay for its size every time you use it.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="pt-c1" data-answer="10|10billion|10b">
+    <span class="qtag">Challenge</span>
+    <p class="q">Your group has a budget of 1.2 · 10²² FLOPs. You'll follow the 20-tokens-per-parameter rule. How many billion parameters should the model have?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Put D = 20N into C = 6ND, and solve for N.</details>
+    <div class="solution" hidden><p><strong>10.</strong> C = 6 · N · 20N = 120N², so N² = 1.2·10²² / 120 = 10²⁰ and N = 10¹⁰. The tokens are then 200 billion. The square is the important part: to make the model 10 times larger, you need 100 times the budget. With <a href="91-transformers.html#count">lesson 91</a>'s estimate 12 · L · d², 32 blocks would give vectors of about 5,100 numbers.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="pt-c2" data-answer="3.6|3.6trillion|3.6e12">
+    <span class="qtag">Challenge</span>
+    <p class="q">Two plans reach about the same quality. Plan A: 80 billion parameters, trained on 1.6 trillion tokens. Plan B: 20 billion parameters, trained on 10 trillion tokens. Using a model costs about 2 · N FLOPs per token (the forward pass only). After how many trillion tokens of use has plan B's extra training cost paid for itself? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Find both training costs with 6ND. Then find how many FLOPs plan B saves on every token it processes, and divide.</details>
+    <div class="solution" hidden><p><strong>3.6.</strong> Plan A costs 6 · 8·10¹⁰ · 1.6·10¹² = 7.68·10²³ to train, and plan B 6 · 2·10¹⁰ · 10¹³ = 12·10²³, so B costs 4.32·10²³ more. In use, A takes 1.6·10¹¹ per token and B 4·10¹⁰, which saves 1.2·10¹¹. Dividing gives 3.6·10¹² tokens. That's a lot, but a busy service gets through it, and after that B is ahead for good, being 4 times cheaper per token. It also needs a quarter of the memory. This is why small models are trained on far more than 20 tokens per parameter.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="pretraining">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://stanford-cs336.github.io/" target="_blank" rel="noopener">Stanford CS336: Language Modeling from Scratch</a><span>Lectures and assignments on data, scaling laws, and training systems.</span></li>
+      <li><a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener">Brown et al. (2020): Language Models are Few-Shot Learners</a><span>The GPT-3 paper. Section 4 is on contamination, including the bug.</span></li>
+      <li><a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">Kaplan et al. (2020): Scaling Laws for Neural Language Models</a><span>The first of the story's three papers.</span></li>
+      <li><a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Hoffmann et al. (2022): Training Compute-Optimal Large Language Models</a><span>The second: Chinchilla.</span></li>
+      <li><a href="https://arxiv.org/abs/2404.10102" target="_blank" rel="noopener">Besiroglu et al. (2024): Chinchilla Scaling: A replication attempt</a><span>The third, and the source of the widget's formula.</span></li>
+      <li><a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">Meta (2024): The Llama 3 Herd of Models</a><span>An unusually open account of a very large run, down to what broke.</span></li>
+      <li><a href="https://arxiv.org/abs/2406.17557" target="_blank" rel="noopener">Penedo et al. (2024): The FineWeb Datasets</a><span>How web pages become training data, with every choice tested.</span></li>
+      <li><a href="https://commoncrawl.org/" target="_blank" rel="noopener">Common Crawl</a><span>The raw material.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Training planner. Loss formula: Besiroglu et al. (2024), re-fitted Chinchilla law. Budget = 6 N D.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const loss = (n, d) => 1.8172 + 482.01 / n ** 0.3478 + 2085.43 / d ** 0.3658;
+    const MODELS = [['GPT-3', 175e9, 300e9], ['Gopher', 280e9, 300e9], ['Chinchilla', 70e9, 1.4e12], ['Llama 3 405B', 405e9, 15.6e12]];
+    const sup = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+    const sci = x => { let e = Math.floor(Math.log10(x)), m = (x / 10 ** e).toFixed(1); if (m === '10.0') { m = '1.0'; e++; } return `${m} · 10${sup(e)}`; };
+    const count = x => { const [u, s] = x >= 1e15 ? [1e15, 'quadrillion'] : x >= 1e12 ? [1e12, 'trillion'] : x >= 1e9 ? [1e9, 'billion'] : x >= 1e6 ? [1e6, 'million'] : x >= 1e3 ? [1e3, 'thousand'] : [1, '']; return `${Number((x / u).toPrecision(3))} ${s}`.trim(); };
+    const X = e => 50 + (e - 7) / 6 * 520, Y = l => 20 + (5 - Math.min(l, 5)) / 3.4 * 220;
+    let logC = 22, logN = 11.5, model = '';
+    function draw() {
+      const at = e => loss(10 ** e, 10 ** (logC - e) / 6);
+      let best = 7; for (let e = 7; e <= 13; e += 0.005) if (at(e) < at(best)) best = e;
+      let s = `<svg viewBox="0 0 580 292" role="img" aria-label="Predicted loss against model size for this budget. The lowest point and your choice are marked." style="width:100%;max-width:620px;display:block;margin:.6rem 0 0">`;
+      for (let l = 2; l <= 5; l++) s += `<path d="M50,${Y(l)} H570" stroke="var(--rule)"/><text class="gsmall" x="42" y="${Y(l) + 4}" text-anchor="end">${l}${l === 5 ? '+' : ''}</text>`;
+      [['10M', 7], ['100M', 8], ['1B', 9], ['10B', 10], ['100B', 11], ['1T', 12], ['10T', 13]].forEach(([t, e]) => { s += `<text class="gsmall" x="${X(e)}" y="258" text-anchor="middle">${t}</text>`; });
+      let d = ''; for (let e = 7; e <= 13.001; e += 0.05) d += `${d ? 'L' : 'M'}${X(e).toFixed(1)},${Y(at(e)).toFixed(1)}`;
+      s += `<path d="M50,${Y(1.8172)} H570" stroke="var(--pencil)" stroke-dasharray="4 4"/><text class="gsmall" x="56" y="${Y(1.8172) + 11}">1.82, the floor</text>`;
+      s += `<path d="${d}" fill="none" stroke="#2f6fd6" stroke-width="2.5"/><path d="M50,14 V240 H570" fill="none" stroke="var(--ink)"/>`;
+      s += `<path d="M${X(best)},${Y(at(best)) - 6} v-26" stroke="var(--ink)"/><text class="gsmall" x="${X(best)}" y="${Y(at(best)) - 38}" text-anchor="middle">best size</text>`;
+      s += `<circle cx="${X(logN)}" cy="${Y(at(logN))}" r="7" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5"/>`;
+      $('pt-svg').innerHTML = s + '<text class="gsmall" x="310" y="284" text-anchor="middle">model size (parameters)</text><text class="gsmall" x="56" y="12">predicted loss</text></svg>';
+      const N = 10 ** logN, D = 10 ** (logC - logN) / 6, l = at(logN);
+      $('pt-c').value = logC; $('pt-n').value = logN;
+      $('pt-cv').textContent = `${sci(10 ** logC)} FLOPs`; $('pt-nv').textContent = count(N);
+      $('pt-out').innerHTML = `${model ? `<b>${model}.</b> ` : ''}${count(N)} parameters leave ${count(D)} tokens to train on: ${D / N < 0.01 ? 'less than 0.01' : count(Number((D / N).toPrecision(2)))} per parameter. Predicted loss: <b>${l.toFixed(2)}</b>.<br>Best for this budget: ${count(Number((10 ** best).toPrecision(2)))} parameters, with loss ${at(best).toFixed(2)}.`;
+      [...$('pt-m').children].forEach(b => b.setAttribute('aria-pressed', String(b.textContent === model)));
+    }
+    $('pt-m').innerHTML = MODELS.map(m => `<button type="button">${m[0]}</button>`).join('');
+    [...$('pt-m').children].forEach((b, i) => { b.onclick = () => { const [m, n, d] = MODELS[i]; model = m; logC = Math.log10(6 * n * d); logN = Math.log10(n); draw(); }; });
+    $('pt-c').oninput = e => { logC = +e.target.value; model = ''; draw(); };
+    $('pt-n').oninput = e => { logN = +e.target.value; model = ''; draw(); };
+    draw();
+  })();
+</script>
+</body>
+</html>

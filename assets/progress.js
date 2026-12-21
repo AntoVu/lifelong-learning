@@ -57,6 +57,7 @@
     'language-models': ['lm-c1', 'lm-c2'],
     attention: ['at-c1', 'at-c2'],
     transformers: ['xf-c1', 'xf-c2'],
+    pretraining: ['pt-c1', 'pt-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';

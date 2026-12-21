@@ -42,7 +42,7 @@ Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 | 12 | Math for machine learning | 6 lessons |
 | 13 | Machine learning | 6 lessons |
 | 14 | Deep learning | 6 lessons |
-| 15 | Language models | 5 of 7 lessons |
+| 15 | Language models | 6 of 7 lessons |
 | 16 | Building with AI | Coming soon |
 | 17 | Where AI is heading | Coming soon |
 
