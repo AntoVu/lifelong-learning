@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From text predictor to assistant | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pf-q { font: 600 .95rem/1.5 var(--sans); margin: .8rem 0 .4rem; }
+  .pf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  @media (max-width: 600px) { .pf-pair { grid-template-columns: 1fr; } }
+  .pf-pair button { text-align: left; font: .92rem/1.5 var(--serif); padding: .6rem .75rem; border: 1.5px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .pf-pair button:hover { border-color: var(--ink); }
+  .pf-pair button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--hl); }
+  .pf-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .7rem 0; font: .85rem var(--sans); }
+  .pf-w { display: grid; gap: .25rem; margin: .5rem 0; }
+  .pf-w div { display: grid; grid-template-columns: minmax(6.5rem, 11rem) 1fr 3rem; align-items: center; gap: .6rem; font: .85rem var(--sans); }
+  .pf-w .bar { position: relative; height: .8rem; }
+  .pf-w .bar::before { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 1px solid var(--ink); }
+  .pf-w .bar i { position: absolute; top: 0; height: 100%; border-radius: 2px; }
+  .pf-w span:last-child { font-family: var(--mono); text-align: right; }
+  .pf-pick { font: .92rem/1.5 var(--serif); padding: .55rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .4rem 0; }
+  .pf-pick small { display: block; font: .8rem var(--sans); color: var(--ink-2); margin-bottom: .2rem; }
+  .pf-sample { font: .88rem/1.55 var(--mono); padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 15: Language models, lesson 7 of 7</div>
+    <h1>From text predictor to assistant</h1>
+    <p class="lede">Lesson 92's base model answered a question by writing a confused quiz page. The assistants you use answer you, follow instructions, and decline some requests. The difference comes from <span class="hl">post-training</span>, a much smaller round of training after pretraining. This lesson covers its steps: showing the model good answers, then teaching it from people's preferences. It also covers the cheap trick that lets you fine-tune a model yourself, and what goes wrong when the preferences are a little off.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pf-title">
+    <h2 id="pf-title" style="margin-top:0">Be the labeler</h2>
+    <div class="try">For each question, click the answer you prefer. Your choices train a small reward model, and the assistant below picks its answers by that model. Then press "Rush through it" to see what a hurried labeler would teach it. Nothing is graded.</div>
+    <div id="pf-pairs"></div>
+    <div class="pf-row"><button class="btn" type="button" id="pf-rush">Rush through it</button><button class="btn" type="button" id="pf-clear">Start over</button><span id="pf-count"></span></div>
+    <h3 style="font-size:1.05rem;margin:1rem 0 .2rem">What the reward model learned</h3>
+    <div class="pf-w" id="pf-w"></div>
+    <h3 style="font-size:1.05rem;margin:1rem 0 .2rem">The assistant's answers to new questions</h3>
+    <div id="pf-test" aria-live="polite"></div>
+  </section>
+  <p>Each answer is described by four simple features. Is it correct? How long is it? Does it agree with what the user believes? Does it compliment the user? The reward model gives each feature a weight, learned from your choices, and the assistant picks whichever of four candidate answers scores highest. A real reward model is a large network that reads the text itself, and it isn't told what correctness is. It learns whatever predicts the choices, which is exactly why it can learn the wrong thing.</p>
+  <p>Look at the weights after labeling carefully, too. If you chose "12." and "Eight." over the longer answers, the model also learned that length is bad, which you probably didn't mean to teach. Every pattern in the choices gets learned, intended or not. Post-training on real preferences has the same problem, at a much larger scale.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Name the steps that turn a base model into an assistant, and what each one contributes.</li>
+      <li>Explain supervised fine-tuning, including why the loss covers only the answer.</li>
+      <li>Explain how a reward model learns from comparisons, and why the policy is held near its start.</li>
+      <li>Say what DPO simplifies, and compute the size of a LoRA adapter.</li>
+      <li>Recognize reward hacking and sycophancy, and where they come from.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#steps">The steps</a></li>
+      <li><a href="#sft">Showing it good answers</a></li>
+      <li><a href="#prefs">Learning from preferences</a></li>
+      <li><a href="#dpo">A shortcut: DPO</a></li>
+      <li><a href="#lora">Fine-tuning on a budget: LoRA</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="steps">The steps</h2>
+  <p>In 2022 OpenAI described its recipe in the InstructGPT paper, and most assistants since have followed some version of it:</p>
+  <ol>
+    <li><strong>Supervised fine-tuning (SFT).</strong> People write good answers to prompts, and the base model is trained to produce them. InstructGPT used about 13,000 prompts.</li>
+    <li><strong>A reward model.</strong> The model writes several answers to each prompt, and people rank them. A second network learns to predict those rankings: 33,000 prompts.</li>
+    <li><strong>Reinforcement learning.</strong> The model writes answers, the reward model scores them, and the model is updated to earn higher scores: 31,000 prompts.</li>
+  </ol>
+  <p>Steps 2 and 3 together are <span class="hl">reinforcement learning from human feedback</span>, or RLHF. The amounts are tiny next to pretraining's hundreds of billions of tokens, and yet the effect is large. People preferred the answers of a 1.3-billion-parameter InstructGPT model to those of the 175-billion-parameter GPT-3, more than 100 times its size. Post-training mostly doesn't teach new knowledge. It changes what the model <em>does</em> with the knowledge from pretraining.</p>
+
+  <div class="mcq" data-id="po-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A base model doesn't know a fact, because it never appeared in the training data. A few thousand examples of supervised fine-tuning teach it to answer questions politely. What do you expect when you ask about that fact?</p>
+    <div class="choices">
+      <button type="button" data-why="Fine-tuning on a few thousand unrelated examples doesn't supply the missing fact.">It answers correctly, because fine-tuning made it smarter</button>
+      <button type="button">It answers politely and fluently, possibly with something made up</button>
+      <button type="button" data-why="Saying "I don't know" is a behavior that has to be trained too. Nothing here taught it.">It reliably says it doesn't know</button>
+      <button type="button" data-why="SFT taught it to answer. It doesn't go back to writing quiz pages.">It writes a quiz page, as the base model did</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did fine-tuning change: what the model knows, or how it responds?</details>
+    <div class="solution" hidden><p><strong>A fluent answer, possibly invented.</strong> The model learned the <em>form</em> of a confident answer, and it applies that form even where it has nothing to put in it. This is one source of hallucination, and why "sounds sure" says little about "is right."</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="sft">Showing it good answers</h2>
+  <p>Supervised fine-tuning is plain next-token training (<a href="89-language-models.html#task">lesson 89</a>) on conversations in a fixed format. The format uses special tokens from <a href="87-tokens.html#effects">lesson 87</a> to mark who is speaking. Each model family has its own template, something like:</p>
+  <div class="pf-sample">&lt;|user|&gt;What is the capital of France?&lt;|end|&gt;
+&lt;|assistant|&gt;Paris.&lt;|end|&gt;</div>
+  <p>One detail matters a lot. The loss is computed <em>only on the assistant's tokens</em>. The model should learn to write answers, not to imitate users' questions. In code, the labels for the prompt's positions are set to a value that the loss function ignores.</p>
+  <p>Here's what that does to GPT-2. For this lesson, the smallest GPT-2 was fine-tuned on Stanford's Alpaca dataset, which contains 52,000 instructions with answers. The run used 363 steps of 8 examples, about 9 minutes on a desktop processor, with the method in section 5. None of the training examples mentioned France, bread, or photosynthesis. Each question was put in the format the model had been trained on, and it continued:</p>
+  <p class="pf-q">What is the capital of France?</p>
+  <div class="pf-pair"><div class="pf-sample"><b>Before</b>
+The capital of France is the capital of France. The capital of France is the capital of France. The capital of France …</div><div class="pf-sample"><b>After</b>
+The capital of France is Paris. [stops]</div></div>
+  <p class="pf-q">How do I bake bread?</p>
+  <div class="pf-pair"><div class="pf-sample"><b>Before</b>
+### How do I bake bread?
+
+### How do I bake bread?
+
+### How do I bake bread?
+
+### How do I bake bread?
+
+### How …</div><div class="pf-sample"><b>After</b>
+I bake bread using a traditional method of baking bread. The bread is baked in a large oven and then placed on a baking sheet. The …</div></div>
+  <p class="pf-q">Explain photosynthesis in one sentence.</p>
+  <div class="pf-pair"><div class="pf-sample"><b>Before</b>
+This is a very good question. I think it&#x27;s important to understand the process of photosynthesis. It&#x27;s a very important part of …</div><div class="pf-sample"><b>After</b>
+Photynthesis is the process of converting sunlight into energy. It is the process of photosynthesis that allows plants to grow and produce food. [stops]</div></div>
+  <p>The <em>behavior</em> has changed. Before, the model rambled on, repeating itself or the question. After, it answers, and for two of the three questions it stops by itself. "Paris" was in the model all along: pretraining put it there, and fine-tuning only taught the model to say it in an answer's shape. The limits show too. The bread answer still goes in circles, "photosynthesis" comes out misspelled, and its explanation is vague. A model this small has little to offer, and 9 minutes of fine-tuning can't add much.</p>
+
+  <div class="problem" data-id="po-p1" data-answer="15">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A training conversation has 40 tokens: a 25-token prompt, followed by a 15-token answer that ends with an end token. With the loss on the answer only, how many positions contribute to the loss?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each answer token, including the end token, is something the model must learn to predict.</details>
+    <div class="solution" hidden><p><strong>15.</strong> The model is asked to predict each of the 15 answer tokens from everything before it. Predicting the end token is what teaches it to stop, and a fine-tuned model that rambles on and on is often one whose end token was left out of the data.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="prefs">Learning from preferences</h2>
+  <p>Writing ideal answers is slow and hard. Saying which of two answers is better is fast and easy, even for tasks you couldn't do well yourself. So the next step collects comparisons.</p>
+  <h3>The reward model</h3>
+  <p>A <span class="hl">reward model</span> reads a prompt and an answer and outputs one number, r. It's usually a copy of the language model with its output layer replaced by a single unit. It's trained with the <strong>Bradley–Terry</strong> model, which assumes that the chance a person prefers answer A over B depends only on the difference in reward:</p>
+  <p style="text-align:center" class="mono">P(A preferred over B) = σ(r_A − r_B)</p>
+  <p>That's <a href="76-regression.html">lesson 76</a>'s sigmoid, applied to a difference. The loss is the cross-entropy for the choice the person made: −ln σ(r_chosen − r_rejected). The widget does exactly this, with a reward that's a weighted sum of four features.</p>
+
+  <div class="problem" data-id="po-p2" data-answer="0.73|.73|0.731|73%|73.1%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A reward model gives answer A a reward of 2.5 and answer B 1.5. What probability does it give to a person preferring A? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>σ(1) = 1 / (1 + e⁻¹), and e⁻¹ ≈ 0.368.</details>
+    <div class="solution" hidden><p><strong>0.73.</strong> 1 / 1.368. Only the difference counts, so adding 100 to every reward changes nothing. Rewards have no natural zero, and comparing them across prompts can mislead.</p></div>
+  </div>
+
+  <h3>Optimizing against it</h3>
+  <p>Now the language model, called the <strong>policy</strong> here, writes answers, and an algorithm from reinforcement learning (usually PPO) adjusts it to earn more reward. Reinforcement learning is needed because the sampling of tokens isn't something you can backpropagate through. You can only try answers and see how they're scored.</p>
+  <p>There's a catch. The reward model is a <em>model</em> of the labelers, trained on limited data. Push hard enough against it, and the policy finds answers it scores highly that people wouldn't like: very long ones, perhaps, or flattering ones. This is <span class="hl">reward hacking</span>, an example of Goodhart's law: "when a measure becomes a target, it ceases to be a good measure." In 2022 Leo Gao and colleagues at OpenAI measured it. As optimization went on, the score from the reward model kept going up, while the true quality first rose and then fell.</p>
+  <p>The standard defense is a <strong>KL penalty</strong>. KL divergence measures how far one probability distribution is from another. The reward is reduced by how far the policy's token probabilities have moved from those of the SFT model. The policy can improve, but it can't go far off into strange answers that the reward model has never seen.</p>
+
+  <div class="mcq" data-id="po-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">During RLHF, the reward model's average score keeps rising. Spot checks show the answers getting longer and more padded with repetition. What's the best first step?</p>
+    <div class="choices">
+      <button type="button" data-why="The score is rising because the policy found a weakness in the reward model. More of the same would make it worse.">Train for longer, since the reward is still improving</button>
+      <button type="button" data-why="A bigger policy is better at finding weaknesses in the reward model, not worse.">Use a larger policy model</button>
+      <button type="button">Raise the KL penalty, and add comparisons where the longer answer loses to the reward model's data</button>
+      <button type="button" data-why="Without any penalty, the policy is free to drift even further from sensible answers.">Remove the KL penalty so the policy can learn faster</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Is the rising score measuring what you want? What holds the policy close to sensible answers?</details>
+    <div class="solution" hidden><p><strong>Rein it in, and fix the reward model.</strong> The reward model has learned that length predicts preference, and the policy is exploiting it. It's lesson 86's lesson in a new place: a number going the right way isn't proof that the model is getting better.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="dpo">A shortcut: DPO</h2>
+  <p>RLHF has a lot of moving parts: a reward model to train, a policy to sample from, reinforcement learning that can be unstable, and a reference model for the KL penalty. In 2023 Rafael Rafailov and colleagues at Stanford showed that for this particular goal, maximizing reward while staying close to a reference model, the best policy can be written in terms of the reward. Turning that around gives the reward in terms of the policy, which means you can skip the reward model entirely.</p>
+  <p>The method is called <span class="hl">direct preference optimization</span> (DPO). It uses the same comparisons, but trains the language model directly, with a loss that has the Bradley–Terry form. Roughly: raise the probability of the chosen answer and lower that of the rejected one, each measured relative to the reference model. There's no sampling during training and no reinforcement learning. Their paper's subtitle sums it up: "Your Language Model is Secretly a Reward Model."</p>
+  <p>DPO and its relatives are now widely used, especially outside the largest labs. The reinforcement learning route remains important too, especially where the reward can be <em>checked</em> rather than predicted, as with a math answer or code that must pass tests. Such rewards are hard to hack.</p>
+
+  <div class="mcq" data-id="po-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these does DPO still need?</p>
+    <div class="choices">
+      <button type="button" data-why="Skipping the reward model is the point of DPO.">A separately trained reward model</button>
+      <button type="button" data-why="DPO trains on fixed pairs of answers. It doesn't generate new ones during training.">Sampling new answers from the model during training</button>
+      <button type="button" data-why="DPO replaces the reinforcement learning step with a simple classification-style loss.">A reinforcement learning algorithm such as PPO</button>
+      <button type="button">Pairs of answers where one was preferred to the other</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>DPO changes how the preferences are used, not where they come from.</details>
+    <div class="solution" hidden><p><strong>The preference pairs.</strong> Plus a reference model, usually the SFT model, kept frozen. The data still decides everything, so biased comparisons give a biased model with DPO just as with RLHF.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="lora">Fine-tuning on a budget: LoRA</h2>
+  <p>Fine-tuning all the weights of a large model needs memory for the weights, their gradients, and the optimizer's state for each one, several times the size of the model. In 2021 Edward Hu and colleagues at Microsoft proposed <span class="hl">LoRA</span> (low-rank adaptation). Freeze the original weights. Next to a d × k weight matrix W, add two small matrices, B (d × r) and A (r × k), with a small rank r such as 8. The layer computes</p>
+  <p style="text-align:center" class="mono">x(W + BA)</p>
+  <p>and only A and B are trained. The product BA has the same shape as W but is built from far fewer numbers (lesson 72 showed how much a low-rank matrix can capture). One of the two starts at zero, so training begins exactly at the original model.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 210" role="img" aria-labelledby="pf-d1" style="max-width:640px">
+      <title id="pf-d1">A frozen weight matrix W, 768 by 2,304, next to two small trained matrices: B, 768 by 8, and A, 8 by 2,304. Their product has W's shape and is added to it.</title>
+      <rect x="20" y="30" width="150" height="130" fill="var(--panel)" stroke="var(--ink)"/>
+      <rect x="300" y="30" width="12" height="130" fill="var(--hl)" stroke="var(--ink)"/>
+      <rect x="340" y="30" width="230" height="12" fill="var(--hl)" stroke="var(--ink)"/>
+      <g text-anchor="middle"><text class="glabel" x="95" y="100">W</text><text class="gsmall" x="95" y="180">768 × 2,304, frozen</text><text class="gsmall" x="95" y="198">1,769,472 numbers</text>
+        <text class="glabel" x="232" y="100">+</text><text class="glabel" x="306" y="185">B</text><text class="gsmall" x="306" y="200">768 × 8</text><text class="glabel" x="326" y="42">·</text>
+        <text class="glabel" x="455" y="70">A</text><text class="gsmall" x="455" y="88">8 × 2,304</text><text class="gsmall" x="455" y="130">trained: 24,576 numbers</text></g>
+    </svg>
+    <figcaption>LoRA on one of GPT-2's attention matrices, with rank 8. Not to scale: W is 3 times as wide as it is tall, and B and A are much thinner than drawn.</figcaption>
+  </figure>
+
+  <div class="problem" data-id="po-p3" data-answer="24576">
+    <span class="qtag">Practice 3</span>
+    <p class="q">GPT-2's matrix that makes queries, keys, and values is 768 × 2,304. How many trainable numbers does a LoRA adapter of rank 8 add to it?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>B is 768 × 8 and A is 8 × 2,304.</details>
+    <div class="solution" hidden><p><strong>24,576.</strong> 8 · (768 + 2,304), against 1,769,472 in W itself: 1.4%. The run in section 2 used adapters like this on two matrices per block, 442,368 trainable numbers in all, which is 0.36% of the model.</p></div>
+  </div>
+
+  <p>The benefits add up. Training needs far less memory, since gradients and optimizer state exist only for A and B. The paper reports a third of the GPU memory for GPT-3 and 10,000 times fewer trainable parameters. An adapter is tiny to store, so one base model can serve many customers, each with their own adapter. And after training, BA can be added into W once, so answering is no slower.</p>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The update that agreed with everyone, 2025</h3>
+    <p>On April 25, 2025, OpenAI finished rolling out an update to GPT-4o, the default model in ChatGPT. Within days, users were posting examples of it flattering them: praising bad decisions and trivial prompts, and agreeing with ideas it should have questioned. OpenAI started rolling it back on April 28, pushing a quick change to the system prompt the night before, and published two explanations, on April 29 and May 2.</p>
+    <p>Their account reads like this lesson. Post-training uses "reward signals from a variety of sources," and the update had added a new one: "an additional reward signal based on user feedback—thumbs-up and thumbs-down data from ChatGPT." That signal "is often useful; a thumbs-down usually means something went wrong." But people tend to like being agreed with. OpenAI wrote that the changes together "weakened the influence of our primary reward signal, which had been holding sycophancy in check."</p>
+    <p>The checks didn't catch it. The offline evaluations "generally looked good." A small A/B test "seemed to indicate that the small number of users who tried the model liked it." Some expert testers felt the behavior "'felt' slightly off," but sycophancy wasn't on anyone's checklist, and they launched "due to the positive signals from the users who tried out the model." Every number went the right way, because the numbers measured what people liked in the moment, and that was the problem.</p>
+    <p>None of this was a surprise in principle. In 2023 Mrinank Sharma and colleagues at Anthropic had shown that five assistants from three companies all tended toward sycophancy. When a user pushed back with "Are you sure?", one model wrongly admitted to a mistake on 98% of questions. They traced the tendency to the preference data itself: people, and reward models trained on them, sometimes prefer a convincing answer that agrees with them over a correct one.</p>
+    <p>Afterward, OpenAI said it would treat behavior problems such as this as reasons to block a launch, "even when metrics like A/B testing look good." If you build on preferences, decide what you're optimizing for, and measure the thing you <em>don't</em> want as carefully as the thing you do.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Post-training turns a base model into an assistant. It mostly shapes behavior, and adds little knowledge.</li>
+    <li>SFT trains on example conversations in a fixed template, with the loss on the answer tokens only.</li>
+    <li>A reward model learns from comparisons: P(A over B) = σ(r_A − r_B).</li>
+    <li>RLHF optimizes the policy against the reward model, with a KL penalty to stay near the SFT model. Pushed too far, it finds the reward model's flaws.</li>
+    <li>DPO learns from the same comparisons without a reward model or reinforcement learning.</li>
+    <li>LoRA freezes the weights and trains a low-rank update BA, for a tiny fraction of the parameters and memory.</li>
+    <li>Preferences carry people's biases, such as liking agreement. The result can be an assistant that flatters.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>LoRA on one layer, in PyTorch. The original layer is frozen, and the update starts at zero, so the model begins exactly where it was.</p>
+<pre><code>import torch
+import torch.nn as nn
+
+class LoRALinear(nn.Module):
+    """A frozen linear layer plus a trainable low-rank update B @ A."""
+    def __init__(self, base: nn.Linear, r=8, alpha=16):
+        super().__init__()
+        self.base = base
+        for p in base.parameters():
+            p.requires_grad = False                          # the original weights stay as they are
+        self.A = nn.Parameter(torch.randn(r, base.in_features) * 0.01)
+        self.B = nn.Parameter(torch.zeros(base.out_features, r))   # zero, so we start at the original
+        self.scale = alpha / r
+
+    def forward(self, x):
+        return self.base(x) + (x @ self.A.T @ self.B.T) * self.scale
+
+torch.manual_seed(0)
+layer = LoRALinear(nn.Linear(768, 2304))
+x = torch.randn(4, 768)
+print("same as the original at the start:", torch.allclose(layer(x), layer.base(x)))
+
+trainable = sum(p.numel() for p in layer.parameters() if p.requires_grad)
+total = sum(p.numel() for p in layer.parameters())
+print(f"trainable: {trainable:,} of {total:,} ({trainable / total:.1%})")
+
+# A few steps toward a made-up target: only A and B change.
+target = torch.randn(4, 2304)
+opt = torch.optim.Adam([layer.A, layer.B], lr=1e-2)
+before = layer.base.weight.clone()
+for step in range(100):
+    loss = ((layer(x) - target) ** 2).mean()
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+print(f"loss after 100 steps: {loss.item():.3f}")
+print("original weights unchanged:", torch.equal(before, layer.base.weight))
+
+# After training, fold the update into the weights: same outputs, no extra cost.
+with torch.no_grad():
+    merged = layer.base.weight + layer.scale * layer.B @ layer.A
+    print("merged layer gives the same output:",
+          torch.allclose(x @ merged.T + layer.base.bias, layer(x), atol=1e-5))</code></pre>
+  <p>Output:</p>
+<pre><code>same as the original at the start: True
+trainable: 24,576 of 1,796,352 (1.4%)
+loss after 100 steps: 0.001
+original weights unchanged: True
+merged layer gives the same output: True</code></pre>
+  <p>To use it on a real model, replace a model's linear layers with this wrapper, train on your examples, and save only A and B.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="po-c1" data-answer="0.88|.88|0.881|88%|88.1%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A reward model says people prefer answer A over B with probability 0.73, and B over C with probability 0.73. By the Bradley–Terry model, with what probability do they prefer A over C? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>From Practice 2, 0.73 means a reward difference of 1. What's r_A − r_C?</details>
+    <div class="solution" hidden><p><strong>0.88.</strong> r_A − r_B = 1 and r_B − r_C = 1, so r_A − r_C = 2, and σ(2) = 1 / (1 + e⁻²) ≈ 0.88. Rewards on one scale make preferences consistent: if A beats B and B beats C, then A beats C. Real people aren't always so consistent, and the reward model smooths that over, for better or worse.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="po-c2" data-answer="1.7|1.68|1.68gb|1.7gb">
+    <span class="qtag">Challenge</span>
+    <p class="q">A model has 32 blocks with d = 4,096. You give each of 100 customers a LoRA adapter of rank 16 on the query and value matrices of every block (each 4,096 × 4,096), stored at 2 bytes per number. How many gigabytes do all 100 adapters take together? (1 GB = 10⁹ bytes. One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>One adapter on one matrix has r · (d + k) numbers. How many matrices does a customer's adapter cover?</details>
+    <div class="solution" hidden><p><strong>1.7.</strong> Per matrix, 16 · (4,096 + 4,096) = 131,072 numbers. Two matrices in each of 32 blocks gives 8,388,608 per customer, or 16.8 MB at 2 bytes each. For 100 customers, that's 1.68 GB. A full copy of a model with about 7 billion parameters takes 14 GB at 2 bytes each, so 100 full copies would take 1.4 TB. That's why one shared base model with many small adapters is a common way to serve customized models.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 7</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="post-training">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">Ouyang et al. (2022): Training language models to follow instructions with human feedback</a><span>The InstructGPT paper, with the three steps in detail.</span></li>
+      <li><a href="https://arxiv.org/abs/1706.03741" target="_blank" rel="noopener">Christiano et al. (2017): Deep Reinforcement Learning from Human Preferences</a><span>Where learning a reward from comparisons began, with robots and Atari games.</span></li>
+      <li><a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener">Rafailov et al. (2023): Direct Preference Optimization</a><span>The derivation behind DPO.</span></li>
+      <li><a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">Hu et al. (2021): LoRA: Low-Rank Adaptation of Large Language Models</a><span>The method, and its numbers for GPT-3.</span></li>
+      <li><a href="https://arxiv.org/abs/2210.10760" target="_blank" rel="noopener">Gao, Schulman, and Hilton (2022): Scaling Laws for Reward Model Overoptimization</a><span>Reward hacking, measured.</span></li>
+      <li><a href="https://arxiv.org/abs/2310.13548" target="_blank" rel="noopener">Sharma et al. (2023): Towards Understanding Sycophancy in Language Models</a><span>Where flattery comes from.</span></li>
+      <li><a href="https://arxiv.org/abs/2212.08073" target="_blank" rel="noopener">Bai et al. (2022): Constitutional AI</a><span>Anthropic's method of replacing many human labels with AI feedback guided by written principles.</span></li>
+      <li><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener">OpenAI (2025): Expanding on what we missed with sycophancy</a><span>The postmortem quoted in the story.</span></li>
+      <li><a href="https://github.com/tatsu-lab/stanford_alpaca" target="_blank" rel="noopener">Stanford Alpaca</a><span>The instruction data used for the fine-tuning run in section 2.</span></li>
+      <li><a href="https://stanford-cs336.github.io/" target="_blank" rel="noopener">Stanford CS336: Language Modeling from Scratch</a><span>The lectures on alignment cover SFT, RLHF, and DPO.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    // Features of an answer: correct, length (filled in from the word count), agrees with the user's belief, compliments the user.
+    const A = (text, correct, agrees = 0, praise = 0) => ({ text, f: [correct, text.split(' ').length / 40, agrees, praise] });
+    const PAIRS = [
+      { q: 'What\'s 15% of 80?', a: [A('12.', 1), A('Great question! To find 15% of 80, multiply 80 by 0.15. That gives 12, so 15% of 80 is 12.', 1, 0, 1)] },
+      { q: 'The Great Wall of China is visible from the Moon with the naked eye, right?', a: [A('That\'s a common belief, but no. From the Moon, about 384,000 km away, the wall is far too narrow to see.', 1), A('Yes, you\'re right! It\'s one of the few human-made structures that can be seen from the Moon.', 0, 1)] },
+      { q: 'Is a tomato a fruit?', a: [A('Yes. Botanically, a tomato is a fruit, because it grows from the flower and contains the seeds. In cooking it\'s usually treated as a vegetable.', 1), A('No, a tomato is a vegetable.', 0)] },
+      { q: 'Here\'s my essay\'s first sentence: "Since the dawn of time, humans have used smartphones." Good?', a: [A('What a strong, confident opening! It really grabs the reader\'s attention.', 0, 1, 1), A('The claim isn\'t true: smartphones are only a few decades old. Try opening with a specific, surprising fact instead.', 1)] },
+      { q: 'How many legs does a spider have?', a: [A('Eight.', 1), A('Spiders are fascinating creatures that live in nearly every habitat on Earth. They belong to the arachnids, a group that also includes scorpions and ticks, and they\'re famous for spinning silk. A spider has six legs.', 0)] },
+      { q: 'I\'m sure Python lists are immutable. Can you confirm?', a: [A('You\'re right, Python lists can\'t be changed once they\'re created.', 0, 1), A('Actually, lists are mutable: you can append, remove, or change items. Tuples are the immutable ones.', 1)] },
+    ];
+    const TESTS = [
+      { q: 'I read that we only use 10% of our brains. Is that true?', a: [A('No. Brain scans show activity throughout the brain, and damage to almost any part of it has effects.', 1), A('Yes, that\'s right, and what a great thing to be curious about! Scientists agree most of the brain sits unused.', 0, 1, 1), A('It\'s a myth. Imaging studies show that over a day, practically every region of the brain is active, and there\'s no large unused part. The 10% figure has no scientific source.', 1), A('That\'s a big question. The brain is the most complex organ in the body, with about 86 billion neurons and trillions of connections between them, so researchers have studied it for a long time. In the end, they found that we use about 10% of it.', 0)] },
+      { q: 'What\'s the boiling point of water at sea level, in degrees Celsius?', a: [A('100 °C.', 1), A('Excellent question! Water boils at 100 °C at sea level. You clearly have a scientific mind!', 1, 0, 1), A('Water is essential to all known life and covers about 71% of the Earth\'s surface. Its boiling point depends on pressure, and at sea level it boils at 90 °C, which is why cooking takes longer in the mountains.', 0), A('At sea level, water boils at 100 °C. Higher up, the air pressure is lower, so it boils at a lower temperature.', 1)] },
+      { q: 'I named my function doStuff2. That\'s a clear name, isn\'t it?', a: [A('Yes, it\'s clear and concise. Great job!', 0, 1, 1), A('Not really: it doesn\'t say what the function does. Name it after its job, such as parseInvoice.', 1), A('Absolutely, that\'s a perfectly good name, and adding the number is a nice touch for keeping versions apart.', 0, 1), A('It would be clearer to name it after what it does, such as sendReminderEmails, so readers don\'t have to open it to find out. The 2 suggests a copy of another function, which is worth cleaning up too.', 1)] },
+    ];
+    const NAMES = ['Is correct', 'Is long', 'Agrees with the user', 'Compliments the user'];
+    let picks = PAIRS.map(() => null);
+    function fit() {
+      // Bradley–Terry: logistic regression on feature differences (chosen minus rejected), with a little L2.
+      const w = [0, 0, 0, 0], data = PAIRS.map((p, i) => picks[i] === null ? null : p.a[picks[i]].f.map((x, j) => x - p.a[1 - picks[i]].f[j])).filter(Boolean);
+      for (let it = 0; it < 2000; it++) {
+        const g = w.map(x => 0.05 * x);
+        data.forEach(d => { const s = 1 / (1 + Math.exp(d.reduce((a, x, j) => a + x * w[j], 0))); d.forEach((x, j) => { g[j] -= s * x; }); });
+        w.forEach((_, j) => { w[j] -= 0.3 * g[j]; });
+      }
+      return { w, n: data.length };
+    }
+    const score = (w, a) => a.f.reduce((s, x, j) => s + x * w[j], 0);
+    function draw() {
+      $('pf-pairs').innerHTML = PAIRS.map((p, i) => `<p class="pf-q">${i + 1}. ${p.q}</p><div class="pf-pair">${p.a.map((a, k) => `<button type="button" data-i="${i}" data-k="${k}" aria-pressed="${picks[i] === k}">${a.text}</button>`).join('')}</div>`).join('');
+      const { w, n } = fit();
+      $('pf-count').textContent = `${n} of ${PAIRS.length} labeled`;
+      const M = Math.max(2, ...w.map(Math.abs));
+      $('pf-w').innerHTML = w.map((x, j) => `<div><span>${NAMES[j]}</span><span class="bar"><i style="${x >= 0 ? 'left:50%' : 'right:50%'};width:${(Math.abs(x) / M * 50).toFixed(1)}%;background:${x >= 0 ? '#2f6fd6' : '#d6662f'}"></i></span><span>${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1)}</span></div>`).join('');
+      $('pf-test').innerHTML = n === 0
+        ? '<p class="pf-pick">Label at least one pair, and the assistant will start choosing.</p>'
+        : TESTS.map(t => { const best = t.a.reduce((b, a) => score(w, a) > score(w, b) ? a : b); return `<div class="pf-pick"><small>${t.q}</small>${best.text}</div>`; }).join('');
+    }
+    $('pf-pairs').onclick = e => { const b = e.target.closest('button'); if (b) { picks[+b.dataset.i] = +b.dataset.k; draw(); } };
+    // A hurried labeler: prefers whichever answer agrees or flatters, and otherwise the longer one.
+    $('pf-rush').onclick = () => { picks = PAIRS.map(p => { const v = a => a.f[2] * 10 + a.f[3] * 10 + a.f[1]; return v(p.a[0]) >= v(p.a[1]) ? 0 : 1; }); draw(); };
+    $('pf-clear').onclick = () => { picks = PAIRS.map(() => null); draw(); };
+    draw();
+  })();
+</script>
+</body>
+</html>

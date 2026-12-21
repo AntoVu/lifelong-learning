@@ -208,7 +208,7 @@ window.CURRICULUM = [
       { id: 'attention', title: 'Attention', href: 'lessons/90-attention.html', minutes: 50 },
       { id: 'transformers', title: 'The transformer', href: 'lessons/91-transformers.html', minutes: 55 },
       { id: 'pretraining', title: 'Pretraining and scaling', href: 'lessons/92-pretraining.html', minutes: 50 },
-      { id: 'post-training', title: 'From text predictor to assistant' },
+      { id: 'post-training', title: 'From text predictor to assistant', href: 'lessons/93-post-training.html', minutes: 50 },
     ],
   },
   { title: 'Building with AI', summary: 'Prompting, retrieval, tool use, agents, evaluation, and shipping AI features responsibly.', sources: ['Stanford CS329A', 'Berkeley CS294 (LLM agents)', 'Vendor docs'] },
