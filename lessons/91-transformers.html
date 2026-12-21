@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The transformer | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .xf-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .5rem 0; font: .85rem var(--sans); }
+  .xf-row input[type=range] { flex: 1 1 6rem; min-width: 0; max-width: 18rem; accent-color: var(--ink); }
+  .xf-text { font: 1.05rem/1.6 var(--serif); padding: .6rem .9rem; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); margin: .7rem 0; }
+  .xf-text mark { background: var(--hl); color: #1b2a41; padding: 0 .25em; }
+  .xf-bars { display: grid; gap: .25rem; }
+  .xf-bars div { display: grid; grid-template-columns: 7rem 1fr 3rem; align-items: center; gap: .6rem; font: .85rem var(--mono); }
+  .xf-bars i { display: block; height: .75rem; background: #2f6fd6; border-radius: 2px; min-width: 1px; }
+  .xf-bars span:last-child { text-align: right; }
+  .xf-path { display: flex; flex-wrap: wrap; gap: .3rem; margin: .8rem 0 0; }
+  .xf-path button { font: .8rem var(--mono); padding: .25rem .45rem; border: 1px solid var(--rule); border-radius: 5px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .xf-path button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .xf-path small { font: .7rem var(--sans); opacity: .75; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 15: Language models, lesson 5 of 7</div>
+    <h1>The transformer</h1>
+    <p class="lede">You now have nearly every part of a modern language model: tokens, embeddings, attention, and softmax. The transformer is the way they're put together. There's surprisingly little left to add: a way to know the order of the tokens, a small network for each token to think with, and two tricks that keep a tall stack trainable. By the end you'll be able to count every parameter of GPT-2, and explain why the first word of an answer takes longer than the rest.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="xf-title">
+    <h2 id="xf-title" style="margin-top:0">Watch GPT-2 make up its mind</h2>
+    <div class="try">Drag the slider from layer 0 to layer 12 to see what the model would answer if it stopped there. Then try the other texts. Nothing is graded.</div>
+    <div class="xf-row"><span>Text:</span><div class="seg" id="xf-s" role="group" aria-label="Text"></div></div>
+    <div class="xf-row"><label for="xf-l">After layer:</label><input id="xf-l" type="range" min="0" max="12" step="1" value="0"><span class="mono" id="xf-lv">0</span></div>
+    <div class="xf-text" id="xf-text" aria-live="polite"></div>
+    <div class="xf-bars" id="xf-bars"></div>
+    <div class="xf-path" id="xf-path" aria-label="Top guess after each layer"></div>
+  </section>
+  <p>These are real predictions, computed from the published weights of the smallest GPT-2, which has 12 layers. Normally only the last layer's result is turned into a prediction. Here, the same final step is applied after every layer, a trick known as the <span class="hl">logit lens</span>. Look at "counting." The early layers want to say "etc," around layer 9 the model leans toward repeating "4," and only at layer 10 does it settle on "5." No single layer does the job. Each one adjusts the draft that the previous layers left behind, and that's the main idea of this lesson.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Trace a token through a transformer, from ID to next-token probabilities.</li>
+      <li>Say what positions, attention, the MLP, residual connections, and layer norm each contribute.</li>
+      <li>Count the parameters of a GPT-2 model from its dimensions.</li>
+      <li>Explain the KV cache: what it saves, what it costs, and when it can be reused.</li>
+      <li>Spot the privacy risk in sharing a cache between users.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#positions">Where am I? Positions</a></li>
+      <li><a href="#block">The block</a></li>
+      <li><a href="#stream">Residuals and layer norm</a></li>
+      <li><a href="#count">Counting GPT-2</a></li>
+      <li><a href="#cache">Generating fast: the KV cache</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="positions">Where am I? Positions</h2>
+  <p><a href="90-attention.html#cost">Lesson 90</a> ended with a problem: attention has no sense of order. To plain attention, "dog bites man" and "man bites dog" are the same bag of words. The fix is to put the position into the vectors themselves.</p>
+  <p>GPT-2 does it in the simplest way. Next to the token embedding table, it has a second table, with one learned row per <em>position</em>: row 0 for the first token, row 1 for the second, and so on. The vector that enters the first layer is the sum of the two rows. So "dog" in place 0 and "dog" in place 2 now look different, and a head can learn to look for "whoever is one place before me." These are <span class="hl">learned position embeddings</span>.</p>
+  <p>The weakness is easy to see. The table has a fixed number of rows, 1,024 for GPT-2. There's no row for token 1,025, so the model can't take a longer text at all. Many newer models use <span class="hl">rotary position embeddings</span> (RoPE, 2021) instead. They have no table. In each attention layer, every query and key is rotated by an angle that grows with its position (<a href="70-matrices.html">lesson 70</a>'s rotation matrices, on pairs of numbers). The dot product of two rotated vectors depends on the <em>difference</em> of their angles, so a score reflects how far apart two tokens are, not where they stand.</p>
+
+  <div class="problem" data-id="xf-p1" data-answer="786432">
+    <span class="qtag">Practice 1</span>
+    <p class="q">GPT-2 small has 1,024 positions and vectors of 768 numbers. How many parameters does its position table have?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>One row per position. It's lesson 88's embedding table with a different index.</details>
+    <div class="solution" hidden><p><strong>786,432.</strong> 1,024 · 768. That's tiny beside the token table's 38.6 million. The limit on length comes from the table having no more rows, not from its cost.</p></div>
+  </div>
+
+  <div class="mcq" data-id="xf-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">With RoPE, a sentence is moved from the start of a document to 500 tokens later. What happens to the attention scores <em>between</em> the sentence's own tokens in the first layer?</p>
+    <div class="choices">
+      <button type="button" data-why="Rotation doesn't change the length of a vector, so nothing shrinks with position.">They shrink, because later positions are rotated more</button>
+      <button type="button" data-why="Each vector does change, but the score depends on both, and they turn by the same extra angle.">They all change, because every query and key is rotated by a different angle than before</button>
+      <button type="button">They stay the same, because both vectors in each pair turn by the same extra angle</button>
+      <button type="button" data-why="That's the problem with a learned table. RoPE computes its angles for any position.">They can't be computed if the model has no row for those positions</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Turn two arrows by the same angle. What happens to the angle between them?</details>
+    <div class="solution" hidden><p><strong>They stay the same.</strong> Moving the sentence turns every query and key in it by the same extra amount, and a dot product doesn't notice when both vectors turn together. So what the model learns about "the word two before this one" works anywhere in the document.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="block">The block</h2>
+  <p>A transformer is a stack of identical <span class="hl">blocks</span>, identical in shape, that is. Each has its own weights. A block does two things, one after the other:</p>
+  <ol>
+    <li><strong>Attention</strong>: tokens exchange information. This is the only place in the whole model where one token can affect another.</li>
+    <li><strong>An MLP</strong> (multilayer perceptron): a plain two-layer network, as in <a href="81-neural-nets.html">lesson 81</a>, applied to each token separately, with the same weights for all of them. It widens the vector to 4 times its size, applies a nonlinearity, and brings it back: 768 → 3,072 → 768 in GPT-2 small. (GPT-2's nonlinearity is GELU, a smoothed ReLU.)</li>
+  </ol>
+  <p>So the pattern is: gather, then think, then gather again. With 12 blocks, information can also travel in several hops. An induction head needs that: one layer notes which token came before each one, and a later layer uses those notes.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 330" role="img" aria-labelledby="xf-d1" style="max-width:640px">
+      <title id="xf-d1">A transformer from left to right. Token IDs become token plus position embeddings. A straight line, the residual stream, runs through the blocks. In each block, a copy goes through layer norm and attention and is added back, then a copy goes through layer norm and the MLP and is added back. After the last block come a final layer norm, the output table, and softmax.</title>
+      <defs><marker id="xf-ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/></marker></defs>
+      <rect x="130" y="40" width="318" height="236" fill="none" stroke="var(--pencil)" stroke-dasharray="5 4"/>
+      <text class="glabel" x="289" y="30" text-anchor="middle">one block, repeated 12 times</text>
+      <path d="M96,226 H498" stroke="var(--hl)" stroke-width="9"/>
+      <path d="M96,226 H498" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#xf-ar)"/>
+      <g fill="none" stroke="var(--ink)"><path d="M156,226 V178" marker-end="url(#xf-ar)"/><path d="M156,148 V122" marker-end="url(#xf-ar)"/><path d="M200,96 H262 V212" marker-end="url(#xf-ar)"/><path d="M322,226 V178" marker-end="url(#xf-ar)"/><path d="M322,148 V122" marker-end="url(#xf-ar)"/><path d="M362,96 H424 V212" marker-end="url(#xf-ar)"/></g>
+      <g fill="var(--panel)" stroke="var(--ink)"><rect x="4" y="196" width="90" height="60"/><rect x="138" y="148" width="60" height="28"/><rect x="138" y="72" width="78" height="48"/><rect x="298" y="148" width="60" height="28"/><rect x="298" y="72" width="78" height="48"/><rect x="502" y="180" width="94" height="92"/><circle cx="262" cy="226" r="12"/><circle cx="424" cy="226" r="12"/></g>
+      <g text-anchor="middle"><text class="gsmall" x="49" y="221">token +</text><text class="gsmall" x="49" y="239">position</text><text class="gsmall" x="168" y="167">norm</text><text class="gsmall" x="177" y="101">attention</text><text class="gsmall" x="328" y="167">norm</text><text class="gsmall" x="337" y="101">MLP</text><text class="glabel" x="262" y="231">+</text><text class="glabel" x="424" y="231">+</text><text class="gsmall" x="549" y="208">final norm,</text><text class="gsmall" x="549" y="228">output table,</text><text class="gsmall" x="549" y="248">softmax</text><text class="gsmall" x="177" y="60">between tokens</text><text class="gsmall" x="337" y="60">token by token</text><text class="gsmall" x="289" y="262">residual stream</text></g>
+      <text class="gsmall" x="300" y="312" text-anchor="middle">Each token travels along its own yellow line, all with the same weights.</text>
+    </svg>
+    <figcaption>The whole model. Both parts of a block read from the stream and add their result back to it.</figcaption>
+  </figure>
+
+  <div class="problem" data-id="xf-p2" data-answer="4722432">
+    <span class="qtag">Practice 2</span>
+    <p class="q">How many parameters does one MLP in GPT-2 small have? It goes 768 → 3,072 → 768, and both layers have biases.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The first layer has 768 · 3,072 weights and 3,072 biases. The second has as many weights, and 768 biases.</details>
+    <div class="solution" hidden><p><strong>4,722,432.</strong> 2,362,368 + 2,360,064. The attention layer from lesson 90 has 2,362,368. So attention gets the fame, but the MLPs hold about two thirds of each block's parameters.</p></div>
+  </div>
+
+  <div class="mcq" data-id="xf-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Suppose you remove attention from every block and keep everything else. What can the model still use to predict the next token?</p>
+    <div class="choices">
+      <button type="button" data-why="The MLP is applied to one token at a time. It never sees the neighbors.">Everything before it, since the MLPs can pass information along</button>
+      <button type="button">Only the current token and its position</button>
+      <button type="button" data-why="The embeddings and MLPs still work, so the current token's identity gets through.">Nothing, so it can only guess the most common token</button>
+      <button type="button" data-why="Residual connections carry each token's own vector up the stack, not sideways to other tokens.">The tokens before it, but only through the residual connections</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which part moves information from one token to another?</details>
+    <div class="solution" hidden><p><strong>Only the current token and its position.</strong> That makes it an expensive bigram model. The table in the next section confirms it: without attention, the perplexity comes out at 11.99, and <a href="89-language-models.html#perplexity">lesson 89</a>'s table for one character of context said 12.01.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="stream">Residuals and layer norm</h2>
+  <p>Neither attention nor the MLP <em>replaces</em> a token's vector. Each one computes a change, and the change is added. That's <a href="84-cnns.html">lesson 84</a>'s residual connection:</p>
+  <p style="text-align:center" class="mono">x ← x + attention(norm(x))<br>x ← x + MLP(norm(x))</p>
+  <p>The running sum is called the <span class="hl">residual stream</span>. It starts as the embedding, every part of every block reads from it and adds to it, and the final prediction is read off at the end. It explains why the widget works at all: since each layer only adds to the draft, the draft can be read at any point. And as in lesson 84, the additions give the gradient a direct way back to the first layer.</p>
+
+  <div class="problem" data-id="xf-p3" data-answer="0.5|.5|1/2">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A token's vector is [2, −1] when it enters a block. Attention outputs [0.5, 1] for it, and then the MLP outputs [−1, 0.5]. What's the second number of the vector that leaves the block?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="text" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Nothing gets replaced. Add both outputs to what came in.</details>
+    <div class="solution" hidden><p><strong>0.5.</strong> −1 + 1 + 0.5. The whole vector is [1.5, 0.5]. The norms affect what attention and the MLP get to <em>see</em>, but what they add to is the original x.</p></div>
+  </div>
+
+  <h3>Layer norm</h3>
+  <p>With so many additions, the numbers in the stream can grow, and lesson 83 showed what badly scaled inputs do to training. <span class="hl">Layer normalization</span> takes one token's vector, subtracts the mean of its numbers, and divides by their standard deviation. Then it applies a learned scale and shift to each number, which starts out doing nothing.</p>
+  <p>The difference from <a href="83-training-nets.html#norm">batch normalization</a> is the direction. Batch norm looks at one feature across all examples in the batch. Layer norm looks at all features of one token. So it doesn't depend on the batch size or on the other tokens, and it does the same thing in training and in use.</p>
+  <p><strong>Worked example.</strong> For [1, 1, 5, 5], the mean is 3 and the standard deviation is 2, so the result is [−1, −1, 1, 1].</p>
+
+  <div class="problem" data-id="xf-p4" data-answer="-1.5|−1.5|-3/2">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A token's vector is [2, 4, 4, 4, 5, 5, 7, 9]. What does layer norm turn the first number into, before the learned scale and shift?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="text" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The mean is 5. For the variance, average the squared distances from 5: 9, 1, 1, 1, 0, 0, 4, 16.</details>
+    <div class="solution" hidden><p><strong>−1.5.</strong> The squares add up to 32, so the variance is 4 and the standard deviation 2, and (2 − 5) / 2 = −1.5. Multiply the whole vector by 100 and you get the same result. That's the point: the next layer sees the pattern, not the size.</p></div>
+  </div>
+
+  <p>The original transformer put the norm <em>after</em> each addition. GPT-2 and most models since put it before, on the way into each part, as in the formula above. A 2020 analysis found that this keeps the gradients well behaved at the start, so training is more stable.</p>
+
+  <h3>What happens if you leave something out?</h3>
+  <p>Here's a small transformer trained on lesson 89's Shakespeare: 4 blocks, vectors of 128 numbers, and 818,241 parameters. Each row is a separate training run of 1,000 steps with one part removed. The numbers are perplexities on held-out text, from predictions with 32 to 63 characters of context.</p>
+  <table>
+    <thead><tr><th>Model</th><th>Held-out perplexity</th></tr></thead>
+    <tbody>
+      <tr><td>Complete</td><td><strong>5.67</strong></td></tr>
+      <tr><td>No positions</td><td>7.69</td></tr>
+      <tr><td>No residual connections</td><td>28.56</td></tr>
+      <tr><td>No layer norm in the blocks</td><td>6.84</td></tr>
+      <tr><td>No MLPs</td><td>6.87</td></tr>
+      <tr><td>No attention</td><td>11.99</td></tr>
+    </tbody>
+  </table>
+  <p>Each part earns its place, and two rows say exactly what went wrong. Without attention, the model scores the same as counting pairs of characters. Without residual connections, it scores about what lesson 89 got with no context at all (28.42): after 1,000 steps, this version has learned how common each letter is, and nothing else. Without layer norm it does learn, but more slowly.</p>
+  <p>These are single short runs, so don't read much into small differences, such as the one between no MLPs and no layer norm. Trained for 6,000 steps instead, which took about 4 minutes on a desktop processor, the complete model gets to 4.37. Lesson 89's best scores on this held-out text were 5.31 for counting and 5.25 for the fixed-window network. (The transformer's score comes from a sample of 48,000 of the held-out characters.) This is the architecture that pulls ahead.</p>
+
+  <!-- 4 -->
+  <h2 id="count">Counting GPT-2</h2>
+  <p>At the end, the model has to turn a vector of 768 numbers into 50,257 scores. GPT-2 reuses the token embedding table for that: each token's score is the dot product of the final vector with that token's row. This is called <span class="hl">weight tying</span>. It saves 38.6 million parameters, and it makes sense, because the vector should end up pointing toward the token it predicts. (That's also why the widget's layer 0 can give strange words. The vector there hasn't been worked on at all.)</p>
+  <p>Now you can add it all up for GPT-2 small:</p>
+  <table>
+    <thead><tr><th>Part</th><th>Parameters</th></tr></thead>
+    <tbody>
+      <tr><td>Token table, also used for the output</td><td>38,597,376</td></tr>
+      <tr><td>Position table</td><td>786,432</td></tr>
+      <tr><td>Attention, per block</td><td>2,362,368</td></tr>
+      <tr><td>MLP, per block</td><td>4,722,432</td></tr>
+      <tr><td>Two layer norms, per block (a scale and a shift for each of the 768 numbers)</td><td>3,072</td></tr>
+      <tr><td>Final layer norm</td><td>1,536</td></tr>
+    </tbody>
+  </table>
+  <p>Each block has 7,087,872, and 12 of them make 85,054,464. With the two tables and the final norm, the total is 124,439,808. That's exactly the number of trained parameters in the published file.</p>
+  <p>For quick estimates, notice that a block with vectors of size d has about 4d² parameters in attention and 8d² in the MLP. So a transformer with L blocks has roughly <span class="mono">12 · L · d²</span>, plus the token table. The context length hardly matters, and neither does the number of heads.</p>
+
+  <div class="problem" data-id="xf-p5" data-answer="1.5|1.47|1.47billion|1.5billion|1474560000|1.475">
+    <span class="qtag">Practice 5</span>
+    <p class="q">The largest GPT-2 has 48 blocks and vectors of 1,600 numbers. Using 12 · L · d², about how many billion parameters are in its blocks? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>1,600² is 2.56 million.</details>
+    <div class="solution" hidden><p><strong>1.5.</strong> 12 · 48 · 2,560,000 = 1.47 billion. The exact total, with the tables, is 1,557,611,200. Doubling d makes a model 4 times as large, while doubling the number of blocks only doubles it.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="cache">Generating fast: the KV cache</h2>
+  <p>To generate, the model predicts a token, adds it to the text, and runs again. Done naively, each run works through the whole text from scratch. But the causal mask guarantees that earlier tokens never see later ones, so nothing about them has changed. The new token needs only two things from each earlier one: its key and its value, in every layer. So keep them. That's the <span class="hl">KV cache</span>.</p>
+  <p>With it, generation has two phases:</p>
+  <ul>
+    <li><strong>Prefill</strong>: the prompt goes through all at once, filling the cache and giving the first new token.</li>
+    <li><strong>Decoding</strong>: after that, only the newest token goes through the layers. It makes one query, compares it with all the cached keys, and adds its own key and value to the cache.</li>
+  </ul>
+  <p>That's why a chatbot pauses before its answer starts and then writes at a steady pace, and why a longer prompt means a longer pause. For this lesson, GPT-2 small wrote 100 tokens after a 500-token prompt, on an ordinary desktop processor. Without the cache it took about 31 seconds, and with it 2. The output was the same, token for token. The cache isn't an approximation.</p>
+
+  <div class="problem" data-id="xf-p6" data-answer="60">
+    <span class="qtag">Practice 6</span>
+    <p class="q">A prompt has 10 tokens and you generate 5 more, one at a time, <em>without</em> a cache. Adding up all the runs, how many tokens go through the layers?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The first run has 10 tokens and gives the 11th. The second run has 11. There are 5 runs.</details>
+    <div class="solution" hidden><p><strong>60.</strong> 10 + 11 + 12 + 13 + 14. With the cache it's 10 + 1 + 1 + 1 + 1 = 14, because the last generated token never has to go through. The gap widens fast: for 100 tokens after a prompt of 500, it's 54,950 against 599.</p></div>
+  </div>
+
+  <p>The price is memory. For each token, the cache holds a key and a value, d numbers each, in every layer:</p>
+  <p style="text-align:center" class="mono">numbers in the cache = 2 · layers · d · tokens</p>
+  <p>That grows in proportion to the length of the text, for every conversation being served at the same time. In practice it's often the cache, not the model, that decides how many users fit on a machine. Many newer models shrink it by letting several heads share one set of keys and values.</p>
+  <p>A cache can also be reused <em>between</em> requests. If two prompts start with the same tokens, the keys and values for that shared start are the same. Many services sell this as <span class="hl">prompt caching</span>: long instructions that begin every request get processed once. But it only works for a shared <em>beginning</em>. From the first token that differs, everything after it has to be computed again, because those tokens have looked at it.</p>
+
+  <div class="mcq" data-id="xf-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">Your app sends 5,000 tokens of fixed instructions, then the user's question. Someone adds a line with the current time, down to the second. Requests become slower and more expensive. Where did they put the line?</p>
+    <div class="choices">
+      <button type="button" data-why="Everything before it would still match, so the instructions would come from the cache.">At the very end, after the question</button>
+      <button type="button" data-why="The instructions come first and are unchanged, so they'd still be reused.">Between the instructions and the question</button>
+      <button type="button" data-why="About a dozen extra tokens is nothing next to 5,000. Where they are matters a great deal.">It doesn't matter; the extra tokens cause the slowdown</button>
+      <button type="button">At the very beginning, before the instructions</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>From which token on does each request differ from the one before?</details>
+    <div class="solution" hidden><p><strong>At the very beginning.</strong> Now no two requests start the same way, and all 5,000 tokens are computed again each time. The rule for prompts: put what never changes first, and what changes most last.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The cache that could tell on you, 2024</h3>
+    <p>A cache hit is faster than a miss. That's its purpose, and it's also a signal. If a service shares one prompt cache among all its customers, then anyone can send a prompt, time the answer, and learn whether <em>somebody else</em> recently sent one that begins the same way. Information that leaks through timing is called a <strong>side channel</strong>.</p>
+    <p>In September and October 2024, Chenchen Gu and colleagues at Stanford checked whether this was happening for real. They audited 17 companies offering language models over an API. For each, they compared two sets of response times: for prompts that they had just sent from another account, and for random new ones. If there's no shared cache, the two sets should look alike. They found caching at 8 of the 17, and at 7 of these the cache was shared across all users.</p>
+    <p>The timing gave away something else as well. Reusing the start of a prompt only works if no token depends on later ones. So when one of OpenAI's embedding models showed that kind of caching, it was evidence of the model's design, a transformer with a causal mask, which hadn't been made public.</p>
+    <p>The team told the companies in October 2024 and waited at least 60 days before publishing. At least five made changes, such as no longer sharing the cache between organizations. The paper's advice is simple: to rule out this leak completely, keep each user's cache separate. It costs little, since strangers rarely send the same long prompt.</p>
+    <p>The lesson goes beyond language models. Any cache shared between people who shouldn't know about each other can tell one of them what the other did. When you add one, ask who can measure it. The answers stay the same, but the timing doesn't.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A transformer is token plus position embeddings, a stack of blocks, a final norm, and an output table.</li>
+    <li>In each block, attention moves information between tokens, and then the MLP works on each token separately.</li>
+    <li>Every part adds to the residual stream instead of replacing it, so predictions take shape layer by layer.</li>
+    <li>Layer norm rescales one token's vector, whatever the batch.</li>
+    <li>Parameters: about 12 · L · d², plus the token table. The MLPs hold about two thirds of each block.</li>
+    <li>The KV cache stores each token's keys and values, so only the newest token has to be processed. It costs memory for every token.</li>
+    <li>Prompt caching works for identical beginnings only, and a cache shared between users can leak what they sent.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>A complete GPT in NumPy, with a KV cache. The weights are random, so its predictions mean nothing, but you can check that the cached version gives the same answer. It also counts the parameters of the real models.</p>
+<pre><code>import numpy as np
+
+V, T_MAX, D, HEADS, LAYERS = 50, 32, 16, 2, 2
+rng = np.random.default_rng(0)
+w = lambda *shape: rng.normal(0, 0.02, shape)
+
+tok, pos = w(V, D), w(T_MAX, D)
+blocks = [dict(qkv=w(D, 3 * D), out=w(D, D), up=w(D, 4 * D), down=w(4 * D, D))
+          for _ in range(LAYERS)]                     # biases left out to keep it short
+
+def norm(x):                                          # layer norm, without its learned scale
+    return (x - x.mean(-1, keepdims=True)) / (x.std(-1, keepdims=True) + 1e-5)
+
+def softmax(x):
+    e = np.exp(x - x.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+def attention(x, b, cache):
+    split = lambda m: m.reshape(len(x), HEADS, -1).transpose(1, 0, 2)
+    q, k, v = map(split, np.split(x @ b["qkv"], 3, axis=1))
+    if "k" in cache:                                  # put the earlier tokens in front
+        k = np.concatenate([cache["k"], k], axis=1)
+        v = np.concatenate([cache["v"], v], axis=1)
+    cache["k"], cache["v"] = k, v
+    past = k.shape[1] - len(x)
+    future = np.triu(np.ones((len(x), k.shape[1]), dtype=bool), past + 1)
+    scores = q @ k.transpose(0, 2, 1) / np.sqrt(D // HEADS)
+    out = softmax(np.where(future, -np.inf, scores)) @ v
+    return out.transpose(1, 0, 2).reshape(len(x), D) @ b["out"]
+
+def gpt(ids, start=0, caches=None):
+    caches = caches if caches is not None else [{} for _ in blocks]
+    x = tok[ids] + pos[start:start + len(ids)]
+    for b, cache in zip(blocks, caches):
+        x = x + attention(norm(x), b, cache)          # tokens exchange information
+        x = x + np.maximum(0, norm(x) @ b["up"]) @ b["down"]   # each token on its own
+    return norm(x) @ tok.T                            # logits for the next token
+
+ids = [7, 3, 3, 9, 1, 4]
+full = gpt(ids)                                       # all six tokens at once
+caches = [{} for _ in blocks]
+gpt(ids[:5], 0, caches)                               # the first five, filling the cache
+last = gpt(ids[5:], 5, caches)                        # then only the sixth
+print("logits:", full.shape, "| with the cache:", last.shape)
+print("same answer:", np.allclose(full[-1], last[0]))
+
+def count(d, layers, vocab=50257, context=1024):
+    """Parameters of a GPT-2 model. The output layer reuses the token table."""
+    attn, mlp, norms = 4 * (d * d + d), (d * 4 * d + 4 * d) + (4 * d * d + d), 4 * d
+    return vocab * d + context * d + layers * (attn + mlp + norms) + 2 * d
+
+for name, d, layers in [("small", 768, 12), ("medium", 1024, 24), ("XL", 1600, 48)]:
+    print(f"GPT-2 {name:6} {count(d, layers):&gt;13,}")</code></pre>
+  <p>Output:</p>
+<pre><code>logits: (6, 50) | with the cache: (1, 50)
+same answer: True
+GPT-2 small    124,439,808
+GPT-2 medium   354,823,168
+GPT-2 XL     1,557,611,200</code></pre>
+  <p>Load the published weights into code like this, add the biases, the learned scales, and GELU, and you have GPT-2. The widget at the top was made that way.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="xf-c1" data-answer="354823168">
+    <span class="qtag">Challenge</span>
+    <p class="q">GPT-2 medium has vectors of 1,024 numbers and 24 blocks. The vocabulary (50,257), the 1,024 positions, the 4-times-wider MLP, the biases, and the tied output are all as in GPT-2 small. Exactly how many parameters does it have?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Redo the table in section 4 with d = 1,024. Attention is 4 · (d² + d), the MLP is 8d² + 5d, the two norms in a block are 4d, and the final norm is 2d.</details>
+    <div class="solution" hidden><p><strong>354,823,168.</strong> Per block: 4,198,400 for attention, 8,393,728 for the MLP, and 4,096 for the norms, which makes 12,596,224. Times 24, that's 302,309,376. Add the token table with 51,463,168, the position table with 1,048,576, and the final norm with 2,048. The estimate 12 · 24 · 1,024² gives 302 million for the blocks, off by about 0.1%. OpenAI's own paper and blog posts got this wrong, calling this model "345M" and the small one "117M," and the company later published a correction. It pays to count.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="xf-c2" data-answer="5|five">
+    <span class="qtag">Challenge</span>
+    <p class="q">A model has 32 layers and d = 4,096, with keys and values stored in full for every head at 2 bytes per number. After loading the model, your GPU has 24 GB left (24 · 10⁹ bytes). How many conversations of 8,000 tokens each fit in the KV cache at the same time?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>First find the bytes per token: 2 · layers · d numbers, 2 bytes each. Then per conversation.</details>
+    <div class="solution" hidden><p><strong>5.</strong> Each token takes 2 · 32 · 4,096 · 2 = 524,288 bytes, about half a megabyte. A conversation of 8,000 tokens takes 4.19 GB, and 24 / 4.19 = 5.7, so 5 fit. That's a small number for an expensive machine. It's why providers charge by the token, and why sharing keys and values between heads became popular: with a quarter of the keys and values, you'd fit 22.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="transformers">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al. (2017): Attention Is All You Need</a><span>The original transformer, built for translation.</span></li>
+      <li><a href="https://karpathy.ai/zero-to-hero.html" target="_blank" rel="noopener">Andrej Karpathy: Neural Networks: Zero to Hero</a><span>"Let's build GPT" writes one from scratch and trains it on Shakespeare.</span></li>
+      <li><a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">Karpathy: nanoGPT</a><span>A full GPT-2 in about 300 lines of PyTorch.</span></li>
+      <li><a href="https://github.com/openai/gpt-2" target="_blank" rel="noopener">OpenAI: GPT-2</a><span>The original code, with a note correcting the parameter counts.</span></li>
+      <li><a href="https://stanford-cs336.github.io/" target="_blank" rel="noopener">Stanford CS336: Language Modeling from Scratch</a><span>A whole course on building one, including the hardware side.</span></li>
+      <li><a href="https://nlp.seas.harvard.edu/annotated-transformer/" target="_blank" rel="noopener">Harvard NLP: The Annotated Transformer</a><span>The 2017 paper with working code next to every paragraph.</span></li>
+      <li><a href="https://bbycroft.net/llm" target="_blank" rel="noopener">Brendan Bycroft: LLM Visualization</a><span>Walk through every matrix of a small GPT in 3D.</span></li>
+      <li><a href="https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens" target="_blank" rel="noopener">nostalgebraist (2020): Interpreting GPT: the logit lens</a><span>The idea behind the widget.</span></li>
+      <li><a href="https://arxiv.org/abs/1607.06450" target="_blank" rel="noopener">Ba, Kiros, and Hinton (2016): Layer Normalization</a><span>Why normalize over features instead of the batch.</span></li>
+      <li><a href="https://arxiv.org/abs/2002.04745" target="_blank" rel="noopener">Xiong et al. (2020): On Layer Normalization in the Transformer Architecture</a><span>Why the norm goes before each part.</span></li>
+      <li><a href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener">Su et al. (2021): RoFormer</a><span>Rotary position embeddings.</span></li>
+      <li><a href="https://arxiv.org/abs/2502.07776" target="_blank" rel="noopener">Gu et al. (2025): Auditing Prompt Caching in Language Model APIs</a><span>The timing study in the story.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Logit lens on GPT-2 small. n: button name, t: text, r[layer]: the top 5 next tokens as [token, percent], with and without a leading space added together.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const DATA = [{"n":"city","t":"The Eiffel Tower is in the city of","r":[[["destro",67],["mathemat",25],["challeng",7],["conclud",1],["arrang",0]],[["the",69],["course",5],["a",3],["his",1],["'",1]],[["the",81],["course",5],["a",2],["its",1],["late",0]],[["the",72],["course",13],["a",2],["its",1],["late",1]],[["the",69],["course",7],["a",1],["his",1],["Ar",1]],[["the",41],["course",9],["Z",2],["La",2],["Ar",2]],[["the",6],["England",5],["course",4],["Mir",3],["Ar",3]],[["East",6],["England",5],["southwest",4],["south",4],["La",3]],[["Ing",14],["Rome",8],["La",5],["Naples",4],["San",3]],[["Rome",19],["London",6],["Chicago",5],["San",5],["La",5]],[["London",29],["Paris",25],["Amsterdam",9],["Rome",4],["Chicago",3]],[["Paris",18],["London",17],["Amsterdam",8],["Berlin",5],["Hamburg",3]],[["Paris",7],["London",6],["New",3],["Amsterdam",3],["Berlin",2]]]},{"n":"counting","t":"1, 2, 3, 4,","r":[[["mathemat",76],["challeng",12],["destro",8],["arrang",2],["theless",1]],[["which",5],["including",2],["etc",2],["while",2],["I",2]],[["etc",21],["which",3],["6",3],["5",3],["7",2]],[["etc",29],["6",7],["9",6],["respectively",4],["8",3]],[["etc",95],["9",0],["respectively",0],["6",0],["7",0]],[["etc",99],["respectively",1],["6",0],["and",0],["9",0]],[["etc",100],["respectively",0],["and",0],["&",0],["L",0]],[["etc",100],["respectively",0],["3",0],["&",0],["and",0]],[["etc",99],["4",1],["3",0],["5",0],["6",0]],[["4",70],["etc",22],["5",5],["3",2],["6",0]],[["5",100],["4",0],["6",0],["7",0],["3",0]],[["5",100],["6",0],["4",0],["7",0],["3",0]],[["5",87],["6",3],["4",2],["and",1],["7",1]]]},{"n":"Japan","t":"The capital of Japan is","r":[[["destro",53],["mathemat",28],["livest",8],["theless",6],["arrang",2]],[["not",34],["now",12],["also",8],["still",7],["a",4]],[["not",28],["now",23],["also",18],["still",6],["unlikely",2]],[["now",39],["not",16],["also",13],["still",7],["currently",5]],[["now",53],["also",12],["not",11],["currently",7],["still",4]],[["now",59],["not",9],["currently",5],["also",5],["still",5]],[["now",52],["not",11],["still",9],["also",6],["currently",5]],[["now",54],["not",13],["still",6],["also",4],["officially",3]],[["now",65],["also",6],["still",5],["currently",5],["not",4]],[["now",39],["located",24],["currently",6],["also",5],["still",4]],[["Japan",61],["Tokyo",25],["located",4],["Osaka",2],["now",2]],[["Tokyo",46],["Japan",28],["Osaka",5],["located",3],["now",2]],[["the",9],["Tokyo",7],["home",6],["a",4],["now",4]]]},{"n":"opposite","t":"The opposite of hot is","r":[[["destro",53],["mathemat",28],["livest",8],["theless",6],["arrang",2]],[["not",29],["also",8],["still",8],["now",6],["a",4]],[["not",21],["also",19],["now",17],["still",9],["definitely",3]],[["now",28],["not",20],["also",12],["still",8],["currently",3]],[["now",45],["not",12],["also",5],["currently",4],["still",3]],[["now",52],["still",12],["not",11],["sometimes",5],["also",3]],[["now",31],["not",19],["still",13],["sometimes",10],["also",3]],[["not",23],["sometimes",19],["now",13],["still",9],["often",7]],[["also",17],["sometimes",16],["still",15],["not",12],["always",7]],[["cold",17],["cooler",16],["not",10],["sometimes",6],["always",5]],[["cooler",40],["cold",39],["colder",3],["cool",3],["cooling",2]],[["cold",64],["cooler",9],["hot",4],["cool",3],["colder",2]],[["cold",16],["the",8],["a",6],["hot",4],["not",4]]]},{"n":"door","t":"She unlocked the door and walked into the","r":[[["destro",86],["mathemat",12],["challeng",2],["horizont",0],["theless",0]],[["same",63],["latter",5],["first",3],["way",2],["last",2]],[["same",82],["latter",3],["first",3],["way",1],["last",1]],[["same",80],["first",3],["latter",3],["last",2],["next",1]],[["same",63],["next",6],["door",4],["latter",3],["dark",2]],[["same",29],["first",6],["door",6],["dark",5],["next",4]],[["same",18],["hole",7],["door",7],["next",5],["depths",5]],[["door",39],["kitchen",6],["doors",6],["room",4],["darkness",4]],[["room",39],["hallway",14],["door",13],["darkness",7],["hall",3]],[["room",90],["hall",3],["hallway",2],["kitchen",1],["courtyard",1]],[["room",66],["kitchen",12],["hallway",6],["hall",4],["bedroom",3]],[["room",51],["kitchen",14],["bedroom",5],["office",4],["hallway",3]],[["living",10],["room",8],["kitchen",6],["office",4],["house",3]]]},{"n":"keys","t":"The keys to the old cabinet","r":[[["cabinet",100],["cabinets",0],["Cabinet",0],["mathemat",0],["arrang",0]],[["cabinet",99],["cabinets",1],["Cabinet",0],["minister",0],["ministers",0]],[["cabinet",98],["chair",1],["cabinets",0],["shuffle",0],["Cabinet",0]],[["cabinet",92],["chair",2],["shuffle",1],["cabinets",0],["speaker",0]],[["cabinet",62],["chair",7],["maker",5],["shuffle",4],["makers",2]],[["cabinet",40],["chair",11],[",",7],["maker",5],["shuffle",2]],[["cabinet",28],[",",11],["chair",7],["maker",4],["'s",3]],[["cabinet",36],[",",13],["and",4],["layout",3],["builders",3]],[[",",24],["cabinet",11],["'s",9],["and",7],["builders",2]],[[",",16],["cabinet",8],["and",7],["door",7],["'s",5]],[[",",10],["cabinet",9],["door",8],["room",5],["'s",4]],[["are",28],["were",27],[",",3],["door",2],["cabinet",2]],[["were",19],["are",19],[",",6],["and",3],[":",2]]]}];
+    let s = 0, l = 0;
+    $('xf-s').innerHTML = DATA.map(d => `<button type="button">${d.n}</button>`).join('');
+    $('xf-path').innerHTML = DATA[0].r.map((_, i) => `<button type="button"></button>`).join('');
+    function draw() {
+      const { t, r } = DATA[s];
+      [...$('xf-s').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === s)));
+      $('xf-l').value = l;
+      $('xf-lv').textContent = l === 0 ? '0 (just the embedding)' : l === 12 ? '12 (the real answer)' : l;
+      $('xf-text').innerHTML = `${t} <mark>${r[l][0][0]}</mark>`;
+      $('xf-bars').innerHTML = r[l].map(([w, p]) => `<div><span>${w}</span><i style="width:${p}%"></i><span>${p || '&lt;1'}%</span></div>`).join('');
+      [...$('xf-path').children].forEach((b, i) => { b.innerHTML = `<small>${i}</small> ${r[i][0][0]}`; b.setAttribute('aria-pressed', String(i === l)); });
+    }
+    [...$('xf-s').children].forEach((b, i) => { b.onclick = () => { s = i; draw(); }; });
+    [...$('xf-path').children].forEach((b, i) => { b.onclick = () => { l = i; draw(); }; });
+    $('xf-l').oninput = e => { l = +e.target.value; draw(); };
+    s = 1; draw();
+  })();
+</script>
+</body>
+</html>
