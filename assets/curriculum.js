@@ -197,7 +197,20 @@ window.CURRICULUM = [
       { id: 'debugging-nets', title: 'Debugging a neural network', href: 'lessons/86-debugging-nets.html', minutes: 45 },
     ],
   },
-  { title: 'Language models', summary: 'Tokens, embeddings, attention, transformers, and how LLMs are trained and tuned.', sources: ['Stanford CS224N', 'Stanford CS336', 'Karpathy: Zero to Hero'] },
+  {
+    title: 'Language models',
+    summary: 'Tokens, embeddings, attention, transformers, and how LLMs are trained and tuned.',
+    sources: ['Stanford CS224N', 'Stanford CS336', 'Karpathy: Zero to Hero'],
+    lessons: [
+      { id: 'tokens', title: 'Text as tokens', href: 'lessons/87-tokens.html', minutes: 45 },
+      { id: 'embeddings', title: 'Embeddings: words as vectors' },
+      { id: 'language-models', title: 'Predicting the next token' },
+      { id: 'attention', title: 'Attention' },
+      { id: 'transformers', title: 'The transformer' },
+      { id: 'pretraining', title: 'Pretraining and scaling' },
+      { id: 'post-training', title: 'From text predictor to assistant' },
+    ],
+  },
   { title: 'Building with AI', summary: 'Prompting, retrieval, tool use, agents, evaluation, and shipping AI features responsibly.', sources: ['Stanford CS329A', 'Berkeley CS294 (LLM agents)', 'Vendor docs'] },
   { title: 'Where AI is heading', summary: 'Scaling, reasoning models, agents at work, safety, and how to keep learning as it changes.', sources: ['Stanford CS324', 'Research papers', 'Lab reports'] },
 ];

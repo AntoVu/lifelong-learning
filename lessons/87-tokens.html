@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text as tokens | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tk-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .45rem 0; font: .85rem var(--sans); }
+  .tk-text { width: 100%; box-sizing: border-box; font: .9rem/1.5 var(--mono); padding: .5em .7em; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); }
+  .tk-cols { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin: .8rem 0; }
+  .tk-cols > div { flex: 1 1 15rem; font: .9rem/1.5 var(--sans); }
+  .tk-cols h3 { margin: .6rem 0 .3rem; font-size: 1rem; }
+  .tk-cols ol { margin: 0; padding-left: 2.6rem; max-height: 15rem; overflow: auto; font: .85rem/1.7 var(--mono); }
+  .tk-word { margin: .25rem 0; }
+  .tk { display: inline-block; font: .85rem var(--mono); padding: .1em .4em; margin: 0 2px 2px 0; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper); white-space: pre; }
+  .tk.new { background: var(--hl); color: #1b2a41; }
+  .tk-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .6rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 15: Language models, lesson 1 of 7</div>
+    <h1>Text as tokens</h1>
+    <p class="lede">This stage builds up to the models behind ChatGPT and Claude, and it starts with a humble question: how does text get into a neural network at all? Networks take numbers, so text has to be cut into pieces and each piece given a number. How you cut turns out to matter a great deal. It affects cost, which languages work well, and some of the strangest mistakes language models make.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="tk-title">
+    <h2 id="tk-title" style="margin-top:0">Grow a vocabulary</h2>
+    <div class="try">This text starts out cut into single characters, with _ marking the start of each word. Press <strong>Merge once</strong>: the pair of neighbors that occurs most often gets glued into one new token. Keep going and watch word parts, then whole words, appear. Then type a new word at the bottom to see how it gets cut. You can edit the text too. Nothing is graded.</div>
+    <textarea class="tk-text" id="tk-src" rows="3" aria-label="Training text" spellcheck="false">low low low low low lower lower newest newest newest newest newest newest widest widest widest</textarea>
+    <div class="tk-row"><button type="button" class="btn" id="tk-step">Merge once</button><button type="button" class="btn" id="tk-ten">Merge 10 times</button><button type="button" class="btn" id="tk-reset">Start over</button></div>
+    <div class="tk-out" id="tk-out" aria-live="polite"></div>
+    <div class="tk-cols">
+      <div><h3>The words, as cut now</h3><div id="tk-words"></div></div>
+      <div><h3>Merges learned, in order</h3><ol id="tk-merges"></ol></div>
+    </div>
+    <div class="tk-row"><label for="tk-new">Cut new text with these merges:</label><input class="tk-text" id="tk-new" style="flex:1 1 12rem;width:auto" value="lowest newer wow" autocomplete="off" spellcheck="false"></div>
+    <div id="tk-enc" aria-live="polite"></div>
+  </section>
+  <p>After 3 merges, the ending "est" has become a token, though nobody told the algorithm about English suffixes. After 10, "lowest" is cut into <code>_low</code> and <code>est</code>, even though the word never appears in the training text.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain why language models use pieces of words instead of characters or whole words.</li>
+      <li>Train a small byte-pair encoding by hand and use it to cut new text.</li>
+      <li>Explain why working on bytes means no text is ever unknown.</li>
+      <li>Trace odd model behavior, such as miscounting letters, back to tokens.</li>
+      <li>Estimate token counts, and see why some languages cost more than others.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#why">Characters, words, or something between</a></li>
+      <li><a href="#bpe">Byte-pair encoding</a></li>
+      <li><a href="#encode">Cutting new text</a></li>
+      <li><a href="#real">Real tokenizers</a></li>
+      <li><a href="#effects">What tokens do to models</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="why">Characters, words, or something between</h2>
+  <p>A language model reads a sequence of <span class="hl">tokens</span>. Each token is an entry in a fixed list, the <span class="hl">vocabulary</span>, and what the model receives is its position in that list, an integer ID. A <span class="hl">tokenizer</span> is the program that turns text into IDs and back. It's separate from the model, and it's fixed before the model is trained. What should the entries be?</p>
+  <ul>
+    <li><strong>Whole words</strong> give short sequences, but the list never ends: names, typos, new slang, "unfriended," "COVID-19." Any word not on the list has to be replaced by a single "unknown" token, which throws it away. And "low," "lower," and "lowest" would be three unrelated entries.</li>
+    <li><strong>Single characters</strong> need only a small list and can spell anything. But sequences get several times longer, and the model has to spend effort learning that t, h, e together mean something. Length is expensive: later in this stage you'll see that the attention step's work grows with the <em>square</em> of the sequence length.</li>
+    <li><strong>Subwords</strong> are the compromise. Common words get their own token, and rare words are spelled from pieces: "token" + "ization."</li>
+  </ul>
+  <figure class="figure">
+    <svg viewBox="0 0 600 170" role="img" aria-labelledby="tk-d1" style="max-width:640px">
+      <title id="tk-d1">The text " unfriended lowest" cut three ways. By character: 18 tokens. By word, with a fixed list: "unknown" and "lowest", 2 tokens, one lost. By subword: " un", "friend", "ed", " low", "est", 5 tokens.</title>
+      <g><text class="gsmall" x="6" y="36">characters</text><text class="gsmall" x="6" y="92">words</text><text class="gsmall" x="6" y="148">subwords</text></g>
+      <g fill="var(--panel)" stroke="var(--ink)"><path d="M90,18 h414 v28 h-414 z"/><path d="M113,18 v28 M136,18 v28 M159,18 v28 M182,18 v28 M205,18 v28 M228,18 v28 M251,18 v28 M274,18 v28 M297,18 v28 M320,18 v28 M343,18 v28 M366,18 v28 M389,18 v28 M412,18 v28 M435,18 v28 M458,18 v28 M481,18 v28" fill="none"/>
+        <rect x="90" y="74" width="253" height="28" stroke-dasharray="5 4"/><rect x="343" y="74" width="161" height="28"/>
+        <rect x="90" y="130" width="69" height="28"/><rect x="159" y="130" width="138" height="28"/><rect x="297" y="130" width="46" height="28"/><rect x="343" y="130" width="92" height="28"/><rect x="435" y="130" width="69" height="28"/></g>
+      <g class="mono" text-anchor="middle"><text class="mono" x="101" y="37">_</text><text class="mono" x="124" y="37">u</text><text class="mono" x="147" y="37">n</text><text class="mono" x="170" y="37">f</text><text class="mono" x="193" y="37">r</text><text class="mono" x="216" y="37">i</text><text class="mono" x="239" y="37">e</text><text class="mono" x="262" y="37">n</text><text class="mono" x="285" y="37">d</text><text class="mono" x="308" y="37">e</text><text class="mono" x="331" y="37">d</text><text class="mono" x="354" y="37">_</text><text class="mono" x="377" y="37">l</text><text class="mono" x="400" y="37">o</text><text class="mono" x="423" y="37">w</text><text class="mono" x="446" y="37">e</text><text class="mono" x="469" y="37">s</text><text class="mono" x="492" y="37">t</text>
+        <text class="mono" x="216" y="93">unknown</text><text class="mono" x="423" y="93">_lowest</text><text class="mono" x="124" y="149">_un</text><text class="mono" x="228" y="149">friend</text><text class="mono" x="320" y="149">ed</text><text class="mono" x="389" y="149">_low</text><text class="mono" x="469" y="149">est</text></g>
+      <g><text class="gsmall" x="516" y="36">18 tokens</text><text class="gsmall" x="516" y="92">2, one lost</text><text class="gsmall" x="516" y="148">5 tokens</text></g>
+    </svg>
+    <figcaption>Three ways to cut the same text. Subwords keep everything and stay short.</figcaption>
+  </figure>
+
+  <div class="mcq" data-id="tk-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A support chatbot uses a fixed vocabulary of the 50,000 most common English words. A customer writes "My Zyxelerator won't boot." What does the model see?</p>
+    <div class="choices">
+      <button type="button" data-why="A word-level tokenizer has no smaller pieces to spell with. That's what subwords add.">The product name, spelled letter by letter</button>
+      <button type="button">An "unknown" token in place of the product name, so it can't tell which product is meant</button>
+      <button type="button" data-why="A tokenizer looks up exact entries. It has no notion of which words are similar.">The most similar word in the vocabulary</button>
+      <button type="button" data-why="The vocabulary is fixed before the model is trained. A new entry would have no trained meaning.">A new token, added to the vocabulary on the spot</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Reread what happens to a word that isn't on a word-level list.</details>
+    <div class="solution" hidden><p><strong>An "unknown" token.</strong> The most important word in the message is gone before the model ever runs, and no amount of training can bring it back. A subword tokenizer would pass it along as a few pieces.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="bpe">Byte-pair encoding</h2>
+  <p>Which subwords should be in the list? The usual answer is to let the data decide, with <span class="hl">byte-pair encoding</span> (BPE). Philip Gage described it in 1994 as a way to compress files. In 2015 Rico Sennrich, Barry Haddow, and Alexandra Birch used it to let translation models handle rare words. Training it is a loop:</p>
+  <ol>
+    <li>Cut the training text into single characters.</li>
+    <li>Count every pair of neighboring tokens (within words, not across them).</li>
+    <li>Glue the most frequent pair into one new token, everywhere it occurs. Add it to the vocabulary, and write the merge down.</li>
+    <li>Repeat until the vocabulary is as large as you want.</li>
+  </ol>
+  <p><strong>Worked example.</strong> The widget's text has low × 5, lower × 2, newest × 6, and widest × 3. The pair e, s occurs in newest and widest, 6 + 3 = 9 times, and so does s, t. No pair occurs more often. On a tie, this version takes the pair it saw first, so merge 1 is e + s → es. Now <em>es</em> is one token, and es, t occurs 9 times, so merge 2 is es + t → est. Next, _ and l occur together in low and lower, 5 + 2 = 7 times: merge 3 is _ + l → _l. Two more merges complete <code>_low</code>.</p>
+  <p>Notice what frequency gives you for free: endings such as "est" shared by many words, stems such as "_low," and, for the most common words, a single token for the whole thing. The algorithm knows nothing about grammar. It's only counting.</p>
+  <p>The size of the vocabulary is your choice. A bigger one makes text shorter, but every entry needs its own parameters inside the model (next lesson), and the rarest entries appear so seldom that the model hardly learns them.</p>
+
+  <div class="problem" data-id="tk-p1" data-answer="20">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A training text has these words: _hug 10 times, _pug 5 times, and _hugs 5 times. All of them are cut into single characters. How many times does the most frequent pair occur?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look for a pair that's in all three words, then add up how often those words occur.</details>
+    <div class="solution" hidden><p><strong>20.</strong> The pair u, g is in every word: 10 + 5 + 5 = 20. For comparison, _, h and h, u occur 15 times each, and g, s only 5. So the first merge is u + g → ug. You can check it in the widget: enter the words without the _, which it adds itself.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="encode">Cutting new text</h2>
+  <p>What training produces is the ordered list of merges. To cut new text, start from single characters and apply the merges <em>in the order they were learned</em>. When no merge applies any more, look up each token's ID. Turning IDs back into text is easier: look up each piece and join them.</p>
+  <p><strong>Worked example.</strong> With the widget's first 10 merges, take "newer." It starts as _ n e w e r. The merges es and est don't apply. Later ones build _n, then _ne, then _new. That leaves <code>_new</code>, <code>e</code>, <code>r</code>, since no learned merge joins e and r. The word was never in the training text, and it's still represented exactly.</p>
+  <p>The order matters because merges compete for the same characters. Once an early merge has used up a letter, a later merge that wanted it no longer applies.</p>
+
+  <div class="problem" data-id="tk-p2" data-answer="2">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A tokenizer learned four merges, in this order: l + o → lo, lo + w → low, e + r → er, w + e → we. Into how many tokens does it cut "lower"? (No word-start marker here.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Start with l o w e r and go through the merges one at a time. Is there still a separate w when you reach the last one?</details>
+    <div class="solution" hidden><p><strong>2.</strong> l o w e r → lo w e r → low e r → low er. The fourth merge never applies, because the w is already inside <em>low</em> and the e inside <em>er</em>. In a different order, with w + e first, the same letters would come out as lo, we, r.</p></div>
+  </div>
+
+  <h3>Bytes: no more unknowns</h3>
+  <p>If you start from characters, a character that wasn't in the training text is still unknown, and Unicode has nearly 160,000 of them. In 2019, GPT-2 used a neat fix: start from <em>bytes</em> instead. As you saw in <a href="01-bits-and-bytes.html#text">lesson 1</a>, UTF-8 writes any character as 1 to 4 bytes, and there are only 256 possible bytes. Put all 256 in the vocabulary from the start, and every possible text can be represented, in the worst case one byte at a time. (The widget uses characters, to keep things readable.)</p>
+  <p>So the size of a vocabulary is easy to work out: 256 bytes, plus one entry per merge, plus a few <span class="hl">special tokens</span>. Those are entries that never come from ordinary text and mark structure instead, such as where a document ends.</p>
+
+  <div class="problem" data-id="tk-p3" data-answer="50257">
+    <span class="qtag">Practice 3</span>
+    <p class="q">GPT-2's tokenizer starts from the 256 bytes, learned 50,000 merges, and has 1 special token, <code>&lt;|endoftext|&gt;</code>. How large is its vocabulary?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each merge adds exactly one new entry, and the pieces it was made from stay in the list.</details>
+    <div class="solution" hidden><p><strong>50,257.</strong> 256 + 50,000 + 1. It's a famously odd number, and now you know where it comes from. The special token has the last ID, 50,256, since IDs start at 0.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="real">Real tokenizers</h2>
+  <p>Production tokenizers add one step. Before BPE runs, a pattern cuts the text into chunks, roughly words, numbers, and runs of punctuation, and merges can't cross between chunks. Otherwise the list would fill up with near-duplicates such as "dog." and "dog!" A space is attached to the front of the word that follows it, so " dog" with its space is one token. That's what the widget's _ stands for.</p>
+  <p>Here's how two real OpenAI tokenizers cut some text. The first is GPT-2's, from 2019. The second, called o200k, came out in 2024 and has a vocabulary of about 200,000. A · shows a space.</p>
+  <table>
+    <thead><tr><th>Text</th><th>GPT-2</th><th>o200k</th></tr></thead>
+    <tbody>
+      <tr><td>·strawberry</td><td class="mono">·strawberry</td><td class="mono">·strawberry</td></tr>
+      <tr><td>strawberry</td><td class="mono">st | raw | berry</td><td class="mono">st | raw | berry</td></tr>
+      <tr><td>·tokenization</td><td class="mono">·token | ization</td><td class="mono">·token | ization</td></tr>
+      <tr><td>Egg</td><td class="mono">E | gg</td><td class="mono">Egg</td></tr>
+      <tr><td>1234567</td><td class="mono">123 | 45 | 67</td><td class="mono">123 | 456 | 7</td></tr>
+    </tbody>
+  </table>
+  <p>The same letters can be one token or three, depending on whether a space comes first. To the model, "·strawberry" and "strawberry" start out as unrelated numbers, and it has to learn from data that they mean the same thing.</p>
+  <p><strong>Counting tokens.</strong> Models are priced per token, and the number they can take in at once, the <span class="hl">context window</span>, is measured in tokens too. For ordinary English, one token is about 4 characters, or about ¾ of a word. (I ran the text of this course's lessons 70 to 79 through o200k: 3.9 characters and 0.71 words per token.) Code, numbers, and unusual words take more. For exact counts, use the model's own tokenizer, because every model family has a different one.</p>
+
+  <div class="problem" data-id="tk-p4" data-answer="4000">
+    <span class="qtag">Practice 4</span>
+    <p class="q">Using the rule of thumb of ¾ of a word per token, about how many tokens is a 3,000-word English report?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each token covers 0.75 words, so there are more tokens than words.</details>
+    <div class="solution" hidden><p><strong>About 4,000.</strong> 3,000 / 0.75 = 4,000. An easy mistake is to multiply instead and get 2,250, which would leave you nearly half short when you plan costs or context.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="effects">What tokens do to models</h2>
+  <p>The model never sees letters. It sees a list of integers. A surprising number of quirks follow from that.</p>
+  <p><strong>Spelling and counting letters.</strong> Ask how many r's are in "strawberry" and the model is looking at one number, the ID for "·strawberry." Nothing in that number shows its spelling. The model can only know the letters if it picked them up indirectly, from text that spells words out. That's why letter counting, rhymes, and reversing words were weak spots in models that could write good essays.</p>
+  <p><strong>Arithmetic.</strong> The table shows 1234567 cut as 123 | 456 | 7. We'd group it from the right, 1,234,567, so that digits with the same place value line up. Cut from the left, the pieces shift with every added digit: in 12345678 the last piece is 78. The model has to learn addition on top of this shifting alignment.</p>
+  <p><strong>Trailing spaces.</strong> End a prompt with "The capital of France is" and the natural next token is "·Paris," space included. End it with a space instead, and that space becomes a token of its own. The model must now continue with "Paris" <em>without</em> its space, which is rare after a lone space in the text it learned from, so the answer can get worse. If you send raw text for a model to continue, don't end it with a space.</p>
+  <p><strong>Languages.</strong> Merges are learned from frequency, so languages that were rare in the tokenizer's training text get few merges and fall apart into small pieces, sometimes into single bytes:</p>
+  <table>
+    <thead><tr><th>"Hello, how are you today?" in</th><th>GPT-2 tokens</th><th>o200k tokens</th></tr></thead>
+    <tbody>
+      <tr><td>English</td><td>7</td><td>7</td></tr>
+      <tr><td>Spanish (Hola, ¿cómo estás hoy?)</td><td>13</td><td>7</td></tr>
+      <tr><td>Hindi (नमस्ते, आज आप कैसे हैं?)</td><td>36</td><td>10</td></tr>
+    </tbody>
+  </table>
+  <p>A Hindi speaker using GPT-2's tokenizer would pay about 5 times as much for the same greeting, wait longer, and fit a fifth as much in the context window. A 2023 study by Aleksandar Petrov and colleagues found differences of up to 15 times between languages. Newer tokenizers train on more varied text, which narrows the gap without closing it.</p>
+  <p><strong>Special tokens are a security boundary.</strong> If a user's message contains the characters <code>&lt;|endoftext|&gt;</code> and your code encodes them as the real special token, the user has just inserted a control signal. That's the injection problem from <a href="65-web-attacks.html">lesson 65</a>: data being treated as commands. OpenAI's tiktoken library raises an error by default when ordinary text contains a special token's name.</p>
+
+  <div class="mcq" data-id="tk-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A model writes fluent essays but gets the number of r's in "strawberry" wrong. What's the best explanation?</p>
+    <div class="choices">
+      <button type="button" data-why="The tokenizer loses nothing: IDs turn back into exactly the same text. The spelling just isn't visible in the ID.">The tokenizer corrupted the word</button>
+      <button type="button" data-why="A subword tokenizer can represent any word. This one is even common enough to have its own token.">The word isn't in the vocabulary</button>
+      <button type="button" data-why="Randomness could vary the answer, but the underlying issue is what the model gets as input.">The model picks its answers at random</button>
+      <button type="button">It receives the word as one or a few IDs, which don't show the letters inside</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look at the first row of the tokenizer table. What does the model actually receive?</details>
+    <div class="solution" hidden><p><strong>The letters aren't visible.</strong> It's like being asked how many r's are in the word whose dictionary entry is number 101,830. A practical fix is to change the input: ask the model to spell the word out first, so each letter becomes its own token, or have it run a line of code.</p></div>
+  </div>
+
+  <div class="mcq" data-id="tk-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">You download a trained language model but accidentally load it with a different model's tokenizer. Both vocabularies have 50,000 entries. What happens?</p>
+    <div class="choices">
+      <button type="button">It runs without an error and produces nonsense, because each ID stands for a different piece of text</button>
+      <button type="button" data-why="The IDs are all in range and the shapes match, so nothing can detect the mismatch.">It crashes with a shape error</button>
+      <button type="button" data-why="The meaning of an ID is fixed by what the model learned for it. The two lists are in different orders with different entries.">It works normally, since the vocabularies are the same size</button>
+      <button type="button" data-why="Nothing in the model checks or retrains the mapping when it runs.">It runs a little slower while it adapts</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The model receives only integers. Recall how <a href="86-debugging-nets.html#silent">lesson 86</a> says neural networks tend to fail.</details>
+    <div class="solution" hidden><p><strong>Silent nonsense.</strong> ID 4,000 might be "·house" to one tokenizer and "ing" to the other. All the numbers are valid, so nothing complains. A model and its tokenizer are a matched pair and should always be stored and loaded together.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The words GPT couldn't say, 2023</h3>
+    <p>In early 2023 two researchers, Jessica Rumbelow and Matthew Watkins, were exploring the 50,257 tokens used by GPT-2 and GPT-3 when they found some odd entries: " SolidGoldMagikarp," " TheNitromeFan," " guiActiveUn," " StreamerBot." They asked ChatGPT to repeat " SolidGoldMagikarp" back to them. It answered "distribute." It repeated " TheNitromeFan" as "182." When they asked a GPT-3 model to repeat " StreamerBot," it replied, "You're a jerk." To other such tokens it said things like "I can't hear you."</p>
+    <p>Where did these come from? Readers soon recognized some of them as Reddit usernames, including people from r/counting, a forum where members count upward together, one number per post. A few of them had made tens or hundreds of thousands of posts. In the text used to build the tokenizer, their names were frequent enough for BPE to merge each one into a single token. But the text used to train the <em>model</em> was selected more carefully, and the researchers' explanation was that it probably contained those names rarely or not at all.</p>
+    <p>So the vocabulary had entries that the model had hardly ever seen used. Their internal values stayed close to where they started, and when one turned up in a prompt, the network was working from an input that it had never learned to interpret. It didn't report an error, because nothing in a neural network can. It produced something anyway. By February 14, 2023, ChatGPT appeared to have been patched. In 2024, a systematic study found such under-trained tokens in many different models.</p>
+    <p>The lesson for engineers is an old one: two parts of a system were built from different data, and nobody checked that they matched. You can see it yourself with the snippet below: in GPT-2's tokenizer, " SolidGoldMagikarp" is still one token, number 43,453. In newer ones, it's five.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Models read integer token IDs, not letters. The tokenizer that makes them is fixed before training.</li>
+    <li>Subwords balance short sequences against being able to spell anything.</li>
+    <li>BPE repeatedly merges the most frequent neighboring pair. To cut new text, apply the merges in the order they were learned.</li>
+    <li>Starting from the 256 bytes means no text is unknown. Vocabulary size = 256 + merges + special tokens.</li>
+    <li>In English, a token is about 4 characters or ¾ of a word. Other languages can cost several times more.</li>
+    <li>Trouble with letters, digits, and trailing spaces often comes from tokens. A model and its tokenizer must match.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>The widget's algorithm in plain Python, with nothing to install:</p>
+<pre><code>from collections import Counter
+
+def merge(tokens, pair):                    # join every occurrence of the pair
+    out, i = [], 0
+    while i &lt; len(tokens):
+        if tuple(tokens[i:i+2]) == pair:
+            out.append(tokens[i] + tokens[i+1]); i += 2
+        else:
+            out.append(tokens[i]); i += 1
+    return out
+
+def train(text, n_merges):
+    words = [["_"] + list(w) for w in text.split()]   # _ marks the space before a word
+    merges = []
+    for _ in range(n_merges):
+        pairs = Counter((a, b) for w in words for a, b in zip(w, w[1:]))
+        if not pairs:
+            break
+        best = max(pairs, key=pairs.get)    # the most frequent; ties go to the first seen
+        merges.append(best)
+        words = [merge(w, best) for w in words]
+    return merges
+
+def encode(word, merges):
+    tokens = ["_"] + list(word)
+    for pair in merges:                     # same order as in training
+        tokens = merge(tokens, pair)
+    return tokens
+
+text = "low " * 5 + "lower " * 2 + "newest " * 6 + "widest " * 3
+merges = train(text, 10)
+for a, b in merges:
+    print(a, "+", b)
+for word in ["lowest", "newer", "wow"]:
+    print(word, "-&gt;", encode(word, merges))</code></pre>
+  <p>Output:</p>
+<pre><code>e + s
+es + t
+_ + l
+_l + o
+_lo + w
+_ + n
+_n + e
+_ne + w
+_new + est
+_ + w
+lowest -> ['_low', 'est']
+newer -> ['_new', 'e', 'r']
+wow -> ['_w', 'o', 'w']</code></pre>
+  <p>To look inside a real tokenizer, install <code>tiktoken</code> and run this:</p>
+<pre><code>import tiktoken
+
+enc = tiktoken.get_encoding("gpt2")     # or "o200k_base"
+for text in [" strawberry", "strawberry", " SolidGoldMagikarp"]:
+    ids = enc.encode(text)
+    print(ids, [enc.decode([i]) for i in ids])</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="tk-c1" data-answer="35">
+    <span class="qtag">Challenge</span>
+    <p class="q">Go back to the text from Practice 1: _hug 10 times, _pug 5 times, _hugs 5 times. Cut into single characters, it's 85 tokens long. How long is it after three BPE merges?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each time a merge is applied, two tokens become one. So a merge shortens the text by the number of times its pair occurs. Recount the pairs after each merge.</details>
+    <div class="solution" hidden><p><strong>35.</strong> The start: 10 · 4 + 5 · 4 + 5 · 5 = 85. Merge 1, u + g, occurs 20 times: 85 − 20 = 65. Now the words are _ h ug, _ p ug, and _ h ug s. The pairs _, h and h, ug both occur 15 times. Whichever goes first, the text drops to 50, and the next merge completes _hug, again with 15 occurrences: 50 − 15 = 35. Check: _hug is 1 token × 10, _pug is 3 × 5, and _hugs is 2 × 5, and 10 + 15 + 10 = 35. Each merge saves less than or as much as the one before it, which is why a vocabulary of 200,000 isn't four times as good as one of 50,000.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="tk-c2" data-answer="1365">
+    <span class="qtag">Challenge</span>
+    <p class="q">A model has a context window of 4,096 tokens and a byte-level tokenizer that learned no merges at all for the Khmer script, whose characters run from U+1780 to U+17FF. How many Khmer characters fit in the context window?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>With no merges, every byte is a token. Use <a href="01-bits-and-bytes.html#text">lesson 1's UTF-8 table</a> to see how many bytes a character in that range takes.</details>
+    <div class="solution" hidden><p><strong>1,365.</strong> U+1780 to U+17FF lies between U+0800 and U+FFFF, so each character takes 3 bytes, which means 3 tokens. 4,096 / 3 = 1,365.3. English, at about 4 characters per token, fits around 16,000. This isn't made up: GPT-2's tokenizer really does cut the 8-character Khmer greeting ជំរាបសួរ into 24 tokens, one per byte. The o200k tokenizer needs 7.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="tokens">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noopener">Andrej Karpathy: Let's build the GPT Tokenizer</a><span>A video that builds a byte-level BPE from nothing and explores its quirks.</span></li>
+      <li><a href="https://github.com/karpathy/minbpe" target="_blank" rel="noopener">minbpe</a><span>The short, readable code that goes with the video.</span></li>
+      <li><a href="https://web.stanford.edu/~jurafsky/slp3/" target="_blank" rel="noopener">Jurafsky and Martin: Speech and Language Processing, 3rd edition draft</a><span>The standard textbook, free online. Chapter 2 covers words and tokens.</span></li>
+      <li><a href="https://web.stanford.edu/class/cs224n/" target="_blank" rel="noopener">Stanford CS224N: Natural Language Processing with Deep Learning</a><span>The course this stage draws on most, with slides and notes.</span></li>
+      <li><a href="https://arxiv.org/abs/1508.07909" target="_blank" rel="noopener">Sennrich, Haddow, and Birch (2015): Neural Machine Translation of Rare Words with Subword Units</a><span>The paper that brought BPE to language models.</span></li>
+      <li><a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf" target="_blank" rel="noopener">Radford et al. (2019): Language Models are Unsupervised Multitask Learners (PDF)</a><span>The GPT-2 paper. Section 2.2 explains byte-level BPE.</span></li>
+      <li><a href="https://arxiv.org/abs/2305.15425" target="_blank" rel="noopener">Petrov et al. (2023): Language Model Tokenizers Introduce Unfairness Between Languages</a><span>Token counts for the same text across languages.</span></li>
+      <li><a href="https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation" target="_blank" rel="noopener">Rumbelow and Watkins (2023): SolidGoldMagikarp</a><span>The original post behind the story, with many more examples.</span></li>
+      <li><a href="https://arxiv.org/abs/2405.05417" target="_blank" rel="noopener">Land and Bartolo (2024): Fishing for Magikarp</a><span>The systematic search for under-trained tokens.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Byte-pair encoding on characters, one merge at a time. Checked against the Python version in the lesson.
+  (function () {
+    const $ = id => document.getElementById(id);
+    // engine:start
+    const SEP = '\u0000';
+    const cut = word => ['_', ...word];
+    function merge(tokens, a, b) {
+      const out = [];
+      for (let i = 0; i < tokens.length; i++) {
+        if (tokens[i] === a && tokens[i + 1] === b) { out.push(a + b); i++; } else out.push(tokens[i]);
+      }
+      return out;
+    }
+    // words: [{t: tokens, n: count}] in first-seen order. Ties go to the pair seen first.
+    function bestPair(words) {
+      const counts = new Map();
+      words.forEach(w => { for (let i = 0; i + 1 < w.t.length; i++) { const key = w.t[i] + SEP + w.t[i + 1]; counts.set(key, (counts.get(key) || 0) + w.n); } });
+      let best = null;
+      counts.forEach((n, key) => { if (!best || n > best.n) best = { n, key }; });
+      if (!best) return null;
+      const [a, b] = best.key.split(SEP);
+      return { a, b, n: best.n };
+    }
+    function load(text) {
+      const m = new Map();
+      text.split(/\s+/).filter(Boolean).forEach(w => m.set(w, (m.get(w) || 0) + 1));
+      return [...m].map(([w, n]) => ({ t: cut(w), n }));
+    }
+    const encode = (word, merges) => merges.reduce((t, m) => merge(t, m.a, m.b), cut(word));
+    // engine:end
+
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let words, merges, base;
+    const chips = (t, hot) => t.map(x => `<span class="tk${x === hot ? ' new' : ''}">${esc(x)}</span>`).join('');
+    function reset() { words = load($('tk-src').value.slice(0, 5000)); merges = []; base = new Set(words.flatMap(w => w.t)).size; render(); }
+    function step() {
+      const p = bestPair(words);
+      if (!p) return false;
+      merges.push(p); words.forEach(w => { w.t = merge(w.t, p.a, p.b); });
+      return true;
+    }
+    function render() {
+      const last = merges[merges.length - 1], hot = last && last.a + last.b, next = bestPair(words);
+      const len = words.reduce((s, w) => s + w.t.length * w.n, 0);
+      $('tk-words').innerHTML = words.slice(0, 40).map(w => `<div class="tk-word">${chips(w.t, hot)} × ${w.n}</div>`).join('') + (words.length > 40 ? `<p>and ${words.length - 40} more</p>` : '');
+      $('tk-merges').innerHTML = merges.map(m => `<li>${esc(m.a)} + ${esc(m.b)} (${m.n} times)</li>`).join('') || '';
+      $('tk-out').innerHTML = `Text length: <b>${len} tokens</b>. Vocabulary: ${base + merges.length} (${base} characters + ${merges.length} merge${merges.length === 1 ? '' : 's'}).<br>` + (next ? `Most frequent pair now: <b>${esc(next.a)} + ${esc(next.b)}</b>, ${next.n} time${next.n === 1 ? '' : 's'}.` : 'Every word is a single token, so there is nothing left to merge.');
+      $('tk-step').disabled = $('tk-ten').disabled = !next;
+      enc();
+    }
+    function enc() {
+      const ws = $('tk-new').value.split(/\s+/).filter(Boolean).slice(0, 40);
+      const cutUp = ws.map(w => encode(w, merges));
+      $('tk-enc').innerHTML = cutUp.map(t => `<span style="margin-right:.8rem">${chips(t)}</span>`).join('') + ` <span style="font:.85rem var(--sans)">${cutUp.flat().length} tokens</span>`;
+    }
+    $('tk-step').onclick = () => { step(); render(); };
+    $('tk-ten').onclick = () => { for (let i = 0; i < 10 && step(); i++); render(); };
+    $('tk-reset').onclick = reset;
+    $('tk-src').oninput = reset;
+    $('tk-new').oninput = enc;
+    reset();
+  })();
+</script>
+</body>
+</html>

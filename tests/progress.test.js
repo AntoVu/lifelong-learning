@@ -169,6 +169,14 @@ test('stage-14 achievement needs every stage 14 lesson finished', () => {
   assert.ok(P.checkAchievements(s, '2026-12-14').includes('stage-14'));
 });
 
+test('stage-15 achievement needs every stage 15 lesson finished', () => {
+  const s = P.fresh();
+  ['tokens', 'embeddings', 'language-models', 'attention', 'transformers', 'pretraining'].forEach(id => P.completeLesson(s, id, false, '2026-12-20'));
+  assert.ok(!P.checkAchievements(s, '2026-12-20').includes('stage-15'));
+  P.completeLesson(s, 'post-training', false, '2026-12-20');
+  assert.ok(P.checkAchievements(s, '2026-12-20').includes('stage-15'));
+});
+
 const stageChallenges = n => P.STAGES[n].flatMap(l => P.CHALLENGES[l] || []);
 
 test('stage challenge achievement needs every challenge in the stage solved without revealing', () => {
