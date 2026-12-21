@@ -205,7 +205,7 @@ window.CURRICULUM = [
       { id: 'tokens', title: 'Text as tokens', href: 'lessons/87-tokens.html', minutes: 45 },
       { id: 'embeddings', title: 'Embeddings: words as vectors', href: 'lessons/88-embeddings.html', minutes: 45 },
       { id: 'language-models', title: 'Predicting the next token', href: 'lessons/89-language-models.html', minutes: 50 },
-      { id: 'attention', title: 'Attention' },
+      { id: 'attention', title: 'Attention', href: 'lessons/90-attention.html', minutes: 50 },
       { id: 'transformers', title: 'The transformer' },
       { id: 'pretraining', title: 'Pretraining and scaling' },
       { id: 'post-training', title: 'From text predictor to assistant' },

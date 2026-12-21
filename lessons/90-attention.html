@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .at-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .5rem 0; font: .85rem var(--sans); }
+  .at-toks { display: flex; flex-wrap: wrap; gap: .3rem; margin: .8rem 0 .4rem; }
+  .at-toks button { display: grid; justify-items: center; gap: .2rem; min-width: 2.9rem; padding: .3rem .4rem; font: .85rem var(--mono); border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .at-toks button:hover { border-color: var(--ink); }
+  .at-toks button[aria-pressed="true"] { background: var(--hl); color: #1b2a41; border-color: var(--ink); }
+  .at-toks i { display: flex; align-items: flex-end; width: 1.4rem; height: 2.4rem; }
+  .at-toks i b { display: block; width: 100%; background: #2f6fd6; border-radius: 2px 2px 0 0; }
+  .at-toks small { font: .75rem var(--sans); }
+  .at-out { font: .95rem/1.55 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .6rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 15: Language models, lesson 4 of 7</div>
+    <h1>Attention</h1>
+    <p class="lede">To predict the next word, you need the right earlier words, and those could be anywhere: one word back, or three pages. Attention lets every token look at all the tokens before it, decide which ones matter, and pull in their information. It's the central idea in every large language model, and at heart it's a weighted average. This lesson builds it up from dot products and softmax, which you already know.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="at-title">
+    <h2 id="at-title" style="margin-top:0">See where GPT-2 looks</h2>
+    <div class="try">Click a token to see which earlier tokens it looks at, and how much. Then switch heads: each one looks for something different. Nothing is graded.</div>
+    <div class="at-row"><span>Text:</span><div class="seg" id="at-s" role="group" aria-label="Text"></div></div>
+    <div class="at-row"><span>Head:</span><div class="seg" id="at-h" role="group" aria-label="Attention head"></div></div>
+    <div class="at-toks" id="at-toks"></div>
+    <div class="at-out" id="at-out" aria-live="polite"></div>
+    <div id="at-map"></div>
+  </section>
+  <p>These are real attention weights, computed with the published weights of the smallest GPT-2 model. It has 12 layers with 12 attention heads each, and "4.11" means layer 4, head 11, counting from 0. The percentages say how the clicked token divides its attention. The square shows all tokens at once: one row per token that's looking, one column per token being looked at. A stronger blue means more attention.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain what queries, keys, and values are for, and compute one attention output by hand.</li>
+      <li>Say why the scores are divided by √d and why language models need a causal mask.</li>
+      <li>Count the parameters of a multi-head attention layer.</li>
+      <li>Work out how attention's cost grows with the length of the text.</li>
+      <li>Read an attention map without concluding too much from it.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#idea">A weighted average</a></li>
+      <li><a href="#qkv">Queries, keys, and values</a></li>
+      <li><a href="#mask">No looking ahead</a></li>
+      <li><a href="#heads">Many heads</a></li>
+      <li><a href="#cost">What it costs, and what it misses</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="idea">A weighted average</h2>
+  <p><a href="89-language-models.html#neural">Lesson 89</a> left us with two designs that both fall short. A fixed window can't see past its edge. A recurrent network carries everything in one vector of fixed size. In 2014 Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio were working on translation with recurrent networks, and suspected that this single vector was the bottleneck. So they let the network look back at <em>every</em> word of the source sentence for each word it wrote, and learn where to look. In 2017 a team at Google dropped the recurrent part entirely. Their paper was called "Attention Is All You Need."</p>
+  <p>Here's the goal. Each token comes in as a vector (<a href="88-embeddings.html#beyond">lesson 88</a>'s static embedding). It should leave as a vector that takes the context into account, so that "it" carries something about the cat. The simplest way to mix vectors is a weighted average. Give each earlier token a weight, with the weights adding up to 1, and add up the vectors in those proportions.</p>
+  <p>Where do the weights come from? They can't be fixed, because the relevant word may be anywhere. They have to be computed from the tokens themselves. You have both tools already. A dot product scores how well two vectors match, and softmax turns a list of scores into positive weights that add up to 1.</p>
+
+  <div class="mcq" data-id="at-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">What's the key difference between the weights in an attention average and the weights of an ordinary linear layer?</p>
+    <div class="choices">
+      <button type="button" data-why="Attention weights are positive and add up to 1, but that's a detail. The question is where they come from.">Attention weights are always positive, and that's the whole difference</button>
+      <button type="button">Attention weights are computed anew for each input; a linear layer's weights are the same for every input once training is done</button>
+      <button type="button" data-why="Gradients flow through attention weights like through anything else. What's learned is how to compute them.">Attention weights can't be trained by backpropagation</button>
+      <button type="button" data-why="It's the other way around. A layer over a fixed window needs a fixed number of tokens, and attention takes any number.">Attention weights only work for one fixed number of tokens</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Change the text in the widget. Do the percentages stay the same?</details>
+    <div class="solution" hidden><p><strong>They're computed for each input.</strong> The learned parameters decide <em>how to compare</em> tokens. The weights come out of the comparison, so they differ for every text. That's how the same layer can look 2 tokens back in one sentence and 200 in another.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="qkv">Queries, keys, and values</h2>
+  <p>We could compare the token vectors directly. But what a token is <em>looking for</em> isn't the same as what it <em>is</em>. "It" is looking for a noun, not for another "it." So each token makes three vectors from its own, using three learned matrices:</p>
+  <ul>
+    <li>a <span class="hl">query</span> <b>q</b>: what am I looking for?</li>
+    <li>a <span class="hl">key</span> <b>k</b>: what do I offer to others who are looking?</li>
+    <li>a <span class="hl">value</span> <b>v</b>: what do I hand over if I'm chosen?</li>
+  </ul>
+  <p>Think of a hash table (<a href="13-hash-tables.html">lesson 13</a>) that's gone soft. A hash table finds the one key that equals your query and returns its value. Attention compares the query with every key, and returns a blend of all the values, weighted by how well the keys match.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 600 250" role="img" aria-labelledby="at-d1" style="max-width:640px">
+      <title id="at-d1">The query of token 3 is compared with the keys of tokens 1, 2, and 3. The dot products are 4, 0, and 2. Dividing by 2 gives 2, 0, and 1. Softmax gives the weights 0.67, 0.09, and 0.24. The values, weighted by these, add up to the output of token 3.</title>
+      <defs><marker id="at-ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/></marker></defs>
+      <g text-anchor="middle"><text class="gsmall" x="50" y="20">query</text><text class="gsmall" x="170" y="20">keys</text><text class="gsmall" x="262" y="20">q · k</text><text class="gsmall" x="330" y="20">÷ √4</text><text class="gsmall" x="408" y="20">softmax</text><text class="gsmall" x="505" y="20">values</text></g>
+      <g fill="var(--panel)" stroke="var(--ink)"><rect x="120" y="36" width="100" height="34"/><rect x="120" y="86" width="100" height="34"/><rect x="120" y="136" width="100" height="34"/><rect x="460" y="36" width="90" height="34"/><rect x="460" y="86" width="90" height="34"/><rect x="460" y="136" width="90" height="34"/></g>
+      <rect x="4" y="136" width="92" height="34" fill="var(--hl)" stroke="var(--ink)"/>
+      <g stroke="var(--ink)" fill="none"><path d="M60,134 L114,56" marker-end="url(#at-ar)"/><path d="M80,134 L114,108" marker-end="url(#at-ar)"/><path d="M98,153 H114" marker-end="url(#at-ar)"/><path d="M505,172 V204" marker-end="url(#at-ar)"/></g>
+      <g text-anchor="middle"><text class="mono" x="50" y="158" fill="#1b2a41">2 1 0 1</text><text class="mono" x="170" y="58">1 1 0 1</text><text class="mono" x="170" y="108">0 0 1 0</text><text class="mono" x="170" y="158">1 0 1 0</text>
+        <text class="mono" x="262" y="58">4</text><text class="mono" x="262" y="108">0</text><text class="mono" x="262" y="158">2</text><text class="mono" x="330" y="58">2</text><text class="mono" x="330" y="108">0</text><text class="mono" x="330" y="158">1</text>
+        <text class="mono" x="408" y="58">0.67</text><text class="mono" x="408" y="108">0.09</text><text class="mono" x="408" y="158">0.24</text><text class="mono" x="505" y="58">10 0</text><text class="mono" x="505" y="108">0 10</text><text class="mono" x="505" y="158">10 10</text>
+        <text class="mono" x="505" y="222">9.10 3.35</text><text class="gsmall" x="505" y="242">output for token 3</text></g>
+    </svg>
+    <figcaption>Attention for one token. It compares its query with every key, its own included, and collects the values in proportion.</figcaption>
+  </figure>
+  <p><strong>Worked example</strong>, the one in the figure. Token 3 has the query [2, 1, 0, 1]. The dot products with the three keys are 4, 0, and 2. Vectors here have 4 numbers, so divide by √4 = 2 to get 2, 0, and 1. For softmax, raise e to each: 7.39, 1, and 2.72, which add up to 11.11. Dividing gives the weights 0.67, 0.09, and 0.24. The output is 0.67 · [10, 0] + 0.09 · [0, 10] + 0.24 · [10, 10], which is [9.10, 3.35] when done without rounding the weights.</p>
+
+  <div class="problem" data-id="at-p1" data-answer="0.88|.88|0.881|.881|88%|0.8808">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Queries and keys have 4 numbers each. A query's dot products with two keys are 6 and 2. What attention weight does the first token get? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide both by √4 first. Then the weight is e³ / (e³ + e¹). Dividing top and bottom by e makes it easier.</details>
+    <div class="solution" hidden><p><strong>0.88.</strong> The scaled scores are 3 and 1, and e² / (e² + 1) = 7.39 / 8.39. Only the <em>difference</em> between scores matters to softmax: 103 and 101 would give the same weights.</p></div>
+  </div>
+
+  <div class="problem" data-id="at-p2" data-answer="4.5|4.52|4.523">
+    <span class="qtag">Practice 2</span>
+    <p class="q">To keep it short, let each value be a single number: 5 for the first token and 1 for the second. With the weights from Practice 1, what's the output? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The weights are 0.88 and 0.12.</details>
+    <div class="solution" hidden><p><strong>4.5.</strong> 0.88 · 5 + 0.12 · 1 = 4.52. An average always lands between the values that go in, so no token can shout louder than its value allows.</p></div>
+  </div>
+
+  <h3>Why divide by √d?</h3>
+  <p>Softmax reacts to the size of the scores. If one score is far above the rest, it takes nearly all the weight, and the gradient for the others all but vanishes. Dot products of long vectors are naturally large. If the entries of <b>q</b> and <b>k</b> are independent with mean 0 and variance 1, their dot product has variance d, so its typical size is √d. Dividing by √d brings it back to about 1, whatever d is.</p>
+  <p>A quick experiment with random vectors and 10 keys shows the effect. With d = 768 and no scaling, the top key got 96% of the weight on average, although nothing about it was meaningful. With scaling, it got 32%, and nearly the same for d = 4 and d = 64.</p>
+
+  <div class="problem" data-id="at-p3" data-answer="8|8.0">
+    <span class="qtag">Practice 3</span>
+    <p class="q">In GPT-2 each head uses queries and keys of 64 numbers. If their entries were independent with mean 0 and variance 1, what would the standard deviation of a dot product be?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The variance is d. The standard deviation is its square root (<a href="74-probability.html#expectation">lesson 74</a>).</details>
+    <div class="solution" hidden><p><strong>8.</strong> Scores of 8 and −8 would then be quite ordinary, and e⁸ is about 9 million times e⁻⁸. Dividing by 8 is what keeps the softmax soft at the start of training. The model can still learn larger scores where it needs them, as head 4.11 in the widget clearly did.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="mask">No looking ahead</h2>
+  <p>So far we've followed one token. In practice, all of them are computed at once. Stack the queries, keys, and values into matrices <b>Q</b>, <b>K</b>, and <b>V</b>, with one row per token. Then <b>QK</b><sup>T</sup> holds the score of every query with every key, and the whole operation fits on one line:</p>
+  <p style="text-align:center" class="mono">attention(Q, K, V) = softmax(QKᵀ / √d) V</p>
+  <p>The softmax goes along each row. When Q, K, and V all come from the same text, as here, it's called <span class="hl">self-attention</span>. (In the 2014 translation model, the queries came from the translation and the keys and values from the source sentence. That's <strong>cross-attention</strong>.)</p>
+  <p>There's a problem, though. A language model is trained on all positions at once, and each is supposed to predict the next token. If token 3 can look at token 4, it can simply read the answer. You saw in <a href="89-language-models.html#task">lesson 89</a> what a leak like that does. So the <span class="hl">causal mask</span> sets the score of every later token to −∞ before the softmax. Since e to the −∞ is 0, those tokens get a weight of exactly 0, and the rest still add up to 1:</p>
+  <table>
+    <thead><tr><th>Scores after masking</th><th>the</th><th>cat</th><th>sat</th><th>down</th></tr></thead>
+    <tbody>
+      <tr><th>the</th><td>1.2</td><td>−∞</td><td>−∞</td><td>−∞</td></tr>
+      <tr><th>cat</th><td>0.3</td><td>0.9</td><td>−∞</td><td>−∞</td></tr>
+      <tr><th>sat</th><td>−0.5</td><td>2.1</td><td>0.4</td><td>−∞</td></tr>
+      <tr><th>down</th><td>0.1</td><td>0.6</td><td>1.7</td><td>0.2</td></tr>
+    </tbody>
+  </table>
+  <p>That's why the widget's square is empty above the diagonal. The first token can only look at itself, so its weight there is always 100%.</p>
+  <p>The mask pays off twice. One pass over a text of T tokens gives T training examples, none of which can cheat. And when generating, adding a new token never changes the results for the earlier ones, so they can be kept rather than computed again. The next lesson uses that.</p>
+
+  <div class="problem" data-id="at-p4" data-answer="15">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A text has 5 tokens. How many of the 25 attention weights can be above 0 with a causal mask?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The first row has 1, since a token can look at itself. The second has 2.</details>
+    <div class="solution" hidden><p><strong>15.</strong> 1 + 2 + 3 + 4 + 5, or T(T + 1)/2. The mask cuts the work roughly in half, but it still grows with the square of T.</p></div>
+  </div>
+
+  <div class="mcq" data-id="at-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A colleague applies the mask <em>after</em> the softmax instead, by setting the weights of later tokens to 0. What's wrong with that?</p>
+    <div class="choices">
+      <button type="button" data-why="Setting weights to 0 is an ordinary operation, and gradients still flow through the ones that are left.">Backpropagation can't get through a weight that was set to 0</button>
+      <button type="button" data-why="It isn't equivalent. The softmax has already divided by a total that includes the later tokens.">Nothing, the two are equivalent</button>
+      <button type="button">The remaining weights no longer add up to 1, and how much is missing depends on the later tokens, so information still leaks</button>
+      <button type="button" data-why="A weight of 0 does remove that token's value from the average. The trouble is what happened to the other weights.">Later tokens' values still get added to the output</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Softmax divides by the sum over <em>all</em> scores. What does that sum include here?</details>
+    <div class="solution" hidden><p><strong>The rest don't add up to 1, and they leak.</strong> If the next token matches the query strongly, it takes most of the total, and what's left is small. A model can learn to read that. It's a good bug to know about, because nothing crashes and the training loss looks slightly <em>better</em> than it should.</p></div>
+  </div>
+
+  <p>One trap to watch for: PyTorch has two conventions for a mask of true and false values, and they're opposites. In <code>nn.MultiheadAttention</code>, <code>True</code> means "ignore this one." In <code>F.scaled_dot_product_attention</code>, <code>True</code> means "this one takes part." Pass one's mask to the other and there's no error. Each token just looks at exactly the tokens it shouldn't see. The best defense is a test: change the last token of an input, and check that no earlier output moves. The code at the end of this lesson does that.</p>
+
+  <!-- 4 -->
+  <h2 id="heads">Many heads</h2>
+  <p>One set of weights gives one way of looking. But a token often needs several things at once: the word just before it, the subject of the sentence, an earlier use of the same phrase. <span class="hl">Multi-head attention</span> runs several attentions side by side, each with its own query, key, and value matrices. Each head works in a smaller space, so the total cost stays about the same. The heads' outputs are then joined and passed through one more matrix, the output projection.</p>
+  <p>The shapes in GPT-2 small, for a text of T tokens:</p>
+  <ol>
+    <li>Tokens come in as T × 768.</li>
+    <li>Three matrices of 768 × 768 make Q, K, and V, each T × 768.</li>
+    <li>Each is split into 12 heads of T × 64.</li>
+    <li>Each head computes its own T × T weights and a T × 64 output.</li>
+    <li>The 12 outputs are joined into T × 768 again, and go through the output matrix, also 768 × 768.</li>
+  </ol>
+
+  <div class="problem" data-id="at-p5" data-answer="2362368">
+    <span class="qtag">Practice 5</span>
+    <p class="q">How many parameters does one of these attention layers have? The query, key, value, and output matrices all have biases.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Four layers, each with 768 inputs and 768 outputs. Splitting into heads only cuts up the results. It adds nothing.</details>
+    <div class="solution" hidden><p><strong>2,362,368.</strong> 4 · (768 · 768 + 768). Neither the number of heads nor the length of the text appears in the formula. With 1 head or 12, for 10 tokens or 1,000, the parameters are the same.</p></div>
+  </div>
+
+  <h3>What heads learn</h3>
+  <p>Nobody tells a head what to look for. Training decides. Go back to the widget with that in mind:</p>
+  <ul>
+    <li><strong>4.11</strong> looks one token back. Nearly every token gives 94% or more to its neighbor.</li>
+    <li><strong>4.3</strong> often picks out an earlier noun. In the first text, "it" gives 84% to "cat." In the third, "are" gives 83% to "keys," skipping the closer noun "cabinet." But don't call it the pronoun head: in the trophy text, "it" doesn't settle on either noun.</li>
+    <li><strong>5.5</strong> does something clever, and only the Dursley text shows it. Click the second "urs." It gives 97% to the <em>first</em> "ley," the token that came next the last time around. This is an <span class="hl">induction head</span>: find where this token occurred before, look at what followed, and predict that again. Researchers at Anthropic described these heads in 2022, and argue that they're behind much of a model's ability to pick up patterns from its prompt.</li>
+    <li><strong>5.1</strong> gives nearly everything to the first token in the first three texts. That looks odd until you remember that the weights <em>must</em> add up to 1. When a head finds nothing relevant, the weight has to go somewhere, and the first token is always available. This is called an <span class="hl">attention sink</span>. Head 5.5 does it too when there's no repetition to work with, and in the Dursley text 5.1 turns out to be another induction head.</li>
+  </ul>
+
+  <div class="mcq" data-id="at-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A text contains "... the Vexley report ... the Vex" and stops there, where "Vexley" is two tokens, "Vex" and "ley," and doesn't occur in the training data. An induction head is active on the last token. What does it look at most?</p>
+    <div class="choices">
+      <button type="button">The earlier "ley," because it came right after the earlier "Vex"</button>
+      <button type="button" data-why="That would find the match, but the useful information is what came after it.">The earlier "Vex," because it's the same token</button>
+      <button type="button" data-why="That's what a previous-token head such as 4.11 does.">The second "the," because it's right before</button>
+      <button type="button" data-why="The head doesn't need to have seen the word in training. It works from the text in front of it.">Nothing in particular, because the word is new to the model</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>In the Dursley text, click the second "urs" with head 5.5 chosen.</details>
+    <div class="solution" hidden><p><strong>The earlier "ley."</strong> The head then raises the probability of "ley" as the next token. This is how a model can use a name it met for the first time in your prompt. It's lesson 89's trigram idea, but with the table built on the spot from the text itself.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="cost">What it costs, and what it misses</h2>
+  <p>Every token is compared with every other, so T tokens take T² scores per head. Twice the text means four times the work, for this part of the model. <a href="87-tokens.html">Lesson 87</a> promised an explanation of why longer token sequences cost so much, and this is it. Good implementations avoid <em>storing</em> all the scores. A method called FlashAttention (2022) works through them in small blocks and gives the same result, but it still computes every one.</p>
+
+  <div class="problem" data-id="at-p6" data-answer="16|16x|16times">
+    <span class="qtag">Practice 6</span>
+    <p class="q">You raise the length of your prompts from 2,000 to 8,000 tokens. By what factor does the number of attention scores grow?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The length grows by a factor of 4. The scores form a square.</details>
+    <div class="solution" hidden><p><strong>16.</strong> From 4 million to 64 million per head. Other parts of the model grow only in proportion to the length, so for short texts you may not notice. For long ones, attention takes over. That's lesson 11's quadratic growth at work.</p></div>
+  </div>
+
+  <p>The other limitation is more surprising: <strong>attention has no sense of order</strong>. Look at the formula again. A token's score depends on the query and the key, and nothing says how far apart they are. Shuffle the earlier tokens, and each one still gets the same weight, so the average comes out the same. To plain attention, the last token sees a bag of words.</p>
+
+  <div class="mcq" data-id="at-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">The texts "dog bites man ." and "man bites dog ." go through a single causal attention layer that gets only the token embeddings, with no information about positions. How do the outputs for the final "." compare?</p>
+    <div class="choices">
+      <button type="button" data-why="The mask hides later tokens. The final token has none, so in both texts it sees all four.">They differ, because the causal mask treats early and late tokens differently</button>
+      <button type="button" data-why="Each token's query, key, and value depend only on its embedding, not on where it stands.">They differ, because "dog" has a different key in each text</button>
+      <button type="button" data-why="Softmax normalizes by the sum over all scores, which is the same in any order.">They differ slightly, because softmax depends on the order</button>
+      <button type="button">They're the same</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Write down the set of keys and values that "." sees in each text.</details>
+    <div class="solution" hidden><p><strong>They're the same.</strong> It's the same query with the same four key-value pairs, added up in a different order. So how can head 4.11 look exactly one token back? Because GPT-2 adds information about each token's position to its embedding before the first layer. That's where the next lesson starts.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The heatmap as an explanation, 2019</h3>
+    <p>Attention came with a tempting bonus. A network's reasons are usually hidden, but here was a set of weights that added up to 1 and seemed to say what mattered. Papers filled up with heatmaps of highlighted words, offered as the reasons for a prediction.</p>
+    <p>In 2019 Sarthak Jain and Byron Wallace of Northeastern University tested that, on recurrent networks with attention. One example was a negative movie review. The model's attention was on the word "waste," which looks like a perfect explanation. Then they built a different set of weights for the same review, with the attention elsewhere, on words such as "was." The model's output was the same: 0.01, strongly negative. If both maps go with the same answer, neither can be <em>the</em> reason for it. They called their paper "Attention is not Explanation."</p>
+    <p>Months later Sarah Wiegreffe and Yuval Pinter of Georgia Tech replied with "Attention is not not Explanation." They argued that the first paper's test allowed too much freedom, and that it depends on what you mean by an explanation. They proposed stricter tests, and by those, attention did carry some useful information. The debate has gone on since, but both sides agree that a heatmap alone proves little.</p>
+    <p>You can see why in the widget's model. Head 4.11 has the cleanest pattern of all, so it must be important, right? As a test for this lesson, GPT-2 got 25 random tokens followed by the same 25 again, and its loss was measured on the second copy, averaged over 12 such texts. The full model gets 0.47. With head 4.11 switched off, it's 0.49: hardly any difference. With six induction heads switched off, it's 5.21. (Six other heads from the same layers: 0.49.) One of those six is 5.1. In three of the widget's four texts it does nothing but stare at the first token, and only the repetition in the Dursley text shows what it can do.</p>
+    <p>A map shows where a head <em>looks</em>. To find out whether it <em>matters</em>, take it away and see what changes. That kind of experiment is called an <strong>ablation</strong>. It answers a narrow question too, since head 4.11 may matter for other texts, but it's evidence, and a picture isn't.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Attention replaces each token's vector with a weighted average of values, with weights computed from the text itself.</li>
+    <li>Query times key gives the score, divided by √d so that softmax stays soft. Softmax gives the weights, and the weights blend the values.</li>
+    <li>The causal mask sets later tokens' scores to −∞ <em>before</em> the softmax.</li>
+    <li>Heads look for different things in parallel. Induction heads continue patterns seen earlier in the text.</li>
+    <li>The parameters don't depend on the text's length, but the number of scores grows with its square.</li>
+    <li>Attention alone ignores order, so positions have to be added.</li>
+    <li>An attention map shows where a head looks, not why the model answered as it did.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>Causal multi-head attention in NumPy, with the two tests from this lesson: the future must not leak, and order doesn't matter. The weights are random, so the pattern means nothing yet.</p>
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+
+def softmax(x):
+    e = np.exp(x - x.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+
+class SelfAttention:
+    def __init__(self, d, heads):
+        self.h, self.dk = heads, d // heads
+        # one matrix each for queries, keys, values, and the output
+        self.Q, self.K, self.V, self.O = rng.normal(0, d ** -0.5, (4, d, d))
+
+    def __call__(self, x):
+        T, d = x.shape
+        split = lambda m: (x @ m).reshape(T, self.h, self.dk).transpose(1, 0, 2)
+        q, k, v = split(self.Q), split(self.K), split(self.V)   # (heads, T, dk)
+        scores = q @ k.transpose(0, 2, 1) / self.dk ** 0.5      # (heads, T, T)
+        future = np.triu(np.ones((T, T), dtype=bool), 1)
+        self.w = softmax(np.where(future, -np.inf, scores))
+        return (self.w @ v).transpose(1, 0, 2).reshape(T, d) @ self.O
+
+att = SelfAttention(d=16, heads=2)
+x = rng.normal(size=(4, 16))                # 4 tokens, 16 numbers each
+out = att(x)
+print("output shape:", out.shape)
+print("weights of head 0:")
+print(att.w[0].round(2))
+
+# Causality: change the last token, and the earlier outputs must not move.
+x2 = x.copy()
+x2[3] += 1
+print("outputs changed:", (~np.isclose(out, att(x2)).all(1)).tolist())
+
+# Order: swap the first two tokens. The last token's output stays the same.
+print("last output same after a swap:", np.allclose(out[3], att(x[[1, 0, 2, 3]])[3]))</code></pre>
+  <p>Output:</p>
+<pre><code>output shape: (4, 16)
+weights of head 0:
+[[1.   0.   0.   0.  ]
+ [0.84 0.16 0.   0.  ]
+ [0.39 0.33 0.28 0.  ]
+ [0.49 0.25 0.1  0.16]]
+outputs changed: [False, False, False, True]
+last output same after a swap: True</code></pre>
+  <p>Now move the masking after the softmax, or delete it, and see which test catches you.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson or earlier ones, so expect to stop and think. You can finish the lesson without them. Use the hint if you're stuck. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="at-c1" data-answer="7|7.0|7.00">
+    <span class="qtag">Challenge</span>
+    <p class="q">Causal self-attention with d = 4, on a text of three tokens. The query of token <strong>2</strong> has dot products of 0, 2.2, and 50 with the keys of tokens 1, 2, and 3. The values are the single numbers 4, 8, and 1,000. What's the output for token 2? (Nearest whole number. e^1.1 ≈ 3.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Three steps: which tokens may token 2 see, what are the scores after dividing by √d, and what does softmax make of them?</details>
+    <div class="solution" hidden><p><strong>7.</strong> Token 3 is in the future, so the mask removes it, however well it matches. The other scores are 0 and 1.1 after dividing by 2. e⁰ = 1 and e^1.1 ≈ 3, so the weights are 1/4 and 3/4, and the output is 0.25 · 4 + 0.75 · 8 = 7. Without the mask, it would be 1,000: token 2 would be reading almost nothing but the token it's supposed to predict.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="at-c2" data-answer="16000|15811|15800|16k|15.8k">
+    <span class="qtag">Challenge</span>
+    <p class="q">A simple implementation stores all T × T weights for every head of a layer. The layer has 32 heads, each weight takes 2 bytes, and you can spare 16 GB for this (16 · 10⁹ bytes). What's the longest text one layer can handle, to the nearest thousand tokens?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Write the bytes as a formula in T, set it equal to 16 · 10⁹, and solve for T.</details>
+    <div class="solution" hidden><p><strong>16,000.</strong> 32 · 2 · T² = 16 · 10⁹ gives T² = 250 million, so T ≈ 15,811. And doubling the memory gets you only √2 times as far, about 22,000. Buying hardware is a losing game against a square, which is why long texts aren't handled this way. Methods like FlashAttention never hold the whole square in memory at once.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="attention">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al. (2017): Attention Is All You Need</a><span>Section 3.2 defines everything in this lesson in two pages.</span></li>
+      <li><a href="https://arxiv.org/abs/1409.0473" target="_blank" rel="noopener">Bahdanau, Cho, and Bengio (2014): Neural Machine Translation by Jointly Learning to Align and Translate</a><span>Where attention for translation began.</span></li>
+      <li><a href="https://web.stanford.edu/class/cs224n/" target="_blank" rel="noopener">Stanford CS224N: Natural Language Processing with Deep Learning</a><span>The attention and transformer lectures and notes.</span></li>
+      <li><a href="https://www.3blue1brown.com/lessons/attention" target="_blank" rel="noopener">3Blue1Brown: Attention in transformers</a><span>Queries, keys, and values, animated.</span></li>
+      <li><a href="https://jalammar.github.io/illustrated-transformer/" target="_blank" rel="noopener">Jay Alammar: The Illustrated Transformer</a><span>The same matrices, drawn step by step.</span></li>
+      <li><a href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html" target="_blank" rel="noopener">Olsson et al. (2022): In-context Learning and Induction Heads</a><span>The evidence that heads like 5.5 matter.</span></li>
+      <li><a href="https://arxiv.org/abs/2309.17453" target="_blank" rel="noopener">Xiao et al. (2023): Efficient Streaming Language Models with Attention Sinks</a><span>Why so much attention goes to the first token.</span></li>
+      <li><a href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener">Dao et al. (2022): FlashAttention</a><span>Exact attention without storing the square.</span></li>
+      <li><a href="https://arxiv.org/abs/1902.10186" target="_blank" rel="noopener">Jain and Wallace (2019): Attention is not Explanation</a><span>The first half of the debate.</span></li>
+      <li><a href="https://arxiv.org/abs/1908.04626" target="_blank" rel="noopener">Wiegreffe and Pinter (2019): Attention is not not Explanation</a><span>The reply.</span></li>
+      <li><a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.scaled_dot_product_attention.html" target="_blank" rel="noopener">PyTorch: scaled_dot_product_attention</a><span>The function real models call, with a warning about the opposite masks.</span></li>
+      <li><a href="https://github.com/openai/gpt-2" target="_blank" rel="noopener">OpenAI: GPT-2</a><span>The code for the model in the widget.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Attention weights of GPT-2 small, in percent. t: the tokens. a[head][row][column]: how much token "row" looks at token "column".
+  (function () {
+    const $ = id => document.getElementById(id);
+    const DATA = [{"t":["The"," cat"," sat"," on"," the"," mat"," because"," it"," was"," tired","."],"a":[[[100],[100,0],[0,100,0],[0,0,100,0],[0,0,0,100,0],[0,0,0,0,100,0],[0,0,0,0,0,100,0],[0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,0,100,0]],[[100],[91,9],[3,96,1],[5,89,5,1],[19,57,19,4,1],[40,30,12,7,9,2],[14,33,21,18,5,5,3],[6,84,2,1,1,4,1,2],[12,48,2,2,0,11,4,15,5],[6,47,0,0,0,2,1,35,6,2],[22,18,3,1,1,3,2,20,6,21,2]],[[100],[100,0],[99,0,1],[99,0,0,0],[96,3,0,0,1],[98,0,0,1,0,0],[94,4,0,0,0,0,2],[67,3,16,1,1,2,9,1],[79,2,3,0,1,2,10,1,1],[96,0,0,0,0,0,2,2,0,0],[90,1,0,0,0,0,1,2,0,0,5]],[[100],[100,0],[100,0,0],[100,0,0,0],[100,0,0,0,0],[100,0,0,0,0,0],[100,0,0,0,0,0,0],[98,0,0,0,0,0,0,1],[99,0,0,0,0,0,0,0,0],[100,0,0,0,0,0,0,0,0,0],[100,0,0,0,0,0,0,0,0,0,0]]]},{"t":["The"," trophy"," doesn","'t"," fit"," in"," the"," suitcase"," because"," it"," is"," too"," big","."],"a":[[[100],[100,0],[0,100,0],[0,0,100,0],[0,0,5,94,0],[0,0,0,0,100,0],[0,0,0,0,0,100,0],[0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,99,1],[0,0,0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,0,0,0,0,100,0]],[[100],[88,12],[7,89,4],[5,92,3,1],[4,93,2,0,1],[12,75,8,2,2,2],[21,57,5,1,10,5,1],[70,14,2,1,0,2,5,6],[23,16,6,4,18,6,5,17,6],[32,28,2,1,1,1,0,27,3,5],[32,16,1,0,1,1,0,23,4,15,7],[37,7,1,0,1,1,0,3,6,21,17,5],[17,14,1,0,1,1,0,32,1,17,9,3,5],[24,11,1,1,1,1,1,13,1,12,6,3,22,3]],[[100],[99,1],[91,1,8],[98,0,0,2],[99,0,0,0,1],[99,0,0,0,0,1],[94,4,0,0,0,0,1],[98,1,0,0,0,0,0,1],[91,1,0,0,0,0,1,2,4],[60,2,1,2,11,1,3,6,13,1],[75,3,0,1,4,0,3,3,10,1,1],[97,0,0,0,0,0,0,1,1,0,0,0],[87,0,0,0,0,0,1,1,8,1,0,0,1],[85,1,0,0,0,0,0,0,2,2,0,0,0,7]],[[100],[100,0],[99,0,1],[100,0,0,0],[100,0,0,0,0],[100,0,0,0,0,0],[100,0,0,0,0,0,0],[99,0,0,0,0,0,0,1],[100,0,0,0,0,0,0,0,0],[99,0,0,0,0,0,0,0,0,0],[99,0,0,0,0,0,0,0,0,0,0],[100,0,0,0,0,0,0,0,0,0,0,0],[100,0,0,0,0,0,0,0,0,0,0,0,0],[100,0,0,0,0,0,0,0,0,0,0,0,0,0]]]},{"t":["The"," keys"," to"," the"," old"," cabinet"," are"," on"," the"," table"],"a":[[[100],[100,0],[0,100,0],[0,0,100,0],[0,0,0,100,0],[0,0,0,0,100,0],[0,0,0,0,0,100,0],[0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,100,0]],[[100],[90,10],[43,46,11],[25,63,9,3],[50,11,10,23,7],[63,7,2,4,14,9],[2,83,13,0,0,1,1],[1,83,14,0,0,0,0,0],[5,77,9,0,1,2,3,3,0],[25,50,9,1,2,2,5,2,2,2]],[[100],[100,0],[100,0,0],[95,2,0,2],[100,0,0,0,0],[99,0,0,0,0,0],[83,1,2,6,2,1,5],[89,0,0,6,4,0,0,1],[79,3,0,0,12,1,2,1,1],[96,0,0,0,0,0,2,1,0,0]],[[100],[100,0],[100,0,0],[100,0,0,0],[100,0,0,0,0],[100,0,0,0,0,0],[100,0,0,0,0,0,0],[99,0,0,0,0,0,0,1],[99,0,0,0,0,0,0,0,1],[100,0,0,0,0,0,0,0,0,0]]]},{"t":["Mr"," D","urs","ley"," met"," Mrs"," Potter","."," Later"," that"," day",","," Mr"," D","urs","ley"],"a":[[[100],[100,0],[0,100,0],[0,0,100,0],[0,0,0,100,0],[0,0,0,0,100,0],[0,0,0,0,0,100,0],[0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,0,0,0,0,99,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,100,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0]],[[100],[82,18],[74,11,15],[20,11,60,9],[11,56,11,17,6],[79,0,3,1,5,12],[44,1,1,1,2,43,9],[9,1,1,1,21,50,11,5],[69,1,1,5,8,5,4,2,6],[90,0,0,0,2,0,0,1,6,0],[65,0,1,1,18,1,1,2,6,3,1],[31,1,2,5,10,1,2,1,18,9,12,9],[74,0,1,1,1,1,5,1,7,1,0,3,5],[38,0,1,1,0,5,5,1,3,0,0,2,35,10],[26,0,0,0,0,4,1,0,1,3,0,1,45,12,5],[12,0,1,0,0,6,1,1,1,0,0,1,32,16,15,13]],[[100],[100,0],[100,0,0],[100,0,0,0],[99,0,0,0,1],[94,5,0,0,1,0],[99,0,0,0,1,0,0],[85,2,0,0,1,0,5,6],[98,0,0,0,1,1,0,0,0],[97,0,0,0,0,0,0,0,1,2],[98,0,0,0,0,0,0,0,0,0,1],[94,0,0,0,1,1,0,0,1,1,0,1],[33,60,0,0,2,1,2,1,1,0,0,0,0],[8,0,76,12,3,0,0,0,0,0,0,0,0,0],[2,0,0,97,1,0,0,0,0,0,0,0,0,0,0],[13,0,0,0,84,1,0,0,1,0,0,0,1,0,0,0]],[[100],[100,0],[100,0,0],[100,0,0,0],[100,0,0,0,0],[100,0,0,0,0,0],[100,0,0,0,0,0,0],[100,0,0,0,0,0,0,0],[100,0,0,0,0,0,0,0,0],[100,0,0,0,0,0,0,0,0,0],[100,0,0,0,0,0,0,0,0,0,0],[100,0,0,0,0,0,0,0,0,0,0,0],[93,7,0,0,0,0,0,0,0,0,0,0,0],[56,0,44,0,0,0,0,0,0,0,0,0,0,0],[9,0,0,90,0,0,0,0,0,0,0,0,0,0,0],[83,0,0,0,17,0,0,0,0,0,0,0,0,0,0,0]]]}];
+    const TEXTS = ['cat', 'trophy', 'keys', 'Dursley'], HEADS = ['4.11', '4.3', '5.5', '5.1'];
+    let s = 0, h = 0, row = 7;
+    const buttons = (id, names, pick) => {
+      $(id).innerHTML = names.map(n => `<button type="button">${n}</button>`).join('');
+      [...$(id).children].forEach((b, i) => { b.onclick = () => { pick(i); draw(); }; });
+    };
+    function draw() {
+      const { t, a } = DATA[s], A = a[h], w = A[row], n = t.length, name = i => t[i].trim();
+      [['at-s', s], ['at-h', h]].forEach(([id, on]) => [...$(id).children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === on))));
+      $('at-toks').innerHTML = t.map((_, j) => `<button type="button" aria-pressed="${j === row}" aria-label="${name(j)}, ${j <= row ? w[j] + '%' : 'later token, hidden'}"><span>${name(j)}</span><i>${j <= row ? `<b style="height:${w[j]}%"></b>` : ''}</i><small>${j <= row ? w[j] + '%' : '–'}</small></button>`).join('');
+      [...$('at-toks').children].forEach((b, j) => { b.onclick = () => { row = j; draw(); $('at-toks').children[j].focus(); }; });
+      const top = w.map((p, j) => [p, j]).sort((x, y) => y[0] - x[0]).filter(x => x[0] > 0).slice(0, 3);
+      const nth = j => { const same = t.map((_, i) => i).filter(i => name(i) === name(j)); return same.length > 1 ? ` (${['1st', '2nd', '3rd'][same.indexOf(j)]})` : ''; };
+      $('at-out').innerHTML = `In head ${HEADS[h]}, "<b>${name(row)}</b>"${nth(row)} looks most at ${top.map(([p, j]) => `"${name(j)}"${j === row ? ' (itself)' : nth(j)} ${p}%`).join(', then ')}.`;
+      const L = 74, C = 20, S = L + n * C + 8;
+      let g = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="All attention weights of this head as a square. The row of the chosen token is outlined." style="width:100%;max-width:${Math.min(S * 1.1, 440)}px;display:block;margin:.9rem auto 0">`;
+      for (let i = 0; i < n; i++) {
+        g += `<text class="gsmall" x="${L - 6}" y="${L + i * C + 14}" text-anchor="end">${name(i)}</text><text class="gsmall" transform="translate(${L + i * C + 14},${L - 6}) rotate(-90)">${name(i)}</text>`;
+        for (let j = 0; j <= i; j++) g += `<rect x="${L + j * C}" y="${L + i * C}" width="${C}" height="${C}" fill="#2f6fd6" fill-opacity="${A[i][j] / 100}" stroke="var(--rule)" stroke-width=".7"/>`;
+      }
+      g += `<rect x="${L}" y="${L + row * C}" width="${(row + 1) * C}" height="${C}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+      $('at-map').innerHTML = g + '</svg>';
+    }
+    buttons('at-s', TEXTS, i => { s = i; row = [7, 9, 6, 14][i]; });
+    buttons('at-h', HEADS, i => { h = i; });
+    h = 1; draw();
+  })();
+</script>
+</body>
+</html>
