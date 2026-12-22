@@ -177,6 +177,14 @@ test('stage-15 achievement needs every stage 15 lesson finished', () => {
   assert.ok(P.checkAchievements(s, '2026-12-20').includes('stage-15'));
 });
 
+test('stage-16 achievement needs every stage 16 lesson finished', () => {
+  const s = P.fresh();
+  ['prompting', 'rag', 'tool-use', 'agents', 'ai-evals'].forEach(id => P.completeLesson(s, id, false, '2026-12-22'));
+  assert.ok(!P.checkAchievements(s, '2026-12-22').includes('stage-16'));
+  P.completeLesson(s, 'shipping-ai', false, '2026-12-22');
+  assert.ok(P.checkAchievements(s, '2026-12-22').includes('stage-16'));
+});
+
 const stageChallenges = n => P.STAGES[n].flatMap(l => P.CHALLENGES[l] || []);
 
 test('stage challenge achievement needs every challenge in the stage solved without revealing', () => {

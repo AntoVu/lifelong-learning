@@ -22,8 +22,9 @@
   const STAGE_13 = ['learning', 'regression', 'overfitting', 'evaluation', 'trees-neighbors', 'clustering'];
   const STAGE_14 = ['neural-nets', 'backprop', 'training-nets', 'cnns', 'transfer', 'debugging-nets'];
   const STAGE_15 = ['tokens', 'embeddings', 'language-models', 'attention', 'transformers', 'pretraining', 'post-training'];
-  // Lesson IDs by stage number; stage 15 is in progress, stages 16 and 17 are not written yet.
-  const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, STAGE_9, STAGE_10, STAGE_11, STAGE_12, STAGE_13, STAGE_14, STAGE_15, [], []];
+  const STAGE_16 = ['prompting', 'rag', 'tool-use', 'agents', 'ai-evals', 'shipping-ai'];
+  // Lesson IDs by stage number; stage 17 is not written yet.
+  const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, STAGE_9, STAGE_10, STAGE_11, STAGE_12, STAGE_13, STAGE_14, STAGE_15, STAGE_16, []];
 
   // Challenge question IDs by lesson ID. Add a lesson's list when it gets challenges (a test checks these match the lessons).
   const CHALLENGES = {
@@ -59,6 +60,7 @@
     transformers: ['xf-c1', 'xf-c2'],
     pretraining: ['pt-c1', 'pt-c2'],
     'post-training': ['po-c1', 'po-c2'],
+    prompting: ['pm-c1', 'pm-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';
@@ -96,6 +98,7 @@
     { id: 'stage-13', name: 'Machine learning', desc: 'Finish every lesson in stage 13.', test: s => STAGE_13.every(id => s.lessons[id]) },
     { id: 'stage-14', name: 'Deep learning', desc: 'Finish every lesson in stage 14.', test: s => STAGE_14.every(id => s.lessons[id]) },
     { id: 'stage-15', name: 'Language models', desc: 'Finish every lesson in stage 15.', test: s => STAGE_15.every(id => s.lessons[id]) },
+    { id: 'stage-16', name: 'Building with AI', desc: 'Finish every lesson in stage 16.', test: s => STAGE_16.every(id => s.lessons[id]) },
     ...challengeAwards,
     { id: 'challenges-all', name: 'Up for any challenge', desc: 'Solve every challenge in every stage without showing the answer.',
       test: s => STAGES.every(st => stageReady(st) && st.every(l => lessonChallengesDone(s, l))) },

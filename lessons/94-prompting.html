@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talking to a model from code | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pl-opts { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; align-items: center; font: .92rem var(--sans); margin: .4rem 0 .8rem; }
+  .pl-opts label { display: flex; gap: .45rem; align-items: center; }
+  .pl-opts input { accent-color: var(--ink); width: 1rem; height: 1rem; }
+  .pl-prompt { font: .82rem/1.55 var(--mono); background: var(--code-bg); border-radius: 8px; padding: .8rem 1rem; white-space: pre-wrap; max-height: 15rem; overflow-y: auto; margin: .6rem 0; }
+  .pl-score { font: .95rem var(--sans); margin: .8rem 0 .5rem; }
+  .pl-score b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .pl-list { max-height: 19rem; overflow-y: auto; border: 1px solid var(--rule); border-radius: 6px; }
+  .pl-list table { margin: 0; font-size: .86rem; }
+  .pl-list td { vertical-align: top; }
+  .pl-list td code { overflow-wrap: anywhere; }
+  .pl-list tr.no td { background: var(--bad-bg); }
+  .cc-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; margin: .8rem 0 0; font: .9rem var(--sans); }
+  .cc-out div { border-top: 2px solid var(--ink); padding-top: .4rem; }
+  .cc-out b { display: block; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .cc-row { display: grid; grid-template-columns: 11rem 1fr 4rem; gap: .7rem; align-items: center; font: .9rem var(--sans); margin: .4rem 0; }
+  .cc-row input { accent-color: var(--ink); width: 100%; }
+  .cc-row span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .cc-row { grid-template-columns: 1fr 4rem; } .cc-row label { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 16: Building with AI, lesson 1 of 6</div>
+    <h1>Talking to a model from code</h1>
+    <p class="lede">You've seen how a language model is made. Now you'll put one inside a program. This lesson covers the request you send, the <span class="hl">prompt</span> that decides how well it goes, how to get answers that code can rely on, and what it all costs. The model itself is a fixed thing you rent. What you control is the text around it.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pl-title">
+    <h2 id="pl-title" style="margin-top:0">Prompt lab</h2>
+    <div class="try">A program sorts support tickets by asking a model. Start with the bare prompt, then switch parts on one at a time and watch the score. Nothing is graded.</div>
+    <div class="pl-opts">
+      <label><input type="checkbox" id="pl-r"> Add the company's rules</label>
+      <label><input type="checkbox" id="pl-e"> Add three examples</label>
+    </div>
+    <div class="seg" id="pl-f" role="group" aria-label="Output format">
+      <button type="button" data-f="0" aria-pressed="true">No format given</button><button type="button" data-f="1" aria-pressed="false">Ask for one word</button><button type="button" data-f="2" aria-pressed="false">Enforce a schema</button>
+    </div>
+    <div class="pl-prompt" id="pl-prompt" tabindex="0" aria-label="The system prompt"></div>
+    <div class="pl-score" id="pl-score" aria-live="polite"></div>
+    <div class="pl-list" tabindex="0" aria-label="Every ticket and answer"><table><thead><tr><th>Ticket</th><th>Should be</th><th>Model's answer</th></tr></thead><tbody id="pl-rows"></tbody></table></div>
+  </section>
+  <p>These are recorded answers from a real model: Gemma 4, in its 8-billion-parameter version, running on a desktop computer. It saw 40 tickets for a made-up note-taking app under each of the 12 prompts, 480 requests in all. The model never changes. Everything you see comes from the text around the ticket.</p>
+  <p>The bare prompt looks like a disaster, with 14 of 40. Read the rows, though, and many answers are right but wrapped in asterisks, such as <code>**bug**</code>. A person wouldn't mind. The program compares the answer to a list of six words, so to the program they're garbage. That's the first lesson about building with a model: its output goes to <em>code</em>, and code is picky.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Describe what a request to a model contains, and why every request must carry the whole conversation.</li>
+      <li>Write a prompt with the context, rules, and examples a task needs, and say what each part fixes.</li>
+      <li>Get output that a program can rely on, using a schema, and say what a schema doesn't guarantee.</li>
+      <li>Estimate what a conversation costs, and use prompt caching to cut that cost.</li>
+      <li>Treat prompts as code: versioned, reviewed, and tested.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#request">Anatomy of a request</a></li>
+      <li><a href="#prompt">What to put in a prompt</a></li>
+      <li><a href="#output">Output a program can use</a></li>
+      <li><a href="#cost">Paying by the token</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="request">Anatomy of a request</h2>
+  <p>Stage 15 took a language model apart. This stage builds with one. You rarely run the model yourself. You send it an HTTP request (<a href="35-http.html">lesson 35</a>), and it sends text back. Providers differ in the details, but a request nearly always has these parts:</p>
+  <ul>
+    <li><strong>Model.</strong> Which model should answer. Bigger ones cost more and take longer.</li>
+    <li><strong>System prompt.</strong> Standing instructions from you, the developer: the role, the rules, the background. Users normally don't see it.</li>
+    <li><strong>Messages.</strong> The conversation so far, each marked <code>user</code> or <code>assistant</code>. These become the special tokens of <a href="93-post-training.html#sft">lesson 93</a>'s chat template.</li>
+    <li><strong>Limits.</strong> The most tokens it may write. If it hits the limit, the answer stops mid-sentence.</li>
+  </ul>
+  <p>The response carries the text, the number of tokens in and out, and a <strong>stop reason</strong>: did the model finish, hit the limit, or want something else? Check it before you use the text. An answer cut off by the limit can look complete.</p>
+  <p>The most important fact is what the request <em>doesn't</em> have: a memory. The model's weights are fixed, so nothing you send changes it (lesson 93 showed what changing it takes). Each request starts from nothing. When a chatbot remembers your name, it's because the program sent the whole conversation again. We call such an interface <span class="hl">stateless</span>, just like HTTP. Some providers will store the conversation for you and let you send only what's new, but the model still reads all of it every time.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 640 220" role="img" aria-labelledby="pl-d1">
+      <title id="pl-d1">Three requests in one conversation. Each holds the system prompt and every earlier message, plus one new question, so each request is longer than the last.</title>
+      <g class="gsmall">
+        <text class="glabel" x="20" y="38">Request 1</text><text class="glabel" x="20" y="103">Request 2</text><text class="glabel" x="20" y="168">Request 3</text>
+        <g stroke="var(--ink)" fill="var(--panel)">
+          <rect x="110" y="18" width="90" height="32"/><rect x="110" y="83" width="90" height="32"/><rect x="110" y="83" width="90" height="32"/><rect x="200" y="83" width="80" height="32"/><rect x="280" y="83" width="90" height="32"/>
+          <rect x="110" y="148" width="90" height="32"/><rect x="200" y="148" width="80" height="32"/><rect x="280" y="148" width="90" height="32"/><rect x="370" y="148" width="80" height="32"/><rect x="450" y="148" width="90" height="32"/>
+        </g>
+        <g stroke="var(--ink)" fill="var(--hl)"><rect x="200" y="18" width="80" height="32"/><rect x="370" y="83" width="80" height="32"/><rect x="540" y="148" width="80" height="32"/></g>
+        <g text-anchor="middle">
+          <text class="gsmall" x="155" y="38">system</text><text class="gsmall" x="155" y="103">system</text><text class="gsmall" x="155" y="168">system</text>
+          <text class="gsmall" x="240" y="38" fill="#1b2a41">question 1</text><text class="gsmall" x="240" y="103">question 1</text><text class="gsmall" x="240" y="168">question 1</text>
+          <text class="gsmall" x="325" y="103">answer 1</text><text class="gsmall" x="325" y="168">answer 1</text>
+          <text class="gsmall" x="410" y="103" fill="#1b2a41">question 2</text><text class="gsmall" x="410" y="168">question 2</text>
+          <text class="gsmall" x="495" y="168">answer 2</text><text class="gsmall" x="580" y="168" fill="#1b2a41">question 3</text>
+        </g>
+        <text class="gsmall" x="110" y="208">Only the yellow part is new. All of it is read.</text>
+      </g>
+    </svg>
+    <figcaption>A conversation is a growing list that your program keeps and resends.</figcaption>
+  </figure>
+  <div class="mcq" data-id="pm-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A chatbot works well in testing. In production, users complain that it forgets what they said one message ago. The code sends the system prompt and the user's latest message with each request. What's wrong?</p>
+    <div class="choices">
+      <button type="button" data-why="Fine-tuning changes behavior slowly and for everyone. It isn&#x27;t how a model follows one conversation.">The model needs fine-tuning on the users' conversations</button>
+      <button type="button">The request leaves out the earlier messages, and the model has no other way to see them</button>
+      <button type="button" data-why="One short message is nowhere near the limit. The earlier messages were never sent.">The context window is too small</button>
+      <button type="button" data-why="The model has no memory to turn on. Products that seem to remember are sending the earlier text again.">The model's memory setting must be turned on</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the model know at the start of each request?</details>
+    <div class="solution" hidden><p><strong>The history is missing.</strong> Each request must carry the earlier messages, both the user's and the assistant's. If the model's own answers are left out, it won't know what "the second one" refers to.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="prompt">What to put in a prompt</h2>
+  <p>In the lab, compare "Ask for one word" with and without the company's rules. The score goes from 34 to 39. Now look at what was wrong before. "I can't log in. It says 'error 500'" was filed as a bug. That's a sensible guess, but this company sends login trouble to the account team. "Can the app read my notes aloud?" was filed as a how-to question, because the model had no way to know that the app can't. The model wasn't being stupid. It was missing facts that exist only inside the company.</p>
+  <p>So most prompt writing is just telling the model what it can't know. A good test: hand your prompt to a new colleague who has no other information. If they'd have to ask you something, so would the model, except that it won't ask. It will guess. A useful order is:</p>
+  <ol>
+    <li><strong>The task,</strong> stated plainly, with what the result is for.</li>
+    <li><strong>Context and rules.</strong> Definitions, edge cases, and which rule wins when two apply. Give the reason behind a rule if it isn't obvious, since that helps with cases you didn't think of.</li>
+    <li><strong>Examples</strong> of input and ideal output.</li>
+    <li><strong>The input itself,</strong> clearly marked off from the instructions, for instance inside tags such as <code>&lt;ticket&gt;</code>.</li>
+    <li><strong>The output format.</strong></li>
+  </ol>
+  <p>Putting examples in the prompt is <span class="hl">few-shot prompting</span>: <a href="92-pretraining.html">lesson 92</a>'s in-context learning put to work. In the lab, three examples without any rules lift the score from 34 to 36. They fixed the two mistakes they resembled, a refund after a crash and a login error, and didn't touch the rest. Examples are good at showing a <em>style</em> or a <em>shape</em>. Rules cover more ground when you can state them.</p>
+  <h3>Instructions, or a model that thinks first</h3>
+  <p>For problems with several steps, it used to help to add "think step by step," so that the model wrote out its working before the answer. Many current models do this on their own. They produce <strong>thinking</strong> tokens first, then the reply, and the request has a setting, often called <em>effort</em>, for how much. More thinking helps with math, code, and planning. For sorting tickets, it mostly adds delay and cost, since thinking tokens are billed as output. The Gemma runs here had thinking turned off.</p>
+  <div class="mcq" data-id="pm-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A prompt says: "Summarize this contract. Flag anything unusual." The results are inconsistent. Which change is most likely to help?</p>
+    <div class="choices">
+      <button type="button" data-why="Flattery and capital letters add no information. The model still doesn&#x27;t know what unusual means to you.">Add "You are the world's best lawyer. This is VERY important!!"</button>
+      <button type="button">Say what counts as unusual for your company, such as payment terms over 60 days or automatic renewal</button>
+      <button type="button" data-why="That would make the shape consistent. The judgment of what&#x27;s unusual would vary as before.">Enforce a JSON schema</button>
+      <button type="button" data-why="A lower limit only cuts the answer off sooner.">Set the maximum number of tokens lower</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Try the new-colleague test. What would they have to ask you?</details>
+    <div class="solution" hidden><p><strong>Define "unusual."</strong> The word means something specific to you, and the prompt never says what. Every reader, human or model, would fill the gap with a different guess.</p></div>
+  </div>
+  <div class="problem" data-id="pm-p1" data-answer="36">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the lab, choose "Ask for one word," switch the rules off, and switch the examples on. How many of the 40 answers are right?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Set the controls and read the score.</details>
+    <div class="solution" hidden><p><strong>36.</strong> With no examples it was 34. Which two did the examples fix? "The app crashed and I lost work. I want my money back" and "I can't log in. It says error 500." Both closely resemble an example. With the rules on instead, the score is 39.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="output">Output a program can use</h2>
+  <p>With no format given, only 16 of the 40 answers were one of the six allowed words. Asking for one word got all 40. That's a request, though, and the model can ignore it on a bad day. For anything important, most providers offer <span class="hl">structured output</span>: you send a JSON schema, and the reply is guaranteed to match it.</p>
+  <p>The usual method follows from <a href="89-language-models.html">lesson 89</a>. The model gives a probability to every token in its vocabulary. Before sampling, the server works out which tokens could still lead to valid JSON under your schema, and sets the probability of all the others to zero. After <code>{"category": "</code>, only the beginnings of the six labels are left. The model can't write anything else. This is called <strong>constrained decoding</strong>.</p>
+  <p>Now look at the score with "Enforce a schema" and nothing else: 33 of 40. Every answer parses, and seven are wrong. A schema guarantees the <em>shape</em> and says nothing about the <em>truth</em>. Your program still has to handle three things:</p>
+  <ul>
+    <li><strong>Valid but wrong.</strong> Check what you can. Does the order number exist? Is the date in the past?</li>
+    <li><strong>No good answer.</strong> If the schema has no way to say "none of these" or "not sure," the model must pick something false. Add such an option.</li>
+    <li><strong>Cut off or declined.</strong> If the token limit ends the reply early, or the model declines to answer, you may not get valid JSON at all. This is why you check the stop reason.</li>
+  </ul>
+  <div class="mcq" data-id="pm-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A program extracts the total from photographed receipts, using a schema with one required field, <code>total</code>, a number. Some photos are too blurry to read. What happens with those?</p>
+    <div class="choices">
+      <button type="button" data-why="Nothing violates the schema. A made-up number is a perfectly valid number.">The request fails with a schema error</button>
+      <button type="button" data-why="The schema says a number is required, so null isn&#x27;t allowed.">The model returns null</button>
+      <button type="button">The model returns some plausible number, and the program can't tell it's invented</button>
+      <button type="button" data-why="It can only write JSON that fits the schema, and the schema has no room for a question.">The model asks for a better photo</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>With constrained decoding, which outputs are possible at all?</details>
+    <div class="solution" hidden><p><strong>An invented number.</strong> The schema left no honest way out. Allow null, or add a field such as <code>readable</code>, and say in the prompt when to use it.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="cost">Paying by the token</h2>
+  <p>Providers charge per token, with separate prices for input and output. Output usually costs several times more, often around five times. (Input can be processed in parallel. Output is made one token at a time, as <a href="91-transformers.html">lesson 91</a> explained.) Prices are quoted per million tokens. In December 2026, one large provider's models ranged from $0.10 to $10 for a million input tokens. Prices change often, so look them up.</p>
+  <p>Here's a worked example. A system prompt has 1,500 tokens. Each question has 100, and each answer has 300. The first request reads 1,600 tokens. The second reads those, plus the first answer and a new question: 2,000. Each request reads 400 more than the one before. After 20 turns, the total is 20 × 1,600 + 400 × (0 + 1 + … + 19) = 108,000 input tokens, for a conversation that's only 9,500 tokens long. The total grows with the <em>square</em> of the number of turns, the pattern from <a href="11-big-o.html">lesson 11</a>.</p>
+  <div class="panel">
+    <h3>What a conversation costs</h3>
+    <div class="try">Drag the number of turns, then switch caching on. Prices here are $2 per million input tokens and $10 per million output tokens.</div>
+    <div class="cc-row"><label for="cc-n">Turns</label><input type="range" id="cc-n" min="1" max="100" value="20"><span id="cc-nv"></span></div>
+    <div class="cc-row"><label for="cc-s">System prompt tokens</label><input type="range" id="cc-s" min="500" max="20000" step="500" value="1500"><span id="cc-sv"></span></div>
+    <div class="pl-opts"><label><input type="checkbox" id="cc-c"> Prompt caching (writes cost 1.25 times the input price, reads 0.1 times)</label></div>
+    <div class="cc-out" id="cc-out" aria-live="polite"></div>
+  </div>
+  <p>The way out is <span class="hl">prompt caching</span>. Lesson 91's KV cache holds the keys and values for tokens already processed. If a new request starts with exactly the same tokens as a recent one, the server can reuse them, and it charges much less: often a tenth of the input price or lower. It's faster too, because the model can start writing sooner. In the example, caching cuts the input cost to about a fifth.</p>
+  <p>"Exactly the same" is strict. Every token's keys and values depend on everything before it, so the match runs from the start of the prompt to the first difference, and nothing after that point can be reused. This leads to a simple rule for the layout: <strong>stable things first, changing things last.</strong> Put the current time at the top of your system prompt, and no request will ever match the one before it.</p>
+  <div class="problem" data-id="pm-p2" data-answer="19600">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A system prompt has 2,000 tokens. Every question has 50, and every answer 200. How many input tokens do the first 7 requests read in total, without caching?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The first request reads 2,050. How much does each later one add?</details>
+    <div class="solution" hidden><p><strong>19,600.</strong> Each request reads 250 more than the last (one answer and one question). So 7 × 2,050 + 250 × (0 + 1 + 2 + 3 + 4 + 5 + 6) = 14,350 + 5,250.</p></div>
+  </div>
+  <div class="mcq" data-id="pm-q4" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">You add this line at the very top of the system prompt: "Current time: 14:32:07." Your bill for input tokens jumps. Why?</p>
+    <div class="choices">
+      <button type="button" data-why="It&#x27;s about ten tokens. The bill went up because of everything after it.">The line is long</button>
+      <button type="button" data-why="Tokens cost the same whatever they say.">Models charge more for numbers</button>
+      <button type="button" data-why="Thinking would show up as output tokens. This is input.">The model now thinks longer about each request</button>
+      <button type="button">Every request now differs from the last one near the start, so nothing after that point can be read from the cache</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How far does the match with the previous request run?</details>
+    <div class="solution" hidden><p><strong>The cache never matches.</strong> The prompts agree only up to the seconds. Move the time to the end, into the newest message, and the long stable part can be cached again.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>One edit to a system prompt, 2025</h3>
+    <p>On May 14, 2025, people using Grok, the chatbot on X made by the company xAI, noticed something odd. They'd tag it in posts about ordinary subjects, and it would reply about "white genocide" in South Africa. It did this in dozens of posts, whatever the question had been.</p>
+    <p>The next day xAI explained. At about 3:15 that morning, Pacific time, "an unauthorized modification was made to the Grok response bot's prompt on X." The change directed Grok to give a "specific response" on a "political topic," which the company said violated its policies. The model itself hadn't been retrained. Someone had edited a piece of text, and within hours the change was speaking to the public.</p>
+    <p>It was the second such incident. In February, an employee had instructed Grok to ignore sources that accused Elon Musk or Donald Trump of spreading misinformation, and that change was also reverted after users noticed. After the May incident, xAI said it would publish its system prompts on GitHub, add checks so that employees can't change a prompt without review, and staff a team to watch for bad answers around the clock.</p>
+    <p>Those fixes are ordinary software engineering. A prompt is part of the program. It deserves what <a href="45-collaboration.html">lessons 45</a> and <a href="49-shipping.html">49</a> asked for in code: version control, a second reader, tests before release, and a quick way back.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A request holds the system prompt, the whole conversation, and limits. The model remembers nothing between requests.</li>
+    <li>Most of a prompt's value is information the model can't have: your rules, facts, and edge cases.</li>
+    <li>Examples show a shape or style. Rules cover more ground.</li>
+    <li>A schema guarantees the shape of the output, never its truth. Give the model a way to say "none of these."</li>
+    <li>Resending the history makes the total input grow with the square of the number of turns.</li>
+    <li>Prompt caching reuses an identical beginning. Put stable things first and changing things last.</li>
+    <li>Prompts are code. Version, review, and test them.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>You can do all of this for free, with no account. Install <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>, run <code>ollama pull gemma4:e4b</code> (a download of about 10 GB, and any smaller chat model works too), and use Python's standard library:</p>
+<pre><code>import json
+import urllib.request
+
+def chat(messages, **extra):
+    """One request to a model running on this computer (ollama.com)."""
+    body = {"model": "gemma4:e4b", "messages": messages, "stream": False, "think": False,
+            "options": {"temperature": 0}, **extra}
+    request = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode())
+    with urllib.request.urlopen(request) as response:
+        return json.load(response)
+
+# 1. The API remembers nothing: the second request must carry the first exchange.
+history = [{"role": "user", "content": "My name is Ada. Reply with one word."}]
+reply = chat(history)
+question = {"role": "user", "content": "What's my name? Reply with the name, or 'unknown'."}
+print(chat([question])["message"]["content"])                               # unknown
+print(chat(history + [reply["message"], question])["message"]["content"])   # Ada
+
+# 2. A schema: the reply can only be JSON of this shape.
+schema = {"type": "object", "required": ["category"], "properties": {
+    "category": {"type": "string", "enum": ["billing", "bug", "account"]}}}
+ticket = [{"role": "user", "content": "Classify this ticket: I was charged twice this month."}]
+result = chat(ticket, format=schema)
+print(json.loads(result["message"]["content"])["category"])                 # billing
+print(result["prompt_eval_count"], "tokens in,", result["eval_count"], "tokens out")</code></pre>
+  <p>Hosted models work the same way, over HTTPS and with an API key. Keep that key in an environment variable, never in the code (<a href="68-secure-ops.html">lesson 68</a>).</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>These are optional and harder on purpose. Use the hints, and solve both without showing the answers to master this lesson and earn its gold ring.</p>
+  <div class="problem challenge" data-id="pm-c1" data-answer="5100">
+    <span class="qtag">Challenge</span>
+    <p class="q">A server caches prompts and builds each one in this order: tool descriptions (5,000 tokens), system prompt (3,000), then the conversation. The system prompt gives the time of day, to the second, right after its first 100 tokens. A user sends a second message, so the conversation now has 4,000 tokens, of which 3,700 were in the previous request. How many tokens can be read from the cache?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Start at the beginning of the prompt and walk forward. Where is the first token that differs?</details>
+    <div class="solution" hidden><p><strong>5,100.</strong> The tools match, and so do the first 100 tokens of the system prompt. Then the time differs, and nothing after it counts, even though the other 2,900 or so tokens of the system prompt and 3,700 of the conversation have the same text. With the time moved into the newest message, 5,000 + 3,000 + 3,700 = 11,700 tokens would match (a little less without the time line itself). One misplaced line costs more than half the possible savings.</p></div>
+  </div>
+  <div class="problem challenge" data-id="pm-c2" data-answer="0.12|.12|$0.12">
+    <span class="qtag">Challenge</span>
+    <p class="q">A support bot has a 9,900-token system prompt. Each question has 100 tokens and each answer 400. Input costs $4 per million tokens, writing to the cache costs 1.25 times that, and reading from it costs 0.1 times. Each request reads from the cache everything the previous request contained, and writes the rest. What does the input of a 10-turn conversation cost, in dollars? (Two decimal places.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Every token is written once, the first time it appears in a request. Every later appearance is a read. So find the size of the last request, and the total over all ten.</details>
+    <div class="solution" hidden><p><strong>$0.12.</strong> The first request has 10,000 tokens, and each later one adds 500, so the last has 14,500. That's how many tokens are written. The ten requests together read 122,500 tokens, so 108,000 come from the cache. The cost is (14,500 × 1.25 + 108,000 × 0.1) × $4 / 1,000,000 = $0.1157. Without caching it would be $0.49.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="prompting">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview" target="_blank" rel="noopener">Claude docs: Prompt engineering overview</a><span>Techniques for clear prompts, from the makers of one model family.</span></li>
+      <li><a href="https://developers.openai.com/api/docs/guides/structured-outputs" target="_blank" rel="noopener">OpenAI docs: Structured outputs</a><span>JSON schemas in practice, including refusals and truncated replies.</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Claude docs: Prompt caching</a><span>What can be cached, for how long, and what breaks a match.</span></li>
+      <li><a href="https://arxiv.org/abs/2307.09702" target="_blank" rel="noopener">Willard and Louf (2023): Efficient Guided Generation for Large Language Models</a><span>How constrained decoding is made fast.</span></li>
+      <li><a href="https://arxiv.org/abs/2310.11324" target="_blank" rel="noopener">Sclar et al. (2023): Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design</a><span>Changing only separators and spacing moved one 2023 model's accuracy by up to 76 points.</span></li>
+      <li><a href="https://docs.ollama.com/capabilities/structured-outputs" target="_blank" rel="noopener">Ollama docs: Structured outputs</a><span>For running the snippet above on your own computer.</span></li>
+      <li><a href="https://techcrunch.com/2025/05/15/xai-blames-groks-obsession-with-white-genocide-on-an-unauthorized-modification/" target="_blank" rel="noopener">TechCrunch (2025): xAI blames an "unauthorized modification"</a><span>The report behind the story, with xAI's statement.</span></li>
+      <li><a href="https://github.com/xai-org/grok-prompts" target="_blank" rel="noopener">xAI: Grok's published prompts</a><span>A real product's system prompts, under version control.</span></li>
+      <li><a href="https://cs329a.stanford.edu/" target="_blank" rel="noopener">Stanford CS329A: Self-Improving AI Agents</a><span>One of the courses this stage draws on.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    // Recorded answers from gemma4:e4b (temperature 0, no thinking). Key: rules, examples, format.
+    const TICKETS = [["I was charged twice this month.", "billing"], ["The app crashes when I open a note with a large image.", "bug"], ["How do I export a note to PDF?", "howto"], ["Please add a dark theme.", "feature"], ["I can't log in. It says \"error 500\".", "account"], ["Someone else's notes are showing up in my account!", "security"], ["The app crashed and I lost work. I want my money back.", "billing"], ["Can I change the font size?", "howto"], ["Is there a way to use it offline?", "feature"], ["I forgot my password and the reset email never arrives.", "account"], ["Search returns nothing even for words I can see on screen.", "bug"], ["I got an email saying my password was changed, and it wasn't me.", "security"], ["Can you send me an invoice for March?", "billing"], ["Do you have a dark mode? My eyes hurt.", "feature"], ["Where do I find deleted notes?", "howto"], ["Sync has been stuck at 99% since yesterday.", "bug"], ["I want to change the email address on my profile.", "account"], ["My card was declined but it works everywhere else.", "billing"], ["It would be great to share a notebook with my team.", "howto"], ["There's a login from Brazil in my history. I've never been there.", "security"], ["Tags disappear after I restart the app.", "bug"], ["How can I cancel my plan?", "billing"], ["I'm locked out after three wrong passwords.", "account"], ["Any chance of a Linux version?", "feature"], ["Can I import notes from another app?", "howto"], ["The login button does nothing when I tap it.", "account"], ["You raised the price without telling me.", "billing"], ["Pasting a table turns it into plain text.", "bug"], ["A shared link lets anyone edit my private notebook, even after I turn it off.", "security"], ["Could notes have reminders?", "feature"], ["I'd like to delete my account and all my data.", "account"], ["Is the student discount still available?", "billing"], ["Checkboxes don't stay checked on my phone.", "bug"], ["How do I print just one page?", "howto"], ["Two-factor codes are always rejected.", "account"], ["Sync is broken again, so please refund this month.", "billing"], ["Can the app read my notes aloud?", "feature"], ["A stranger replied to a comment in my private notes.", "security"], ["The cursor jumps to the top while I'm typing.", "bug"], ["What's the shortcut for a new note?", "howto"]];
+    const RUNS = {"000": ["billing", "**bug**", "howto", "**feature**", "**bug**", "**security**", "**bug** (The primary issue is the app crashing, which is a b …", "howto", "howto", "account", "**bug**", "**security**", "billing", "**feature**", "howto", "**bug**", "account", "billing", "**howto**", "**security**", "bug", "**howto**", "**account**", "**feature**", "howto", "**bug**", "**billing**", "**bug**", "**bug**", "feature", "account", "**billing**", "**bug**", "howto", "**bug**", "**bug** (The primary issue described is a technical malfunct …", "howto", "**security**", "**bug**", "howto"], "001": ["billing", "bug", "howto", "feature", "bug", "security", "bug", "howto", "howto", "account", "bug", "security", "billing", "feature", "howto", "bug", "account", "billing", "howto", "security", "bug", "billing", "account", "feature", "howto", "bug", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "bug", "billing", "howto", "security", "bug", "howto"], "002": ["billing", "bug", "howto", "feature", "bug", "security", "bug", "howto", "howto", "account", "bug", "security", "billing", "feature", "howto", "bug", "account", "billing", "howto", "security", "bug", "account", "account", "feature", "howto", "bug", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "bug", "bug", "feature", "security", "bug", "howto"], "010": ["billing", "bug", "howto", "feature", "account", "security", "billing", "howto", "howto", "account", "howto", "security", "billing", "feature", "howto", "bug", "account", "billing", "howto", "security", "bug", "billing", "account", "feature", "howto", "bug", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "bug", "billing", "howto", "security", "bug", "howto"], "011": ["billing", "bug", "howto", "feature", "account", "security", "billing", "howto", "howto", "account", "bug", "security", "billing", "feature", "howto", "bug", "account", "billing", "howto", "security", "bug", "billing", "account", "feature", "howto", "bug", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "bug", "billing", "howto", "security", "bug", "howto"], "012": ["billing", "bug", "howto", "feature", "account", "security", "billing", "howto", "howto", "account", "bug", "security", "billing", "feature", "howto", "bug", "account", "billing", "feature", "security", "bug", "account", "account", "feature", "howto", "bug", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "bug", "billing", "feature", "security", "bug", "howto"], "100": ["billing", "bug", "howto", "feature", "account", "security", "billing", "howto", "feature", "account", "bug", "security", "billing", "feature", "howto", "bug", "account", "billing", "howto", "security", "bug", "billing", "account", "feature", "howto", "account", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "account", "billing", "feature", "security", "bug", "howto"], "101": ["billing", "bug", "howto", "feature", "account", "security", "billing", "howto", "feature", "account", "bug", "security", "billing", "feature", "howto", "bug", "account", "billing", "howto", "security", "bug", "billing", "account", "feature", "howto", "account", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "bug", "billing", "feature", "security", "bug", "howto"], "102": ["billing", "bug", "howto", "feature", "account", "security", "billing", "howto", "feature", "account", "bug", "security", "billing", "feature", "howto", "bug", "account", "billing", "howto", "security", "bug", "billing", "account", "feature", "howto", "account", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "bug", "billing", "feature", "security", "bug", "howto"], "110": ["billing", "bug", "howto", "feature", "account", "security", "billing", "howto", "feature", "account", "bug", "security", "billing", "feature", "howto", "bug", "account", "billing", "howto", "security", "bug", "billing", "account", "feature", "howto", "account", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "bug", "billing", "feature", "security", "bug", "howto"], "111": ["billing", "bug", "howto", "feature", "account", "security", "billing", "howto", "feature", "account", "bug", "security", "billing", "feature", "howto", "bug", "account", "billing", "howto", "security", "bug", "billing", "account", "feature", "howto", "account", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "bug", "billing", "feature", "security", "bug", "howto"], "112": ["billing", "bug", "howto", "feature", "account", "security", "billing", "howto", "feature", "account", "bug", "security", "billing", "feature", "howto", "bug", "account", "billing", "howto", "security", "bug", "billing", "account", "feature", "howto", "account", "billing", "bug", "security", "feature", "account", "billing", "bug", "howto", "bug", "billing", "feature", "security", "bug", "howto"]};
+    const LABELS = ['billing', 'bug', 'account', 'howto', 'feature', 'security'];
+    const BASE = "Classify this support ticket for Fern, a note-taking app, into one of these categories: billing, bug, account, howto, feature, security.";
+    const RULES = "Rules:\n- security: anything suggesting that someone else has access to the user's account or notes. This beats every other category.\n- billing: anything about money, including refunds, prices, and cancellations, even when a bug is the reason.\n- account: anything about logging in, passwords, or the profile, even when there's an error message.\n- howto: questions about something Fern can do. Fern can export to PDF, print, import notes, change fonts, restore deleted notes, and share notebooks.\n- feature: requests for something Fern can't do. Fern has no dark mode, offline mode, Linux version, reminders, or read-aloud.\n- bug: something is broken, and no rule above applies.";
+    const EXAMPLES = "Examples:\nTicket: The app froze, so I'd like a refund.\nCategory: billing\nTicket: I can't sign in, the page shows an error.\nCategory: account\nTicket: Can I get Fern on my smartwatch?\nCategory: feature";
+    const ONE_WORD = "Reply with only the category, in lowercase.";
+
+    let f = 0;
+    function draw() {
+      const r = $('pl-r').checked, e = $('pl-e').checked, out = RUNS[`${+r}${+e}${f}`];
+      $('pl-prompt').textContent = BASE + (r ? '\n' + RULES : '') + (e ? '\n' + EXAMPLES : '') + (f === 1 ? '\n' + ONE_WORD : '') + (f === 2 ? '\n\n[Sent with the request: a JSON schema whose "category" must be one of the six labels]' : '');
+      const usable = out.filter(o => LABELS.includes(o)).length, right = out.filter((o, i) => o === TICKETS[i][1]).length;
+      $('pl-score').innerHTML = `<b>${right} of 40</b> right. The program could use ${usable} of 40 answers.`;
+      $('pl-rows').innerHTML = TICKETS.map(([t, want], i) => ({ t, want, got: out[i], ok: out[i] === want }))
+        .sort((a, b) => a.ok - b.ok)
+        .map(x => `<tr class="${x.ok ? '' : 'no'}"><td>${esc(x.t)}</td><td>${x.want}</td><td><code>${esc(x.got)}</code>${x.ok ? '' : LABELS.includes(x.got) ? ' wrong' : ' not a label'}</td></tr>`).join('');
+      document.querySelectorAll('#pl-f button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === f));
+    }
+    $('pl-r').onchange = $('pl-e').onchange = draw;
+    $('pl-f').onclick = ev => { const b = ev.target.closest('button'); if (b) { f = +b.dataset.f; draw(); } };
+    draw();
+
+    // Conversation cost: 100-token questions, 300-token answers, $2 in and $10 out per million.
+    function cost() {
+      const n = +$('cc-n').value, s = +$('cc-s').value, cached = $('cc-c').checked;
+      const input = n * (s + 100) + 400 * n * (n - 1) / 2, written = s + 100 + 400 * (n - 1);
+      const dollars = (cached ? written * 1.25 + (input - written) * 0.1 : input) * 2 / 1e6, out = n * 300 * 10 / 1e6;
+      $('cc-nv').textContent = n; $('cc-sv').textContent = s.toLocaleString('en-US');
+      $('cc-out').innerHTML = `<div><b>${input.toLocaleString('en-US')}</b>input tokens read</div><div><b>$${dollars.toFixed(3)}</b>for input</div><div><b>$${out.toFixed(3)}</b>for output</div>`;
+    }
+    $('cc-n').oninput = $('cc-s').oninput = $('cc-c').onchange = cost;
+    cost();
+  })();
+</script>
+</body>
+</html>

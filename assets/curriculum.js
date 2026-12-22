@@ -211,6 +211,18 @@ window.CURRICULUM = [
       { id: 'post-training', title: 'From text predictor to assistant', href: 'lessons/93-post-training.html', minutes: 50 },
     ],
   },
-  { title: 'Building with AI', summary: 'Prompting, retrieval, tool use, agents, evaluation, and shipping AI features responsibly.', sources: ['Stanford CS329A', 'Berkeley CS294 (LLM agents)', 'Vendor docs'] },
+  {
+    title: 'Building with AI',
+    summary: 'Prompting, retrieval, tool use, agents, evaluation, and shipping AI features responsibly.',
+    sources: ['Stanford CS329A', 'Berkeley CS294 (LLM agents)', 'Vendor docs'],
+    lessons: [
+      { id: 'prompting', title: 'Talking to a model from code', href: 'lessons/94-prompting.html', minutes: 45 },
+      { id: 'rag', title: 'Giving a model your documents', minutes: 50 },
+      { id: 'tool-use', title: 'Tools and MCP', minutes: 45 },
+      { id: 'agents', title: 'Agents', minutes: 50 },
+      { id: 'ai-evals', title: 'Testing AI features', minutes: 50 },
+      { id: 'shipping-ai', title: 'Shipping AI features safely', minutes: 50 },
+    ],
+  },
   { title: 'Where AI is heading', summary: 'Scaling, reasoning models, agents at work, safety, and how to keep learning as it changes.', sources: ['Stanford CS324', 'Research papers', 'Lab reports'] },
 ];
