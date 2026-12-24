@@ -155,7 +155,7 @@
     <li><strong>Integrity</strong>: any tampering is detected.</li>
     <li><strong>Authentication</strong>: you're talking to the real <code>example.com</code>. The server presents a <em>certificate</em>, its public key signed by a certificate authority your browser or OS already trusts. Without this, an attacker could simply encrypt to you while pretending to be the site.</li>
   </ul>
-  <p>The TLS handshake agrees on keys before any HTTP is sent. TLS 1.3 (2018) does it in one round trip, after TCP's one. What HTTPS doesn't promise is that the site is honest: a phishing site can have a perfectly valid certificate for its own lookalike name. The padlock means "private connection to this name", nothing more. HTTPS became the default in the late 2010s, helped by Let's Encrypt, a free certificate authority launched in 2015, and by browsers labeling plain HTTP pages "Not secure".</p>
+  <p>The TLS handshake agrees on keys before any HTTP is sent. TLS 1.3 (2018) does it in one round trip, after TCP's one. Certificates expire, so that a stolen key isn't useful for long, and the allowed lifetime is shrinking: at most 200 days since March 2026, 100 from March 2027, and 47 from March 2029. At that pace nobody renews by hand, so set up automatic renewal from the start. What HTTPS doesn't promise is that the site is honest: a phishing site can have a perfectly valid certificate for its own lookalike name. The padlock means "private connection to this name", nothing more. HTTPS became the default in the late 2010s, helped by Let's Encrypt, a free certificate authority launched in 2015, and by browsers labeling plain HTTP pages "Not secure".</p>
 
   <div class="problem" data-id="http-p2" data-answer="2|two">
     <span class="qtag">Practice 2</span>
@@ -247,6 +247,7 @@ print(headers.decode())                        # HTTP/1.1 200 OK, then the heade
       <li><a href="https://www.rfc-editor.org/rfc/rfc8446" target="_blank" rel="noopener">RFC 8446: TLS 1.3</a><span>The protocol behind HTTPS today.</span></li>
       <li><a href="https://www.rfc-editor.org/rfc/rfc9114" target="_blank" rel="noopener">RFC 9114: HTTP/3</a><span>HTTP over QUIC.</span></li>
       <li><a href="https://signalvnoise.com/archives2/google_web_accelerator_hey_not_so_fast_an_alert_for_web_app_designers.php" target="_blank" rel="noopener">Signal v. Noise: Google Web Accelerator, hey, not so fast</a><span>37signals' 2005 post from the story.</span></li>
+      <li><a href="https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/" target="_blank" rel="noopener">CA/Browser Forum (2025): Ballot SC-081v3</a><span>The schedule for shorter certificates.</span></li>
     </ul>
   </section>
 </main>

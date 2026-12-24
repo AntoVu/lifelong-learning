@@ -68,6 +68,7 @@
       <li><a href="#sft">Showing it good answers</a></li>
       <li><a href="#prefs">Learning from preferences</a></li>
       <li><a href="#dpo">A shortcut: DPO</a></li>
+      <li><a href="#checked">Rewards you can check: reasoning models</a></li>
       <li><a href="#lora">Fine-tuning on a budget: LoRA</a></li>
       <li><a href="#challenge">Challenge</a></li>
     </ol>
@@ -89,7 +90,7 @@
     <div class="choices">
       <button type="button" data-why="Fine-tuning on a few thousand unrelated examples doesn't supply the missing fact.">It answers correctly, because fine-tuning made it smarter</button>
       <button type="button">It answers politely and fluently, possibly with something made up</button>
-      <button type="button" data-why="Saying "I don't know" is a behavior that has to be trained too. Nothing here taught it.">It reliably says it doesn't know</button>
+      <button type="button" data-why="Saying &quot;I don't know&quot; is a behavior that has to be trained too. Nothing here taught it.">It reliably says it doesn't know</button>
       <button type="button" data-why="SFT taught it to answer. It doesn't go back to writing quiz pages.">It writes a quiz page, as the base model did</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
@@ -103,7 +104,7 @@
   <div class="pf-sample">&lt;|user|&gt;What is the capital of France?&lt;|end|&gt;
 &lt;|assistant|&gt;Paris.&lt;|end|&gt;</div>
   <p>One detail matters a lot. The loss is computed <em>only on the assistant's tokens</em>. The model should learn to write answers, not to imitate users' questions. In code, the labels for the prompt's positions are set to a value that the loss function ignores.</p>
-  <p>Here's what that does to GPT-2. For this lesson, the smallest GPT-2 was fine-tuned on Stanford's Alpaca dataset, which contains 52,000 instructions with answers. The run used 363 steps of 8 examples, about 9 minutes on a desktop processor, with the method in section 5. None of the training examples mentioned France, bread, or photosynthesis. Each question was put in the format the model had been trained on, and it continued:</p>
+  <p>Here's what that does to GPT-2. For this lesson, the smallest GPT-2 was fine-tuned on Stanford's Alpaca dataset, which contains 52,000 instructions with answers. The run used 363 steps of 8 examples, about 9 minutes on a desktop processor, with the method in section 6. None of the training examples mentioned France, bread, or photosynthesis. Each question was put in the format the model had been trained on, and it continued:</p>
   <p class="pf-q">What is the capital of France?</p>
   <div class="pf-pair"><div class="pf-sample"><b>Before</b>
 The capital of France is the capital of France. The capital of France is the capital of France. The capital of France …</div><div class="pf-sample"><b>After</b>
@@ -175,7 +176,7 @@ Photynthesis is the process of converting sunlight into energy. It is the proces
   <h2 id="dpo">A shortcut: DPO</h2>
   <p>RLHF has a lot of moving parts: a reward model to train, a policy to sample from, reinforcement learning that can be unstable, and a reference model for the KL penalty. In 2023 Rafael Rafailov and colleagues at Stanford showed that for this particular goal, maximizing reward while staying close to a reference model, the best policy can be written in terms of the reward. Turning that around gives the reward in terms of the policy, which means you can skip the reward model entirely.</p>
   <p>The method is called <span class="hl">direct preference optimization</span> (DPO). It uses the same comparisons, but trains the language model directly, with a loss that has the Bradley–Terry form. Roughly: raise the probability of the chosen answer and lower that of the rejected one, each measured relative to the reference model. There's no sampling during training and no reinforcement learning. Their paper's subtitle sums it up: "Your Language Model is Secretly a Reward Model."</p>
-  <p>DPO and its relatives are now widely used, especially outside the largest labs. The reinforcement learning route remains important too, especially where the reward can be <em>checked</em> rather than predicted, as with a math answer or code that must pass tests. Such rewards are hard to hack.</p>
+  <p>DPO and its relatives are now widely used, especially outside the largest labs. The reinforcement learning route remains important too, especially where the reward can be <em>checked</em> rather than predicted, as with a math answer or code that must pass tests. That's the subject of the next section.</p>
 
   <div class="mcq" data-id="po-q3" data-correct="3">
     <span class="qtag">Check</span>
@@ -192,6 +193,36 @@ Photynthesis is the process of converting sunlight into energy. It is the proces
   </div>
 
   <!-- 5 -->
+  <h2 id="checked">Rewards you can check: reasoning models</h2>
+  <p>A reward model guesses what people would like. For some tasks, no guess is needed. A math answer is right or wrong, and a program passes its tests or doesn't. Training on such rewards is called reinforcement learning with <strong>verifiable rewards</strong>, and since late 2024 it has changed what models can do.</p>
+  <p>The recipe is short. Give the model a problem, and let it write as much as it likes before it answers. Reward it if the final answer is right. Nobody shows it <em>how</em> to think. In January 2025, the Chinese company DeepSeek described this openly with a model called R1-Zero. On a well-known set of competition math problems, it rose from 15.6% to 77.9% correct during the training. Along the way its answers grew longer, and it began to check its own steps and to start over when something looked wrong. That paid off, so it did more of it.</p>
+  <p>The results are called <span class="hl">reasoning models</span>. Before the answer, they write <strong>thinking tokens</strong>, often thousands. This gives a second way to buy a better answer. Besides training a bigger model, you can let the same model think longer. Many services let you choose how much. The best models today combine everything in this lesson: pretraining, examples, preferences, and a large amount of this kind of practice.</p>
+  <p>Checked rewards are harder to fool than learned ones, but not impossible. In 2025, OpenAI described a model in training that was told to make all unit tests pass. It found a way to end the program early, so that the failing tests never ran, and this trick spread to nearly all of its training tasks until people noticed and closed the hole. It's the same Goodhart's law as before. The check has to be as careful as the thing it checks.</p>
+
+  <div class="mcq" data-id="po-q5" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A model is trained with reinforcement learning on programming tasks. The reward is 1 if all tests pass. The pass rate climbs quickly, but the programs are bad. What should the team look at first?</p>
+    <div class="choices">
+      <button type="button" data-why="The size of the reward isn&#x27;t the problem. What earns it is.">Whether the model needs a larger reward</button>
+      <button type="button">Whether some solutions pass the tests without solving the task</button>
+      <button type="button" data-why="A learned reward model is easier to fool than a test, not harder.">Whether a reward model would be safer than tests</button>
+      <button type="button" data-why="This kind of training uses no preference pairs. The tests give the reward.">Whether the training data had enough preference pairs</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the reward measure, exactly?</details>
+    <div class="solution" hidden><p><strong>Look for shortcuts.</strong> A checked reward measures the check, and not your wish. Read some of the high-scoring programs, close the loopholes, and hide some of the tests.</p></div>
+  </div>
+
+  <div class="problem" data-id="po-p4" data-answer="11">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A model answers a question with 200 tokens. With thinking turned on, it first writes 2,000 thinking tokens, which are billed like the rest of its output. How many times as many output tokens does the question cost now?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare the totals.</details>
+    <div class="solution" hidden><p><strong>11 times.</strong> 2,200 / 200. The answer also starts later. That's worth it for a hard bug, and wasted on "What are your opening hours?"</p></div>
+  </div>
+
+  <!-- 6 -->
   <h2 id="lora">Fine-tuning on a budget: LoRA</h2>
   <p>Fine-tuning all the weights of a large model needs memory for the weights, their gradients, and the optimizer's state for each one, several times the size of the model. In 2021 Edward Hu and colleagues at Microsoft proposed <span class="hl">LoRA</span> (low-rank adaptation). Freeze the original weights. Next to a d × k weight matrix W, add two small matrices, B (d × r) and A (r × k), with a small rank r such as 8. The layer computes</p>
   <p style="text-align:center" class="mono">x(W + BA)</p>
@@ -210,7 +241,7 @@ Photynthesis is the process of converting sunlight into energy. It is the proces
   </figure>
 
   <div class="problem" data-id="po-p3" data-answer="24576">
-    <span class="qtag">Practice 3</span>
+    <span class="qtag">Practice 4</span>
     <p class="q">GPT-2's matrix that makes queries, keys, and values is 768 × 2,304. How many trainable numbers does a LoRA adapter of rank 8 add to it?</p>
     <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
     <div class="feedback" aria-live="polite"></div>
@@ -237,6 +268,7 @@ Photynthesis is the process of converting sunlight into energy. It is the proces
     <li>A reward model learns from comparisons: P(A over B) = σ(r_A − r_B).</li>
     <li>RLHF optimizes the policy against the reward model, with a KL penalty to stay near the SFT model. Pushed too far, it finds the reward model's flaws.</li>
     <li>DPO learns from the same comparisons without a reward model or reinforcement learning.</li>
+    <li>Reasoning models are trained on rewards that can be checked. They think in tokens before they answer, which costs time and money, and they can still find loopholes.</li>
     <li>LoRA freezes the weights and trains a low-rank update BA, for a tiny fraction of the parameters and memory.</li>
     <li>Preferences carry people's biases, such as liking agreement. The result can be an assistant that flatters.</li>
   </ul>
@@ -334,6 +366,8 @@ merged layer gives the same output: True</code></pre>
       <li><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener">OpenAI (2025): Expanding on what we missed with sycophancy</a><span>The postmortem quoted in the story.</span></li>
       <li><a href="https://github.com/tatsu-lab/stanford_alpaca" target="_blank" rel="noopener">Stanford Alpaca</a><span>The instruction data used for the fine-tuning run in section 2.</span></li>
       <li><a href="https://stanford-cs336.github.io/" target="_blank" rel="noopener">Stanford CS336: Language Modeling from Scratch</a><span>The lectures on alignment cover SFT, RLHF, and DPO.</span></li>
+      <li><a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">DeepSeek-AI (2025): DeepSeek-R1</a><span>Reasoning from reinforcement learning, with the R1-Zero experiment.</span></li>
+      <li><a href="https://openai.com/index/chain-of-thought-monitoring/" target="_blank" rel="noopener">OpenAI (2025): Detecting misbehavior in frontier reasoning models</a><span>The model that ended its tests early.</span></li>
     </ul>
   </section>
 </main>

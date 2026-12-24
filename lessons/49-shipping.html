@@ -104,7 +104,7 @@
 
   <p>An image is built from a <code>Dockerfile</code>, a recipe of steps. Each step produces a cached <em>layer</em>, so rebuilding after a code change reuses the slow layers (like installing dependencies) if they didn't change. That's why the dependency list is copied before the code:</p>
 <pre><code># Dockerfile
-FROM python:3.13-slim                  # start from an official image with Python installed
+FROM python:3.15-slim                  # start from an official image with Python installed
 WORKDIR /app
 COPY requirements.txt .                # dependencies first: this layer stays cached...
 RUN pip install --no-cache-dir -r requirements.txt
@@ -143,10 +143,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4        # get the code
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7        # get the code
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.15"
       - run: pip install -r requirements.txt
       - run: ruff check .                 # lint: fast, so it goes first
       - run: pytest -q                    # tests: any failure fails the job</code></pre>
@@ -263,7 +263,7 @@ jobs:
   <h3>Try it on your own computer</h3>
   <p>Add the workflow above to a repository of yours, as <code>.github/workflows/ci.yml</code>, push it, and open a pull request: GitHub runs it and shows the result on the PR. To try containers, install Docker Desktop (or Docker Engine on Linux), then:</p>
 <pre><code>docker run --rm hello-world                  # pulls a tiny image and runs it
-docker run --rm -it python:3.13-slim python  # a Python shell inside a container
+docker run --rm -it python:3.15-slim python  # a Python shell inside a container
 docker ps -a                                 # containers on this machine
 docker images                                # images you've downloaded</code></pre>
 

@@ -143,6 +143,8 @@
     <div class="solution" hidden><p><strong>Only the current token and its position.</strong> That makes it an expensive bigram model. The table in the next section confirms it: without attention, the perplexity comes out at 11.99, and <a href="89-language-models.html#perplexity">lesson 89</a>'s table for one character of context said 12.01.</p></div>
   </div>
 
+  <p>Many of today's largest models change the MLP step. In a <span class="hl">mixture of experts</span>, a block has many MLPs side by side, and a small network picks a few of them for each token. DeepSeek-V3, for example, has 671 billion parameters but uses only 37 billion for any one token. The model can hold much more without costing much more to run, although all of it still has to fit in memory. Everything else in this lesson stays the same.</p>
+
   <!-- 3 -->
   <h2 id="stream">Residuals and layer norm</h2>
   <p>Neither attention nor the MLP <em>replaces</em> a token's vector. Each one computes a change, and the change is added. That's <a href="84-cnns.html">lesson 84</a>'s residual connection:</p>
@@ -381,6 +383,7 @@ GPT-2 XL     1,557,611,200</code></pre>
       <li><a href="https://arxiv.org/abs/2002.04745" target="_blank" rel="noopener">Xiong et al. (2020): On Layer Normalization in the Transformer Architecture</a><span>Why the norm goes before each part.</span></li>
       <li><a href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener">Su et al. (2021): RoFormer</a><span>Rotary position embeddings.</span></li>
       <li><a href="https://arxiv.org/abs/2502.07776" target="_blank" rel="noopener">Gu et al. (2025): Auditing Prompt Caching in Language Model APIs</a><span>The timing study in the story.</span></li>
+      <li><a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-AI (2024): DeepSeek-V3 Technical Report</a><span>A mixture-of-experts model described in detail.</span></li>
     </ul>
   </section>
 </main>

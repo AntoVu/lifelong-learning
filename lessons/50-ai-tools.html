@@ -40,7 +40,7 @@
     <h2 id="rv-title" style="margin-top:0;font-size:1.25rem">Review the AI's code</h2>
     <div class="try">You asked an AI assistant for a function. It answered quickly and confidently. Click every line you think has a problem (click again to unflag), tick the box if something important is missing, then check your review. Read the project notes first: the assistant never saw them.</div>
     <div class="rv-ask"><b>You:</b> Write a Python function that returns a customer's average order value from the <code>orders</code> table in our SQLite database.</div>
-    <div class="rv-notes" id="rv-notes"><b>Project notes (in your team's docs, not given to the assistant):</b> Orders have a <code>status</code> column. Cancelled orders have <code>status = 'cancelled'</code> and must never count toward revenue figures. Customer IDs come from the URL, so treat them as untrusted input.</div>
+    <div class="rv-notes" id="rv-notes"><b>Project notes (in your team's docs, not given to the assistant):</b> Orders have a <code>status</code> column. Canceled orders have <code>status = 'canceled'</code> and must never count toward revenue figures. Customer IDs come from the URL, so treat them as untrusted input.</div>
     <div class="rv-code" id="rv-code" role="group" aria-label="The assistant's code. Click a line to flag it."></div>
     <div class="rv-row"><label><input type="checkbox" id="rv-missing"> Something the code needs is missing entirely</label></div>
     <div class="rv-row"><button class="btn" type="button" id="rv-check">Check my review</button><button class="linkish" type="button" id="rv-reset">Start over</button></div>
@@ -95,13 +95,13 @@
 
   <!-- 2 -->
   <h2 id="context">Context is everything</h2>
-  <p>Most bad AI output starts with missing context, as in the widget, where the model never saw the rule about cancelled orders. Anthropic's engineers call the skill <span class="hl">context engineering</span>: "the set of strategies for curating and maintaining the optimal set of tokens (information)" the model sees, and they put the goal simply: find "the smallest possible set of high-signal tokens that maximize the likelihood of some desired outcome." In practice, a good request includes:</p>
+  <p>Most bad AI output starts with missing context, as in the widget, where the model never saw the rule about canceled orders. Anthropic's engineers call the skill <span class="hl">context engineering</span>: "the set of strategies for curating and maintaining the optimal set of tokens (information)" the model sees, and they put the goal simply: find "the smallest possible set of high-signal tokens that maximize the likelihood of some desired outcome." In practice, a good request includes:</p>
   <ul>
     <li><strong>The goal and why</strong>: what you're building and what it's for.</li>
     <li><strong>Constraints</strong>: language, versions, libraries to use or avoid, style, performance limits, business rules.</li>
     <li><strong>The relevant code</strong>: the files and functions involved, not the whole repository. Agents can search for these, but pointing them at the right place saves time and mistakes.</li>
     <li><strong>Examples</strong>: an input with its expected output, or an existing function to imitate.</li>
-    <li><strong>A definition of done</strong>: "all tests in <code>test_orders.py</code> pass, and add tests for empty and cancelled orders."</li>
+    <li><strong>A definition of done</strong>: "all tests in <code>test_orders.py</code> pass, and add tests for empty and canceled orders."</li>
   </ul>
   <p>Projects capture the context every task needs in instruction files that tools load automatically, such as <code>CLAUDE.md</code> for Claude Code or <code>AGENTS.md</code>, a format several tools share: how to build and test, conventions, architecture, and gotchas. Some teams keep a whole small wiki of these notes, written for both people and models, and ask the AI to update it when it learns something new. It's the same idea as a good README (lesson 3), aimed at a reader who starts every session from zero.</p>
   <p>More isn't always better. Models get worse at using information as their context fills up, an effect researchers call <em>context rot</em>, so long, wandering sessions degrade. When a task changes, start a fresh session with a short summary of what matters instead of carrying everything along.</p>
@@ -111,7 +111,7 @@
     <p class="q">Which request is most likely to get correct code on the first try?</p>
     <div class="choices">
       <button type="button" data-why="No constraints, no project details, no definition of done: the model has to guess everything that matters.">"Write an average order value function."</button>
-      <button type="button">"Write <code>average_order_value(db_path, customer_id)</code> in Python with sqlite3. Exclude orders with status 'cancelled'. Use a parameterized query; customer_id is untrusted. Return None if there are no orders. Add pytest tests for those cases."</button>
+      <button type="button">"Write <code>average_order_value(db_path, customer_id)</code> in Python with sqlite3. Exclude orders with status 'canceled'. Use a parameterized query; customer_id is untrusted. Return None if there are no orders. Add pytest tests for those cases."</button>
       <button type="button" data-why="Pasting the entire repository buries the relevant parts; more tokens isn't more signal.">"Here is our entire repository (40,000 lines). Write the function."</button>
       <button type="button" data-why="Tone doesn't add information; the model still lacks the rules it needs.">"Please, please write a really good, bug-free average order value function."</button>
     </div>
@@ -139,7 +139,7 @@
     <figcaption>An agent is a model in a loop with tools. Each tool result becomes part of the context for the next decision.</figcaption>
   </figure>
 
-  <p>Every AI application used to wire up tools its own way. The <span class="hl">Model Context Protocol</span> (MCP), an open standard Anthropic introduced in November 2024, standardizes it: a tool provider writes one MCP <em>server</em> (for GitHub, a database, a design tool, a company wiki), and any MCP-compatible <em>client</em>, such as Claude Code, an IDE, or a chat app, can use it. OpenAI and Google adopted it in 2025, and in December 2025 Anthropic donated it to the Agentic AI Foundation under the Linux Foundation. Under the hood it's JSON messages between client and server, the kind of protocol stage 6 taught you to read.</p>
+  <p>Every AI application used to wire up tools its own way. The <span class="hl">Model Context Protocol</span> (MCP), an open standard Anthropic introduced in November 2024, standardizes it: a tool provider writes one MCP <em>server</em> (for GitHub, a database, a design tool, a company wiki), and any MCP-compatible <em>client</em>, such as Claude Code, an IDE, or a chat app, can use it. OpenAI and Google adopted it in 2025, and in December 2025 Anthropic donated it to the Agentic AI Foundation under the Linux Foundation. Under the hood it's JSON messages between client and server, the kind of protocol stage 6 taught you to read. <a href="96-tool-use.html">Lesson 96</a> looks inside it.</p>
   <p>Some tools, including Claude Code, also support <span class="hl">skills</span>: folders of instructions, and sometimes scripts, that teach the agent a specific procedure, such as "how we write database migrations" or "how to make a slide deck". The agent sees only a short description of each skill and loads the full instructions when a task needs them, which keeps the context small. Together, instruction files, MCP servers, and skills are how a team turns a general model into one that works the way the team does.</p>
 
   <div class="mcq" data-id="ai-q3" data-correct="0">
@@ -172,7 +172,7 @@
     <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
     <div class="feedback" aria-live="polite"></div>
     <details class="hint"><summary>Hint</summary>Press "Check my review"; the list counts them.</details>
-    <div class="solution" hidden><p><strong>5</strong>: SQL injection, a method that doesn't exist, division by zero for customers with no orders, a connection that's never closed (the line after <code>return</code> never runs), and cancelled orders counted as revenue.</p></div>
+    <div class="solution" hidden><p><strong>5</strong>: SQL injection, a method that doesn't exist, division by zero for customers with no orders, a connection that's never closed (the line after <code>return</code> never runs), and canceled orders counted as revenue.</p></div>
   </div>
 
   <div class="mcq" data-id="ai-q4" data-correct="3">
@@ -242,10 +242,10 @@
 from contextlib import closing
 
 def average_order_value(db_path, customer_id):
-    """Average total of a customer's orders, excluding cancelled ones; None if there are none."""
+    """Average total of a customer's orders, excluding canceled ones; None if there are none."""
     with closing(sqlite3.connect(db_path)) as conn:  # closes the connection, even on errors
         row = conn.execute(
-            "SELECT AVG(total) FROM orders WHERE customer_id = ? AND status != 'cancelled'",
+            "SELECT AVG(total) FROM orders WHERE customer_id = ? AND status != 'canceled'",
             (customer_id,),                          # a placeholder: the value can't become SQL
         ).fetchone()
     return row[0]                                    # AVG of no rows is NULL, which becomes None
@@ -296,7 +296,7 @@ def average_order_value(db_path, customer_id):
       ['    return sum(totals) / len(totals)', 'Division by zero for a customer with no orders: len(totals) is 0. Decide what that case should return (None, or 0) and test it. SQL\'s AVG() returns NULL for no rows.'],
       ['    conn.close()', 'Unreachable: it comes after return, so the connection is never closed. Use contextlib.closing (note: "with sqlite3.connect(...)" alone does not close it).'],
     ];
-    const MISSING = "Missing business rule: cancelled orders are counted as revenue. The assistant couldn't know, because the rule was only in your team's notes. It belongs in the request, or in a project instruction file the tool reads: add AND status != 'cancelled'.";
+    const MISSING = "Missing business rule: canceled orders are counted as revenue. The assistant couldn't know, because the rule was only in your team's notes. It belongs in the request, or in a project instruction file the tool reads: add AND status != 'canceled'.";
     let flags = new Set(), checked = false;
     function render() {
       $('rv-code').innerHTML = LINES.map(([t, why], i) => {

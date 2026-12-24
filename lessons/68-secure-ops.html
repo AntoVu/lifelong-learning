@@ -69,6 +69,7 @@
   <!-- 1 -->
   <h2 id="deps">Your dependencies are your code</h2>
   <p><a href="46-packages.html#trust">Lesson 46</a> introduced the risk: every package, and every package <em>it</em> depends on, runs with your permissions. Attacks on that chain come in a few forms: typosquatted names, stolen maintainer accounts (the widget's scenario), a maintainer who turns malicious, and compromised build systems that inject code between the source and the published package. <a href="46-packages.html">Lesson 46</a>'s XZ Utils story is the patient version of the third.</p>
+  <p>These attacks can also spread by themselves. In September 2025, a worm called Shai-Hulud got into more than 500 npm packages. Once installed, it searched the developer's machine for access tokens and used them to publish infected versions of <em>their</em> packages. It relied on install scripts, which npm ran automatically for every package. Since version 12, released in July 2026, npm no longer runs them unless you allow it for a package you trust.</p>
   <p>The defenses work together:</p>
   <ul>
     <li><strong>Lock files</strong> (<a href="46-packages.html#lock">lesson 46</a>) make builds reproducible, so a new upload can't sneak into tonight's build.</li>
@@ -89,7 +90,7 @@
   <!-- 2 -->
   <h2 id="patching">Known vulnerabilities and patching</h2>
   <p>When a vulnerability is found in public software, it usually gets a <span class="hl">CVE</span> ID (Common Vulnerabilities and Exposures), such as CVE-2017-5638, and an <em>advisory</em> describing the affected versions and the fix, often with a severity score. Tools such as <code>npm audit</code>, <code>pip-audit</code>, and Dependabot compare your dependency tree against advisory databases.</p>
-  <p>The moment an advisory goes public, a race begins. Attackers read advisories too, and many write exploits within days, then scan the whole internet for systems that haven't updated. Most real breaches exploit <em>known</em> vulnerabilities with patches already available, not secret new ones. So patching speed, and knowing where every affected component runs, is one of the most effective defenses there is. It's also why Slammer in <a href="64-memory-safety.html">lesson 64</a> could spread six months after its patch.</p>
+  <p>The moment an advisory goes public, a race begins. Attackers read advisories too, and many write exploits within days, sometimes hours, then scan the whole internet for systems that haven't updated. In Verizon's 2026 study of breaches, 31% began with a software vulnerability. For the first time in the report's 19 years, that was the most common way in, ahead of stolen passwords. Meanwhile, the median time to patch fully had grown to 43 days. So patching speed, and knowing where every affected component runs, is one of the most effective defenses there is. It's also why Slammer in <a href="64-memory-safety.html">lesson 64</a> could spread six months after its patch.</p>
 
   <div class="mcq" data-id="ops-q1" data-correct="2">
     <span class="qtag">Check</span>
@@ -212,6 +213,9 @@ npm explain &lt;package&gt;     # why a package is installed: which dependency p
       <li><a href="https://slsa.dev/" target="_blank" rel="noopener">SLSA: Supply-chain Levels for Software Artifacts</a><span>A framework for securing builds from source to package.</span></li>
       <li><a href="https://cwiki.apache.org/confluence/display/WW/S2-045" target="_blank" rel="noopener">Apache Struts: Security bulletin S2-045 (CVE-2017-5638)</a><span>The advisory behind the story above.</span></li>
       <li><a href="https://en.wikipedia.org/wiki/2017_Equifax_data_breach" target="_blank" rel="noopener">2017 Equifax data breach</a><span>The timeline and the findings of later reviews.</span></li>
+      <li><a href="https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem" target="_blank" rel="noopener">CISA (2025): Supply chain compromise impacting npm</a><span>The alert about the Shai-Hulud worm.</span></li>
+      <li><a href="https://github.blog/changelog/2026-06-09-upcoming-breaking-changes-for-npm-v12/" target="_blank" rel="noopener">GitHub (2026): Breaking changes for npm v12</a><span>Install scripts off by default, and how to allow one.</span></li>
+      <li><a href="https://www.verizon.com/business/resources/reports/dbir/" target="_blank" rel="noopener">Verizon: Data Breach Investigations Report</a><span>The yearly study of how breaches begin.</span></li>
     </ul>
   </section>
 </main>
