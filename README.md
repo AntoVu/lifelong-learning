@@ -44,7 +44,7 @@ Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 | 14 | Deep learning | 6 lessons |
 | 15 | Language models | 7 lessons |
 | 16 | Building with AI | 6 lessons |
-| 17 | Working with AI | 2 lessons so far |
+| 17 | Working with AI | 3 lessons so far |
 | 18 | Where AI is heading | Coming soon |
 
 ## How it's built
