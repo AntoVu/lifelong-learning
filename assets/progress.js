@@ -63,6 +63,7 @@
     prompting: ['pm-c1', 'pm-c2'],
     rag: ['rag-c1', 'rag-c2'],
     'tool-use': ['tl-c1', 'tl-c2'],
+    agents: ['ag-c1', 'ag-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';

@@ -219,7 +219,7 @@ window.CURRICULUM = [
       { id: 'prompting', title: 'Talking to a model from code', href: 'lessons/94-prompting.html', minutes: 45 },
       { id: 'rag', title: 'Giving a model your documents', href: 'lessons/95-rag.html', minutes: 50 },
       { id: 'tool-use', title: 'Tools and MCP', href: 'lessons/96-tool-use.html', minutes: 45 },
-      { id: 'agents', title: 'Agents', minutes: 50 },
+      { id: 'agents', title: 'Agents', href: 'lessons/97-agents.html', minutes: 50 },
       { id: 'ai-evals', title: 'Testing AI features', minutes: 50 },
       { id: 'shipping-ai', title: 'Shipping AI features safely', minutes: 50 },
     ],
