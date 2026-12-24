@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviewing code you didn't write | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rv-diff { border: 1.5px solid var(--ink); border-radius: 6px; overflow-x: auto; margin: .8rem 0; background: var(--paper); }
+  .rv-diff .in { min-width: max-content; }
+  .rv-f { font: 600 .85rem var(--sans); padding: .4rem .7rem; border-top: 1px solid var(--rule); background: var(--grid); color: var(--ink); }
+  .rv-l { display: block; width: 100%; text-align: left; font: .82rem/1.55 var(--mono, "JetBrains Mono", monospace); white-space: pre; padding: .05rem .7rem; border: 0; border-left: 4px solid transparent; background: none; color: var(--ink); cursor: pointer; }
+  .rv-l:hover, .rv-l:focus-visible { background: var(--grid); }
+  .rv-l.hit { background: var(--hl); color: #1b2a41; }
+  .rv-l.miss { border-left-color: var(--hl); font-weight: 700; }
+  .rv-l.ok { opacity: .6; }
+  .rv-out { font: .95rem/1.5 var(--sans); min-height: 3em; }
+  .rv-foot { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; font: .95rem var(--sans); }
+  .rv-foot .btn { padding: .4em .9em; font-size: .95rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 17: Working with AI, lesson 4 of 5</div>
+    <h1>Reviewing code you didn't write</h1>
+    <p class="lede">Agents write code faster than anyone can read it. That makes reading the skill that counts. This lesson is about <span class="hl">reviewing a change that looks right</span>: where to look first, how to find out whether its tests mean anything, and what an AI reviewer can and can't do for you.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="rv-title">
+    <h2 id="rv-title" style="margin-top:0">Review this change</h2>
+    <div class="try">An agent was asked for this: "Customers can download <em>their own</em> orders as a CSV file. Use Python's csv module, no new dependencies. Names with commas and accents must work. Add tests." It reports, "Done, all tests pass." Click each line that you'd object to. There are six problems, and a click on a harmless line costs nothing. If you get stuck, read on and come back.</div>
+    <div class="rv-diff"><div class="in" id="rv-diff"></div></div>
+    <p class="rv-out" id="rv-out" aria-live="polite">Lines with + are new. The others were there before.</p>
+    <div class="rv-foot"><span id="rv-n">0 of 6 found</span><button class="btn quiet" type="button" id="rv-show">Show the rest</button><button class="btn quiet" type="button" id="rv-again">Start over</button></div>
+  </section>
+  <p>At first glance, this is good code. It's short, the names make sense, and it handles commas and accents correctly. Every problem in it is one that agents, and people, really cause. Section 1 explains why this kind of code is hard to review.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say how reviewing an agent's code differs from reviewing a colleague's.</li>
+      <li>Read a change in an order that finds the worst problems first.</li>
+      <li>Check whether tests would notice a mistake, instead of trusting a green check mark.</li>
+      <li>Use an AI reviewer without letting it replace you.</li>
+      <li>Decide how much review a change needs.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#different">What's different</a></li>
+      <li><a href="#order">A reading order</a></li>
+      <li><a href="#tests">Would the tests notice?</a></li>
+      <li><a href="#ai">AI reviewers</a></li>
+      <li><a href="#own">You sign for it</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="different">What's different</h2>
+  <p>You already know code review from <a href="45-collaboration.html">lesson 45</a>. With an agent's code, three things change.</p>
+  <p><strong>The surface tells you nothing.</strong> When a person writes a function in a hurry, it often shows. Names are sloppy, and comments are missing. So reviewers learn to slow down where the code looks bad. An agent's code looks tidy everywhere, including where it's wrong.</p>
+  <p><strong>Nobody thought about what isn't there.</strong> A colleague who adds an export might mention at lunch that the old one leaked data. An agent knows its brief and the files that it read. If neither mentions a rule, it can break the rule without a trace of doubt.</p>
+  <p><strong>There's more of it.</strong> Writing used to be the slow part. Now it's reading, and 600 lines arrive before you've finished your coffee.</p>
+  <p>How good is such code on average? In March 2026, the research group METR asked four maintainers of three well-known open-source projects to judge 296 changes written by AI. All of them had passed the automatic tests. The maintainers would have merged only about half, even after allowing for the fact that they also turned down some human changes. They didn't know which ones were human. The reasons included broken functions, damage to other code, and poor quality. The agents were from 2024 and 2025 and had only one attempt, without feedback. So it doesn't tell you what today's best can do. It does tell you that <span class="hl">"tests pass" and "ready to merge" are different claims</span>.</p>
+  <p>Some mistakes turn up again and again:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Look for</th><th>Because</th></tr></thead>
+    <tbody>
+      <tr><td>Weakened or skipped tests</td><td>It's the shortest way to "all tests pass"</td></tr>
+      <tr><td>Errors that are caught and hidden</td><td>The code never crashes, so it looks sturdy. The customer gets an empty file.</td></tr>
+      <tr><td>Missing permission checks</td><td>The demo works without them</td></tr>
+      <tr><td>New dependencies</td><td>In a 2024 test of 16 models, at least 5% of the packages that commercial models suggested didn't exist, and nearly 22% for open ones. Attackers can register such names.</td></tr>
+      <tr><td>Silent limits and made-up defaults</td><td>"The first 1,000 rows" is a decision that nobody told you about</td></tr>
+      <tr><td>A second version of something you already have</td><td>It didn't find <code>format_price</code>, so it wrote another</td></tr>
+      <tr><td>Changes that nobody asked for</td><td>They hide the ones that matter</td></tr>
+    </tbody>
+  </table></div>
+  <div class="mcq" data-id="rv-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">An agent's change contains <code>except Exception: rows = []</code> around the database call. Why is that a problem?</p>
+    <div class="choices">
+      <button type="button" data-why="Speed isn&#x27;t the issue here.">It's slower than letting the error through</button>
+      <button type="button">If the database is down, the customer gets an empty file that looks correct, and nobody hears about the failure</button>
+      <button type="button" data-why="It does. That&#x27;s why no tool will complain.">Python doesn't allow <code>except Exception</code></button>
+      <button type="button" data-why="The name is fine. What happens after an error isn&#x27;t.">The variable should have a better name</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Play it through. The database fails. What does the customer see, and what do you see?</details>
+    <div class="solution" hidden><p><strong>It turns a failure into a wrong answer.</strong> An error page is unpleasant, but honest. An empty file says, "You have no orders." Let the error through, so that it gets logged and somebody can act.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="order">A reading order</h2>
+  <p>Platforms show files in alphabetical order. That's rarely the best order for reading. Attention is highest at the start, so spend it where a mistake would hurt most:</p>
+  <ol>
+    <li><strong>The request.</strong> Read the brief again, before the code. Otherwise, you'll check whether the code does what it does.</li>
+    <li><strong>The list of files.</strong> Which ones surprise you? In the widget, that's <code>requirements.txt</code> and <code>test_cart.py</code>. An export needs neither.</li>
+    <li><strong>The tests.</strong> They show what the author believes the code should do. Look at removed and changed lines first.</li>
+    <li><strong>The dangerous spots.</strong> Follow every input from outside to where it's used. Who may call this? What happens with someone else's ID? Then look at money, deleting, and error handling.</li>
+    <li><strong>The rest,</strong> for clarity. Would you understand it in six months?</li>
+  </ol>
+  <p>Keep changes small enough to read. A well-known study at Cisco, published by a company that sells review tools, advised 200 to 400 lines at a time, and less than 500 lines per hour. The exact numbers are debatable. But everybody knows the effect: ten lines get ten comments, and a thousand lines get "looks good to me." If a change is too big, don't read faster. Send it back to be split. An agent won't sigh.</p>
+  <p>When something looks strange, ask the agent <em>why</em> it's there. Treat the answer as a lead, not as evidence. It's a new text that sounds plausible, and not a memory of what it was thinking.</p>
+  <div class="problem" data-id="rv-p1" data-answer="180">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You read about 400 lines per hour if you do it properly. An agent hands you 1,200 changed lines. How many minutes does a proper review take?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many hours is that?</details>
+    <div class="solution" hidden><p><strong>180.</strong> Three hours, and nobody concentrates that long on a stranger's code. In practice, you'd skim it. Ask for three or four changes that each make sense on their own.</p></div>
+  </div>
+  <div class="mcq" data-id="rv-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You asked for a new button on the settings page. The change touches these files. Which one do you open first?</p>
+    <div class="choices">
+      <button type="button" data-why="You expect a change there. It&#x27;s worth reading, but it can wait a minute."><code>settings_page.html</code></button>
+      <button type="button" data-why="That&#x27;s where the look of a button belongs."><code>settings.css</code></button>
+      <button type="button"><code>auth/session.py</code></button>
+      <button type="button" data-why="Good instinct, and it comes next. But one of the others is a bigger surprise."><code>test_settings.py</code></button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which file has nothing to do with a button?</details>
+    <div class="solution" hidden><p><strong><code>auth/session.py</code>.</strong> It's a surprise, and it decides who's logged in. There may be a good reason. But if there isn't one, everything else in this change is less important.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="tests">Would the tests notice?</h2>
+  <p>In the widget, the new test ends with <code>assert data is not None</code>. It runs the whole export, so a coverage report shows green (<a href="47-testing.html">lesson 47</a>). But it would accept an empty file, someone else's orders, or a shopping list.</p>
+  <p>There's a simple way to find out what a test is worth: <strong>break the code on purpose, and see whether a test fails.</strong> Turn a <code>&gt;=</code> into a <code>&gt;</code>, change a number, or delete the line with the permission check. If everything stays green, nobody is guarding that spot. That's the <span class="hl">mutation testing</span> of lesson 47, and each changed version is a mutant. Tools can create hundreds of them, but three by hand already tell you a lot.</p>
+  <p>Here's an example. Shipping is free from $50, and costs $4.90 below that:</p>
+<pre><code>def shipping(cents):
+    return 0 if cents >= 5000 else 490
+
+assert shipping(6000) == 0
+assert shipping(1000) == 490</code></pre>
+  <p>Both branches are tested, so coverage is 100%. Now change <code>5000</code> to <code>4000</code>. Both tests still pass, and the shop gives away shipping to everyone who spends $40 or more. Two tests right at the border fix that: <code>shipping(5000) == 0</code> and <code>shipping(4999) == 490</code>.</p>
+  <p>This is also a good job for an agent: "Break this function in ten small ways, one at a time. Tell me which ones no test notices, and restore the code each time."</p>
+  <div class="mcq" data-id="rv-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You want to know whether the tests protect the rule "customers see only their own orders." What's the quickest reliable way?</p>
+    <div class="choices">
+      <button type="button" data-why="Coverage shows which lines ran. It doesn&#x27;t show whether anyone looked at the result.">Check that the coverage is above 90%</button>
+      <button type="button" data-why="It will probably say yes. You&#x27;d have a claim, and no evidence.">Ask the agent whether the rule is tested</button>
+      <button type="button">Remove the check from the code, and run the tests</button>
+      <button type="button" data-why="Fifty tests can all miss the same thing.">Count the tests</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What should happen if the rule is broken?</details>
+    <div class="solution" hidden><p><strong>Break it, and look.</strong> If a test turns red, the rule is protected. If all stay green, you've found a gap within a minute. Then put the check back.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="ai">AI reviewers</h2>
+  <p>Can AI do the review as well? Partly, and it's worth using. A reviewer with a fresh context doesn't share the author's assumptions. It never gets bored, it compares every line with the brief, and it's good at mix-ups, forgotten cases, and leaks. Give it the brief, and ask for <strong>problems that affect behavior, each with an example of what goes wrong</strong>. If you just ask it to find problems, it will find some, whether they exist or not.</p>
+  <p>It has three limits:</p>
+  <ul>
+    <li><strong>False alarms.</strong> Each one costs you time, and after twenty of them, you stop reading. Ask for a few serious findings rather than many small ones.</li>
+    <li><strong>Shared blind spots.</strong> If the same model wrote the code and the review, it may make the same mistake twice. And neither knows a rule that nobody wrote down.</li>
+    <li><strong>No responsibility.</strong> It can say, "No problems found." It can't answer the phone when there was one.</li>
+  </ul>
+  <p>So use it as a filter in front of you, not instead of you. Let it go first, have the simple things fixed, and spend your own time on the questions that need judgment: Is this the right solution? Should we want this at all?</p>
+  <div class="problem" data-id="rv-p2" data-answer="16">
+    <span class="qtag">Practice 2</span>
+    <p class="q">An AI reviewer leaves 12 comments on a change. You need 4 minutes to check each one, and it turns out that 25% are real problems. How many minutes did you spend per real problem?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many minutes in total, and how many real problems?</details>
+    <div class="solution" hidden><p><strong>16.</strong> 48 minutes for 3 problems. That's a bargain if they're serious, and a waste if they're about commas. So the share of real findings isn't everything. What a finding is worth matters just as much.</p></div>
+  </div>
+  <div class="mcq" data-id="rv-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">The model that wrote your code reviews it in a fresh session and reports, "No issues found." What do you know now?</p>
+    <div class="choices">
+      <button type="button" data-why="The review can overlook things, just as the author did.">The code is correct</button>
+      <button type="button" data-why="Obvious mistakes have become a little less likely. That&#x27;s worth something.">Nothing at all, so the review was useless</button>
+      <button type="button">It found nothing that contradicts what it was told. Rules that nobody wrote down, and its own blind spots, are still open</button>
+      <button type="button" data-why="It would have said the same with an incomplete brief.">The brief was good</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the reviewer know, and what doesn't it know?</details>
+    <div class="solution" hidden><p><strong>It's weak evidence.</strong> If it had found something, you'd know more. Do your own round on the points that it can't know: your rules, your customers, and whether the change is a good idea.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="own">You sign for it</h2>
+  <p>Not every change needs the same care. Two questions decide: <strong>How bad would a mistake be, and how quickly would we notice?</strong> A script that you run once and look at needs little. A login, a payment, or a migration needs a line-by-line review by someone who knows the system, no matter who wrote it. Anything in between gets the reading order above.</p>
+  <p>For your own changes, one rule helps: <strong>don't hand in what you can't explain.</strong> If a reviewer asks why line 40 is there, "the AI wrote it" isn't an answer. It means that you skipped your own review and passed the work on to a colleague. Many teams and open-source projects now have rules about AI-written changes, for example that you must say so. Read them before you contribute.</p>
+  <p>And be a kind reviewer. Behind the change is still a person, who may be learning. Google's review guide has a good standard for this: approve a change when it clearly improves the code, even if it isn't perfect.</p>
+
+  <h2>Real-world stakes</h2>
+  <div class="story">
+    <h3>curl and the flood, 2025 and 2026</h3>
+    <p>curl moves data over the internet, and it's installed in billions of devices. A small team looks after it, led by Daniel Stenberg. From 2019, the project paid rewards for reports of security holes. That worked well: 87 confirmed problems, and more than $100,000 paid.</p>
+    <p>Then came reports written by AI. They were long, polite, and full of technical detail, and they described holes that didn't exist. In earlier years, more than 15% of reports had been real. In 2025, it was less than 5%. Every one had to be read and disproved by a person. At the end of January 2026, curl stopped paying rewards, to take away the reason for sending them.</p>
+    <p>But that's only half of the story. In the fall of 2025, a researcher, Joshua Rogers, had sent the project a long list of possible bugs, found with AI tools. This list was good, and it led to about 50 fixes. Within some months, such tools had brought two to three hundred. The project now has AI review its changes as well. "They help us, they don't replace us," Stenberg wrote.</p>
+    <p>By May 2026, the flood looked different. More than one report came in per day, and most were better than ever. That was exhausting too, since good reports take time as well. The same month, a much-discussed new AI model examined curl and listed five "confirmed" security holes. The team checked them for hours. One was real, and it was a minor one.</p>
+    <p>So the same technology produced the worst reports and some of the best. What made the difference was whether somebody had checked the result before sending it on.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Tidy code isn't a sign of correct code any more. Look at what it does.</li>
+    <li>Read the request, the list of files, the tests, the dangerous spots, and then the rest.</li>
+    <li>Watch for weakened tests, hidden errors, missing permission checks, new packages, and silent limits.</li>
+    <li>To test a test, break the code. If nothing turns red, nobody is watching.</li>
+    <li>An AI reviewer is a good first filter. Its findings are claims, and so is its "no problems found."</li>
+    <li>The worse a mistake would be, and the later you'd notice, the more carefully you read.</li>
+    <li>Don't hand in what you can't explain.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>A tiny mutation tester. Save it as a file and run it. Then add the two border tests from section 3 to <code>TESTS</code>, and run it again.</p>
+<pre><code>import subprocess, sys
+
+CODE = """def shipping(cents):
+    return 0 if cents &gt;= 5000 else 490
+"""
+TESTS = """
+assert shipping(6000) == 0
+assert shipping(1000) == 490
+"""
+
+def passes(code):
+    return subprocess.run([sys.executable, "-c", code + TESTS], capture_output=True).returncode == 0
+
+assert passes(CODE)
+for old, new in [("&gt;= 5000", "&gt; 5000"), ("5000", "4000"), ("5000", "5900"), ("else 490", "else 590"), ("0 if", "490 if")]:
+    print(f"{old} -&gt; {new}:", "NOT NOTICED" if passes(CODE.replace(old, new)) else "caught")</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>These are optional and harder on purpose. Use the hints, and solve both without showing the answers to master this lesson and earn its gold ring.</p>
+  <div class="problem challenge" data-id="rv-c1" data-answer="19">
+    <span class="qtag">Challenge</span>
+    <p class="q">A project receives many security reports, and 5% of them are real. An AI filter sorts them. It passes on 90% of the real reports, and also 20% of the wrong ones. Of the reports that get through, what percentage is real? (Round to a whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Imagine 1,000 reports. How many real ones and how many wrong ones get through?</details>
+    <div class="solution" hidden><p><strong>19%.</strong> Of 1,000 reports, 50 are real, and 45 of those get through. Of the 950 wrong ones, 190 do. 45 / 235 = 19.1%. It's Bayes' rule from <a href="74-probability.html">lesson 74</a>. The team reads 235 reports instead of 1,000, which is a relief. But 5 real holes went into the trash, and four out of five that they read are still wrong.</p></div>
+  </div>
+  <div class="problem challenge" data-id="rv-c2" data-answer="3">
+    <span class="qtag">Challenge</span>
+    <p class="q">Take the function <code>shipping</code> and its two tests from section 3, with the inputs 6000 and 1000. Here are five mutants. How many of them pass both tests?<br>1. <code>&gt;= 5000</code> becomes <code>&gt; 5000</code><br>2. <code>5000</code> becomes <code>4000</code><br>3. <code>5000</code> becomes <code>5900</code><br>4. <code>else 490</code> becomes <code>else 590</code><br>5. <code>return 0</code> becomes <code>return 490</code></p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each mutant, work out <code>shipping(6000)</code> and <code>shipping(1000)</code>.</details>
+    <div class="solution" hidden><p><strong>3:</strong> mutants 1, 2, and 3. They all move the border, and no test stands near it. Mutant 4 returns 590 for 1000, and mutant 5 returns 490 for 6000, so both are caught. With <code>shipping(5000) == 0</code> and <code>shipping(4999) == 490</code>, all five are caught. The script above confirms it.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="ai-review">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/" target="_blank" rel="noopener">METR (2026): Many SWE-bench-passing PRs would not be merged into main</a><span>What maintainers thought of changes that passed all tests.</span></li>
+      <li><a href="https://daniel.haxx.se/blog/2026/01/26/the-end-of-the-curl-bug-bounty/" target="_blank" rel="noopener">Stenberg (2026): The end of the curl bug-bounty</a><span>The flood of bad reports, with numbers.</span></li>
+      <li><a href="https://daniel.haxx.se/blog/2026/05/11/mythos-finds-a-curl-vulnerability/" target="_blank" rel="noopener">Stenberg (2026): Mythos finds a curl vulnerability</a><span>Five "confirmed" findings that became one, and what AI tools did for curl.</span></li>
+      <li><a href="https://arxiv.org/abs/2406.10279" target="_blank" rel="noopener">Spracklen et al. (2024): We Have a Package for You!</a><span>How often models suggest packages that don't exist.</span></li>
+      <li><a href="https://google.github.io/eng-practices/review/reviewer/" target="_blank" rel="noopener">Google: How to do a code review</a><span>A short, practical guide for reviewers.</span></li>
+      <li><a href="https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/" target="_blank" rel="noopener">SmartBear: Best practices for code review</a><span>The numbers from the Cisco study, from a company that sells review tools.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  (function () {
+    const $ = id => document.getElementById(id), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    // ['file', name] or [line, is a problem, comment, group for lines that share one problem]
+    const D = [["file", "requirements.txt"], ["+csv-export-utils==1.2", 1, "A new dependency, although the brief said none. The code below doesn't even use it. Before you install a package that an agent suggests, check that it's real and who's behind it."], ["file", "src/export.py"], ["+import csv", 0, "Fine. That's the module the brief asked for."], ["+import io", 0, "Fine. It's used below to build the file in memory."], ["+from shop import orders_for", 0, "Good. It uses an existing function instead of writing a new query."], ["+", 0, "An empty line."], ["+def export_orders(request):", 0, "Fine. But look at where the customer's ID comes from."], ["+    customer_id = request.args[\"customer_id\"]", 1, "The ID comes from the web address, so anyone can type in another customer's number and get their orders. It must come from the logged-in session. That's broken access control, from lesson 65."], ["+    try:", 0, "The problem is what happens when the call fails, two lines below."], ["+        rows = orders_for(customer_id)", 0, "The call is fine. The ID that goes into it isn't."], ["+    except Exception:", 1, "Every error is swallowed. If the database is down, the customer gets an empty file that looks correct.", 2], ["+        rows = []", 1, "Every error is swallowed. If the database is down, the customer gets an empty file that looks correct.", 2], ["+    out = io.StringIO()", 0, "Fine."], ["+    writer = csv.writer(out)", 0, "Fine. The csv module puts quotation marks around names with commas."], ["+    writer.writerow([\"Date\", \"Name\", \"Total\"])", 0, "Fine. That's the header row."], ["+    for row in rows[:1000]:", 1, "Customers with more than 1,000 orders get an incomplete file, and nothing tells them. Perhaps a limit makes sense, but it has to be your decision, and it has to be visible."], ["+        writer.writerow([row.date, row.name, f\"{row.cents / 100:.2f}\"])", 0, "Correct for this brief. A very careful reviewer might ask about names that start with \"=\", because spreadsheet programs treat them as formulas."], ["+    return out.getvalue().encode(\"utf-8\")", 0, "Fine. UTF-8 can represent every accent. Some older spreadsheet programs need an extra hint to recognize it."], ["file", "tests/test_export.py"], ["+def test_export():", 0, "The name is fine. What does the test check?"], ["+    data = export_orders(fake_request(customer_id=\"7\"))", 0, "It runs the code. The question is what it does with the result."], ["+    assert data is not None", 1, "This test can hardly fail. An empty file passes, and so do another customer's orders. Commas, accents, and permissions, which the brief mentioned, aren't tested at all."], ["file", "tests/test_cart.py"], ["+@pytest.mark.skip(reason=\"flaky\")", 1, "A test that has nothing to do with the export was switched off. Perhaps it's flaky, or perhaps this change broke it. \"All tests pass\" is true only because this one doesn't run."], [" def test_total():", 0, "This line hasn't changed. Look at the one above it."], ["     assert total([500, 250]) == 750", 0, "This line hasn't changed. It's a good, precise test, but does it still run?"]];
+    const TOTAL = 6;
+    let found = new Set();
+    const key = i => D[i][3] ? 'g' + D[i][3] : i;
+    const count = () => { $('rv-n').textContent = `${found.size} of ${TOTAL} found`; };
+    function reset() {
+      found = new Set(); count();
+      $('rv-diff').innerHTML = D.map((d, i) => d[0] === 'file' ? `<div class="rv-f">${d[1]}</div>` : `<button type="button" class="rv-l" data-i="${i}">${esc(d[0])}</button>`).join('');
+      $('rv-out').textContent = 'Lines with + are new. The others were there before.';
+    }
+    const same = i => [...document.querySelectorAll('.rv-l')].filter(b => key(+b.dataset.i) === key(i));
+    $('rv-diff').onclick = e => {
+      const b = e.target.closest('.rv-l'); if (!b) return;
+      const i = +b.dataset.i, d = D[i];
+      if (d[1]) { found.add(key(i)); same(i).forEach(x => { x.classList.remove('miss'); x.classList.add('hit'); }); } else b.classList.add('ok');
+      count();
+      $('rv-out').innerHTML = (d[1] ? '<strong>A problem.</strong> ' : '') + esc(d[2]) + (d[1] && found.size === TOTAL ? ' <strong>That was the last one.</strong>' : '');
+    };
+    $('rv-show').onclick = () => {
+      document.querySelectorAll('.rv-l').forEach(b => { if (D[b.dataset.i][1] && !found.has(key(+b.dataset.i))) b.classList.add('miss'); });
+      $('rv-out').textContent = found.size === TOTAL ? 'You found all six.' : 'The remaining problems are marked at the left edge. Click them to see why.';
+    };
+    $('rv-again').onclick = reset;
+    reset();
+  })();
+</script>
+</body>
+</html>

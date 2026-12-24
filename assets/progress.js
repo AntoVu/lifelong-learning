@@ -70,6 +70,7 @@
     'coding-agents': ['ca-c1', 'ca-c2'],
     'agent-setup': ['as-c1', 'as-c2'],
     'parallel-agents': ['pa-c1', 'pa-c2'],
+    'ai-review': ['rv-c1', 'rv-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';
