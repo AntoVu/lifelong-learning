@@ -217,7 +217,7 @@ window.CURRICULUM = [
     sources: ['Stanford CS329A', 'Berkeley CS294 (LLM agents)', 'Vendor docs'],
     lessons: [
       { id: 'prompting', title: 'Talking to a model from code', href: 'lessons/94-prompting.html', minutes: 45 },
-      { id: 'rag', title: 'Giving a model your documents', minutes: 50 },
+      { id: 'rag', title: 'Giving a model your documents', href: 'lessons/95-rag.html', minutes: 50 },
       { id: 'tool-use', title: 'Tools and MCP', minutes: 45 },
       { id: 'agents', title: 'Agents', minutes: 50 },
       { id: 'ai-evals', title: 'Testing AI features', minutes: 50 },
