@@ -224,5 +224,17 @@ window.CURRICULUM = [
       { id: 'shipping-ai', title: 'Shipping AI features safely', href: 'lessons/99-shipping-ai.html', minutes: 50 },
     ],
   },
-  { title: 'Where AI is heading', summary: 'Scaling, reasoning models, agents at work, safety, and how to keep learning as it changes.', sources: ['Stanford CS324', 'Research papers', 'Lab reports'] },
+  {
+    title: 'Working with AI',
+    summary: 'Using coding agents well: briefs, project setup, parallel work, reviewing, and keeping your own skills.',
+    sources: ['Claude Code docs', 'Stack Overflow survey', 'METR studies'],
+    lessons: [
+      { id: 'coding-agents', title: 'Working with a coding agent', href: 'lessons/100-coding-agents.html', minutes: 45 },
+      { id: 'agent-setup', title: 'Teaching an agent your project', minutes: 45 },
+      { id: 'parallel-agents', title: 'Several agents at once', minutes: 45 },
+      { id: 'ai-review', title: "Reviewing code you didn't write", minutes: 45 },
+      { id: 'staying-sharp', title: 'Getting faster without getting worse', minutes: 40 },
+    ],
+  },
+  { title: 'Where AI is heading', summary: 'Reasoning models up close, scaling, automation and work, safety, and how to keep learning as it changes.', sources: ['Stanford CS324', 'Research papers', 'Lab reports'] },
 ];

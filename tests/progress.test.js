@@ -185,6 +185,21 @@ test('stage-16 achievement needs every stage 16 lesson finished', () => {
   assert.ok(P.checkAchievements(s, '2026-12-22').includes('stage-16'));
 });
 
+test('stage-17 achievement needs every stage 17 lesson finished', () => {
+  const s = P.fresh();
+  ['coding-agents', 'agent-setup', 'parallel-agents', 'ai-review'].forEach(id => P.completeLesson(s, id, false, '2026-12-24'));
+  assert.ok(!P.checkAchievements(s, '2026-12-24').includes('stage-17'));
+  P.completeLesson(s, 'staying-sharp', false, '2026-12-24');
+  assert.ok(P.checkAchievements(s, '2026-12-24').includes('stage-17'));
+});
+
+test('the course map and the progress stages line up, stage by stage', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'curriculum.js'), 'utf8');
+  const map = new Function('window', src + '; return CURRICULUM;')({});
+  assert.deepEqual(map.map(st => (st.lessons || []).map(l => l.id)), P.STAGES);
+});
+
 const stageChallenges = n => P.STAGES[n].flatMap(l => P.CHALLENGES[l] || []);
 
 test('stage challenge achievement needs every challenge in the stage solved without revealing', () => {

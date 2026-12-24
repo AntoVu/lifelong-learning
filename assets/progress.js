@@ -23,8 +23,9 @@
   const STAGE_14 = ['neural-nets', 'backprop', 'training-nets', 'cnns', 'transfer', 'debugging-nets'];
   const STAGE_15 = ['tokens', 'embeddings', 'language-models', 'attention', 'transformers', 'pretraining', 'post-training'];
   const STAGE_16 = ['prompting', 'rag', 'tool-use', 'agents', 'ai-evals', 'shipping-ai'];
-  // Lesson IDs by stage number; stage 17 is not written yet.
-  const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, STAGE_9, STAGE_10, STAGE_11, STAGE_12, STAGE_13, STAGE_14, STAGE_15, STAGE_16, []];
+  const STAGE_17 = ['coding-agents', 'agent-setup', 'parallel-agents', 'ai-review', 'staying-sharp'];
+  // Lesson IDs by stage number; stage 18 is not planned in detail yet.
+  const STAGES = [STAGE_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7, STAGE_8, STAGE_9, STAGE_10, STAGE_11, STAGE_12, STAGE_13, STAGE_14, STAGE_15, STAGE_16, STAGE_17, []];
 
   // Challenge question IDs by lesson ID. Add a lesson's list when it gets challenges (a test checks these match the lessons).
   const CHALLENGES = {
@@ -66,6 +67,7 @@
     agents: ['ag-c1', 'ag-c2'],
     'ai-evals': ['evl-c1', 'evl-c2'],
     'shipping-ai': ['sa-c1', 'sa-c2'],
+    'coding-agents': ['ca-c1', 'ca-c2'],
   };
   // Solved by the learner, not by showing the answer.
   const earned = (s, id) => s.solved[id] === 'first' || s.solved[id] === 'retry';
@@ -104,6 +106,7 @@
     { id: 'stage-14', name: 'Deep learning', desc: 'Finish every lesson in stage 14.', test: s => STAGE_14.every(id => s.lessons[id]) },
     { id: 'stage-15', name: 'Language models', desc: 'Finish every lesson in stage 15.', test: s => STAGE_15.every(id => s.lessons[id]) },
     { id: 'stage-16', name: 'Building with AI', desc: 'Finish every lesson in stage 16.', test: s => STAGE_16.every(id => s.lessons[id]) },
+    { id: 'stage-17', name: 'Working with AI', desc: 'Finish every lesson in stage 17.', test: s => STAGE_17.every(id => s.lessons[id]) },
     ...challengeAwards,
     { id: 'challenges-all', name: 'Up for any challenge', desc: 'Solve every challenge in every stage without showing the answer.',
       test: s => STAGES.every(st => stageReady(st) && st.every(l => lessonChallengesDone(s, l))) },

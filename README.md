@@ -22,7 +22,7 @@ on your machine.
 
 ## What's in it
 
-The course is split into 18 stages, numbered from 0, built from what top university programs have in common (Harvard CS50, MIT,
+The course is split into 19 stages, numbered from 0, built from what top university programs have in common (Harvard CS50, MIT,
 Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 
 | Stage | Topic | Status |
@@ -44,7 +44,8 @@ Stanford, CMU, Berkeley). Each lesson builds on the ones before it.
 | 14 | Deep learning | 6 lessons |
 | 15 | Language models | 7 lessons |
 | 16 | Building with AI | 6 lessons |
-| 17 | Where AI is heading | Coming soon |
+| 17 | Working with AI | 1 lesson so far |
+| 18 | Where AI is heading | Coming soon |
 
 ## How it's built
 

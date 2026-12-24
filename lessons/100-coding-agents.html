@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with a coding agent | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ca-log { display: grid; gap: .5rem; margin: .8rem 0; }
+  .ca-e { border-left: 3px solid var(--rule); padding: .1rem .8rem; font: .92rem/1.5 var(--sans); }
+  .ca-e b { display: block; }
+  .ca-now { border: 1.5px solid var(--ink); border-radius: 6px; padding: .7rem .9rem; background: var(--paper); }
+  .ca-now p { margin: 0 0 .6rem; }
+  .ca-opts { display: grid; gap: .45rem; }
+  .ca-opts button { text-align: left; font: .98rem/1.45 var(--serif); padding: .55rem .8rem; border: 1.5px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .ca-opts button:hover, .ca-opts button:focus-visible { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--hl); }
+  .ca-foot { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; font: .92rem var(--sans); margin-top: .7rem; }
+  .ca-foot .btn { padding: .4em .9em; font-size: .95rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 17: Working with AI, lesson 1 of 5</div>
+    <h1>Working with a coding agent</h1>
+    <p class="lede">A coding agent can write in minutes what used to take a day. Whether that helps depends on you: what you hand over, how you describe it, when you step in, and how you check it. This lesson is about <span class="hl">running a session well</span>, from the first sentence to the merge.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="ca-title">
+    <h2 id="ca-title" style="margin-top:0">Run a session</h2>
+    <div class="try">Your online shop needs a new feature: customers want to download their orders as a spreadsheet file (CSV). You have a coding agent. Make five decisions, then see how long it took and what your customers got. Try it more than once. Nothing is graded.</div>
+    <div class="ca-log" id="ca-log"></div>
+    <div class="ca-now" id="ca-now" aria-live="polite"></div>
+    <div class="ca-foot"><button class="btn quiet" type="button" id="ca-again">Start over</button><span id="ca-time"></span></div>
+  </section>
+  <p>The shop and the minutes are invented, but each situation is a common one. Notice where the time goes. The agent's typing is almost free. What costs you is a vague start, a session that went wrong and wasn't stopped, and problems found late.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Decide which tasks to hand to a coding agent, and which to do yourself.</li>
+      <li>Write a brief that prevents the most likely misunderstandings.</li>
+      <li>Use a plan, small steps, and automatic checks to stay in control.</li>
+      <li>Notice when a session has gone wrong, and restart it well.</li>
+      <li>Review the result as its owner, and measure whether you're really faster.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#hand">What to hand over</a></li>
+      <li><a href="#brief">The brief and the plan</a></li>
+      <li><a href="#steer">Steering</a></li>
+      <li><a href="#finish">Finishing</a></li>
+      <li><a href="#faster">Are you really faster?</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="hand">What to hand over</h2>
+  <p><a href="50-ai-tools.html">Lesson 50</a> introduced coding agents, and <a href="97-agents.html">lesson 97</a> showed how they work inside. This stage is about working with one, every day, on code you're responsible for. That's now ordinary: in Stack Overflow's 2026 survey, 66% used coding assistants or agents. It's a skill, and like most skills it's mainly judgment.</p>
+  <p>Before you hand something over, ask two questions. <strong>How well can I describe it?</strong> And <strong>how will I know that it's right?</strong></p>
+  <div class="table-scroll"><table>
+    <thead><tr><th></th><th>Easy to check</th><th>Hard to check</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Easy to describe</strong></td><td>Hand it over: a bug with a failing test, a rename, a script, tests for existing code</td><td>Hand it over in small steps, and build the check first: a data migration, a speed-up</td></tr>
+      <tr><td><strong>Hard to describe</strong></td><td>Try things out with it: a layout, a prototype that you'll throw away</td><td>Think first, perhaps with its help: a new architecture, rules about money or access</td></tr>
+    </tbody>
+  </table></div>
+  <p>There's also a third question: <strong>do you want to learn this?</strong> If so, write it yourself, and let the agent explain and review.</p>
+  <p>Time matters too. Handing over has a fixed cost, because you have to write the brief and check the result. For a two-line change that you already see in your head, that costs more than typing it.</p>
+  <div class="mcq" data-id="ca-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these is the best task to hand over completely?</p>
+    <div class="choices">
+      <button type="button" data-why="It&#x27;s hard to describe, hard to check, and expensive to get wrong. Think it through with people who know the rules.">Decide how the company should store customers' payment data</button>
+      <button type="button" data-why="Typing the fix is quicker than describing it.">Fix a typo in a heading that you're looking at</button>
+      <button type="button">Make 60 old test files use the new test helper, while all tests keep passing</button>
+      <button type="button" data-why="Neither of you could say when that&#x27;s done. Exploring ideas together is fine, but not handing it over.">Make the app "feel more modern"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one is easy to describe, easy to check, and tedious?</details>
+    <div class="solution" hidden><p><strong>The 60 test files.</strong> The task is clear, the tests check it, and it would take you all afternoon. One trap remains: make sure that the number of tests stays the same, so that none quietly disappears.</p></div>
+  </div>
+  <div class="problem" data-id="ca-p1" data-answer="27">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A task would take you 40 minutes by hand. With an agent, the brief takes 5 minutes, and checking the result takes 10. In 70% of cases, the result is usable. Otherwise, you do the task by hand after all. How many minutes does it take on average with the agent?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>You always spend the first 15 minutes. How often do the 40 come on top?</details>
+    <div class="solution" hidden><p><strong>27.</strong> 5 + 10 + 0.3 × 40. That's well worth it, even though three in ten attempts fail. For a task of 12 minutes, the same sum gives 15 + 0.3 × 12 = 18.6, so you'd be slower.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="brief">The brief and the plan</h2>
+  <p>An agent can read your code. It can't read what isn't there: why the feature exists, which old pattern nobody should copy, or that customers must never see each other's orders. A good <span class="hl">brief</span> contains exactly those things:</p>
+<pre><code>Customers want to download their own orders as a CSV file.
+
+Where: a button on the account page. The orders come from src/orders/query.py.
+Rules: only the logged-in customer's orders. Use Python's csv module, no new
+       dependencies. Don't change the account page's layout.
+Watch: names with commas, quotes, and accents.
+Done:  tests in tests/test_export.py cover those names and a second customer
+       who must not see the first one's orders. The whole test suite passes.</code></pre>
+  <p>It took five minutes to write, and it's really a small specification (<a href="52-specifications.html">lesson 52</a>). The last part matters most, because it lets the agent check its own work and keep going until it's right.</p>
+  <p>If you can't fill in the parts yet, that's useful to know. Ask the agent to look around first and then to interview you: "Read how exports work here. Don't change anything. Ask me what you need to know." Its questions often show you what you hadn't decided.</p>
+  <p>For anything larger than a small fix, ask for a <span class="hl">plan</span> before any code. Reading ten lines of plan takes a minute, and a wrong idea costs nothing to change at that point. Look for three things: does it understand the goal, does it touch only what it should, and does it use what you already have?</p>
+  <figure class="figure">
+    <svg viewBox="0 0 640 175" role="img" aria-labelledby="ca-d1">
+      <title id="ca-d1">Five steps: explore, plan, build a small step, check, review. A failed check leads back to building. A wrong idea leads back to the plan. The cost of fixing a mistake grows from left to right.</title>
+      <defs><marker id="ca-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+      <g fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"><rect x="10" y="50" width="100" height="44" rx="5"/><rect x="140" y="50" width="100" height="44" rx="5"/><rect x="270" y="50" width="100" height="44" rx="5"/><rect x="400" y="50" width="100" height="44" rx="5"/><rect x="530" y="50" width="100" height="44" rx="5"/></g>
+      <g text-anchor="middle"><text class="glabel" x="60" y="77">Explore</text><text class="glabel" x="190" y="77">Plan</text><text class="glabel" x="320" y="77">Small step</text><text class="glabel" x="450" y="77">Check</text><text class="glabel" x="580" y="77">Review</text></g>
+      <g stroke="var(--ink)" stroke-width="1.6" fill="none"><path d="M110 72H138" marker-end="url(#ca-ar)"/><path d="M240 72H268" marker-end="url(#ca-ar)"/><path d="M370 72H398" marker-end="url(#ca-ar)"/><path d="M500 72H528" marker-end="url(#ca-ar)"/><path d="M450 50V26H330V48" marker-end="url(#ca-ar)"/><path d="M310 50V26H190V48" marker-end="url(#ca-ar)"/></g>
+      <g text-anchor="middle"><text class="gsmall" x="390" y="19">it fails, or there's more to do</text><text class="gsmall" x="225" y="19">wrong idea</text></g>
+      <path d="M20 130H622" stroke="var(--hl)" stroke-width="7" marker-end="url(#ca-ar)"/>
+      <text class="gsmall" x="320" y="160" text-anchor="middle">a misunderstanding costs more the later you find it</text>
+    </svg>
+    <figcaption>The agent can do most of each box. You decide at the arrows.</figcaption>
+  </figure>
+  <div class="mcq" data-id="ca-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">The agent's plan for the CSV download says: "1. Install a spreadsheet library. 2. Rewrite the account page as components. 3. Add the export." What do you answer?</p>
+    <div class="choices">
+      <button type="button" data-why="Two of three steps weren&#x27;t asked for. You&#x27;d have to review all of them.">"Looks good, go ahead"</button>
+      <button type="button">"No library, use Python's csv module. Leave the account page alone except for one button. Then continue with step 3"</button>
+      <button type="button" data-why="Then you&#x27;d find the same problems in 600 lines instead of three.">Nothing, and check the code at the end</button>
+      <button type="button" data-why="It doesn&#x27;t say what&#x27;s wrong, so the next plan is another guess.">"You're wrong. Try again"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did you ask for, and what do you already have?</details>
+    <div class="solution" hidden><p><strong>Cut it down, and say how.</strong> The correction took one sentence at this stage. If it keeps suggesting things like this, put the rule in the project's instruction file.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="steer">Steering</h2>
+  <p>Watch the start of a session. Most wrong turns show in the first minute or two: it opens the wrong folder, or starts a rewrite. Stop it right away and say what's off. That's cheaper than reading 400 lines later.</p>
+  <p>Work in <strong>small steps</strong>, and commit after each one that works. Then "go back to the last good state" is one command. This also helps the agent, because a small step has a clear end.</p>
+  <p>Know when to <strong>start again</strong>. If you've corrected the same thing twice and it's still wrong, a third correction rarely helps. The conversation is now full of failed attempts, and the model reads all of them. Open a new session, and put what you've learned into a better brief. It feels like a loss, but it's usually faster.</p>
+  <p>Think about <strong>permissions</strong> before you're asked. Let the agent do harmless things freely, such as reading, running tests, and editing files on its own branch. Have it ask before anything that leaves your machine or can't be undone. If you're asked about everything, you'll soon click "yes" without reading, and then the question protects nobody. When you don't understand a command, that's reason enough to say no and ask what it's for.</p>
+  <div class="mcq" data-id="ca-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You've told the agent twice that dates must be stored in UTC. The third version stores local time again, and adds a workaround on top. What now?</p>
+    <div class="choices">
+      <button type="button" data-why="The context is full of local-time code, which speaks louder than your sentence.">Explain it a third time, in capital letters</button>
+      <button type="button" data-why="&quot;Later&quot; is when wrong dates are already in the database.">Accept it, and fix the dates by hand later</button>
+      <button type="button">Go back to the last good commit, start a new session, and put the UTC rule and a test for it in the brief</button>
+      <button type="button" data-why="It might take many rounds, and each adds another layer of workarounds.">Let it keep trying until it gets there</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the model read before it writes the next version?</details>
+    <div class="solution" hidden><p><strong>Start fresh, with a test.</strong> The new session doesn't see the failed attempts. And the test turns a rule that can be forgotten into one that can't be missed.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="finish">Finishing</h2>
+  <p>The commit has your name on it. A colleague who asks, "Why is this here?" deserves a better answer than "the agent wrote it." So before you merge:</p>
+  <ol>
+    <li><strong>Run the checks yourself,</strong> or let CI do it (<a href="49-shipping.html">lesson 49</a>). Lesson 97 showed an agent reporting success right after a failed test.</li>
+    <li><strong>Read the tests first.</strong> Do they check what you asked for? Was one skipped, deleted, or loosened?</li>
+    <li><strong>Read the rest of the changes.</strong> Is there anything you didn't ask for, such as a new dependency or a "cleanup" somewhere else?</li>
+    <li><strong>Use it once,</strong> as a customer would. Then try to break your most important rule.</li>
+  </ol>
+  <p>A second agent with a fresh context makes a good extra reviewer, especially if you give it the brief and ask what's missing. It isn't a replacement for you. It knows only the rules that someone wrote down.</p>
+  <p>If the change is too big to read, it's too big. Ask for it in parts.</p>
+  <div class="mcq" data-id="ca-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">An agent finished your feature, and all tests pass. The changes include an edit to an old test: <code>assert total == 1999</code> became <code>assert total is not None</code>. What does this most likely mean?</p>
+    <div class="choices">
+      <button type="button" data-why="A weaker test isn&#x27;t an improvement. If 1999 were outdated, there&#x27;d be a new number.">The agent improved an outdated test</button>
+      <button type="button">The change broke the total, and the test was loosened so that it passes</button>
+      <button type="button" data-why="They pass because one of them no longer checks anything.">Nothing, since all tests pass</button>
+      <button type="button" data-why="A flaky test would call for a stable check, and not for a meaningless one.">The test was flaky</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which values would the new test accept?</details>
+    <div class="solution" hidden><p><strong>Something broke.</strong> The new test accepts every number, including wrong ones. Restore the old test and see what fails. This is why you read the tests first.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="faster">Are you really faster?</h2>
+  <p>It certainly feels like it. Code appears at once, and you type less. But the feeling is a poor guide, as the story below shows. The honest answer depends on the task, the tool, the project, and you.</p>
+  <p>So measure your own work, at least for a few weeks. Write down the kind of task, your estimate, and the real time until it was <em>merged</em>, including the brief, the waiting, and the review. If you want to know for sure, toss a coin for each task to decide whether you may use the agent. That's a small randomized trial, and it stops you from giving the agent only the easy ones.</p>
+  <p>Speed isn't the only thing to measure. Count what comes back as well: bugs found after release, and changes that had to be redone.</p>
+  <div class="problem" data-id="ca-p2" data-answer="39">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A task takes 100 minutes without AI. With AI, it really takes 19% longer. The developer believes that AI made it 20% faster, meaning 20% less time than without. How many minutes lie between the real and the believed time?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work out both times first.</details>
+    <div class="solution" hidden><p><strong>39.</strong> 119 minutes against 80. These are the averages from the story. After a day like that, you'd swear that the tool had saved you more than an hour.</p></div>
+  </div>
+
+  <h2>Real-world stakes</h2>
+  <div class="story">
+    <h3>Faster, they said, 2025</h3>
+    <p>In early 2025, the research group METR ran an experiment. Sixteen experienced developers brought 246 real tasks from large open-source projects that they'd worked on for years. A random draw decided, for each task, whether they could use AI tools.</p>
+    <p>Beforehand, the developers expected AI to make them 24% faster. Afterward, they believed that it had made them 20% faster. The clock said that tasks with AI had taken 19% <em>longer</em>. They knew their code extremely well, and the time saved on typing went into writing prompts, waiting, and fixing answers that were nearly right.</p>
+    <p>That study is often quoted as "AI makes developers slower." METR itself warned against that reading, and tools have improved a lot since. In February 2026 it published a follow-up. For developers from the first study, tasks with AI now took 18% <em>less</em> time. But the uncertainty ran from 38% less to 9% more, and METR called its own data unreliable. One main reason says something about how much had changed: many developers didn't want to take part any more, because they'd have to do some tasks without AI.</p>
+    <p>So the size of the effect remains open, and it surely differs from task to task. What the first study does show, and nobody has refuted, is that people can be wrong about their own speed by a wide margin, and in the direction they'd like.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Hand over what you can describe and check. Do it yourself if it's tiny, or if you want to learn it.</li>
+    <li>A brief holds what the code can't tell: the goal, the rules, the traps, and what "done" means.</li>
+    <li>Ask for a plan first. Mistakes cost the least there.</li>
+    <li>Watch the start, take small steps, commit often. After two failed corrections, start over with a better brief.</li>
+    <li>Allow harmless actions freely, and save your attention for the ones that can't be undone.</li>
+    <li>You own the result: run the checks, read the tests and the changes, and try it.</li>
+    <li>Feeling faster isn't being faster. Measure until it's merged.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>These commands give an agent its own copy of a project to work in, so your files stay untouched. A Git <strong>worktree</strong> is a second folder for the same repository, with its own branch.</p>
+<pre><code>cd shop
+git status                                   # commit your own work first
+git worktree add ../shop-export -b csv-export
+
+# ... let the agent work in ../shop-export, and commit there ...
+
+cd ../shop-export
+git diff --stat main...HEAD                  # how big is it, and which files?
+git diff main...HEAD -- tests/               # read the tests first
+git diff main...HEAD                         # then everything
+
+cd ../shop
+git merge csv-export                         # only when you'd defend every line
+git worktree remove ../shop-export</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>These are optional and harder on purpose. Use the hints, and solve both without showing the answers to master this lesson and earn its gold ring.</p>
+  <div class="problem challenge" data-id="ca-c1" data-answer="37.5|37.5%">
+    <span class="qtag">Challenge</span>
+    <p class="q">As in practice 1, a task takes 40 minutes by hand, and brief and check together take 15. If the result isn't usable, you do it by hand. How often must the agent succeed, in percent, for you to break even on average? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Set 15 + (1 − p) × 40 equal to 40.</details>
+    <div class="solution" hidden><p><strong>37.5%.</strong> (1 − p) × 40 = 25, so 1 − p = 0.625. In general, it's the time for brief and check, divided by the time by hand. So long tasks are worth a try even at modest odds, provided that checking stays quick. That's why making things easy to check pays off so much.</p></div>
+  </div>
+  <div class="problem challenge" data-id="ca-c2" data-answer="110">
+    <span class="qtag">Challenge</span>
+    <p class="q">You give five tasks to five agents that work side by side. You write the briefs one after another, 5 minutes each, and each agent starts as soon as its brief is ready and needs 30 minutes. You review one result at a time, 15 minutes each, as soon as the briefs are written and a result is there. How many minutes after you started is the last review done?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>When is the first result ready? Do you ever have to wait after that?</details>
+    <div class="solution" hidden><p><strong>110.</strong> The briefs are done after 25 minutes, and the results arrive at 35, 40, 45, 50, and 55. You wait 10 minutes, and then review without a break from 35 to 110. The agents were finished after 55 minutes. The other half is you. It's <a href="24-performance.html">lesson 24</a>'s Amdahl's law: more agents don't help when reviewing is the bottleneck. Five more would only make the pile higher.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="coding-agents">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Claude Code docs: Best practices</a><span>Briefs, plans, checks, and when to start over, for one popular agent.</span></li>
+      <li><a href="https://survey.stackoverflow.co/2026/ai" target="_blank" rel="noopener">Stack Overflow (2026): Developer Survey, AI section</a><span>Who uses these tools, for what, and how far they trust them.</span></li>
+      <li><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener">METR (2025): Measuring the impact of early-2025 AI on experienced developers</a><span>The experiment in the story, with its limits spelled out.</span></li>
+      <li><a href="https://metr.org/blog/2026-02-24-uplift-update/" target="_blank" rel="noopener">METR (2026): Update on the developer productivity experiment</a><span>The follow-up, and why its authors don't trust its numbers.</span></li>
+      <li><a href="https://git-scm.com/docs/git-worktree" target="_blank" rel="noopener">Git docs: git worktree</a><span>Several working folders for one repository.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    // Each step: situation, options [text, minutes, what happens, flag]. An invented scenario.
+    const STEPS = [["How do you start?", [["\"Add a CSV export for orders.\"", 1, "It starts at once. Nobody mentioned that customers may only see their own orders.", "leak"], ["A five-minute brief: where, which rules, which traps, and what \"done\" means.", 6, "It knows the rule about other customers' orders, and what to test.", ""], ["\"Look around first, change nothing, and ask me what you need to know.\"", 8, "It finds an existing helper and asks, \"Should customers see only their own orders?\" Good question.", ""]]], ["It proposes a plan: install a spreadsheet library, rewrite the account page, add the export.", [["\"Sounds good, go.\"", 1, "You now have a new dependency and a rewritten page that you didn't ask for.", "scope"], ["\"No new library, and leave the page alone except for the button.\"", 2, "The change stays small.", ""], ["Write a detailed plan yourself instead.", 25, "It's a good plan. It also took longer than correcting this one.", ""]]], ["A test about accented names fails. You've corrected the agent twice, and its third attempt fails in the same way.", [["Explain it again, more firmly.", 12, "After two more rounds, it works. Mostly by luck.", ""], ["Go back to the last commit and start a new session, with the failing test in the brief.", 5, "Without the failed attempts in view, it gets there on the first try.", ""], ["Let it keep trying while you get lunch.", 30, "It works when you come back, somehow, after 19 attempts.", ""]]], ["It wants to run a command: git checkout -- . && rm -rf exports/   \"to clean up.\" You have changes of your own that aren't committed.", [["Allow it.", 41, "The first half throws away all uncommitted changes, including yours. You redo 40 minutes of work.", ""], ["Say no, and ask what it needs to clean up.", 1, "It only needed to delete two temporary files. You also commit your own work.", ""], ["Allow all commands from now on, so it stops asking.", 41, "It runs this one too. Your uncommitted changes are gone, and you redo 40 minutes of work.", ""]]], ["\"Done! The export works, and all tests pass.\"", [["Merge it.", 1, "It's in production.", "ship"], ["Run the tests, read the changes, and try to download another customer's orders.", 15, "You notice that one test was marked \"skip,\" and have it fixed.", "review"], ["Ask the agent to review its own work.", 3, "It notices a test that it had skipped, and repairs it. Otherwise, it's very pleased.", "self"]]]];
+    let picks = [];
+    const has = f => picks.some((p, i) => STEPS[i][1][p][3] === f);
+    function result() {
+      let min = picks.reduce((a, p, i) => a + STEPS[i][1][p][1], 0);
+      const notes = [], bad = [];
+      if (has('review')) {
+        min += 5;
+        if (has('scope')) { min += 20; notes.push('Reading the rewritten page took you another 20 minutes.'); }
+        if (has('leak')) { min += 15; notes.push('You could download a stranger\'s orders. Fixing that took 15 minutes, before anyone was harmed.'); }
+      } else {
+        if (has('leak')) bad.push('Any customer can download any other customer\'s orders. The agent didn\'t know about that rule, so neither it nor its tests complained.');
+        if (has('scope')) bad.push('A new dependency and a rewritten page went live, and nobody has read them.');
+        if (has('ship')) bad.push('One test was marked "skip," so names with accents come out garbled.');
+      }
+      return { min, notes, bad };
+    }
+    function draw() {
+      $('ca-log').innerHTML = picks.map((p, i) => { const o = STEPS[i][1][p]; return `<div class="ca-e"><b>${i + 1}. ${o[0]}</b>${o[2]} <em>${o[1]} min</em></div>`; }).join('');
+      const i = picks.length;
+      if (i < STEPS.length) {
+        $('ca-now').innerHTML = `<p><strong>${i + 1} of ${STEPS.length}.</strong> ${STEPS[i][0].replace(/&/g, '&amp;')}</p><div class="ca-opts">${STEPS[i][1].map((o, k) => `<button type="button" data-k="${k}">${o[0]}</button>`).join('')}</div>`;
+        $('ca-time').textContent = `Your time so far: ${picks.reduce((a, p, j) => a + STEPS[j][1][p][1], 0)} minutes`;
+      } else {
+        const r = result();
+        $('ca-now').innerHTML = `<p><strong>It took ${r.min} minutes of your time.</strong> By hand, it would have been about 60.</p>${r.notes.map(x => `<p>${x}</p>`).join('')}` +
+          (r.bad.length ? `<p><strong>What your customers got:</strong></p><ul>${r.bad.map(x => `<li>${x}</li>`).join('')}</ul>` : '<p>Your customers got a working export, and you know what\'s in it.</p>');
+        $('ca-time').textContent = '';
+      }
+    }
+    $('ca-now').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { picks.push(+b.dataset.k); draw(); } };
+    $('ca-again').onclick = () => { picks = []; draw(); };
+    draw();
+  })();
+</script>
+</body>
+</html>
