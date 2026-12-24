@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teaching an agent your project | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .as-item { border-top: 1px solid var(--rule); padding: .7rem 0; }
+  .as-item p { margin: 0 0 .45rem; }
+  .as-note { font: .92rem/1.5 var(--sans); margin: .5rem 0 0 !important; }
+  .as-sum { border: 1.5px solid var(--ink); border-radius: 6px; padding: .7rem .9rem; margin-top: .6rem; font-family: var(--sans); }
+  .as-sum p { margin: 0; }
+  .as-item .seg { flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 17: Working with AI, lesson 2 of 5</div>
+    <h1>Teaching an agent your project</h1>
+    <p class="lede">A coding agent can read all of your code, and still not know what your team knows. This lesson is about <span class="hl">writing that knowledge down in the right place</span>: a short file that's always read, longer instructions that load when they're needed, and rules that don't depend on reading at all.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="as-title">
+    <h2 id="as-title" style="margin-top:0">Where does it belong?</h2>
+    <div class="try">Your team's coding agent starts every session knowing nothing about your shop. Here are eight things you could tell it. Pick a place for each, and watch how much it has to read before every task. Guess freely, because nothing is graded. The sections below explain all four places.</div>
+    <div id="as-items"></div>
+    <div class="as-sum" id="as-sum" aria-live="polite"></div>
+  </section>
+  <p>The token counts are rough estimates. The point is the pattern: some things are worth reading every time, some only sometimes, some shouldn't depend on reading at all, and some aren't worth writing down.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Decide what an agent has to be told, and what it can find out by itself.</li>
+      <li>Write a short instruction file, and keep it from rotting.</li>
+      <li>Move long procedures into skills that load only when needed.</li>
+      <li>Turn a rule that must never be broken into a check that code enforces.</li>
+      <li>Test whether your setup helps at all.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#file">The instruction file</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#hooks">Hooks</a></li>
+      <li><a href="#grow">Growing the setup</a></li>
+      <li><a href="#test">Does it help?</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="file">The instruction file</h2>
+  <p>Think of a very capable colleague who loses all memory every night. Each morning, they read the code again, and they read it fast. What would you put on the note on their desk?</p>
+  <p>That note is the <span class="hl">instruction file</span> from <a href="50-ai-tools.html">lesson 50</a>. Many tools read <code>AGENTS.md</code>, and Claude Code reads <code>CLAUDE.md</code> as well. It's plain Markdown, it lives in the repository, and its text goes into the context at the start of every session.</p>
+  <p>"Every session" is what makes it powerful and expensive. Each line costs tokens on every task, including those it has nothing to do with, and it competes for attention with the lines that matter. So a line has to earn its place. Ask: <strong>would the agent get this wrong without it?</strong></p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Worth a line</th><th>Not worth a line</th></tr></thead>
+    <tbody>
+      <tr><td>Commands it can't guess: <code>make test FILE=tests/test_cart.py</code></td><td>What the folders are called (it can list them)</td></tr>
+      <tr><td>Conventions that differ from the usual: "Money is integer cents"</td><td>What everybody does anyway: "Use meaningful names"</td></tr>
+      <tr><td>Traps: "<code>old_cart/</code> looks unused, but the phone app calls it"</td><td>Anything the linter already reports</td></tr>
+      <tr><td>Decisions and their reasons: "No ORM, because our reports need plain SQL"</td><td>History and background nobody acts on</td></tr>
+    </tbody>
+  </table></div>
+  <p>Write lines that can be checked. "Test your changes properly" means something different to everyone. "Run <code>make test</code> before you say you're done" doesn't. A reason helps too, because it tells the agent what to do in a case you didn't think of.</p>
+<pre><code># Shop
+
+## Commands
+- One test file: make test FILE=tests/test_cart.py
+- Everything CI checks: make check. Run it before you say you're done.
+
+## Rules
+- Money is integer cents, never floats.
+- Every query on orders filters by customer_id. Customers must not see each other's orders.
+- No new dependencies without asking.
+
+## Traps
+- old_cart/ looks unused, but the phone app calls it. Don't delete it.</code></pre>
+  <div class="mcq" data-id="as-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which line most deserves a place in the instruction file?</p>
+    <div class="choices">
+      <button type="button" data-why="The agent sees that in its first second. In the story, overviews like this didn&#x27;t help.">"The <code>src</code> folder contains the source code, and <code>tests</code> contains the tests"</button>
+      <button type="button" data-why="It can&#x27;t be checked, and the agent would claim to do so anyway.">"Write clean, well-structured, professional code"</button>
+      <button type="button">"Prices from the supplier API include tax, but ours don't. Convert with <code>net_price()</code>"</button>
+      <button type="button" data-why="True, perhaps, but nobody would act differently because of it.">"This project was started in 2019 by the web team"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one would the agent get wrong without being told?</details>
+    <div class="solution" hidden><p><strong>The supplier's prices.</strong> Nothing in the code reveals that two prices mean different things. The agent would compare them, the tests might pass, and the totals would be off by the tax.</p></div>
+  </div>
+  <div class="problem" data-id="as-p1" data-answer="120000">
+    <span class="qtag">Practice 1</span>
+    <p class="q">An instruction file has 3,000 tokens. In a typical session, the agent calls the model 40 times, and the file is part of the context each time. How many tokens of instruction file does the model read in one session?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Lesson 97 showed that the whole context goes in again at each step.</details>
+    <div class="solution" hidden><p><strong>120,000.</strong> Caching makes repeated input much cheaper (<a href="91-transformers.html">lesson 91</a>), but not free. And caching doesn't help with the other cost: 3,000 tokens of rules compete with your actual task for attention.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="skills">Skills</h2>
+  <p>Your release has 14 steps. They matter very much twice a month, and not at all the rest of the time. In the instruction file, they'd be read before every typo fix.</p>
+  <p>A <span class="hl">skill</span> solves this. It's a folder with a file called <code>SKILL.md</code>, which starts with a name and a description. At the start of a session, the agent sees only those two lines. When a task matches the description, it reads the rest. Scripts and longer documents can sit in the same folder, and they're opened only if the instructions point to them. This is called <strong>progressive disclosure</strong>.</p>
+<pre><code>---
+name: release
+description: How to release a new version of the shop. Use when asked to
+  release, deploy, publish, or roll back.
+---
+1. Check that make check passes on main.
+2. Run scripts/next_version.py. It prints the new version number.
+3. ...</code></pre>
+  <figure class="figure">
+    <svg viewBox="0 0 640 190" role="img" aria-labelledby="as-d1">
+      <title id="as-d1">The context holds the instruction file and one line per skill. A matching task loads the full release skill, which can point to a script. The hook sits outside the context, between the agent and its tools.</title>
+      <defs><marker id="as-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+      <rect x="10" y="20" width="220" height="150" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
+      <text class="glabel" x="120" y="42" text-anchor="middle">Always in the context</text>
+      <rect x="25" y="55" width="190" height="42" rx="4" fill="var(--hl)"/><text class="gsmall" x="120" y="80" text-anchor="middle" fill="#1b2a41" style="fill:#1b2a41">instruction file, in full</text>
+      <g fill="none" stroke="var(--ink)"><rect x="25" y="106" width="190" height="22" rx="4"/><rect x="25" y="135" width="190" height="22" rx="4"/></g>
+      <text class="gsmall" x="120" y="121" text-anchor="middle">release: name, description</text><text class="gsmall" x="120" y="150" text-anchor="middle">report: name, description</text>
+      <path d="M217 117H285" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#as-ar)"/>
+      <g fill="none" stroke="var(--ink)" stroke-dasharray="5 4" stroke-width="1.6"><rect x="288" y="80" width="140" height="74" rx="6"/><rect x="492" y="92" width="138" height="50" rx="6"/></g>
+      <text class="glabel" x="358" y="112" text-anchor="middle">SKILL.md</text><text class="gsmall" x="358" y="134" text-anchor="middle">when it matches</text>
+      <path d="M430 117H489" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#as-ar)"/>
+      <text class="glabel" x="561" y="114" text-anchor="middle">a script</text><text class="gsmall" x="561" y="132" text-anchor="middle">when it's needed</text>
+      <text class="gsmall" x="458" y="45" text-anchor="middle">loaded only on demand</text>
+    </svg>
+    <figcaption>You can have dozens of skills, because an unused one costs only its description.</figcaption>
+  </figure>
+  <p>So the description decides whether the skill is ever used. It should say what the skill does and <em>when</em> to reach for it, in the words people use when they ask. "Release helper" is too thin. Nobody types that.</p>
+  <p>When should you write one? When you've explained the same procedure for the second time. It's also good documentation for people.</p>
+  <div class="problem" data-id="as-p2" data-answer="3000">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You have 25 procedures of 1,500 tokens each. As skills, each shows a description of 60 tokens at the start. A task then needs one of them in full. How many tokens of descriptions and instructions are in the context?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>All the descriptions, plus one procedure.</details>
+    <div class="solution" hidden><p><strong>3,000.</strong> 25 × 60 + 1,500. In the instruction file, all 25 would take 37,500 tokens, for every task.</p></div>
+  </div>
+  <div class="mcq" data-id="as-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You wrote a skill with the description "Database stuff." When people ask, "Can you add a column to orders?", the agent never uses it. What's the best fix?</p>
+    <div class="choices">
+      <button type="button" data-why="It would work, and every session would pay for it.">Copy the whole skill into the instruction file</button>
+      <button type="button" data-why="The agent hasn&#x27;t opened the skill, so it can&#x27;t see what&#x27;s inside.">Make the instructions inside the skill more detailed</button>
+      <button type="button">Describe when to use it: "How to change the database schema. Use when adding or changing tables, columns, or indexes"</button>
+      <button type="button" data-why="Loud, but it still doesn&#x27;t say what the skill is for.">Write the description in capital letters</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the agent see when it decides whether to open the skill?</details>
+    <div class="solution" hidden><p><strong>A better description.</strong> It's all the agent has to go on. Use the words that appear in real requests.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="hooks">Hooks</h2>
+  <p>A <strong>migration</strong> is a script that changes the structure of a database, for instance by adding a column. Once it has run on the real database, nobody may edit it, or the copies of the database drift apart. You write that into the instruction file. The agent will follow it nearly always. Is "nearly always" enough?</p>
+  <p>Text in the context makes something <em>likely</em>. It doesn't enforce anything. In a long session, a rule can get lost among other things, or seem not to apply this time. If breaking it would be expensive, don't ask. Check.</p>
+  <p>A <span class="hl">hook</span> is a small program that the tool runs at a fixed moment, for example before every edit or when the agent wants to stop. It's ordinary code, so it runs every time, whatever the model thinks. In Claude Code, a hook that runs before a tool call gets the call as JSON and can block it:</p>
+<pre><code># .claude/hooks/guard.py
+import json, sys
+
+call = json.load(sys.stdin)
+path = call["tool_input"].get("file_path", "").replace("\\", "/")
+if "/migrations/" in path:
+    print("Old migrations are frozen. Add a new one with: make migration", file=sys.stderr)
+    sys.exit(2)      # 2 blocks the call and shows the message to the agent</code></pre>
+  <p>The settings say when to run it:</p>
+<pre><code># .claude/settings.json
+{"hooks": {"PreToolUse": [{
+    "matcher": "Edit|Write",
+    "hooks": [{"type": "command", "command": "python .claude/hooks/guard.py"}]}]}}</code></pre>
+  <p>Look at the message. It says what's wrong and what to do instead, so the agent can go on by itself. You know this from <a href="96-tool-use.html">lesson 96</a>. And note the exit code: here it must be 2. With most other codes, including the usual 1, the edit goes ahead. A crashing guard is an open door, so test it.</p>
+  <p>Hooks are also good for chores, such as formatting a file after each edit. That saves a line in the instruction file and never gets forgotten.</p>
+  <p>But a hook guards only the door you put it at. This one watches edits. A shell command such as <code>sed -i</code> changes the same file without passing by. For rules that really matter, add a check at a point that every change must pass: CI, a protected branch, or database permissions. That's defense in depth, as in <a href="63-threat-models.html">lesson 63</a>.</p>
+  <div class="mcq" data-id="as-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Your rule is that nobody pushes directly to <code>main</code>. The agent has followed it for months because it's in the instruction file. Yesterday, it pushed to <code>main</code>. What do you do?</p>
+    <div class="choices">
+      <button type="button" data-why="That may raise the odds. It still guarantees nothing.">Write the rule in bold, with "IMPORTANT" in front</button>
+      <button type="button">Protect the branch on the server, so that a direct push is rejected</button>
+      <button type="button" data-why="A tired colleague can make the same mistake. The missing protection is the problem.">Stop using agents</button>
+      <button type="button" data-why="The next session won&#x27;t even know about the promise.">Ask the agent to promise that it won't happen again</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where can this rule be enforced, no matter who or what is pushing?</details>
+    <div class="solution" hidden><p><strong>Protect the branch.</strong> Then it holds for agents, colleagues, and you. The line in the file can stay, so the agent doesn't waste time trying.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="grow">Growing the setup</h2>
+  <p>Don't plan all this on the first day. Start with the commands and two or three rules. Then let mistakes tell you what's missing. When the agent does something wrong for the second time, ask which place would have prevented it:</p>
+  <ol>
+    <li>Can the <strong>code</strong> make the mistake impossible, with a type, a test, or a linter rule? That's best, because it helps people too.</li>
+    <li>Must it <strong>never</strong> happen? Then use a hook, and a check in CI.</li>
+    <li>Does it matter in <strong>most</strong> tasks? Add a line to the instruction file.</li>
+    <li>Does it matter in <strong>one kind</strong> of task? Put it in a skill.</li>
+  </ol>
+  <p>If the agent needs a system rather than knowledge, such as your ticket tracker, connect it with an MCP server (<a href="96-tool-use.html">lesson 96</a>). Its tool descriptions cost context as well, so connect what you use.</p>
+  <p>Many tools can also keep <strong>notes</strong> of their own between sessions, for instance that you prefer small commits. Some teams go further and keep a folder of short, linked pages about their systems, which agents read and update. Both are handy, and both can be wrong. A mistaken note gets read again and again, and sounds like a fact each time. So read them now and then.</p>
+  <p>Finally, treat all of it as code. It belongs in the repository, and changes to it get reviewed. Be careful with skills, hooks, and instruction files from strangers. A hook is a program that runs on your computer, and a skill is text that your agent will obey. And delete lines. An instruction that has become false is worse than none.</p>
+  <div class="mcq" data-id="as-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">For the second time, the agent has stored a price as a float. Your rule says integer cents, and it's in the instruction file. Which change helps most?</p>
+    <div class="choices">
+      <button type="button">Add a type or a check in the code, so that a float price fails at once</button>
+      <button type="button" data-why="Repeating it makes the file longer, and it stays a request.">Repeat the rule in three more places in the file</button>
+      <button type="button" data-why="The agent would have to notice that this is a price task, and that&#x27;s exactly what it missed.">Write a skill called "prices"</button>
+      <button type="button" data-why="It explains the reason, but nothing stops the next float.">Add the story of what happened to the file</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look at the numbered list above. Which option comes first?</details>
+    <div class="solution" hidden><p><strong>Let the code refuse.</strong> A <code>Money</code> type that accepts only integers, or a test, catches the mistake within seconds, and the agent can repair it without you. It protects against human mistakes too.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="test">Does it help?</h2>
+  <p>It's easy to believe that more instructions mean better results. You can check, with the method of <a href="98-ai-evals.html">lesson 98</a>. Take a few real tasks from your history whose correct solution you know. Let the agent solve them with the file and without it, several times each. Compare how many succeed, and what they cost.</p>
+  <p>If that's too much work, do the small version. Delete a line, and see whether anything goes wrong in the next two weeks. The story shows why this is worth the trouble.</p>
+
+  <h2>Real-world stakes</h2>
+  <div class="story">
+    <h3>The helpful file that didn't help, 2026</h3>
+    <p>By early 2026, more than 60,000 open-source projects had an instruction file for agents. The makers of the tools recommended them, and their tools could generate one with a single command. Hardly anyone had measured whether they worked.</p>
+    <p>Five researchers did. They collected 138 real tasks from 12 projects whose developers had written such a file, and added 300 tasks from a well-known benchmark. Several agents solved them with the developers' file, with a generated file, and with no file at all.</p>
+    <p>Generated files didn't help. Success went down slightly, by an amount that could easily be chance, while costs rose by 20 to 23%. Files written by developers did better than generated ones. Compared with no file, they were ahead by 2.4 percentage points, which could be chance as well, and they also raised the cost.</p>
+    <p>Why? It wasn't that agents ignored the files. They followed them faithfully, and so they ran more tests and explored more. What didn't help were the overviews of the project, which are a popular part. With such a file, agents didn't find the right code any sooner. They're good at looking around by themselves.</p>
+    <p>The researchers' advice is to leave out the generated files, and to write down only what the task requires and the agent couldn't know, such as unusual tools and conventions. One study doesn't settle it, and it measured solved tasks, not whether the code suited the team. But it's a good reason to keep yours short.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>An agent starts each session from zero. Tell it what it can't find in the code.</li>
+    <li>The instruction file is read every time, so each line must earn its place.</li>
+    <li>A skill loads when its description matches the task. Use skills for procedures.</li>
+    <li>Text makes good behavior likely. Only code can guarantee it: hooks, tests, CI, permissions.</li>
+    <li>A guard protects the door it stands at. Ask which other doors there are.</li>
+    <li>Grow the setup from real mistakes, review it like code, and delete what's outdated.</li>
+    <li>More instructions aren't automatically better. Try without.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>You can test a guard without any agent. Save the one above as <code>guard.py</code>, and hand it calls yourself:</p>
+<pre><code>echo '{"tool_input": {"file_path": "/shop/db/migrations/0007.sql"}}' | python guard.py; echo "exit $?"
+# Old migrations are frozen. Add a new one with: make migration
+# exit 2
+
+echo '{"tool_input": {"file_path": "/shop/src/orders.py"}}' | python guard.py; echo "exit $?"
+# exit 0
+
+echo '{"tool_input": {"command": "sed -i s/a/b/ db/migrations/0007.sql"}}' | python guard.py; echo "exit $?"
+# exit 0: a shell command has no file_path, so this guard doesn't notice</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>These are optional and harder on purpose. Use the hints, and solve both without showing the answers to master this lesson and earn its gold ring.</p>
+  <div class="problem challenge" data-id="as-c1" data-answer="53">
+    <span class="qtag">Challenge</span>
+    <p class="q">An agent follows a rule in its instruction file 97% of the time. On a busy day, there are 25 occasions where the rule applies. Assume that they're independent. What's the chance, in percent, that the rule is broken at least once that day? (Round to a whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the chance that all 25 go well?</details>
+    <div class="solution" hidden><p><strong>53%.</strong> 1 − 0.97<sup>25</sup> = 0.533. A rule that's followed "almost always" is broken on more than half of all days. For a matter of style, that's fine. For customers' data, it isn't.</p></div>
+  </div>
+  <div class="problem challenge" data-id="as-c2" data-answer="3">
+    <span class="qtag">Challenge</span>
+    <p class="q">The guard from section 3 is set up with the matcher <code>Edit|Write</code>. During a session, the agent makes these six calls, and each one that isn't blocked succeeds. How many of them change or create a file in <code>/shop/db/migrations/</code>?<br><code>1. Edit  /shop/db/migrations/0007.sql</code><br><code>2. Bash  sed -i s/int/bigint/ /shop/db/migrations/0007.sql</code><br><code>3. Write /shop/db/migrations/0008.sql</code><br><code>4. Bash  make migration</code> (it writes <code>0008.sql</code> into that folder)<br><code>5. Edit  /shop/src/orders.py</code><br><code>6. Bash  cp /tmp/x.sql /shop/db/migrations/0009.sql</code></p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each call, ask two things. Does the matcher run the guard? And does the call touch the folder?</details>
+    <div class="solution" hidden><p><strong>3:</strong> calls 2, 4, and 6. The guard blocks 1 and 3, and call 5 is elsewhere. Call 4 is the way it's meant to work. Call 2 is exactly what the rule forbids, and call 6 bypasses <code>make migration</code>. A check in CI that compares old migrations with those on <code>main</code> would catch call 2, whichever tool made it.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="agent-setup">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://arxiv.org/abs/2602.11988" target="_blank" rel="noopener">Gloaguen et al. (2026): Evaluating AGENTS.md</a><span>The study in the story.</span></li>
+      <li><a href="https://agents.md" target="_blank" rel="noopener">AGENTS.md</a><span>The format that many tools share, with examples.</span></li>
+      <li><a href="https://agentskills.io" target="_blank" rel="noopener">Agent Skills</a><span>The open format for skills, and how they load in stages.</span></li>
+      <li><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Claude Code docs: How Claude remembers your project</a><span>Instruction files and automatic notes, in one popular tool.</span></li>
+      <li><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Claude Code docs: Hooks reference</a><span>All the moments when a hook can run, and what exit codes do.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    // [text, tokens (rough), best place, feedback by place]
+    const ITEMS = [["To run one test file: <code>make test FILE=tests/test_cart.py</code>", 25, "file", {"file": "Good. It's short, needed in most tasks, and hard to guess.", "skill": "It would work, but nearly every task needs it.", "hook": "A hook could run tests automatically, but the agent still needs this command while it works.", "none": "It might find the command in the Makefile, or it might run all tests each time."}], ["A tour of all 40 folders and what's in them", 900, "none", {"file": "The agent reads this before each task, although it can list the folders in a second.", "skill": "Harmless, but it would hardly ever be opened.", "hook": "There's nothing to enforce here.", "none": "Good. It finds its way around by itself, and a tour goes out of date."}], ["The 14 steps of a release", 1100, "skill", {"file": "Now every typo fix starts with 14 release steps.", "skill": "Good. It's loaded twice a month, when somebody asks for a release.", "hook": "Single steps can be checked by code, but the procedure itself has to be explained.", "none": "It would invent a release process of its own."}], ["\"Never change a migration that has been applied\"", 20, "hook", {"file": "Better than nothing. It will be followed nearly always.", "skill": "It would be missing exactly when somebody doesn't think of migrations.", "hook": "Good. An edit is blocked every time, with a message that explains what to do.", "none": "Editing the old file looks like the easy way, so sooner or later, that's what it will do."}], ["\"Money is stored as integer cents\"", 15, "file", {"file": "Good. It's one line, it matters everywhere, and it's easy to get wrong. A type in the code would be better still.", "skill": "Prices turn up in tasks that don't look like price tasks.", "hook": "Hard to detect with a simple script. A type or a test would do it.", "none": "It may notice from the code, or it may not."}], ["\"Write clean, readable code\"", 10, "none", {"file": "Cheap, but it changes nothing. Nobody can check it.", "skill": "When would it be loaded?", "hook": "A linter can check parts of it. \"Clean\" itself can't be checked.", "none": "Good. It would try to do that anyway."}], ["\"Format each file after you edit it\"", 15, "hook", {"file": "It will forget now and then, and you'll get noisy changes.", "skill": "It applies to every edit, so it shouldn't depend on a match.", "hook": "Good. The formatter runs by itself, and the agent never has to think about it.", "none": "Then CI complains about the formatting later."}], ["How to build the monthly sales report, with the SQL queries", 1500, "skill", {"file": "That's 1,500 tokens in every session, for something you need once a month.", "skill": "Good. The queries can sit in the same folder as separate files.", "hook": "There's nothing to block or to run automatically.", "none": "It would write new queries each month, and the numbers might not match last month's."}]];
+    const PLACES = [['file', 'Instruction file'], ['skill', 'Skill'], ['hook', 'Hook'], ['none', 'Leave it out']];
+    const DESC = 60; // tokens a skill's name and description take
+    const picks = ITEMS.map(() => null);
+    $('as-items').innerHTML = ITEMS.map((it, i) => `<div class="as-item"><p>${it[0]}</p><div class="seg" role="group" aria-label="Place for item ${i + 1}">${PLACES.map(p => `<button type="button" data-i="${i}" data-p="${p[0]}" aria-pressed="false">${p[1]}</button>`).join('')}</div><p class="as-note" id="as-n${i}" aria-live="polite"></p></div>`).join('');
+    function sum() {
+      const done = picks.filter(Boolean).length;
+      const tok = picks.reduce((a, p, i) => a + (p === 'file' ? ITEMS[i][1] : p === 'skill' ? DESC : 0), 0);
+      const all = ITEMS.reduce((a, it) => a + it[1], 0);
+      const good = picks.filter((p, i) => p === ITEMS[i][2]).length;
+      $('as-sum').innerHTML = `<p><strong>Read at the start of every session: ${tok.toLocaleString('en-US')} tokens.</strong> With everything in the instruction file, it would be ${all.toLocaleString('en-US')}.</p>` + (done === ITEMS.length ? `<p>${good} of ${ITEMS.length} are where this lesson would put them.${good < ITEMS.length ? ' Some of the others are a matter of taste.' : ''}</p>` : `<p>${done} of ${ITEMS.length} placed.</p>`);
+    }
+    $('as-items').onclick = e => {
+      const b = e.target.closest('[data-p]'); if (!b) return;
+      const i = +b.dataset.i; picks[i] = b.dataset.p;
+      b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      $('as-n' + i).textContent = ITEMS[i][3][b.dataset.p];
+      sum();
+    };
+    sum();
+  })();
+</script>
+</body>
+</html>

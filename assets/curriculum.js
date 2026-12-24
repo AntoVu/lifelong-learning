@@ -230,7 +230,7 @@ window.CURRICULUM = [
     sources: ['Claude Code docs', 'Stack Overflow survey', 'METR studies'],
     lessons: [
       { id: 'coding-agents', title: 'Working with a coding agent', href: 'lessons/100-coding-agents.html', minutes: 45 },
-      { id: 'agent-setup', title: 'Teaching an agent your project', minutes: 45 },
+      { id: 'agent-setup', title: 'Teaching an agent your project', href: 'lessons/101-agent-setup.html', minutes: 45 },
       { id: 'parallel-agents', title: 'Several agents at once', minutes: 45 },
       { id: 'ai-review', title: "Reviewing code you didn't write", minutes: 45 },
       { id: 'staying-sharp', title: 'Getting faster without getting worse', minutes: 40 },
