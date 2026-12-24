@@ -233,7 +233,7 @@ window.CURRICULUM = [
       { id: 'agent-setup', title: 'Teaching an agent your project', href: 'lessons/101-agent-setup.html', minutes: 45 },
       { id: 'parallel-agents', title: 'Several agents at once', href: 'lessons/102-parallel-agents.html', minutes: 45 },
       { id: 'ai-review', title: "Reviewing code you didn't write", href: 'lessons/103-ai-review.html', minutes: 45 },
-      { id: 'staying-sharp', title: 'Getting faster without getting worse', minutes: 40 },
+      { id: 'staying-sharp', title: 'Getting faster without getting worse', href: 'lessons/104-staying-sharp.html', minutes: 40 },
     ],
   },
   { title: 'Where AI is heading', summary: 'Reasoning models up close, scaling, automation and work, safety, and how to keep learning as it changes.', sources: ['Stanford CS324', 'Research papers', 'Lab reports'] },

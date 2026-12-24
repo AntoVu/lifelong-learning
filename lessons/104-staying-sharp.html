@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting faster without getting worse | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ss-q pre { margin: .5rem 0; }
+  .ss-step { font: .95rem/1.5 var(--sans); margin: .7rem 0 .4rem; }
+  .ss-out { font: .95rem/1.55 var(--sans); margin-top: .8rem; min-height: 1.5em; }
+  .ss-foot { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; font: .95rem var(--sans); margin-top: .7rem; }
+  .ss-foot .btn { padding: .4em .9em; font-size: .95rem; }
+  .ss-foot .btn[hidden] { display: none; }
+  .ss-bar { display: grid; grid-template-columns: 9rem 1fr 3.5rem; gap: .6rem; align-items: center; margin: .35rem 0; }
+  .ss-bar div { height: 1.1rem; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper); }
+  .ss-bar i { display: block; height: 100%; background: var(--hl); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 17: Working with AI, lesson 5 of 5</div>
+    <h1>Getting faster without getting worse</h1>
+    <p class="lede">If a machine does the work, do you still learn how it's done? This lesson looks at what experiments have found so far, and at how to <span class="hl">use AI without losing the judgment</span> that you need to use it well. It ends with what's known about jobs.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="ss-title">
+    <h2 id="ss-title" style="margin-top:0">How well do you know what you know?</h2>
+    <div class="try">Here are ten short Python programs, each with a claim about what it prints. Say whether the claim is right, and how sure you are. Don't run anything, and don't ask an AI. At the end, you'll see whether your confidence matched your results. Nothing is graded, and mistakes are the interesting part.</div>
+    <div class="ss-q" id="ss-q"></div>
+    <div class="ss-out" id="ss-out" aria-live="polite"></div>
+    <div class="ss-foot"><button class="btn" type="button" id="ss-next" hidden>Next</button><span id="ss-n"></span><button class="btn quiet" type="button" id="ss-again">Start over</button></div>
+  </section>
+  <p>Ten answers are too few for a verdict about you. But notice the moments when you were sure and wrong. When you use AI every day, there are fewer such moments, because you rarely commit to an answer of your own. This lesson is about why that matters, and what to do about it.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain what experiments say about learning with AI, and what they leave open.</li>
+      <li>Use an AI so that you still learn, when learning is the goal.</li>
+      <li>Decide which skills to keep in practice, and which you can let go.</li>
+      <li>Check your own judgment against reality.</li>
+      <li>Read news about AI and jobs with a clear head.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#trial">What an experiment found</a></li>
+      <li><a href="#ways">Ways to ask</a></li>
+      <li><a href="#keep">What to keep in practice</a></li>
+      <li><a href="#measure">Checking yourself</a></li>
+      <li><a href="#job">The job</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="trial">What an experiment found</h2>
+  <p><a href="100-coding-agents.html">Lesson 100</a> asked whether AI makes you faster. Here's a different question: does it make you better, or worse?</p>
+  <p>In early 2026, two researchers at Anthropic, a company that sells such an AI, published an experiment. 52 software engineers, most of them early in their careers, learned a Python library that they'd never used. By random draw, some could use an AI assistant, and the others couldn't. Right afterward, everybody took a quiz without AI.</p>
+  <p>The group with AI finished about two minutes sooner, a difference that could be chance. On the quiz, it scored clearly lower, by 4.15 points out of 27. The gap was largest for questions about <strong>debugging</strong>. The researchers have a plausible explanation. People without AI ran into more errors, and had to solve them on their own.</p>
+  <p>That fits what's known about learning in general. We remember what we've worked for (that's why this course asks you so many questions). A finished answer feels like understanding, because everything in it makes sense. The feeling is misleading. <span class="hl">Following a solution isn't the same as being able to find one.</span></p>
+  <p>Be careful with conclusions, though. It was one short session, one library, and 52 people, with a quiz right afterward. It says nothing about using AI for years, or about work where you already know what you're doing.</p>
+  <div class="problem" data-id="ss-p1" data-answer="15|15.4|15.37|15%|15.4%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the experiment, the group with AI scored 4.15 points lower on a quiz with 27 points. How many percent of the full score is that? (Round to a whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide the difference by the maximum.</details>
+    <div class="solution" hidden><p><strong>15%.</strong> 4.15 / 27 = 15.4%. If you see 17% quoted, that's from the first version of the paper. The authors corrected some numbers in November 2026. The conclusion stayed the same.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="ways">Ways to ask</h2>
+  <p>The averages hide something useful. Within the AI group, results differed widely, depending on how people used it. Those who let the AI write everything were the fastest and did badly on the quiz. So did those who sent it each error message and pasted the fix. But some did well: people who asked only about concepts and wrote the code themselves, and people who had code written and then asked questions until they understood it.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Instead of</th><th>Try</th></tr></thead>
+    <tbody>
+      <tr><td>"Write a function that retries failed requests"</td><td>"I'll write a function that retries failed requests. What do I have to think about?"</td></tr>
+      <tr><td>"Fix this error"</td><td>"I think the connection is closed too early, because X. Am I right? Don't show me the fix yet"</td></tr>
+      <tr><td>"Explain this code"</td><td>"Here's my explanation of this code. What's wrong or missing?"</td></tr>
+      <tr><td>Accepting an answer that works</td><td>"Give me three questions that show whether I've understood this"</td></tr>
+    </tbody>
+  </table></div>
+  <p>The pattern on the right is always the same: <strong>you go first.</strong> Make a guess, a sketch, or an explanation of your own, and let the AI respond to it. It costs a few minutes, and it keeps the work that makes you learn. A tutor that's available at any hour and never loses patience is a wonderful thing, as long as it doesn't do your homework.</p>
+  <p>You don't have to work like that all the time. Before you start, decide what this task is for: <strong>getting it done, or learning it.</strong> If it's the tenth form of its kind, hand it over. If it's something you'll need to judge or repair later, go first.</p>
+  <div class="mcq" data-id="ss-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You want to <em>learn</em> how database indexes work, and you have a slow query in front of you. Which request helps you learn the most?</p>
+    <div class="choices">
+      <button type="button" data-why="You get a fast query, and you&#x27;re no wiser. That&#x27;s fine if learning isn&#x27;t the goal.">"Make this query fast"</button>
+      <button type="button" data-why="You get a good text to read. Reading alone sticks poorly.">"Explain database indexes in detail"</button>
+      <button type="button">"I think an index on <code>customer_id</code> would help, because the query filters by it. What did I miss?"</button>
+      <button type="button" data-why="The explanation is for a decision that you didn&#x27;t make.">"Add an index and write a comment that explains it"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>In which of them do you go first?</details>
+    <div class="solution" hidden><p><strong>The one with your own guess.</strong> You've committed to an idea, so the answer either confirms it or shows you precisely where your thinking went wrong. Then try it, and look at the query plan (<a href="41-query-execution.html">lesson 41</a>).</p></div>
+  </div>
+  <div class="mcq" data-id="ss-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">In the experiment, people who asked about concepts scored better than people who let the AI write everything. Does that prove that asking about concepts <em>causes</em> better learning?</p>
+    <div class="choices">
+      <button type="button" data-why="The draw decided who got AI. It didn&#x27;t decide how they used it.">Yes, since it was a randomized experiment</button>
+      <button type="button">No. People chose for themselves how to use it, and the more curious ones may have learned more in any case</button>
+      <button type="button" data-why="It might. This comparison just can&#x27;t show it.">No, because AI can't cause learning</button>
+      <button type="button" data-why="A large difference can still have another cause.">Yes, because the difference was large</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What exactly was decided by the draw?</details>
+    <div class="solution" hidden><p><strong>No.</strong> Randomization protects only the comparison between the groups with and without AI. How people used it was their own choice, and the groups were tiny, with 2 to 7 people. The authors say so themselves. It's still a sensible habit, since it fits with what's known about learning.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="keep">What to keep in practice</h2>
+  <p>Skills fade when they aren't used. That isn't always a loss. Few people today can do long division quickly, or write assembly code by heart, and we get along. So the question isn't "Will I lose something?" but "What do I need so that I can still steer, check, and take over?"</p>
+  <figure class="figure">
+    <svg viewBox="0 0 640 190" role="img" aria-labelledby="ss-d1">
+      <title id="ss-d1">Two lists. Let fade: exact syntax, boilerplate, option names. Keep: reading code, debugging, designing, estimating, and knowing how the layers below work.</title>
+      <g fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"><rect x="10" y="14" width="270" height="160" rx="6"/><rect x="330" y="14" width="300" height="160" rx="6"/></g>
+      <text class="glabel" x="145" y="42" text-anchor="middle">You can let these fade</text><text class="glabel" x="480" y="42" text-anchor="middle">Keep these in practice</text>
+      <g text-anchor="start"><text class="gsmall" x="34" y="72">the exact order of arguments</text><text class="gsmall" x="34" y="96">setup files and repeated patterns</text><text class="gsmall" x="34" y="120">option names of a command</text><text class="gsmall" x="34" y="144">syntax of a language you rarely use</text>
+      <text class="gsmall" x="354" y="72">reading code and spotting what's missing</text><text class="gsmall" x="354" y="96">finding the cause of a bug</text><text class="gsmall" x="354" y="120">splitting a problem, choosing a design</text><text class="gsmall" x="354" y="144">how memory and databases behave</text></g>
+    </svg>
+    <figcaption>On the left are things that you can look up and check in seconds. On the right are things that you need in order to notice that something's wrong.</figcaption>
+  </figure>
+  <p>The right-hand side is what this course is mostly about, and it's what you need to review an agent's work (<a href="103-ai-review.html">lesson 103</a>). It's also what you'll need on the day when the AI is down, stuck, or wrong. How do you keep it alive?</p>
+  <ul>
+    <li><strong>Do some of it by hand, regularly.</strong> One bug a week without help is a good start. Give yourself 20 minutes before you ask.</li>
+    <li><strong>Predict before you look.</strong> What will the agent's plan be? Which test will fail? Where's the slow part? Then compare.</li>
+    <li><strong>Explain it to someone.</strong> If you can't explain a change in three sentences, you don't own it yet.</li>
+    <li><strong>Build something small from scratch now and then,</strong> only because you want to know how it works.</li>
+  </ul>
+  <div class="mcq" data-id="ss-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You have two hours a week to practice without AI. What's the best use of them?</p>
+    <div class="choices">
+      <button type="button" data-why="You can look them up in ten seconds, and see right away if they work.">Learning the options of <code>tar</code> by heart</button>
+      <button type="button" data-why="That&#x27;s typing practice.">Typing standard setup files yourself</button>
+      <button type="button">Finding the cause of a real bug, with a debugger and your own hypotheses</button>
+      <button type="button" data-why="Two hours are few. Spend them on what you need for steering and checking.">Writing all code by hand on principle</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which of these do you need when an agent is stuck or wrong?</details>
+    <div class="solution" hidden><p><strong>Debugging.</strong> It combines reading, knowing how things work, and testing ideas (<a href="48-debugging.html">lesson 48</a>). In the experiment, it was also where the AI group fell behind the most.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="measure">Checking yourself</h2>
+  <p>People are poor judges of their own ability, and AI makes it harder. In lesson 100's story, developers believed that they were 20% faster while they were 19% slower. In a study from 2022, people who wrote code with an AI assistant wrote less secure code than people without one, and more of them believed it was secure.</p>
+  <p>What you can train is <span class="hl">calibration</span>. You're well calibrated if, of all the times you say "90% sure," you're right in about 90%. The widget measured that. Weather forecasters are known to be good at it, for a simple reason: they make a prediction each day, and find out the next day whether it was right.</p>
+  <p>You can do the same. Before you run a test, look at a log, or merge a change, write down what you expect and how sure you are. After a few weeks, you'll know in which areas your "I'm sure" can be trusted. Those are the areas where you can review quickly. In the others, slow down, or learn more.</p>
+  <div class="problem" data-id="ss-p2" data-answer="25">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Over a month, you wrote down 20 predictions with "90% sure." 13 of them were right. By how many percentage points were you too confident?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What share was right?</details>
+    <div class="solution" hidden><p><strong>25.</strong> 13 / 20 = 65%, and you had said 90%. Look at the seven misses. If most of them were about the same topic, you've found what to learn next.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="job">The job</h2>
+  <p>Will there still be work for software engineers? Nobody knows, and those who sound certain are often selling something. But there are data on what has happened so far.</p>
+  <p>Researchers at Stanford use the payroll records of millions of American workers. In August 2026, they reported <strong>no sign of widespread job losses</strong> across the economy. For young people, the picture is worse. In the occupations most exposed to AI, employment of 22- to 25-year-olds was 19% lower than if it had kept pace with less exposed jobs. Experienced workers showed no such gap. The main reason was fewer new hires, not more layoffs. The declines were concentrated where AI replaces tasks. Where it helps people do their tasks, employment was steady or growing.</p>
+  <p>The authors call their results early signs, not proof that AI is the cause. The gap shrinks when education is taken into account, some of the trends began before these tools were common, and other data show smaller gaps. So take it seriously, but don't take it as fate.</p>
+  <p>If you're starting out, that's uncomfortable news, and it also points in a direction. The authors draw a line between knowledge from books, which AI has too, and knowledge from experience, which it's much harder to write down. You get the second kind by finishing real projects, running them, breaking them, repairing them, and working with people who use them. Being able to say "This is wrong, and here's why" is worth more when code is cheap.</p>
+  <div class="mcq" data-id="ss-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A headline says, "AI has destroyed 19% of young people's jobs, Stanford study shows." What's wrong with it?</p>
+    <div class="choices">
+      <button type="button" data-why="Look again at who the 19% are about, and what they&#x27;re compared with.">Nothing. That's what the study found</button>
+      <button type="button" data-why="It did find a gap, and a considerable one.">The study found no effect on young people</button>
+      <button type="button">The number is about 22- to 25-year-olds in the most exposed occupations, it's relative to less exposed jobs, and the authors don't claim that AI is proven to be the cause</button>
+      <button type="button" data-why="It covers millions of workers. Size isn&#x27;t the problem.">The study is too small to say anything</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Check three things: which people, compared with what, and caused by what?</details>
+    <div class="solution" hidden><p><strong>Three things at once.</strong> The group, the comparison, and the cause. And "destroyed" suggests layoffs, while it was mostly jobs that weren't filled in the first place. It pays to read the summary of a study before you share the headline.</p></div>
+  </div>
+
+  <h2>Real-world stakes</h2>
+  <div class="story">
+    <h3>The doctors who switched it off, 2021 to 2026</h3>
+    <p>During a colonoscopy, a doctor looks for small growths called adenomas, because some of them turn into cancer. AI can mark suspicious spots on the screen, and in many studies, doctors find more with it. Around the end of 2021, four centers in Poland started to use such a system. For some examinations it was on, and for others it was off.</p>
+    <p>Researchers later compared the examinations <em>without</em> AI, from the three months before and the three months after. Before, the doctors had found at least one adenoma in 28.4% of patients. Afterward, it was 22.4%. These were experienced people. Had they got used to the help, and looked less carefully on their own? The study was published in 2025, and many people read it as proof that AI makes doctors worse.</p>
+    <p>It isn't that clear. The study looked back at existing records, so something else may have changed at the same time. And in 2026, a study in Norway put the question to the test directly. 13 doctors worked first without AI, then with it, and then without it again. After the AI was taken away, they were neither worse nor better than before. That was a small group, too, and it measured something slightly different.</p>
+    <p>So whether help makes people lose a skill is an open question, and the answer probably depends on how they work. The doctors in Poland couldn't have noticed it themselves. Nobody feels a growth that they've overlooked. It took a comparison with numbers.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>In one experiment, people who learned with AI knew less afterward, above all about debugging. How they used it made a difference.</li>
+    <li>When you want to learn, go first: guess, sketch, or explain, and then ask.</li>
+    <li>Decide before each task whether it's about getting it done or learning it.</li>
+    <li>Let go of what you can look up and check in seconds. Keep what you need to notice mistakes.</li>
+    <li>Write down predictions, and compare them with what happens. The feeling of knowing isn't enough.</li>
+    <li>So far, there are no widespread job losses, but fewer new hires among the young in exposed jobs. The causes are still debated.</li>
+    <li>Experience, judgment, and responsibility gain value when code is cheap.</li>
+  </ul>
+
+  <h3>Try it in Python</h3>
+  <p>A tiny calibration log. For each prediction, add a line to <code>guesses.csv</code> with how sure you were and whether you were right. The first run creates a file with examples.</p>
+<pre><code>import csv, collections, pathlib
+
+log = pathlib.Path("guesses.csv")            # one line per guess: how sure (50 to 100), right (1 or 0)
+if not log.exists():
+    log.write_text("90,1\n90,0\n90,1\n90,0\n70,1\n70,1\n70,0\n50,1\n50,0\n")
+
+groups = collections.defaultdict(list)
+for sure, right in csv.reader(log.open()):
+    groups[int(sure)].append(int(right))
+for sure, r in sorted(groups.items()):
+    print(f"{sure}% sure: right {100 * sum(r) / len(r):.0f}% of the time ({len(r)} guesses)")
+
+# 50% sure: right 50% of the time (2 guesses)
+# 70% sure: right 67% of the time (3 guesses)
+# 90% sure: right 50% of the time (4 guesses)</code></pre>
+  <p>This was the last lesson of the stage. You can now brief an agent, set up a project for it, run several, review what they write, and keep your own judgment sharp. The next stage looks at where all this is going.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>These are optional and harder on purpose. Use the hints, and solve both without showing the answers to master this lesson and earn its gold ring.</p>
+  <div class="problem challenge" data-id="ss-c1" data-answer="9">
+    <span class="qtag">Challenge</span>
+    <p class="q">A task comes up again and again. If you hand it to an agent, it costs you 25 minutes each time, for the brief and the check. If you learn to do it yourself, the first time takes 130 minutes, and each time after that takes 10. After how many times have you spent less time in total by learning it?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare 25 × n with 130 + 10 × (n − 1). At which n is learning cheaper for the first time?</details>
+    <div class="solution" hidden><p><strong>9.</strong> After 8 times, both have cost 200 minutes. After 9, it's 225 against 210. So learning pays off if the task comes up at least nine times. And the comparison leaves out that you now also check faster, because you know what a good result looks like. There's a third way, by the way: have the agent write a script, and nobody has to do it any more.</p></div>
+  </div>
+  <div class="problem challenge" data-id="ss-c2" data-answer="60|61|60.5|60.51">
+    <span class="qtag">Challenge</span>
+    <p class="q">In the Polish study, adenomas were found in 226 of 795 patients before, and in 145 of 648 patients afterward. If you examined 1,000 similar patients in each period at these rates, in about how many fewer patients would an adenoma be found afterward? (Round to a whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Turn both into a rate per 1,000 first.</details>
+    <div class="solution" hidden><p><strong>About 60</strong> (60.5, to be precise). 226 / 795 is 284 of 1,000, and 145 / 648 is 224. Why not subtract 145 from 226? Because the groups have different sizes, and that would give 81. And remember what the number can't tell you: whether the AI was the reason.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="staying-sharp">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://arxiv.org/abs/2601.20245" target="_blank" rel="noopener">Shen and Tamkin (2026): How AI Impacts Skill Formation</a><span>The experiment in section 1, in its corrected version.</span></li>
+      <li><a href="https://www.anthropic.com/research/AI-assistance-coding-skills" target="_blank" rel="noopener">Anthropic (2026): How AI assistance impacts the formation of coding skills</a><span>A shorter summary, with the ways people used the assistant. It still has the first version's numbers.</span></li>
+      <li><a href="https://arxiv.org/abs/2211.03622" target="_blank" rel="noopener">Perry et al. (2022): Do Users Write More Insecure Code with AI Assistants?</a><span>Less secure code, more confidence.</span></li>
+      <li><a href="https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/" target="_blank" rel="noopener">Brynjolfsson, Chandar, and Chen (2026): Canaries in the Coal Mine?</a><span>The payroll data, and what the authors do and don't conclude.</span></li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/40816301/" target="_blank" rel="noopener">Budzyń et al. (2025): Endoscopist deskilling risk after exposure to AI in colonoscopy</a><span>The Polish study in the story.</span></li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/42235541/" target="_blank" rel="noopener">Pedersen et al. (2026): Learning and deskilling effects of AI in colonoscopy</a><span>The Norwegian study, which found no loss of skill.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  (function () {
+    const $ = id => document.getElementById(id), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    // [program, claimed output, claim is right, explanation]; all outputs come from running the programs.
+    const Q = [["a = [1, 2]\nb = a\nb.append(3)\nprint(a)", "[1, 2, 3]", true, "Both names refer to the same list, so a change through one shows up through the other."], ["def add(x, seen=[]):\n    seen.append(x)\n    return len(seen)\n\nadd(\"a\")\nprint(add(\"b\"))", "1", false, "It prints 2. The default list is created once, when the function is defined, and all calls share it."], ["print(0.1 + 0.2 == 0.3)", "True", false, "It prints False. These decimals have no exact binary form, and the sum is 0.30000000000000004."], ["print([n for n in range(5) if n % 2])", "[1, 3]", true, "A remainder of 1 counts as true and 0 as false, so the odd numbers stay."], ["fs = [lambda: i for i in range(3)]\nprint([f() for f in fs])", "[0, 1, 2]", false, "It prints [2, 2, 2]. Each function looks up i when it's called, and by then i is 2."], ["print(\"10\" < \"9\")", "True", true, "These are strings, so they're compared character by character, and \"1\" comes before \"9\"."], ["print(round(2.5), round(3.5))", "3 4", false, "It prints 2 4. Python rounds a tie to the nearest even number."], ["settings = {\"retries\": 0}\nprint(settings.get(\"retries\") or 3)", "0", false, "It prints 3. The key exists, but 0 counts as false, so \"or\" moves on to 3. That's a classic bug with defaults."], ["print(\"abc\"[5:])", "an error (IndexError)", false, "It prints an empty line. A slice that reaches past the end is simply cut off. Only a single index, such as \"abc\"[5], raises an error."], ["print(bool(\"False\"))", "True", true, "Any string that isn't empty counts as true, whatever it says."]];
+    let i, says, log;
+    function ask() {
+      says = null; $('ss-out').innerHTML = ''; $('ss-next').hidden = true;
+      $('ss-n').textContent = `${i + 1} of ${Q.length}`;
+      $('ss-q').innerHTML = `<pre><code>${esc(Q[i][0])}</code></pre><p class="ss-step"><strong>Claim:</strong> it prints <code>${esc(Q[i][1])}</code></p>
+        <div class="seg" role="group" aria-label="Is the claim right?"><button type="button" data-a="1" aria-pressed="false">Right</button><button type="button" data-a="0" aria-pressed="false">Wrong</button></div>
+        <p class="ss-step">How sure are you?</p>
+        <div class="seg" role="group" aria-label="How sure are you?">${[50, 70, 90, 100].map(c => `<button type="button" data-c="${c}" disabled>${c === 50 ? '50% (a guess)' : c + '%'}</button>`).join('')}</div>`;
+    }
+    $('ss-q').onclick = e => {
+      const b = e.target.closest('button'); if (!b || log.length > i) return;
+      if (b.dataset.a) {
+        says = b.dataset.a === '1';
+        $('ss-q').querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        $('ss-q').querySelectorAll('[data-c]').forEach(x => { x.disabled = false; });
+      } else {
+        const ok = says === Q[i][2];
+        b.setAttribute('aria-pressed', true); log.push([+b.dataset.c, ok]);
+        $('ss-out').innerHTML = `<strong>${ok ? 'You were right.' : 'You were wrong.'}</strong> ${esc(Q[i][3])}`;
+        $('ss-next').hidden = false; $('ss-next').textContent = i + 1 < Q.length ? 'Next' : 'See the result'; $('ss-next').focus({ preventScroll: true });
+      }
+    };
+    function result() {
+      const sure = log.reduce((a, l) => a + l[0], 0) / log.length, right = 100 * log.filter(l => l[1]).length / log.length, gap = sure - right;
+      const bad = log.filter(l => l[0] >= 90 && !l[1]).length;
+      const bar = (t, v) => `<div class="ss-bar"><span>${t}</span><div><i style="width:${v}%"></i></div><b>${Math.round(v)}%</b></div>`;
+      $('ss-q').innerHTML = ''; $('ss-next').hidden = true; $('ss-n').textContent = '';
+      $('ss-out').innerHTML = bar('How sure you were', sure) + bar('How often right', right) +
+        `<p>${Math.abs(gap) <= 10 ? 'Your confidence matched your results well.' : gap > 0 ? 'You were more confident than your results justify.' : 'You know more than you give yourself credit for.'} ${bad ? `You were at least 90% sure and wrong ${bad === 1 ? 'once' : bad + ' times'}. Those are the ones worth remembering.` : 'You were never very sure and wrong.'}</p>`;
+    }
+    $('ss-next').onclick = () => { i++; i < Q.length ? ask() : result(); };
+    const reset = () => { i = 0; log = []; ask(); };
+    $('ss-again').onclick = reset;
+    reset();
+  })();
+</script>
+</body>
+</html>
