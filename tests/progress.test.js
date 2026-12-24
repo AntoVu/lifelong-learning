@@ -196,7 +196,7 @@ test('stage-17 achievement needs every stage 17 lesson finished', () => {
 test('the course map and the progress stages line up, stage by stage', () => {
   const fs = require('node:fs'), path = require('node:path');
   const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'curriculum.js'), 'utf8');
-  const map = new Function('window', src + '; return CURRICULUM;')({});
+  const map = new Function('window', src + '; return window.CURRICULUM;')({});
   assert.deepEqual(map.map(st => (st.lessons || []).map(l => l.id)), P.STAGES);
 });
 
