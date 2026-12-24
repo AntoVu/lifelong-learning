@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing AI features | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ev-row { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; font: .92rem var(--sans); margin: .55rem 0; }
+  .ev-row .btn { padding: .4em .9em; font-size: .95rem; }
+  .ev-grid { display: grid; gap: .5rem; margin: .8rem 0; }
+  .ev-line { display: grid; grid-template-columns: 9rem 1fr 4.5rem; gap: .6rem; align-items: center; font: .92rem var(--sans); }
+  .ev-cells { display: flex; flex-wrap: wrap; gap: 3px; }
+  .ev-cells i { width: 13px; height: 13px; border: 1.5px solid var(--ink); border-radius: 2px; }
+  .ev-cells i.ok { background: var(--ink); }
+  .ev-line b { font: 500 .92rem var(--mono); text-align: right; }
+  .ev-bar { display: flex; height: 1.7rem; border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; font: 600 .8rem/1.6rem var(--sans); text-align: center; }
+  .ev-bar span { overflow: hidden; white-space: nowrap; }
+  .ev-bar .a { background: var(--ink); color: var(--paper); }
+  .ev-bar .t { background: var(--rule); }
+  .ev-bar .b { background: var(--hl); color: #1b2a41; }
+  @media (max-width: 560px) { .ev-line { grid-template-columns: 1fr 4rem; } .ev-line > span { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 16: Building with AI, lesson 5 of 6</div>
+    <h1>Testing AI features</h1>
+    <p class="lede">You changed the prompt, and the answers look better. Are they? AI features can't be tested like ordinary code, because there are many good answers and some failures are normal. This lesson shows how to measure them with <span class="hl">evals</span>, how to tell progress from luck, and how scores can fool even the people who made them.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="ev-title">
+    <h2 id="ev-title" style="margin-top:0">Which prompt is better?</h2>
+    <div class="try">Two prompts sorted the same 40 support tickets. Suppose you only had time to test a few. Pick a number and press "Draw a test" several times. Does the same prompt always win? Then switch between the same tickets and different ones. Nothing is graded.</div>
+    <div class="ev-row"><span>Compare the plain prompt with</span><div class="seg" id="ev-b" role="group" aria-label="Second prompt"><button type="button" data-v="0">examples added</button><button type="button" data-v="1">rules added</button></div></div>
+    <div class="ev-row"><span>Tickets tested</span><div class="seg" id="ev-n" role="group" aria-label="Tickets tested"><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button><button type="button" data-v="40">all 40</button></div></div>
+    <div class="ev-row"><span>Test both on</span><div class="seg" id="ev-m" role="group" aria-label="Which tickets"><button type="button" data-v="0">different tickets</button><button type="button" data-v="1">the same tickets</button></div></div>
+    <div class="ev-row"><button class="btn" type="button" id="ev-go">Draw a test</button></div>
+    <div class="ev-grid" id="ev-one" aria-live="polite"></div>
+    <p style="margin:.6rem 0 .3rem">Who wins if you draw such a test 2,000 times:</p>
+    <div class="ev-bar" id="ev-bar" role="img"></div>
+  </section>
+  <p>The results are real, from the experiment in <a href="94-prompting.html">lesson 94</a>: Gemma 4 sorting tickets for a made-up note-taking app. On all 40, the plain prompt gets 34 right, adding examples gets 36, and adding rules gets 39.</p>
+
+  <p>With 10 different tickets for each prompt, the plain one beats the one with examples 22% of the time, although it's worse on the full set. If you had run that test once, you'd have drawn the wrong conclusion and felt sure of it. Yet when both see the <em>same</em> tickets, the plain prompt never wins.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Build a test set for an AI feature from real cases.</li>
+      <li>Choose a grader: code, a person, or another model.</li>
+      <li>Judge whether a difference between two versions is real or luck.</li>
+      <li>Use a model as a judge, and check the judge.</li>
+      <li>Notice when a score stops meaning what it used to.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#set">Building a test set</a></li>
+      <li><a href="#grade">Choosing a grader</a></li>
+      <li><a href="#noise">Is the difference real?</a></li>
+      <li><a href="#judge">Models as judges</a></li>
+      <li><a href="#use">Evals in daily work</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="set">Building a test set</h2>
+  <p>In <a href="47-testing.html">lesson 47</a>, a test had one right answer and passed or failed. AI features break both assumptions. Many answers can be good, the same input may give different ones, and some failures are normal. So you don't ask whether it works. You ask <em>how often</em>. A set of cases with a way to score them is called an <span class="hl">eval</span>.</p>
+  <p>Without one, people try a few inputs, like what they see, and ship. Then a customer complains, someone edits the prompt, the complaint goes away, and nobody notices the three things that broke. An eval turns "it feels better" into "it fixed 5 cases and broke none."</p>
+  <p>You can start small. Twenty to fifty cases show large problems, and these make good ones:</p>
+  <ul>
+    <li><strong>Real inputs,</strong> with typos and rambling, handled according to your privacy rules. Invented ones are too tidy.</li>
+    <li><strong>Every failure you find.</strong> A bug report becomes a case, so it can't come back unnoticed.</li>
+    <li><strong>Hard and rare cases,</strong> such as two problems in one ticket.</li>
+    <li><strong>Cases where the right move is to refuse</strong> or say "I don't know." If you never test for those, a feature that answers everything looks perfect.</li>
+  </ul>
+  <p>Before anything else, read 50 real outputs yourself and write down what's wrong with each. It's dull, and nothing teaches you more. The categories that appear are the ones worth measuring.</p>
+  <p>Finally, keep some cases aside. The rules that scored 39 of 40 were written by someone who had seen the tickets, which is <a href="77-overfitting.html">lesson 77</a>'s overfitting with a person as the learner. An honest score comes from cases that nobody looked at while writing the prompt.</p>
+  <div class="mcq" data-id="evl-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You're building an eval for a help-center assistant. You have 30 cases, and all of them are questions that the help pages answer. What's missing most?</p>
+    <div class="choices">
+      <button type="button" data-why="They&#x27;d narrow the margin, but still say nothing about the situation that isn&#x27;t covered.">Another 300 questions of the same kind</button>
+      <button type="button">Questions that the help pages <em>don't</em> answer, where it should say so</button>
+      <button type="button" data-why="A few might be useful, as one kind of question that it can&#x27;t answer. But that&#x27;s only a corner of the gap.">Questions about other companies' products</button>
+      <button type="button" data-why="Length isn&#x27;t the problem here.">Longer questions</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would an assistant that always invents an answer score on these 30?</details>
+    <div class="solution" hidden><p><strong>Questions without an answer.</strong> An assistant that makes things up could score 30 of 30 here. Lesson 95's airline had exactly this problem: a confident answer where there should have been none.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="grade">Choosing a grader</h2>
+  <p>Something has to decide whether each output is good. There are three choices, and you should use the first one that works:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Grader</th><th>Good for</th><th>Watch out for</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Code</strong></td><td>Exact answers, valid JSON, required facts, tests that pass, a refund that really happened</td><td>Being too strict about form</td></tr>
+      <tr><td><strong>A model</strong></td><td>Tone, relevance, whether an answer is supported by its source</td><td>Biases of its own</td></tr>
+      <tr><td><strong>A person</strong></td><td>Anything, and checking the other two</td><td>Slow, costly, and people disagree</td></tr>
+    </tbody>
+  </table></div>
+  <p>Graders have bugs too. In lesson 94, the plainest prompt got only 14 of 40 tickets right, because the code expected <code>bug</code> and the model wrote <code>**bug**</code>. With a grader that ignores the extra marks and looks for the category, the very same answers score 31 of 40. Neither number is wrong. The first says how often a program could use the output, and the second how often the model understood the ticket. Know which one you're measuring, and when a score looks surprising, read the failures before you blame the model.</p>
+  <p>For agents, grade the <strong>outcome</strong> and not the path. If the task was to cancel an order, check that the order is canceled in the database. "I've canceled your order!" proves nothing (<a href="97-agents.html#verify">lesson 97</a>). And don't demand a certain sequence of tool calls, since there may be better ones than you thought of.</p>
+  <div class="mcq" data-id="evl-q2" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">An agent books meeting rooms. How should the eval decide whether a run succeeded?</p>
+    <div class="choices">
+      <button type="button" data-why="It can say so without having done it.">Check that its last message contains "booked"</button>
+      <button type="button" data-why="Another order may be fine too, and all three calls can happen with the wrong room.">Check that it called <code>list_rooms</code>, then <code>check_time</code>, then <code>book</code></button>
+      <button type="button" data-why="It would be grading its own claim.">Ask the agent to rate itself</button>
+      <button type="button">Look in the calendar for one booking, with the right room, time, and people</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the user care about when they arrive at the room?</details>
+    <div class="solution" hidden><p><strong>Look at the calendar.</strong> It's the outcome, and code can check it exactly. "One booking" matters too, because an agent that retries may book twice.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="noise">Is the difference real?</h2>
+  <p>A score from a sample is an estimate, as in <a href="78-evaluation.html">lesson 78</a>. There's a handy rule for how far off it may be: with <em>n</em> cases, the margin is at most about 1/√<em>n</em>, at the usual 95% confidence.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th class="num">Cases</th><th class="num">Margin, at most about</th></tr></thead>
+    <tbody><tr><td class="num">25</td><td class="num">±20 points</td></tr><tr><td class="num">100</td><td class="num">±10 points</td></tr><tr><td class="num">400</td><td class="num">±5 points</td></tr><tr><td class="num">2,500</td><td class="num">±2 points</td></tr></tbody>
+  </table></div>
+  <p>Notice the price: half the margin costs four times the cases. (Near 0% or 100%, the margin is smaller. It's largest at 50%.)</p>
+  <p>There's a cheaper way to compare two versions. Run both on the <strong>same cases</strong>, and look only at those where they differ. That's why the plain prompt stops winning in the widget. When each version gets its own tickets, one of them may simply get harder ones. With the same tickets, that luck cancels out:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Change to the plain prompt</th><th class="num">Fixed</th><th class="num">Broke</th><th class="num">Chance of such a gap by luck</th></tr></thead>
+    <tbody><tr><td>Examples added</td><td class="num">2</td><td class="num">0</td><td class="num">50%</td></tr><tr><td>Rules added</td><td class="num">5</td><td class="num">0</td><td class="num">6%</td></tr></tbody>
+  </table></div>
+  <p>The last column treats each difference as a coin toss. If a change did nothing, two coins would still agree half of the time. So "36 beats 34" is hardly evidence at all, while five out of five is worth taking seriously. And the table gives you two short lists to read, which usually tell you more than the score does.</p>
+  <p>Models add a second kind of noise: the same case can pass once and fail the next time. Run each case several times, and report how often it passes. If customers need it to work <em>every</em> time, look at how many cases pass in all of their runs.</p>
+  <div class="problem" data-id="evl-p1" data-answer="7">
+    <span class="qtag">Practice 1</span>
+    <p class="q">On the same 50 cases, the old prompt gets 42 right, and the new one gets 45. The new one fails 4 cases that the old one got right. How many cases did it fix?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>45 = 42 − broken + fixed.</details>
+    <div class="solution" hidden><p><strong>7.</strong> The score rose by only 3, but 11 cases changed. Read those 4 broken ones before you ship. If they're the important kind, "better" is worse.</p></div>
+  </div>
+  <div class="problem" data-id="evl-p2" data-answer="1600|1,600">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You want a margin of at most ±2.5 percentage points. Using the 1/√n rule, how many cases do you need?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>2.5 points is 0.025, which is 1/40.</details>
+    <div class="solution" hidden><p><strong>1,600.</strong> √n = 40. That's 16 times as many as for ±10 points. For most features, a hundred well-chosen cases and careful reading are a better use of the time.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="judge">Models as judges</h2>
+  <p>No simple code can decide whether an answer is polite or supported by its source. A model can, at least roughly, and it can read a thousand answers over lunch. This is called an <span class="hl">LLM judge</span>. In the 2023 study that made the method popular, GPT-4 agreed with human judges 85% of the time when neither called a tie. The humans agreed with <em>each other</em> 81% of the time.</p>
+  <p>The same study also measured how judges go wrong. The researchers asked which of two answers was better, then swapped the order and asked again. A fair judge gives the same verdict:</p>
+  <figure class="figure">
+    <svg viewBox="0 0 640 175" role="img" aria-labelledby="ev-d1">
+      <title id="ev-d1">Share of answer pairs where the judge gave the same verdict after the order was swapped: GPT-4 65.0%, GPT-3.5 46.2%, Claude v1 23.8%. In most other cases it favored whichever answer came first: 30.0%, 50.0%, and 75.0%.</title>
+      <g fill="var(--ink)"><rect x="110" y="34" width="312" height="26"/><rect x="110" y="74" width="221.8" height="26"/><rect x="110" y="114" width="114.2" height="26"/></g>
+      <g fill="var(--hl)" stroke="var(--ink)" stroke-width="1"><rect x="422" y="34" width="144" height="26"/><rect x="331.8" y="74" width="240" height="26"/><rect x="224.2" y="114" width="360" height="26"/></g>
+      <g text-anchor="end"><text class="glabel" x="100" y="52">GPT-4</text><text class="glabel" x="100" y="92">GPT-3.5</text><text class="glabel" x="100" y="132">Claude v1</text></g>
+      <g fill="var(--paper)"><text class="gsmall" x="120" y="52" fill="var(--paper)">65.0% same verdict</text><text class="gsmall" x="120" y="92" fill="var(--paper)">46.2%</text><text class="gsmall" x="120" y="132" fill="var(--paper)">23.8%</text></g>
+      <g fill="#1b2a41"><text class="gsmall" x="432" y="52" fill="#1b2a41">30.0% first one</text><text class="gsmall" x="342" y="92" fill="#1b2a41">50.0% whichever came first</text><text class="gsmall" x="234" y="132" fill="#1b2a41">75.0% whichever came first</text></g>
+    </svg>
+    <figcaption>The models of 2023, judging pairs of answers in both orders. The small remainder favored the second answer or gave no usable verdict. Data: Zheng et al., Table 2.</figcaption>
+  </figure>
+  <p>Judges also liked long answers for being long, and there were signs that they liked answers in their own style. Newer models are better judges, but the way to use one hasn't changed:</p>
+  <ul>
+    <li><strong>Ask one clear question with a yes or no answer:</strong> "Does every claim in the answer appear in the source?" beats "Rate this from 1 to 10."</li>
+    <li><strong>Give it a reference answer</strong> if you have one. On ten math problems, telling GPT-4 to grade with a reference cut its mistakes from 14 of 20 to 3 of 20.</li>
+    <li><strong>When comparing two answers, ask in both orders,</strong> and count a tie if the verdict changes.</li>
+    <li><strong>Check the judge.</strong> Grade 50 or so cases yourself, and count how often it disagrees with you in each direction. A judge that passes bad answers is worse than one that fails good ones, because you'll never look at them.</li>
+  </ul>
+  <div class="mcq" data-id="evl-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You ask a judge model which of two answers is better, the old version's or the new one's. You always list the old one first, and the new one wins 45% of the time. What can you conclude?</p>
+    <div class="choices">
+      <button type="button" data-why="That assumes a fair judge. If it favors whatever comes first, the new version might be better.">The new version is a little worse</button>
+      <button type="button" data-why="Perhaps, but this test can&#x27;t show it.">The two are about equal</button>
+      <button type="button">Nothing yet. Ask again with the order swapped, and count only verdicts that stay the same</button>
+      <button type="button" data-why="It may be fine once you cancel out the order.">The judge is useless</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did the 2023 study find about the first position?</details>
+    <div class="solution" hidden><p><strong>Nothing yet.</strong> If the judge favors the first answer, 45% from second place could even mean that the new version is clearly better. Swapping the order costs twice as much and removes the doubt.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="use">Evals in daily work</h2>
+  <p>Once the eval is one command, use it like a test suite. Run it when you change the prompt, the model, the search, or a tool. Write the score down with the version. Providers retire old models, so sooner or later you <em>will</em> have to switch, and the eval turns that from a gamble into an afternoon's work.</p>
+  <p>It helps to keep two sets. One holds things that must not break, and should pass nearly always. The other holds things you can't do yet, and starts low. When the second reaches the top, it no longer tells you anything, so find harder cases.</p>
+  <p>An offline eval can only contain what you thought of. After release, watch real use as well: ratings, repeated questions, handovers to a person, and a sample of conversations read every week. Whatever goes wrong there becomes a new case.</p>
+  <p>One last trap has a name, <span class="hl">Goodhart's law</span>: when a measure becomes a target, it stops being a good measure. If you tune against the same 40 tickets for months, you'll get very good at those 40 tickets.</p>
+  <div class="mcq" data-id="evl-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A new model scores 92% on your eval. The old one had 90%, with 100 cases. The new one costs a third as much. Comparing case by case, it fixed 9 and broke 7. What's a sensible reading?</p>
+    <div class="choices">
+      <button type="button" data-why="With 9 fixed and 7 broken, a gap like this happens easily by luck.">It's 2 points better, so switch at once</button>
+      <button type="button">They're about equally good. Read the 7 that broke, and if none is serious, switch for the price</button>
+      <button type="button" data-why="The old model fails 9 that the new one gets right. Any change breaks something.">It broke 7 cases, so stay</button>
+      <button type="button" data-why="It has just told you that the cheaper model is about as good, which is worth a lot.">The eval is useless, since the difference is within the margin</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What decides between two versions that score about the same?</details>
+    <div class="solution" hidden><p><strong>About equal, and cheaper.</strong> "No measurable difference" is a result you can act on. The 7 broken cases show what to look out for after the switch.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The benchmark that wore out, twice, 2026</h3>
+    <p>SWE-bench gives a model a real bug report from an open-source project and checks the fix with the project's own tests. In 2024, OpenAI paid expert engineers to sort out the unfair problems. Three of them looked at each one, and the 500 that remained became SWE-bench Verified. For a year and a half, nearly every new model was announced with its score.</p>
+    <p>In February 2026, OpenAI looked again. It picked 138 problems that one of its models often failed, and had at least six engineers review each. Of these, 59.4% had serious flaws. Many tests demanded a detail that the bug report never mentioned, so correct fixes failed. There was a second problem: the projects are public, and so are their fixes. Every leading model that OpenAI tried could recall details of some solutions from its training data. OpenAI stopped reporting the score and recommended a newer benchmark, SWE-bench Pro.</p>
+    <p>That lasted until July. Scores on SWE-bench Pro had climbed from 23.3% to 80.3% in eight months, so OpenAI audited that one too. It estimated that about 30% of its problems were broken, and took back its recommendation.</p>
+    <p>These were careful people with large budgets. Their benchmarks still had wrong graders, leaked answers, and scores that everyone was aiming at. Your own small eval, made from your own cases and read by your own eyes, may tell you more about your feature than any public leaderboard.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>An eval is a set of cases plus a grader. Start with 20 to 50 real ones, and add every failure.</li>
+    <li>Prefer code as the grader, then a model, and use people to check both. Grade outcomes, not claims.</li>
+    <li>The margin is at most about 1/√n. Compare versions on the same cases, and count fixed and broken ones.</li>
+    <li>A judge model needs a clear question, both orders, and a check against your own grades.</li>
+    <li>Keep some cases unseen, and refresh the set. A score that everyone aims at stops measuring.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>This compares two versions on the same cases and estimates how easily luck could have done it. Replace the lists with your own results.</p>
+<pre><code>import random
+
+def compare(old, new, draws=10_000):
+    """old, new: 1 for each case that passed, 0 for each that failed, in the same order."""
+    fixed = sum(n &gt; o for o, n in zip(old, new))
+    broke = sum(n &lt; o for o, n in zip(old, new))
+    # If the change did nothing, each difference was equally likely to go either way.
+    # How often would luck alone give a gap at least this large?
+    gap = abs(fixed - broke)
+    lucky = sum(abs(sum(random.choice((1, -1)) for _ in range(fixed + broke))) &gt;= gap
+                for _ in range(draws))
+    return fixed, broke, lucky / draws
+
+random.seed(1)
+old = [1] * 34 + [0] * 6                 # the plain prompt: 34 of 40
+for name, right in (("with examples", 36), ("with rules", 39)):
+    fixed, broke, chance = compare(old, [1] * right + [0] * (40 - right))
+    print(f"{name}: fixed {fixed}, broke {broke}, by luck {chance:.0%} of the time")</code></pre>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>These are optional and harder on purpose. Use the hints, and solve both without showing the answers to master this lesson and earn its gold ring.</p>
+  <div class="problem challenge" data-id="evl-c1" data-answer="84">
+    <span class="qtag">Challenge</span>
+    <p class="q">You check your judge model against your own grades. It passes 95% of the good answers, and also 20% of the bad ones. On a new batch, it passes 83% of all answers. What percentage of the answers are really good?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Call the share of good answers g. The judge passes 0.95 of those, plus 0.20 of the rest: 0.95g + 0.20(1 − g) = 0.83.</details>
+    <div class="solution" hidden><p><strong>84%.</strong> 0.20 + 0.75g = 0.83, so g = 0.63 / 0.75. The two kinds of error nearly cancel here. They wouldn't for a bad batch: if only 40% were good, this judge would report 50%.</p></div>
+  </div>
+  <div class="problem challenge" data-id="evl-c2" data-answer="88">
+    <span class="qtag">Challenge</span>
+    <p class="q">A release is blocked unless all 20 eval cases pass. Each case passes 90% of the time, independently, and nothing about the feature has changed. How often is the release blocked anyway? Give a percentage, rounded to a whole number.</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>First find how often all 20 pass.</details>
+    <div class="solution" hidden><p><strong>88%.</strong> 0.9<sup>20</sup> ≈ 12% pass everything. A gate like this teaches people to press "run again" until it's green, like the flaky tests of lesson 47. Run each case several times, and block when the pass rate drops clearly below its usual level.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="ai-evals">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://hamel.dev/blog/posts/evals/" target="_blank" rel="noopener">Hamel Husain (2024): Your AI product needs evals</a><span>A practical start: reading outputs, levels of testing, and what to automate.</span></li>
+      <li><a href="https://hamel.dev/blog/posts/llm-judge/" target="_blank" rel="noopener">Hamel Husain (2024): Using LLM-as-a-judge</a><span>Building a judge that agrees with an expert.</span></li>
+      <li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Anthropic (2026): Demystifying evals for AI agents</a><span>Grading agents: outcomes, repeated trials, and the two kinds of sets.</span></li>
+      <li><a href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener">Miller (2024): Adding error bars to evals</a><span>The statistics, including comparisons on the same questions.</span></li>
+      <li><a href="https://arxiv.org/abs/2306.05685" target="_blank" rel="noopener">Zheng et al. (2023): Judging LLM-as-a-judge</a><span>The judge study quoted above.</span></li>
+      <li><a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" target="_blank" rel="noopener">OpenAI (2026): Why we no longer evaluate SWE-bench Verified</a><span>The first audit in the story.</span></li>
+      <li><a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/" target="_blank" rel="noopener">OpenAI (2026): Separating signal from noise in coding evaluations</a><span>The second one, five months later.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    // Recorded results on the same 40 tickets, 1 = right.
+    const PLAIN = [1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1], OTHER = [[1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1]];
+    const st = { b: 0, n: 10, m: 0 };
+    const sum = a => a.reduce((x, y) => x + y, 0);
+    function pick(n) {
+      const a = PLAIN.map((_, i) => i);
+      for (let i = 0; i < n; i++) { const j = i + Math.floor(Math.random() * (a.length - i)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a.slice(0, n);
+    }
+    function test() {
+      const i = pick(st.n), j = st.m ? i : pick(st.n);
+      return [i.map(x => PLAIN[x]), j.map(x => OTHER[st.b][x])];
+    }
+    function one() {
+      const [a, b] = test(), d = sum(b) - sum(a), name = st.b ? 'With rules' : 'With examples', who = d > 0 ? `The prompt ${name.toLowerCase()}` : 'The plain prompt';
+      const line = (label, r) => `<div class="ev-line"><span>${label}</span><div class="ev-cells" aria-hidden="true">${r.map(x => `<i class="${x ? 'ok' : ''}"></i>`).join('')}</div><b>${sum(r)} of ${r.length}</b></div>`;
+      $('ev-one').innerHTML = line('Plain prompt', a) + line(name, b) + `<div>${d ? `<strong>${who} wins this test.</strong>` : '<strong>A tie.</strong>'}</div>`;
+    }
+    function draw() {
+      for (const k of ['b', 'n', 'm']) document.querySelectorAll(`#ev-${k} button`).forEach(x => x.setAttribute('aria-pressed', +x.dataset.v === st[k]));
+      one();
+      const c = [0, 0, 0];
+      for (let i = 0; i < 2000; i++) { const [a, b] = test(); c[Math.sign(sum(b) - sum(a)) + 1]++; }
+      const p = c.map(x => Math.round(x / 20)), names = ['plain', 'tie', st.b ? 'rules' : 'examples'];
+      $('ev-bar').innerHTML = p.map((x, i) => x ? `<span class="${'atb'[i]}" style="width:${x}%">${x >= 12 ? `${names[i]} ` : ''}${x >= 5 ? x + '%' : ''}</span>` : '').join('');
+      $('ev-bar').setAttribute('aria-label', p.map((x, i) => `${names[i]} ${x}%`).join(', '));
+    }
+    for (const k of ['b', 'n', 'm']) $('ev-' + k).onclick = e => { const x = e.target.closest('button'); if (x) { st[k] = +x.dataset.v; draw(); } };
+    $('ev-go').onclick = one;
+    draw();
+  })();
+</script>
+</body>
+</html>
