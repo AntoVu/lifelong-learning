@@ -221,7 +221,7 @@ window.CURRICULUM = [
       { id: 'tool-use', title: 'Tools and MCP', href: 'lessons/96-tool-use.html', minutes: 45 },
       { id: 'agents', title: 'Agents', href: 'lessons/97-agents.html', minutes: 50 },
       { id: 'ai-evals', title: 'Testing AI features', href: 'lessons/98-ai-evals.html', minutes: 50 },
-      { id: 'shipping-ai', title: 'Shipping AI features safely', minutes: 50 },
+      { id: 'shipping-ai', title: 'Shipping AI features safely', href: 'lessons/99-shipping-ai.html', minutes: 50 },
     ],
   },
   { title: 'Where AI is heading', summary: 'Scaling, reasoning models, agents at work, safety, and how to keep learning as it changes.', sources: ['Stanford CS324', 'Research papers', 'Lab reports'] },
