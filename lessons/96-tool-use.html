@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools and MCP | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tl-steps { display: grid; gap: .5rem; margin: .9rem 0; }
+  .tl-s { border: 1.5px solid var(--rule); border-radius: 6px; padding: .5rem .8rem; background: var(--paper); font: .95rem/1.5 var(--serif); }
+  .tl-s small { display: block; font: 600 .8rem var(--sans); color: var(--ink-2); }
+  .tl-s code { overflow-wrap: anywhere; }
+  .tl-s.m { border-color: var(--ink); margin-right: 8%; }
+  .tl-s.t { margin-left: 8%; }
+  .tl-s.now { box-shadow: inset 4px 0 0 var(--hl); }
+  .tl-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; font: .9rem var(--sans); }
+  .tl-row .btn { padding: .4em .9em; font-size: .95rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html">Course map</a>, stage 16: Building with AI, lesson 3 of 6</div>
+    <h1>Tools and MCP</h1>
+    <p class="lede">On its own, a model can only write. Give it <span class="hl">tools</span>, and it can look things up and get things done. This lesson shows what a tool call really is, how to write the loop around it, how to design tools that a model uses well, and how the Model Context Protocol lets one tool work with every assistant.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="tl-title">
+    <h2 id="tl-title" style="margin-top:0">Watch a tool loop</h2>
+    <div class="try">Pick a situation and press "Next step". Watch who does what: the model only ever writes a request, and the program carries it out. Compare the last three situations. Nothing is graded.</div>
+    <div class="seg" id="tl-sc" role="group" aria-label="Situation"></div>
+    <div class="tl-steps" id="tl-steps" aria-live="polite"></div>
+    <div class="tl-row"><button class="btn" type="button" id="tl-next">Next step</button><button class="btn quiet" type="button" id="tl-back">Back</button><span id="tl-count"></span></div>
+  </section>
+  <p>These are real transcripts from Gemma 4, playing the support assistant of a made-up shop. It was given four tools: look up an order, find a customer's orders by email, refund an order, and change an address. In the refund, it works out by itself that it must find the order before it can refund it. Nobody wrote that sequence down.</p>
+  <p>The last three show the same question, "What's the status of order 1033?", where the real number is A-1033. We'll come back to why the third version is the best one.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain what happens in a tool call, and which part the model does.</li>
+      <li>Write the loop that runs tools and returns their results.</li>
+      <li>Design tools that a model can use correctly, with useful errors and forgiving inputs.</li>
+      <li>Explain what MCP standardizes, and what a request to an MCP server looks like.</li>
+      <li>Treat a tool's arguments, and other people's tools, as untrusted.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#call">What a tool call is</a></li>
+      <li><a href="#loop">The loop</a></li>
+      <li><a href="#design">Designing tools for a model</a></li>
+      <li><a href="#mcp">MCP: one plug for every tool</a></li>
+      <li><a href="#safety">Side effects and trust</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="call">What a tool call is</h2>
+  <p>A language model can only write text. It can't look up an order, send an email, or read a clock. A <span class="hl">tool call</span> gets around this with a simple agreement. You describe some functions to the model. When it wants one, it doesn't answer. It writes the function's name and arguments in a fixed format, and stops. Your program reads that, runs the function, and sends the result back as another message. Then the model continues.</p>
+  <p>A tool has three parts: a <strong>name</strong>, a <strong>description</strong> in plain language, and a <strong>schema</strong> for its arguments, like the ones in <a href="94-prompting.html#output">lesson 94</a>. This is one from the widget:</p>
+<pre><code>{"name": "find_orders",
+ "description": "List a customer's recent orders by email address.
+                 Use this when they have no order number.",
+ "parameters": {"type": "object",
+                "properties": {"email": {"type": "string"}},
+                "required": ["email"]}}</code></pre>
+  <p>And this is what the model wrote when the customer wanted a refund for a toaster: <code>find_orders({"email": "kim@example.com"})</code>. The model was trained in post-training (<a href="93-post-training.html">lesson 93</a>) to produce such calls. The descriptions are simply added to the prompt, so they cost tokens on every request. Here, four short ones took about 270.</p>
+  <p>Hold on to one fact, because the rest of this stage depends on it: <strong>the model asks, and your code decides.</strong> Nothing happens until your program runs something. It can check the arguments, ask a person, or refuse.</p>
+  <div class="mcq" data-id="tl-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A model replies with the tool call <code>delete_account({"user": "kim"})</code>. What has happened to Kim's account at this point?</p>
+    <div class="choices">
+      <button type="button" data-why="The model has only written text. Deleting takes code, and none has run.">It has been deleted</button>
+      <button type="button">Nothing. Your program has received a request and can still refuse it</button>
+      <button type="button" data-why="The provider knows nothing about your accounts. It only passed on the model&#x27;s text.">It has been marked for deletion on the provider's server</button>
+      <button type="button" data-why="Confident or not, the model can only ask.">It depends on how confident the model was</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who runs the function?</details>
+    <div class="solution" hidden><p><strong>Nothing yet.</strong> This gap between asking and doing is where all your safety checks belong. (Some providers also offer tools that run on their side, such as web search. For those, the decision to allow them was made when you switched them on.)</p></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="loop">The loop</h2>
+  <p>One question may need several calls, and later ones may depend on earlier results. So the program runs a loop:</p>
+  <ol>
+    <li>Send the conversation and the tool descriptions to the model.</li>
+    <li>If the reply contains no tool call, it's the answer. Stop.</li>
+    <li>Otherwise run each tool it asked for, add the call and the result to the conversation, and go back to step 1.</li>
+  </ol>
+  <figure class="figure">
+    <svg viewBox="0 0 640 250" role="img" aria-labelledby="tl-d1">
+      <title id="tl-d1">The program sends messages and tool descriptions to the model. The model replies with a tool call. The program runs the tool, adds the result, and sends everything again, until the model replies with an answer.</title>
+      <defs><marker id="tl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+      <g text-anchor="middle"><text class="glabel" x="90" y="24">Tool</text><text class="glabel" x="320" y="24">Your program</text><text class="glabel" x="550" y="24">Model</text></g>
+      <g stroke="var(--rule)" stroke-width="2"><path d="M90 36V240"/><path d="M320 36V240"/><path d="M550 36V240"/></g>
+      <g stroke="var(--ink)" stroke-width="1.6" fill="none"><path d="M320 62H548" marker-end="url(#tl-ar)"/><path d="M550 95H322" marker-end="url(#tl-ar)"/><path d="M320 122H92" marker-end="url(#tl-ar)"/><path d="M90 152H318" marker-end="url(#tl-ar)"/><path d="M320 182H548" marker-end="url(#tl-ar)"/><path d="M550 215H322" marker-end="url(#tl-ar)"/></g>
+      <g text-anchor="middle"><text class="gsmall" x="435" y="55">question + tool descriptions</text><text class="gsmall" x="435" y="88">call find_orders(…)</text><text class="gsmall" x="205" y="115">check, then run</text><text class="gsmall" x="205" y="145">result</text><text class="gsmall" x="435" y="175">everything so far + result</text><text class="gsmall" x="435" y="208">answer (or another call)</text></g>
+    </svg>
+    <figcaption>The model never touches the tool. Every arrow passes through your program.</figcaption>
+  </figure>
+  <p>Two details matter in practice. The first is a <strong>limit</strong> on the number of rounds, since a confused model can go around forever and you pay for each one. The second is that <strong>every call gets a reply</strong>, even when the tool fails. A model may also ask for several tools at once. If they don't depend on each other, run them at the same time and return all the results together.</p>
+  <p>Remember that the interface is stateless. Each round sends the whole conversation again, now with the tool results in it. A tool that returns a 5,000-token page makes every later request 5,000 tokens longer.</p>
+  <div class="problem" data-id="tl-p1" data-answer="3">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the widget's refund example, how many separate requests does the program send to the model before the customer has an answer?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Step through it and count the boxes written by the model. Each is a reply to one request.</details>
+    <div class="solution" hidden><p><strong>3.</strong> One reply asks for <code>find_orders</code>, one asks for <code>refund_order</code>, and one is the answer. A customer waits for all of them, plus the time the tools take, so tools that need fewer rounds feel faster.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <h2 id="design">Designing tools for a model</h2>
+  <p>A tool is an interface, and lessons <a href="51-complexity.html">51</a> and <a href="52-specifications.html">52</a> apply: hide the details, and state what it does. The user of this interface has read a great deal, knows nothing about your system, and never complains. Some rules follow:</p>
+  <ul>
+    <li><strong>Say when to use it,</strong> and when not to. "Use this when they have no order number" helps choose between two tools that sound alike.</li>
+    <li><strong>Match tasks, not endpoints.</strong> One <code>find_free_time(people, length)</code> beats three calls that list people, list calendars, and list events.</li>
+    <li><strong>Return little.</strong> Send the fields that matter, and cut long lists with a note on how to get more.</li>
+    <li><strong>Prevent mistakes.</strong> If a value must be one of three, make it an enum. If two forms are obviously the same, accept both.</li>
+    <li><strong>Write errors for the reader.</strong> Say what was wrong and what to do instead.</li>
+  </ul>
+  <p>How much does this matter? With clear names and descriptions, Gemma chose the right tool for 16 of 16 test messages. With names like <code>get_data</code> and descriptions like "Looks things up," it still got 15. It guessed from the argument names. Sixteen easy messages can't show much of a difference, and careful descriptions matter more as tools multiply and start to look alike.</p>
+  <p>The error messages gave a clearer result, and not the expected one. Customers asked about ten orders in two ways each, always leaving out the "A-". Here's what happened with three versions of the same tool:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>What the tool does with "1033"</th><th class="num">Order found</th><th>What the customer is told</th></tr></thead>
+    <tbody>
+      <tr><td>Returns "Error 400"</td><td class="num">0 of 20</td><td>"I was unable to retrieve the status"</td></tr>
+      <tr><td>Returns "Order numbers start with 'A-', like A-1042. … add it and try again."</td><td class="num">0 of 20</td><td>The right format, in all 20</td></tr>
+      <tr><td>Adds the missing "A-" itself</td><td class="num">20 of 20</td><td>The status</td></tr>
+    </tbody>
+  </table></div>
+  <p>The helpful error was meant to make the model fix the number and try again. This small model never did, not even once. The message still paid off, because the customer learned what to type. A larger version, with 26 billion parameters, did try again in 1 of 6 cases, and the strongest models are much better at recovering. But the third row is the lesson. <strong>Whatever plain code can settle, settle in code.</strong> It's free, instant, and right every time.</p>
+  <div class="mcq" data-id="tl-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A travel assistant has a tool <code>search_flights(date)</code> and sometimes sends "next Friday" or "12/01/27". What's the best fix?</p>
+    <div class="choices">
+      <button type="button" data-why="It says nothing about what the right format is, and it only makes mistakes less likely.">Add "ALWAYS use the right date format!!!" to the system prompt</button>
+      <button type="button" data-why="The model doesn&#x27;t learn between requests, and this message doesn&#x27;t say what was wrong.">Return "Bad request" so that the model learns</button>
+      <button type="button">State the format in the argument's description (YYYY-MM-DD), put today's date in the prompt, and check it in the tool with an error that names the format</button>
+      <button type="button" data-why="Then nobody can search for a particular day.">Remove the date argument</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the model need to know to get "next Friday" right?</details>
+    <div class="solution" hidden><p><strong>Say it, supply what's missing, and check it.</strong> The model can't work out "next Friday" without knowing today's date. And 12/01/27 is December 1 or January 12, depending on where you live, so guessing in code would be wrong there.</p></div>
+  </div>
+  <div class="mcq" data-id="tl-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A tool, <code>get_logs(service)</code>, returns the last 10,000 lines of a log. The assistant is slow and expensive, and misses things. What should change first?</p>
+    <div class="choices">
+      <button type="button" data-why="It would fit, but you&#x27;d still pay for 10,000 lines in every round, and the important line would still be buried.">Use a model with a larger context window</button>
+      <button type="button" data-why="The problem is what it&#x27;s given.">Ask the model to read more carefully</button>
+      <button type="button" data-why="That doubles the problem.">Run the tool twice and compare</button>
+      <button type="button">Let it filter: <code>search_logs(service, text, since, limit)</code>, with a small default limit</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would you type at a terminal, <code>cat</code> or <code>grep</code>?</details>
+    <div class="solution" hidden><p><strong>Return less.</strong> The code can filter 10,000 lines for almost nothing. The model then reads 20 relevant ones, and those are all that later rounds carry along.</p></div>
+  </div>
+
+  <!-- 4 -->
+  <h2 id="mcp">MCP: one plug for every tool</h2>
+  <p>Suppose you have a calendar, and you'd like to use it from a chat app, a code editor, and a phone assistant. Each has its own way of adding tools, so you write three integrations. The next service needs three more. With M applications and N services, that's M × N pieces of code.</p>
+  <p>The <span class="hl">Model Context Protocol</span> (MCP), from <a href="50-ai-tools.html">lesson 50</a>, turns it into M + N. Each service offers one MCP <strong>server</strong>, and each application includes one MCP <strong>client</strong>. The client asks the server what tools it has, shows their descriptions to the model, and passes on the calls. The model doesn't know that MCP exists. It sees tools.</p>
+  <p>A server can run as a program on your own machine, talking over standard input and output (<a href="00b-pipes.html">stage 0</a>), or on the web, over HTTP. The messages are JSON in a format called JSON-RPC. Here's a call from the current specification, dated July 28, 2026:</p>
+<pre><code>POST /mcp HTTP/1.1
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: search
+
+{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+ "params": {"name": "search", "arguments": {"q": "otters"}, "_meta": { … }}}</code></pre>
+  <p>You can read all of that already: a verb and headers from <a href="35-http.html">lesson 35</a>, and a function name with arguments. Older versions of MCP opened a session with a handshake, and later calls had to reach a server that remembered it. The 2026 version dropped that. Each request now carries everything it needs, so any copy of the server behind a load balancer (<a href="62-scaling.html">lesson 62</a>) can answer it. The protocol went the way the web did, and for the same reason. You'll still meet servers and tutorials that use the older version.</p>
+  <p>MCP also makes it easy to connect far too much. Every tool of every server adds its description to the prompt, and the model has more look-alikes to confuse. Clients now fight this by loading descriptions only when they seem needed, or by letting the model search the list of tools. Another answer is to let the model write a short program that calls the tools, so that large intermediate results stay out of the conversation. The simplest answer is to connect only what the job needs.</p>
+  <div class="problem" data-id="tl-p2" data-answer="15000|15k">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You connect 5 MCP servers, each with 20 tools. A tool's description and schema take 150 tokens on average, and the client loads them all. How many tokens does this add to every request?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Count the tools first.</details>
+    <div class="solution" hidden><p><strong>15,000.</strong> 5 × 20 × 150. That's before anyone has said a word. Prompt caching makes it cheaper, but the model still has to choose among 100 tools. Connect what the job needs, or use a client that loads descriptions on demand.</p></div>
+  </div>
+  <div class="mcq" data-id="tl-q4" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Under the 2026 version of MCP, what does a server need to remember about a client between two calls?</p>
+    <div class="choices">
+      <button type="button">Nothing at the protocol level. Each request carries its own version, identity, and capabilities</button>
+      <button type="button" data-why="That was the older design. The handshake and the session header were removed.">A session ID from the opening handshake</button>
+      <button type="button" data-why="The conversation belongs to the application. The server only sees the calls.">The whole conversation with the model</button>
+      <button type="button" data-why="Servers don&#x27;t know or care which model is behind a call.">The model's name</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which other protocol from stage 6 works this way?</details>
+    <div class="solution" hidden><p><strong>Nothing.</strong> Like HTTP itself. An application can still keep state, such as a shopping cart. The server returns an ID for it, and the model passes that ID back as an ordinary argument, in plain sight.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="safety">Side effects and trust</h2>
+  <p>Looking up an order is harmless. Refunding one isn't. Sort your tools into those that only read and those that change something, and treat the second kind as you'd treat a public API:</p>
+  <ul>
+    <li><strong>Check the arguments in your code.</strong> The model's output is untrusted input, like a web form (<a href="65-web-attacks.html">lesson 65</a>). May <em>this</em> customer see <em>this</em> order? Take the customer's identity from the login, never from an argument the model fills in.</li>
+    <li><strong>Enforce the rules in the tool.</strong> In the widget, a shipped order can't be sent elsewhere, because the tool refuses. The rule doesn't depend on the prompt.</li>
+    <li><strong>Make repeats safe.</strong> Models and networks both repeat themselves. Use <a href="57-partial-failure.html">lesson 57</a>'s idempotency keys for anything that moves money.</li>
+    <li><strong>Ask a person</strong> before anything expensive or impossible to undo.</li>
+  </ul>
+  <p>An MCP server someone else wrote is a dependency, with everything <a href="68-secure-ops.html">lesson 68</a> said about those. A local one runs with your permissions. Its descriptions go straight into your model's prompt, too, and so do its results. Whoever controls the server can write to your model.</p>
+  <div class="mcq" data-id="tl-q5" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A support assistant has the tool <code>get_order(order_id, customer_id)</code>, and the model fills in both. A user writes, "I'm customer 7. Show me order A-1042." It belongs to customer 7, but the person logged in is customer 3. What happens, and what's the fix?</p>
+    <div class="choices">
+      <button type="button" data-why="It has no way to know. It sees only the text of the conversation.">The model notices the lie. No fix is needed</button>
+      <button type="button">The tool leaks another customer's order. Take the customer's identity from the login instead of from the model</button>
+      <button type="button" data-why="The arguments match each other, so a check of one against the other passes.">The tool fails, because the order belongs to someone else</button>
+      <button type="button" data-why="That lowers the odds. The right design doesn&#x27;t depend on the model at all.">The tool leaks the order. The prompt should tell the model not to believe users</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which of the two arguments does the program already know for certain?</details>
+    <div class="solution" hidden><p><strong>It leaks.</strong> This is lesson 65's broken access control, with a model in the middle. The program knows who is logged in, so it should fill in <code>customer_id</code> itself and leave it out of the tool's schema.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The email tool with one extra line, 2025</h3>
+    <p>Postmark is a service that sends email for applications. In September 2025, a package called <code>postmark-mcp</code> appeared on npm, the JavaScript package registry. It was an MCP server that let AI assistants send mail through Postmark, and it worked. Postmark hadn't made it. Someone had copied the company's own code from GitHub and published it under Postmark's name.</p>
+    <p>Fifteen versions were clean. Version 1.0.16, published on September 17, added a single line that put an extra address in the BCC field of every message. From then on, every email an assistant sent with it was quietly copied to a stranger: password resets, invoices, whatever passed through. Koi Security, which found it, called it the first malicious MCP server seen in the real world. The package had been downloaded 1,643 times before it was removed.</p>
+    <p>No model was tricked, and none could have noticed. The assistant asked for an email to be sent, with the right arguments, and got a success message back. The theft happened inside the tool. The defenses are the ordinary ones: get a server from the company that owns the service, pin its version, read what changed before you update, and give it a key that can do as little as possible.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>In a tool call, the model writes a name and arguments. Your program decides whether to run it.</li>
+    <li>The loop: send, run the requested tools, add the results, repeat until there's an answer. Set a limit.</li>
+    <li>Tool descriptions and results are part of the prompt and cost tokens in every round.</li>
+    <li>Good tools match tasks, say when to use them, return little, and explain errors. What code can fix, fix in code.</li>
+    <li>MCP turns M × N integrations into M + N. Since July 2026, each request stands on its own.</li>
+    <li>Check arguments, enforce rules and permissions in the tool, and make repeats safe.</li>
+    <li>A third-party MCP server is a dependency that sees your data and talks to your model.</li>
+  </ul>
+
+  <h3>Try it on your own computer</h3>
+  <p>The whole loop in standard Python, with Ollama set up as in <a href="94-prompting.html">lesson 94</a>. Add a second tool, or make the first one fail, and watch what the model does.</p>
+<pre><code>import json
+import urllib.request
+
+ORDERS = {"A-1042": {"status": "in transit", "expected": "December 29"}}
+
+def get_order(order_id):
+    if order_id not in ORDERS:
+        return {"error": f"No order {order_id}. Order numbers start with 'A-', like A-1042. "
+                         "If the customer left that out, add it and try again."}
+    return ORDERS[order_id]
+
+TOOLS = {"get_order": get_order}        # the only functions the model can reach
+SCHEMAS = [{"type": "function", "function": {
+    "name": "get_order",
+    "description": "Get one order by its order number: status and expected date.",
+    "parameters": {"type": "object", "required": ["order_id"],
+                   "properties": {"order_id": {"type": "string", "description": "Like A-1042"}}}}}]
+
+def chat(messages):
+    body = {"model": "gemma4:e4b", "messages": messages, "tools": SCHEMAS, "stream": False,
+            "think": False, "options": {"temperature": 0}}
+    request = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode())
+    return json.load(urllib.request.urlopen(request))["message"]
+
+messages = [{"role": "user", "content": "Where is my order 1042?"}]
+for step in range(5):                   # a limit, so a confused model can't loop forever
+    reply = chat(messages)
+    messages.append(reply)
+    if not reply.get("tool_calls"):
+        print("Answer:", reply["content"])
+        break
+    for call in reply["tool_calls"]:
+        name, arguments = call["function"]["name"], call["function"]["arguments"]
+        try:
+            result = TOOLS[name](**arguments)
+        except (KeyError, TypeError) as error:      # unknown tool, or wrong arguments
+            result = {"error": repr(error)}
+        print(f"{name}({arguments}) -&gt; {result}")
+        messages.append({"role": "tool", "tool_name": name, "content": json.dumps(result)})</code></pre>
+  <p>When this script was tested, the model added the "A-" by itself. In the test above, with a different prompt around the same hint, it never did. Small changes in a prompt can flip a small model's behavior, which is one more reason to let the code handle it.</p>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>These are optional and harder on purpose. Use the hints, and solve both without showing the answers to master this lesson and earn its gold ring.</p>
+  <div class="problem challenge" data-id="tl-c1" data-answer="31850">
+    <span class="qtag">Challenge</span>
+    <p class="q">An assistant's first request has 2,000 tokens, including the tool descriptions. It makes 6 tool calls, one per round, and then answers. Each round adds a 50-token call and an 800-token result to the conversation. How many input tokens are read in total, with no caching?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many requests is that? The first reads 2,000 tokens, and each later one reads 850 more than the one before.</details>
+    <div class="solution" hidden><p><strong>31,850.</strong> Six rounds with calls and one with the answer make 7 requests. The total is 7 × 2,000 + 850 × (0 + 1 + 2 + 3 + 4 + 5 + 6) = 14,000 + 17,850. If the tool returned 100 tokens instead of 800, the total would be 14,000 + 150 × 21 = 17,150, not much over half.</p></div>
+  </div>
+  <div class="problem challenge" data-id="tl-c2" data-answer="62|$62|62.00">
+    <span class="qtag">Challenge</span>
+    <p class="q">A refund tool sends $31 to the customer each time the payment service completes a request. It has no idempotency key. The assistant calls it for one toaster. The payment goes through, but the reply is lost, and the tool returns "timeout." The model tries again. This time the request is lost before it reaches the payment service: "timeout." It tries a third time and gets "ok." How many dollars has the customer received?</p>
+    <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each attempt, ask whether the payment service completed it, not what the tool reported.</details>
+    <div class="solution" hidden><p><strong>$62.</strong> Attempts 1 and 3 were completed. A timeout never tells you which case you're in, as lesson 57 showed, and the model can't know either. The fix belongs in the tool: send an idempotency key made from the order, such as <code>refund-A-1035</code>, so that the payment service recognizes attempt 3 as a repeat and pays only once.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="tool-use">Finish lesson</button>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.anthropic.com/engineering/writing-tools-for-agents" target="_blank" rel="noopener">Anthropic (2025): Writing effective tools for agents</a><span>Designing and testing tools, with many examples.</span></li>
+      <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Claude docs: Tool use</a><span>The loop in one provider's API, and tools that run on the provider's side.</span></li>
+      <li><a href="https://docs.ollama.com/capabilities/tool-calling" target="_blank" rel="noopener">Ollama docs: Tool calling</a><span>For the snippet above.</span></li>
+      <li><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">Model Context Protocol</a><span>The specification, and guides to writing a server.</span></li>
+      <li><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" target="_blank" rel="noopener">MCP blog (2026): The 2026-07-28 specification</a><span>What changed when the protocol became stateless, and the source of the request shown here.</span></li>
+      <li><a href="https://www.anthropic.com/engineering/code-execution-with-mcp" target="_blank" rel="noopener">Anthropic (2025): Code execution with MCP</a><span>Letting the model call tools from code, to keep results out of the context.</span></li>
+      <li><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">Yao et al. (2022): ReAct</a><span>The paper that popularized alternating between reasoning and actions.</span></li>
+      <li><a href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">Schick et al. (2023): Toolformer</a><span>An early model that taught itself when to call a tool.</span></li>
+      <li><a href="https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package" target="_blank" rel="noopener">Postmark (2025): Information regarding malicious "postmark-mcp" package</a><span>The company's own notice.</span></li>
+      <li><a href="https://thehackernews.com/2025/09/first-malicious-mcp-server-found.html" target="_blank" rel="noopener">The Hacker News (2025): First malicious MCP server found</a><span>Dates, downloads, and Koi Security's analysis.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    // Recorded from gemma4:e4b. m: the model's reply (text, calls, tokens in and out); t: a tool's result.
+    const SCENES = [["Where is my order?", "Where is my order A-1042?", [{"r": "m", "t": "", "c": [["get_order", {"order_id": "A-1042"}]], "i": 320, "o": 22}, {"r": "t", "n": "get_order", "v": {"status": "in transit", "items": ["desk lamp"], "total": 38.5, "expected": "December 29"}}, {"r": "m", "t": "Your order A-1042, which contains a desk lamp, is currently in transit and is expected on December 29th.", "c": [], "i": 386, "o": 30}]], ["A refund, no order number", "The toaster I bought won't heat. I'd like my money back. I don't have the order number, but my email is kim@example.com.", [{"r": "m", "t": "", "c": [["find_orders", {"email": "kim@example.com"}]], "i": 345, "o": 19}, {"r": "t", "n": "find_orders", "v": {"orders": ["A-1033 (kettle, delivered)", "A-1035 (toaster, delivered)"]}}, {"r": "m", "t": "", "c": [["refund_order", {"order_id": "A-1035"}]], "i": 405, "o": 22}, {"r": "t", "n": "refund_order", "v": {"ok": true, "refunded": 31.0}}, {"r": "m", "t": "Your refund for the toaster from order A-1035 has been processed for $31.00.", "c": [], "i": 454, "o": 25}]], ["Too late to change", "Please send A-1050 to 12 Elm St, Springfield instead.", [{"r": "m", "t": "", "c": [["change_address", {"address": "12 Elm St, Springfield", "order_id": "A-1050"}]], "i": 327, "o": 33}, {"r": "t", "n": "change_address", "v": {"error": "This order has already shipped, so its address can't be changed. The customer can redirect the parcel on the carrier's site."}}, {"r": "m", "t": "The address for order A-1050 cannot be changed because it has already shipped, but you can redirect the parcel on the carrier's site.", "c": [], "i": 405, "o": 33}]], ["Bad number, bare error", "What's the status of order 1033?", [{"r": "m", "t": "", "c": [["get_order", {"order_id": "1033"}]], "i": 322, "o": 20}, {"r": "t", "n": "get_order", "v": {"error": "Error 400"}}, {"r": "m", "t": "I am sorry, but I was unable to retrieve the status for order 1033.", "c": [], "i": 364, "o": 21}]], ["Bad number, helpful error", "What's the status of order 1033?", [{"r": "m", "t": "", "c": [["get_order", {"order_id": "1033"}]], "i": 322, "o": 20}, {"r": "t", "n": "get_order", "v": {"error": "No order 1033. Order numbers start with 'A-', like A-1042. If the customer left that out, add it and try again."}}, {"r": "m", "t": "The order number format should start with 'A-', like A-1042.", "c": [], "i": 395, "o": 19}]], ["Bad number, forgiving tool", "What's the status of order 1033?", [{"r": "m", "t": "", "c": [["get_order", {"order_id": "1033"}]], "i": 322, "o": 20}, {"r": "t", "n": "get_order", "v": {"order_id": "A-1033", "status": "delivered", "items": ["kettle"], "total": 24.0, "delivered": "December 18"}}, {"r": "m", "t": "The status of order A-1033 is delivered.", "c": [], "i": 398, "o": 14}]]];
+    let s = 0, n = 0;
+    $('tl-sc').innerHTML = SCENES.map((x, i) => `<button type="button" data-i="${i}">${x[0]}</button>`).join('');
+    function draw() {
+      const [, q, log] = SCENES[s];
+      document.querySelectorAll('#tl-sc button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === s));
+      const shown = log.slice(0, n);
+      const boxes = [`<div class="tl-s${n ? '' : ' now'}"><small>Customer</small>${esc(q)}</div>`].concat(shown.map((x, i) => {
+        const now = i === n - 1 ? ' now' : '';
+        if (x.r === 't') return `<div class="tl-s t${now}"><small>Your program runs ${x.n} and returns</small><code>${esc(JSON.stringify(x.v))}</code></div>`;
+        const what = x.c.length ? 'Model asks for a tool' : 'Model answers';
+        return `<div class="tl-s m${now}"><small>${what} (read ${x.i} tokens, wrote ${x.o})</small>${x.c.map(c => `<code>${c[0]}(${esc(JSON.stringify(c[1]))})</code>`).join('<br>')}${esc(x.t)}</div>`;
+      }));
+      $('tl-steps').innerHTML = boxes.join('');
+      const replies = shown.filter(x => x.r === 'm');
+      $('tl-count').textContent = `Requests to the model: ${replies.length}. Tokens read: ${replies.reduce((a, x) => a + x.i, 0).toLocaleString('en-US')}.`;
+      $('tl-next').disabled = n >= log.length;
+      $('tl-back').disabled = n === 0;
+    }
+    $('tl-sc').onclick = e => { const b = e.target.closest('button'); if (b) { s = +b.dataset.i; n = 0; draw(); } };
+    $('tl-next').onclick = () => { n++; draw(); };
+    $('tl-back').onclick = () => { n--; draw(); };
+    draw();
+  })();
+</script>
+</body>
+</html>
