@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratios and comparisons | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rt-ctl { display: grid; grid-template-columns: 11rem 1fr 5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .rt-ctl input { width: 100%; accent-color: var(--ink); }
+  .rt-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .rt-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .rt-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .rt-ctl span { grid-column: 2; } }
+  .rt-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .rt-out strong { white-space: nowrap; }
+  .rt-t td, .rt-t th { padding: .35rem .5rem; white-space: nowrap; }
+  .rt-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem .8rem; margin: .9rem 0 0; font: 600 .92rem var(--sans); }
+  .rt-pick select { font: .9rem var(--sans); color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 6px; padding: .4rem .3rem; width: 100%; }
+  .rt-pick label { display: grid; gap: .25rem; }
+  @media (max-width: 600px) { .rt-pick { grid-template-columns: 1fr 1fr; } .rt-t { font-size: .8rem; } .rt-t td, .rt-t th { padding: .3rem .2rem; } .rt-t td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 2: Reading the numbers, lesson 4 of 5</div>
+    <h1>Ratios and comparisons</h1>
+    <p class="lede">"We made $50 million in profit" means nothing by itself. On $100 million of revenue it's remarkable, and on $50 billion it's a rounding error. Every number needs something to stand next to: last year, a competitor, or the money it took to earn it. This lesson covers the handful of comparisons that analysts, bankers, and good managers use constantly, and the ways each one can mislead.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="rt-title">
+    <h2 id="rt-title" style="margin-top:0">Four companies, no names</h2>
+    <div class="try">Each column is one made-up but typical company: an airline, a bank, a software company, and a supermarket chain. Everything is a percentage, so size doesn't help you. Choose who is who from the shape of the numbers. Nothing is graded.</div>
+    <div class="table-scroll"><table class="rt-t"><thead><tr><th></th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">D</th></tr></thead><tbody id="rt-body"></tbody></table></div>
+    <div class="rt-pick" id="rt-pick"></div>
+    <div class="rt-out" id="rt-out" aria-live="polite"></div>
+  </section>
+
+  <p>If you got some of these, you were already doing financial analysis: turning amounts into shares, and asking what kind of business would look like that.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Put a statement on a common scale, so companies of any size can be compared.</li>
+      <li>Judge growth together with what it cost.</li>
+      <li>Explain return on equity, and see how much of it comes from borrowing.</li>
+      <li>Read a price-to-earnings ratio, and say why a low one isn't automatically cheap.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#margins">Put everything on the same scale</a></li>
+      <li><a href="#growth">Growth, and what it cost</a></li>
+      <li><a href="#returns">Returns: what the money earned</a></li>
+      <li><a href="#price">What you pay for it</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="margins">Put everything on the same scale</h2>
+  <p>Divide every line of an income statement by revenue, and you get a <span class="hl">common-size</span> statement: cents out of each dollar of sales. Now a company with $10 million in sales can be laid next to one with $300 billion.</p>
+  <p>The most-used results have names. You know <strong>gross margin</strong>. <span class="hl">Operating margin</span> is operating income divided by revenue, and <span class="hl">net margin</span> is net income divided by revenue. Lantern, with revenue of 10,000 and operating income of 1,200, has an operating margin of 12%.</p>
+  <p>What's good depends entirely on the business. A well-run supermarket keeps about 3 cents of each dollar, and does fine, because it sells its whole stock many times a year. A software company at 3% would be in trouble. So compare with the same industry, or with the same company last year. Never with a number you happen to remember.</p>
+
+  <div class="problem" data-id="rat-p1" data-answer="28|28%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Lantern has revenue of $10,000 and spends $2,800 on sales and marketing (in thousands). What percent of revenue is that?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide the line by revenue.</details>
+    <div class="solution" hidden><p><strong>28%.</strong> Software companies chasing growth often spend 30 to 50 cents of each dollar here. On its own, 28% isn't good or bad. Next to 45% growth it would look cheap, and next to 5% growth it would look like a leak.</p></div>
+  </div>
+
+  <div class="problem" data-id="rat-p2" data-answer="47|47%|46.8|46.8%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In the year to June 2026, Microsoft had revenue of $331.8 billion and operating income of $155.2 billion. What was its operating margin, to a whole percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Operating income divided by revenue.</details>
+    <div class="solution" hidden><p><strong>47%.</strong> Nearly half of every dollar was left after paying to run the business. That's extraordinary for a company of any size.</p></div>
+  </div>
+
+  <div class="mcq" data-id="rat-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Your friend says a supermarket with a 3% operating margin is badly run, because software companies get 25%. What's the best reply?</p>
+    <div class="choices">
+      <button type="button" data-why="Its customers would be at the supermarket across the street by the afternoon.">Right: it should raise prices until it earns 25%</button>
+      <button type="button">Compare it with other supermarkets, and look at how often it sells its stock</button>
+      <button type="button" data-why="They matter to a supermarket too. Going from 3% to 2% loses a third of its profit.">Margins only matter for software companies</button>
+      <button type="button" data-why="A thin margin is normal there. High volume is how the business works.">It must be hiding something</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would happen to 25% margins in a business where anyone can open next door?</details>
+    <div class="solution" hidden><p><strong>Compare like with like.</strong> A supermarket that earns 3 cents on goods it replaces 15 times a year earns about 45 cents a year on each dollar of stock.</p></div>
+  </div>
+
+  <h2 id="growth">Growth, and what it cost</h2>
+  <p>Growth is usually given against the same period a year before, written <span class="hl">YoY</span> (year over year). That avoids comparing a shop's December with its January. Two traps:</p>
+  <ul>
+    <li><strong>An easy comparison.</strong> If last year was terrible, this year's growth looks heroic. Look back two or three years.</li>
+    <li><strong>Growth that was bought.</strong> A company that buys a rival gets the rival's revenue. Look for "organic" growth, which leaves purchases out.</li>
+  </ul>
+  <p>Software investors like a quick test called the <span class="hl">Rule of 40</span>: growth rate plus profit margin (often the free cash flow margin) should be at least 40. Growing 50% while losing 10% passes. So does growing 10% with a 30% margin. It's a rule of thumb, and its value is in the idea: losses are acceptable if they're buying growth, and slow growth is acceptable if it's profitable. Neither is a problem. Both together are.</p>
+
+  <div class="problem" data-id="rat-p3" data-answer="42">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A software company grows 30% a year and has a free cash flow margin of 12%. What is its Rule of 40 score?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add the two percentages.</details>
+    <div class="solution" hidden><p><strong>42.</strong> It passes, narrowly. If growth slows to 20% next year, the margin has to rise to 20% to keep up. That trade is discussed in nearly every board meeting in software.</p></div>
+  </div>
+
+  <div class="mcq" data-id="rat-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A travel company announces: "Revenue up 90% on last year!" What would you check first?</p>
+    <div class="choices">
+      <button type="button" data-why="Useful later. First find out what the 90% is measured from.">Whether 90% is above the industry average</button>
+      <button type="button">Whether last year was unusually bad</button>
+      <button type="button" data-why="It might explain some spending. It doesn't tell you what the number means.">Whether the CEO is new</button>
+      <button type="button" data-why="Good question, but the revenue figure itself needs checking first.">Whether profit also rose 90%</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>After losing half its sales, how much would a company have to grow just to get back?</details>
+    <div class="solution" hidden><p><strong>What it's compared with.</strong> A company whose revenue halved needs 100% growth to return to where it started. At 90%, it would still be below its old level, and the headline would be true.</p></div>
+  </div>
+
+  <h2 id="returns">Returns: what the money earned</h2>
+  <p>Margins ignore how much money it took to earn them. <span class="hl">Return on equity</span>, or ROE, is net income divided by equity: what the owners' money earned this year. If you could put money in a safe government bond at 4%, a risky business that returns 5% isn't worth the trouble.</p>
+  <p>ROE can be split into three questions, a trick from the DuPont company in the 1920s:</p>
+  <p style="text-align:center" class="mono">ROE = net margin × asset turnover × leverage</p>
+  <ul>
+    <li><strong>Net margin</strong>: how much of each sale is kept?</li>
+    <li><strong>Asset turnover</strong> (revenue / assets): how much is sold per dollar of assets?</li>
+    <li><strong>Leverage</strong> (assets / equity): how much of it runs on borrowed money?</li>
+  </ul>
+  <p>Now you can tell apart two companies with the same ROE. One might have a great product. The other might have an ordinary product and a great deal of debt.</p>
+
+  <div class="problem" data-id="rat-p4" data-answer="15|15%">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A company has net income of $60 million and equity of $400 million. What is its return on equity, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Net income divided by equity.</details>
+    <div class="solution" hidden><p><strong>15%.</strong> Each $100 the owners have in the company earned $15 this year.</p></div>
+  </div>
+
+  <div class="mcq" data-id="rat-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Two companies both have a return on equity of 20%. X has a leverage of 1.5. Y has a leverage of 10. What does that tell you?</p>
+    <div class="choices">
+      <button type="button" data-why="They earned the same this year. They didn't take the same risk to do it.">They're equally good investments</button>
+      <button type="button" data-why="It is using it harder, and a small loss on its assets would wipe that equity out.">Y is better, because it uses its equity harder</button>
+      <button type="button">Most of Y's return comes from borrowing, so a bad year would hurt it far more</button>
+      <button type="button" data-why="Nothing here says how large either one is.">X must have lower sales</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Without the borrowing, what does each one earn on its assets?</details>
+    <div class="solution" hidden><p><strong>Y is mostly leverage.</strong> X earns 20 / 1.5 ≈ 13% on its assets, and Y earns 20 / 10 = 2%. If Y's assets have a bad year of −2% instead, its ROE is −20%.</p></div>
+  </div>
+
+  <div class="problem" data-id="rat-p5" data-answer="12|12times|12x">
+    <span class="qtag">Practice 5</span>
+    <p class="q">A company has operating income of $1,200 and pays $100 a year in interest (in thousands). How many times over could it pay its interest?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide operating income by interest. This is called interest coverage.</details>
+    <div class="solution" hidden><p><strong>12 times.</strong> Lenders watch this ratio closely. Below about 2, one bad year could mean a missed payment.</p></div>
+  </div>
+
+  <h2 id="price">What you pay for it</h2>
+  <p>A good company can be a bad purchase if the price is too high. The most common way to talk about price is the <span class="hl">price-to-earnings ratio</span>, or P/E: the share price divided by yearly earnings per share. A P/E of 20 means you pay $20 for each $1 of yearly profit.</p>
+  <p>It's tempting to read a low P/E as cheap and a high one as expensive. Usually the market is saying something: a high P/E means people expect profits to grow, and a low one means they expect trouble. The market is sometimes wrong. But "why is this so cheap?" nearly always has an answer, and you should know it before deciding that everyone else missed something.</p>
+  <p>Companies with no profit don't have a meaningful P/E, so people divide by revenue, or by EBITDA, or by something invented for the occasion. The further up the income statement the divisor sits, the more costs it leaves out, and the more hope is in the price.</p>
+
+  <div class="problem" data-id="rat-p6" data-answer="20|20x">
+    <span class="qtag">Practice 6</span>
+    <p class="q">A share costs $40, and the company earned $2 per share last year. What is its P/E ratio?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Price divided by earnings per share.</details>
+    <div class="solution" hidden><p><strong>20.</strong> If profits never changed and were all paid out, you'd get your money back in 20 years. People who pay 20 expect better than that.</p></div>
+  </div>
+
+  <div class="mcq" data-id="rat-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A maker of printer ink trades at a P/E of 6. A cloud company trades at 45. What do the prices suggest?</p>
+    <div class="choices">
+      <button type="button" data-why="Maybe, but that's a claim that the market is wrong, and it needs evidence.">The ink company is a bargain, and the cloud company is overpriced</button>
+      <button type="button">Investors expect the ink company's profits to shrink and the cloud company's to grow a lot</button>
+      <button type="button" data-why="P/E compares price with profit. It doesn't say how large either one is.">The ink company makes less profit</button>
+      <button type="button" data-why="High expectations are a risk: if growth merely slows, the price can fall hard.">The cloud company is safer</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Why would someone accept $1 of profit for $45, when they could have it for $6?</details>
+    <div class="solution" hidden><p><strong>Different expectations.</strong> What moves a share price is less whether the news is good than whether it's better or worse than the price already assumed.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>WeWork, 2019</h3>
+    <p>WeWork rented office buildings for years at a time, fitted them out nicely, and rented the desks by the month. In 2018 it had $1.8 billion of revenue and lost $1.9 billion. To help investors see past that, it offered a measure of its own: <em>community-adjusted EBITDA</em>. Along with the usual interest, taxes, and depreciation, it left out costs such as marketing, administration, and the expense of opening new buildings. By that measure, the company was comfortably profitable.</p>
+    <p>In January 2019 private investors valued it at $47 billion, a price for a fast-growing technology company. In August it published its full accounts in order to sell shares to the public, and people did what you've done in this lesson. They set it next to other companies that rent out office space, looked at the losses beside the revenue, and noticed years of rent it was bound to pay with tenants who could leave next month. By September the talk was of $10 billion or so, the chief executive had stepped down, and the sale was called off. The numbers hadn't changed. They'd been put beside the right ones.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A number means something only next to another: last year, a rival, or the money it took.</li>
+    <li>Common-size a statement by dividing every line by revenue.</li>
+    <li>Check what growth is measured from, and what it cost.</li>
+    <li>ROE = net margin × asset turnover × leverage. High returns from high leverage are fragile.</li>
+    <li>P/E tells you what the market expects. Ask why before calling it cheap.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="rat-c1" data-answer="7.5|7.5%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A company has a net margin of 5%, an asset turnover of 2, and a leverage of 3, for an ROE of 30%. It decides to borrow less and bring leverage down to 2. What net margin, in percent, would it need to keep the same ROE?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>ROE is the product of the three. Solve for the margin with leverage at 2.</details>
+    <div class="solution" hidden><p><strong>7.5%.</strong> 30 / (2 × 2) = 7.5. Raising a margin by half is very hard, and adding debt takes one phone call. That's why high returns built on debt are common, and why you should always look for the third factor.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="rat-c2" data-answer="-16|-$16|$-16|(16)|($16)|-16%|−16|−16%">
+    <span class="qtag">Challenge</span>
+    <p class="q">Two years ago a company had quarterly revenue of $100 million. Last year it was $60 million. This year it announces 40% growth. By what percent has revenue changed over the two years? (Use a minus sign if it fell.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work out this year's revenue, then compare it with two years ago.</details>
+    <div class="solution" hidden><p><strong>−16%.</strong> 60 × 1.4 = 84, which is 16% below 100. Falling 40% and then rising 40% doesn't bring you back, because the second 40% is taken from a smaller number.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-ratios">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Reading a real annual report</strong>, where you do all of this on Microsoft.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/" target="_blank" rel="noopener">MIT 15.501: Introduction to Financial and Managerial Accounting</a><span>Includes a session on analyzing statements with ratios.</span></li>
+      <li><a href="https://www.sec.gov/Archives/edgar/data/1533523/000119312519220499/d781982ds1.htm" target="_blank" rel="noopener">WeWork's filing to go public, August 2019</a><span>The document that undid the $47 billion. The risk factors are remarkable.</span></li>
+      <li><a href="https://www.axios.com/2019/03/25/wework-doubled-revenue-loss-2018" target="_blank" rel="noopener">Axios: WeWork doubled revenue and loss in 2018</a><span>What the company told investors before the filing.</span></li>
+      <li><a href="https://www.aljazeera.com/amp/economy/2019/9/30/ipo-postponed-wework-is-not-going-public-for-now" target="_blank" rel="noopener">Al Jazeera: WeWork isn't going public, for now</a><span>How the price fell in six weeks.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Match four common-size companies to their industries.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const rows = [
+      ['Of each $100 of revenue', '', '', '', ''],
+      ['Cost of what it sells', '$74', '$22', '$73', '–'],
+      ['Research', '–', '$21', '–', '–'],
+      ['Operating profit', '$3', '$24', '$6', '$34'],
+      ['Of each $100 of assets', '', '', '', ''],
+      ['Buildings, stores, vehicles', '$58', '$9', '$66', '$1'],
+      ['Goods to sell', '$18', '–', '$2', '–'],
+      ['Owed by customers', '$3', '$14', '$4', '$62'],
+      ['Paid in advance by customers', '$1', '$25', '$16', '–'],
+      ['Leverage (assets / equity)', '3', '2', '5', '10'],
+    ];
+    const kinds = ['airline', 'bank', 'software', 'supermarket'], answer = ['supermarket', 'software', 'airline', 'bank'];
+    const why = {
+      supermarket: '<strong>A is the supermarket.</strong> Tiny profit, shelves full of goods, and nobody owes it money, because shoppers pay at the till.',
+      software: '<strong>B is the software company.</strong> Cheap to deliver, heavy on research, and customers pay in advance: that\'s deferred revenue.',
+      airline: '<strong>C is the airline.</strong> Assets that are mostly planes, a lot of debt behind them, and tickets sold long before the flight.',
+      bank: '<strong>D is the bank.</strong> Customers owe it most of its assets, because loans <em>are</em> its product, and its leverage would frighten anyone else.',
+    };
+    $('rt-body').innerHTML = rows.map(r => `<tr>${r.map((c, i) => i ? `<td class="num">${c}</td>` : `<td>${r[1] === '' ? `<strong>${c}</strong>` : c}</td>`).join('')}</tr>`).join('');
+    $('rt-pick').innerHTML = answer.map((_, i) => `<label>${'ABCD'[i]} is <select><option value="">choose</option>${kinds.map(k => `<option>${k}</option>`).join('')}</select></label>`).join('');
+    const picks = [...document.querySelectorAll('#rt-pick select')];
+    function render() {
+      const right = picks.filter((s, i) => s.value === answer[i]).length, chosen = picks.filter(s => s.value).length;
+      $('rt-out').innerHTML = !chosen ? 'Start with the easiest: who has shelves full of goods, and who is owed money by nearly everyone?'
+        : picks.map((s, i) => !s.value ? '' : s.value === answer[i] ? why[answer[i]] : `Company ${'ABCD'[i]} isn't the ${s.value}. Look at ${{ supermarket: 'what it has on its shelves', software: 'how much it spends on research', airline: 'what its assets are', bank: 'who owes it money' }[s.value]}.`).filter(Boolean).join('<br>') + (right === 4 ? '<br>All four. You read those the way an analyst would.' : '');
+    }
+    picks.forEach(s => { s.onchange = render; });
+    render();
+  })();
+</script>
+</body>
+</html>
