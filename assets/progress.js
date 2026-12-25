@@ -154,12 +154,17 @@
   }
 
   // Consecutive active days ending today, or yesterday if today has no activity yet.
+  // Rest days (assets/engage.js) keep the chain going but don't add to the count.
   function streak(s, today) {
+    const rested = s.engage?.rested || {};
     let d = today in s.days ? today : shift(today, -1);
     let n = 0;
-    while (d in s.days) { n++; d = shift(d, -1); }
+    while (d in s.days || d in rested) { if (d in s.days) n++; d = shift(d, -1); }
     return n;
   }
+
+  // The XP goal the learner picked, or the default.
+  const goal = s => s.engage?.goal || DAILY_GOAL;
 
   function checkAchievements(s, today) {
     const fresh = ACHIEVEMENTS.filter(a => !s.achievements[a.id] && a.test(s, today));
@@ -173,7 +178,7 @@
   }
   const save = s => localStorage.setItem(KEY, JSON.stringify(s));
 
-  const api = { KEY, XP, STAGES, CHALLENGES, lessonTier, stageReady, LESSON_XP, DAILY_GOAL, ACHIEVEMENTS, fresh, dayKey, dayXp, solve, completeLesson, streak, checkAchievements, load, save };
+  const api = { KEY, XP, STAGES, CHALLENGES, lessonTier, stageReady, LESSON_XP, DAILY_GOAL, ACHIEVEMENTS, fresh, dayKey, shift, award, goal, dayXp, solve, completeLesson, streak, checkAchievements, load, save };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Progress = api;
 })(this);
