@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   .bar-controls { display: grid; gap: .6rem; margin-bottom: 1rem; }
@@ -21,7 +22,7 @@
   .layer pre { margin: 0; padding: .6rem .8rem; font-size: .85rem; }
   .layer.bad { background: #fbe9e4; }
   .layer.bad h4 { color: #8a2c14; }
-  @media (prefers-color-scheme: dark) { .layer.bad { background: #3b231f; } .layer.bad h4 { color: #f2b8a8; } }
+  :root[data-scheme="dark"] .layer.bad { background: #3b231f; } :root[data-scheme="dark"] .layer.bad h4 { color: #f2b8a8; }
   .result { font: 1rem var(--mono); margin: .9rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); }
   .result.err { border-left-color: #c0492b; }
 </style>

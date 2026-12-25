@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   .sc-top { display: grid; gap: .5rem; margin-bottom: .8rem; }
@@ -21,7 +22,7 @@
   .tk { height: 1.6rem; border-radius: 2px; background: var(--paper); border: 1px solid var(--rule); }
   .tk.wait { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--rule) 4px 6px); }
   .tk.run.A { background: #1b2a41; } .tk.run.B { background: #f6e15a; border-color: #1b2a41; } .tk.run.C { background: #e08a6d; }
-  @media (prefers-color-scheme: dark) { .tk.run.A { background: #a8b6c3; } }
+  :root[data-scheme="dark"] .tk.run.A { background: #a8b6c3; }
   .axis { font: .7rem var(--mono); color: var(--pencil); }
   .sc-table { margin-top: .8rem; font-size: .88rem; }
   .sc-table td, .sc-table th { padding: .25rem .6rem; text-align: center; }

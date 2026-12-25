@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   .pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0 1rem; }
@@ -22,7 +23,7 @@
   .files h5 { font: 600 .8rem var(--mono); margin: 0 0 .25rem; color: var(--ink-2); }
   .link-try { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 .5rem; }
   .err { color: #a33a1f; }
-  @media (prefers-color-scheme: dark) { .err { color: #f2a48e; } }
+  :root[data-scheme="dark"] .err { color: #f2a48e; }
 </style>
 </head>
 <body>

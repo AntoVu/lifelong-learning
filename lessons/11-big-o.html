@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   .race { display: grid; gap: .45rem; margin: 1rem 0 .4rem; }
@@ -22,7 +23,7 @@
   .nrow output { font: 700 1.05rem var(--mono); min-width: 7rem; }
   .racenote { font: .85rem var(--sans); color: var(--ink-2); margin: .3rem 0 0; }
   @media (max-width: 600px) { .lane { grid-template-columns: 6.4rem 1fr; } .lane .t { grid-column: 2; text-align: left; } }
-  @media (prefers-color-scheme: dark) { .fill.slow { background: #b0634c; } }
+  :root[data-scheme="dark"] .fill.slow { background: #b0634c; }
 </style>
 </head>
 <body>

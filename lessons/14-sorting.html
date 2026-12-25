@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   .sort-top { display: grid; gap: .5rem; margin-bottom: .8rem; }
@@ -20,7 +21,7 @@
   .sort-stats { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; font: .9rem var(--sans); margin: .7rem 0 .3rem; }
   .sort-stats b { font-family: var(--mono); }
   .sort-msg { font: .9rem var(--sans); color: var(--ink-2); margin: 0 0 .6rem; min-height: 1.3em; }
-  @media (prefers-color-scheme: dark) { .bar { background: var(--ink-2); } .bar.write { background: #c46a4f; } }
+  :root[data-scheme="dark"] .bar { background: var(--ink-2); } :root[data-scheme="dark"] .bar.write { background: #c46a4f; }
 </style>
 </head>
 <body>

@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   .vm-top { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; margin-bottom: .8rem; }
@@ -34,7 +35,7 @@
   .tlb .hot { background: var(--hl); color: var(--hl-ink); }
   .vm-msg { font: .95rem var(--sans); margin: .8rem 0 0; min-height: 2.8em; }
   .vm-msg.fault { color: #a33a1f; }
-  @media (prefers-color-scheme: dark) { .vm-msg.fault { color: #f2a48e; } }
+  :root[data-scheme="dark"] .vm-msg.fault { color: #f2a48e; }
   .vm-stats { font: .85rem var(--sans); color: var(--ink-2); margin: .3rem 0 0; }
 </style>
 </head>

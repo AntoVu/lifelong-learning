@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   .cs-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin: .8rem 0 .4rem; }
@@ -19,7 +20,7 @@
   .mc.hit { background: var(--hl); color: var(--hl-ink); font-weight: 700; }
   .mc.miss { background: #e08a6d; color: #fff; font-weight: 700; }
   .mc.done { color: var(--ink); }
-  @media (prefers-color-scheme: dark) { .mc.cached { background: #2b4563; } .mc.miss { background: #b0634c; } }
+  :root[data-scheme="dark"] .mc.cached { background: #2b4563; } :root[data-scheme="dark"] .mc.miss { background: #b0634c; }
   .cache-box h4 { font: 600 .85rem var(--sans); margin: 0 0 .3rem; }
   .cline { font: .85rem var(--mono); padding: .25rem .5rem; border: 1.5px solid var(--ink); border-radius: 5px; margin-bottom: .3rem; background: var(--panel); }
   .cline.empty { border-style: dashed; border-color: var(--pencil); color: var(--pencil); background: transparent; }
