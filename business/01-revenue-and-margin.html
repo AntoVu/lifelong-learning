@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a software company makes money | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .be-ctl { display: grid; grid-template-columns: 11rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 620px; margin: .8rem 0 0; }
+  .be-ctl input { width: 100%; accent-color: var(--ink); }
+  .be-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .be-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .be-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .be-ctl span { grid-column: 2; } }
+  .be-out strong { white-space: nowrap; }
+  .be-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .is { max-width: 30rem; }
+  .is td:last-child { text-align: right; font-family: var(--mono); }
+  .is .sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 1: How a software business works, lesson 1 of 4</div>
+    <h1>How a software company makes money</h1>
+    <p class="lede">Two apps charge the same price and have the same number of customers. One is a gold mine and the other is going under. The difference is what each customer costs to serve and how much the company spends before it has any customers at all. This lesson gives you the vocabulary every business conversation is built on: revenue, margin, fixed and variable costs, and break-even.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="be-title">
+    <h2 id="be-title" style="margin-top:0">Run a company for a month</h2>
+    <div class="try">Pick one of the three companies, then drag <strong>Customers</strong> and watch the profit or loss. Where the two lines cross, the company stops losing money. Nothing is graded; the words are explained below.</div>
+    <div class="seg" id="be-pre" role="group" aria-label="Company"><button type="button" data-p="20,4,48000" aria-pressed="true">Software: $20 a month</button><button type="button" data-p="60,50,48000" aria-pressed="false">Meal kits: $60 a month</button><button type="button" data-p="10,12,48000" aria-pressed="false">Unlimited movies: $10 a month</button></div>
+    <div class="be-ctl">
+      <label for="be-n">Customers</label><input type="range" id="be-n" min="0" max="10000" step="100" value="1500"><span id="be-n-v"></span>
+      <label for="be-p">Price per customer</label><input type="range" id="be-p" min="1" max="100" step="1" value="20"><span id="be-p-v"></span>
+      <label for="be-v">Cost to serve each one</label><input type="range" id="be-v" min="0" max="100" step="1" value="4"><span id="be-v-v"></span>
+      <label for="be-f">Costs before customer one</label><input type="range" id="be-f" min="0" max="200000" step="2000" value="48000"><span id="be-f-v"></span>
+    </div>
+    <div id="be-chart" style="margin-top:.8rem"></div>
+    <div class="be-out" id="be-out" aria-live="polite"></div>
+  </section>
+
+  <p>All three companies start $48,000 in the hole every month. The software company climbs out quickly, the meal kits climb slowly, and the movie subscription digs deeper with every customer it wins. By the end of the lesson you'll be able to see that from two numbers.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Read a simple income statement, and tell gross profit from operating profit.</li>
+      <li>Sort costs into fixed and variable, and work out what each new customer contributes.</li>
+      <li>Calculate a break-even point, and see what a hire or a price change does to it.</li>
+      <li>Name the main ways software companies charge, and what each one ties their income to.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#statement">From revenue to profit</a></li>
+      <li><a href="#contribution">What one more customer is worth</a></li>
+      <li><a href="#breakeven">Break-even</a></li>
+      <li><a href="#models">Ways to charge</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="statement">From revenue to profit</h2>
+  <p><span class="hl">Revenue</span> is what customers pay for what you delivered in a period. It isn't profit, and people mix the two up constantly. Between them sits everything the company spends, in two groups:</p>
+  <ul>
+    <li><span class="hl">Cost of revenue</span> (also called cost of goods sold, or COGS): what it takes to deliver the product to the customers you have. For software, that's hosting, payment fees, customer support, and any service you pay for by the use, like an AI model.</li>
+    <li><span class="hl">Operating expenses</span>: what it takes to build, sell, and run the company. Engineers working on new features, advertising, salespeople, rent, and lawyers go here.</li>
+  </ul>
+  <p>Revenue minus cost of revenue is <strong>gross profit</strong>. Subtract operating expenses and you have <strong>operating profit</strong>, or an operating loss. An <span class="hl">income statement</span> is those lines in that order. Here is one month of a made-up software company:</p>
+  <table class="is"><tbody>
+    <tr><td>Revenue</td><td>$200,000</td></tr>
+    <tr><td>Cost of revenue</td><td>−$40,000</td></tr>
+    <tr class="sum"><td>Gross profit</td><td>$160,000</td></tr>
+    <tr><td>Operating expenses</td><td>−$130,000</td></tr>
+    <tr class="sum"><td>Operating profit</td><td>$30,000</td></tr>
+  </tbody></table>
+  <p><span class="hl">Gross margin</span> is gross profit as a share of revenue: 160,000 / 200,000 = 80%. It answers "of each dollar that comes in, how much is left to run the company?" Mature subscription software typically keeps 70 to 85 cents. That's why investors like it, and it's the number to ask about first when you hear a company's revenue.</p>
+
+  <div class="problem" data-id="rev-p1" data-answer="75|75%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A company has $500,000 of revenue this month and a cost of revenue of $125,000. What is its gross margin, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Gross profit first: revenue minus cost of revenue. Then divide by revenue.</details>
+    <div class="solution" hidden><p><strong>75%.</strong> Gross profit is 500,000 − 125,000 = 375,000, and 375,000 / 500,000 = 0.75. Each dollar of revenue leaves 75 cents to pay for everything else.</p></div>
+  </div>
+
+  <div class="problem" data-id="rev-p2" data-answer="-65000|-$65000|$-65000|-65k|-$65k|(65000)|lossof65000|lossof$65000|65000loss">
+    <span class="qtag">Practice 2</span>
+    <p class="q">The same company spends $440,000 on operating expenses. What is its operating profit, in dollars? (Use a minus sign for a loss.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Start from gross profit, $375,000, not from revenue.</details>
+    <div class="solution" hidden><p><strong>−$65,000.</strong> 375,000 − 440,000 = −65,000. Half a million dollars came in, and the company still lost money. "How much revenue?" and "is it making money?" are different questions.</p></div>
+  </div>
+
+  <div class="mcq" data-id="rev-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these belongs in a software company's <em>cost of revenue</em>?</p>
+    <div class="choices">
+      <button type="button" data-why="That spending would stay the same if no customer used the product this month. It builds the future, so it's an operating expense.">Salaries of the engineers building next year's product</button>
+      <button type="button">The cloud bill for running the product customers use today</button>
+      <button type="button" data-why="Advertising wins new customers; it doesn't deliver the product to existing ones. It's an operating expense.">An advertising campaign</button>
+      <button type="button" data-why="The office has to be paid for whether or not anyone uses the product. It's an operating expense.">Rent for the head office</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Ask which one you'd have to pay to keep serving today's customers, even if you built nothing new and sold to nobody new.</details>
+    <div class="solution" hidden><p><strong>The cloud bill.</strong> Without it, today's customers get nothing. As an engineer you touch this line directly: a slow query or an oversized server lowers gross margin.</p></div>
+  </div>
+
+  <h2 id="contribution">What one more customer is worth</h2>
+  <p>The income statement sorts costs by purpose. For decisions, a second way of sorting them is more useful: what happens to the cost when you add a customer?</p>
+  <ul>
+    <li>A <span class="hl">fixed cost</span> stays the same: rent, salaries, the design work already done.</li>
+    <li>A <span class="hl">variable cost</span> grows with each customer or each use: payment fees, storage, support tickets, shipping, a paid API.</li>
+  </ul>
+  <p>Fixed only means fixed for now. Grow tenfold and you'll need more people. But over the next month or two, the split is good enough to think with.</p>
+  <p>Take the price, subtract the variable cost of serving one customer, and you get the <span class="hl">contribution</span> of that customer: the money each one adds toward the fixed costs, and after those are covered, toward profit. The software company in the panel charges $20 and spends $4 per customer, so each contributes $16. The meal kit company charges three times as much, but $50 of it goes into food, boxes, and delivery, so each customer contributes only $10.</p>
+  <p>If contribution is negative, growth makes things worse. The movie company in the panel charges $10 and spends $12 on each subscriber. "We lose money on each one, but we'll make it up in volume" is an old joke about exactly this.</p>
+
+  <div class="mcq" data-id="rev-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A startup sells a $15 plan that costs it $18 a month in AI model fees per customer. It plans to double its customers by spring. If nothing else changes, what happens to its monthly loss?</p>
+    <div class="choices">
+      <button type="button" data-why="Fixed costs per customer do fall, but each new customer still adds a $3 loss of their own, so the total loss grows.">It shrinks, because fixed costs are spread over more customers</button>
+      <button type="button" data-why="Revenue doubles, and so do the model fees, which are bigger. The gap between them doubles.">It stays the same, because revenue doubles too</button>
+      <button type="button">It grows, because every customer adds $3 more to it</button>
+      <button type="button" data-why="No number of customers fixes a negative contribution. Only a higher price or a lower cost per customer does.">It turns into a profit once there are enough customers</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does one extra customer add to revenue, and what do they add to costs?</details>
+    <div class="solution" hidden><p><strong>It grows.</strong> Contribution is 15 − 18 = −$3 a month. Some companies choose this for a while, betting that costs will fall or prices can rise. That can work, but it's a bet, and scale alone doesn't win it.</p></div>
+  </div>
+
+  <h2 id="breakeven">Break-even</h2>
+  <p>A company <span class="hl">breaks even</span> when the contributions of all its customers exactly cover the fixed costs. So:</p>
+  <p style="text-align:center" class="mono">break-even customers = fixed costs / contribution per customer</p>
+  <p><strong>Worked example.</strong> The software company has fixed costs of $48,000 a month and a contribution of $16. It breaks even at 48,000 / 16 = 3,000 customers. At 2,999 it loses a little, and at 3,001 it earns a little. Every customer after that adds $16 of profit, which is why software companies that get past break-even can become very profitable very quickly.</p>
+  <p>The formula also prices your decisions. Hiring adds to the top of the fraction. A cheaper server setup adds to the bottom.</p>
+
+  <div class="problem" data-id="rev-p3" data-answer="2500">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A product costs $30 a month. Each customer costs $6 a month to serve, and fixed costs are $60,000 a month. How many customers does it need to break even?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Find the contribution per customer first: price minus variable cost.</details>
+    <div class="solution" hidden><p><strong>2,500.</strong> Contribution is 30 − 6 = $24, and 60,000 / 24 = 2,500.</p></div>
+  </div>
+
+  <div class="problem" data-id="rev-p4" data-answer="1000">
+    <span class="qtag">Practice 4</span>
+    <p class="q">That company hires two engineers, who together cost $24,000 a month. How many <em>more</em> customers does it need to break even?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The hires only change fixed costs. How many contributions of $24 pay for them?</details>
+    <div class="solution" hidden><p><strong>1,000 more.</strong> 24,000 / 24 = 1,000. This is the calculation behind "what will this feature bring in?" It's a fair question, and an engineer who can answer it in customers instead of story points gets listened to.</p></div>
+  </div>
+
+  <div class="mcq" data-id="rev-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Two companies earn the same revenue. Company A has high fixed costs and almost no variable costs. Company B has low fixed costs and high variable costs. Sales then fall by half. Who is hurt more?</p>
+    <div class="choices">
+      <button type="button">A, because its costs barely fall while its revenue halves</button>
+      <button type="button" data-why="High variable costs shrink along with sales, which cushions the fall. That's B's one advantage here.">B, because its costs per customer are higher</button>
+      <button type="button" data-why="Revenue falls equally, but B's costs fall with it and A's don't.">Both equally, because their revenue was the same</button>
+      <button type="button" data-why="A positive contribution isn't enough. The contributions also have to cover the fixed costs, and A's are high.">Neither, as long as both have a positive contribution</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which company's costs go down by themselves when customers leave?</details>
+    <div class="solution" hidden><p><strong>A.</strong> High fixed costs cut both ways: past break-even nearly all new revenue is profit, and below it nearly all lost revenue is loss. This is called operating leverage. It's a large part of why software companies grow so profitably, and why they lay people off when growth stops: salaries are most of their fixed costs.</p></div>
+  </div>
+
+  <h2 id="models">Ways to charge</h2>
+  <p>A <span class="hl">revenue model</span> is how a company turns use into money. Software companies mostly use these, often two or three together:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Model</th><th>Customer pays</th><th>Income follows</th></tr></thead>
+    <tbody>
+      <tr><td>Subscription</td><td>a flat fee per month or year, often per user</td><td>how many customers stay</td></tr>
+      <tr><td>Usage</td><td>for what they consume: requests, storage, minutes</td><td>how much they use</td></tr>
+      <tr><td>License</td><td>once, for a version</td><td>new sales and upgrades</td></tr>
+      <tr><td>Transaction fee</td><td>a share of each sale or payment</td><td>how much money flows through</td></tr>
+      <tr><td>Advertising</td><td>nothing; advertisers pay</td><td>attention, and how well ads can be aimed</td></tr>
+      <tr><td>Services</td><td>for setup, training, or custom work</td><td>hours worked, so margins are lower</td></tr>
+    </tbody>
+  </table></div>
+  <p>The share a marketplace or payment company keeps is its <span class="hl">take rate</span>. Watch for this when you read headlines: a marketplace that handled $1 billion of sales with a 10% take rate has $100 million of revenue, not $1 billion.</p>
+  <p>The model shapes the product. A company paid by subscription cares whether you're still there next year. A company paid by ads cares how long you stay today. When a product does something that seems odd, asking who pays, and for what, usually explains it.</p>
+
+  <div class="problem" data-id="rev-p5" data-answer="150000|$150000|150k|$150k">
+    <span class="qtag">Practice 5</span>
+    <p class="q">A ticketing site handles $3,000,000 of ticket sales in a month and keeps 5% of each. What is its revenue, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Its revenue is only the share it keeps.</details>
+    <div class="solution" hidden><p><strong>$150,000.</strong> 5% of 3,000,000. The rest passes through to the event organizers. The headline number is often called gross merchandise value, and it can make a small business sound huge.</p></div>
+  </div>
+
+  <div class="mcq" data-id="rev-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A cloud database company switches from a monthly subscription to charging for what customers store and query. What does it give up?</p>
+    <div class="choices">
+      <button type="button" data-why="It gains that: usage pricing grows with the customer, without a new sale.">Any chance to earn more from its biggest customers</button>
+      <button type="button">Some predictability: income now rises and falls with what customers do each month</button>
+      <button type="button" data-why="Usage pricing often protects margin, since heavy use brings in money as well as costs.">Its gross margin, which becomes zero</button>
+      <button type="button" data-why="Small customers often do better: they pay little until they use a lot.">Small customers, who can no longer afford it</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>With a subscription you know next month's income today. What do you know with usage pricing?</details>
+    <div class="solution" hidden><p><strong>Predictability.</strong> Income follows use, in both directions, and customers can find their bills hard to predict too. That's why many companies combine the two: a base subscription with an allowance, then usage on top.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>MoviePass, 2017 to 2019</h3>
+    <p>In August 2017, MoviePass cut its price to $9.95 a month for up to one movie in a theater every day. Subscribers poured in, more than 3 million by June 2018. But MoviePass typically paid theaters the full price of every ticket, and in many places one ticket cost about as much as the whole month. Its best customers were its worst: the more someone loved the service, the more it lost.</p>
+    <p>The owners knew. The bet was that enough subscribers would give them bargaining power with theaters and valuable data to sell. In the first six months of 2018, the parent company's subscription business took in about $122 million and spent about $313 million delivering it, before paying for anything else. It limited members to three movies a month, but by then the money was running out, and the service shut down in September 2019. The spreadsheet that predicted it has two columns: price, and cost to serve.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Revenue − cost of revenue = gross profit. Gross profit − operating expenses = operating profit.</li>
+    <li>Gross margin is gross profit / revenue. Ask for it whenever someone quotes revenue.</li>
+    <li>Contribution is price − variable cost per customer. If it's negative, growth makes the loss bigger.</li>
+    <li>Break-even customers = fixed costs / contribution.</li>
+    <li>Who pays, and for what, explains much of how a product behaves.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="rev-c1" data-answer="2000">
+    <span class="qtag">Challenge</span>
+    <p class="q">An app sells for $10 a month through an app store that keeps 15% of every sale. Each subscriber also costs $0.50 a month in hosting. Fixed costs are $16,000 a month. How many subscribers does it need to break even?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The store's share is a variable cost: you pay it for every customer. Take both costs off the price before dividing.</details>
+    <div class="solution" hidden><p><strong>2,000.</strong> The store keeps $1.50, hosting takes $0.50, so each subscriber contributes 10 − 1.50 − 0.50 = $8. Then 16,000 / 8 = 2,000. If the store kept 30% instead, contribution would be $6.50 and break-even would jump to about 2,462. A fee you don't control can move your break-even point more than anything in your own code.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="rev-c2" data-answer="5.1|5.1million|5100000|$5100000|$5.1million|$5.1m|5.1m|-5.1">
+    <span class="qtag">Challenge</span>
+    <p class="q">A movie subscription charges $10 a month and pays theaters $9 a ticket. Each month, 30% of subscribers see no movies, 40% see one, and 30% see three. With 3,000,000 subscribers, how much does it lose per month before any other costs, in millions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work out the average number of tickets per subscriber first: 0.3 × 0 + 0.4 × 1 + 0.3 × 3.</details>
+    <div class="solution" hidden><p><strong>$5.1 million.</strong> The average subscriber uses 1.3 tickets, which cost 1.3 × 9 = $11.70, so contribution is 10 − 11.70 = −$1.70. Times 3 million is −$5.1 million a month. Notice who causes it: the 40% who see one movie each contribute $1, while the 30% who see three each lose $17. Flat prices with real costs per use always raise the question of the heaviest users. It comes back in lesson 4, with AI.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-revenue">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <a href="02-subscriptions.html"><strong>Subscriptions: what a customer is worth</strong></a>, where customers start leaving.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin" target="_blank" rel="noopener">OpenStax, Managerial Accounting 3.1: contribution margin</a><span>A free textbook's version of this lesson, with more practice.</span></li>
+      <li><a href="https://openstax.org/books/principles-managerial-accounting/pages/3-2-calculate-a-break-even-point-in-units-and-dollars" target="_blank" rel="noopener">OpenStax, Managerial Accounting 3.2: break-even</a><span>Break-even in units and in dollars, with charts.</span></li>
+      <li><a href="https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/" target="_blank" rel="noopener">MIT 15.501: Introduction to Financial and Managerial Accounting</a><span>MIT's first accounting course: lecture notes, problem sets, and exams.</span></li>
+      <li><a href="https://www.npr.org/2019/09/14/760862605/moviepass-has-officially-shut-down-and-we-dont-know-if-there-will-be-a-sequel" target="_blank" rel="noopener">NPR: MoviePass has officially shut down</a><span>The end of the story, September 2019.</span></li>
+      <li><a href="https://www.fool.com/investing/2018/08/31/4-valuable-lessons-from-the-moviepass-debacle.aspx" target="_blank" rel="noopener">The Motley Fool: lessons from MoviePass</a><span>The source of the $122 million and $313 million figures.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Break-even panel: revenue and total cost against customers.
+  (function () {
+    const $ = id => document.getElementById(id), usd = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+    function render() {
+      const n = +$('be-n').value, p = +$('be-p').value, v = +$('be-v').value, f = +$('be-f').value, c = p - v;
+      $('be-n-v').textContent = n.toLocaleString('en-US'); $('be-p-v').textContent = usd(p); $('be-v-v').textContent = usd(v); $('be-f-v').textContent = usd(f);
+      const N = 10000, top = Math.max(p * N, f + v * N) * 1.05, W = innerWidth < 600 ? 340 : 600, X = x => 60 + x / N * (W - 80), Y = y => 210 - y / top * 190;
+      const be = c > 0 ? f / c : Infinity, profit = c * n - f;
+      const tick = [0, .5, 1].map(t => `<text class="gsmall" x="54" y="${Y(top * t / 1.05) + 4}" text-anchor="end">${t ? '$' + Math.round(top * t / 1.05 / 1000) + 'k' : '0'}</text>`).join('');
+      $('be-chart').innerHTML = `<svg viewBox="0 0 ${W} 250" role="img" aria-label="Revenue and total cost against number of customers" style="width:100%;max-width:640px">
+        <path d="M60,20V210H${W - 20}" fill="none" stroke="var(--rule)"/>${tick}
+        <line x1="${X(n)}" y1="20" x2="${X(n)}" y2="210" stroke="var(--pencil)" stroke-dasharray="4 4"/>
+        <line x1="${X(0)}" y1="${Y(f)}" x2="${X(N)}" y2="${Y(f + v * N)}" stroke="#d9480f" stroke-width="3"/>
+        <line x1="${X(0)}" y1="${Y(0)}" x2="${X(N)}" y2="${Y(p * N)}" stroke="#2f6fd6" stroke-width="3"/>
+        ${be <= N ? `<circle cx="${X(be)}" cy="${Y(p * be)}" r="7" fill="var(--hl)" stroke="var(--ink)" stroke-width="2"/>` : ''}
+        <text class="gsmall" x="60" y="230">0</text><text class="gsmall" x="${W - 20}" y="230" text-anchor="end">10,000 customers</text>
+        <line x1="${W / 2 - 110}" y1="243" x2="${W / 2 - 85}" y2="243" stroke="#2f6fd6" stroke-width="3"/><text class="gsmall" x="${W / 2 - 79}" y="247">revenue</text>
+        <line x1="${W / 2}" y1="243" x2="${W / 2 + 25}" y2="243" stroke="#d9480f" stroke-width="3"/><text class="gsmall" x="${W / 2 + 31}" y="247">total cost</text></svg>`;
+      $('be-out').innerHTML = `Revenue ${usd(p * n)} − cost to serve ${usd(v * n)} − fixed costs ${usd(f)} = <strong>${usd(profit)}</strong><br>
+        Each customer adds ${usd(c)} a month. ${c > 0 ? `Break-even: <strong>${Math.ceil(be).toLocaleString('en-US')} customers</strong>${be > N ? ' (off the chart)' : ''}.` : c === 0 ? 'The loss never shrinks, however many customers join.' : 'There is no break-even point: every customer makes the loss bigger.'}`;
+    }
+    document.querySelectorAll('#be-pre button').forEach(b => { b.onclick = () => {
+      const [p, v, f] = b.dataset.p.split(',');
+      $('be-p').value = p; $('be-v').value = v; $('be-f').value = f;
+      document.querySelectorAll('#be-pre button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      render();
+    }; });
+    ['be-n', 'be-p', 'be-v', 'be-f'].forEach(i => { $(i).oninput = render; });
+    render();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pr-ctl { display: grid; grid-template-columns: 9rem 1fr 4rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 620px; margin: .8rem 0 0; }
+  .pr-ctl[hidden] { display: none; }
+  .pr-ctl input { width: 100%; accent-color: var(--ink); }
+  .pr-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .pr-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .pr-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .pr-ctl span { grid-column: 2; } }
+  .pr-out strong { white-space: nowrap; }
+  .pr-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 1: How a software business works, lesson 3 of 4</div>
+    <h1>Pricing</h1>
+    <p class="lede">Changing the price takes an afternoon and can do more for a company than a year of features. It's also the decision most teams spend the least time on. This lesson covers where a price comes from, how to find a better one, why almost every software product has three plans, and why what you charge <em>for</em> matters as much as how much.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pr-title">
+    <h2 id="pr-title" style="margin-top:0">Find the best price</h2>
+    <div class="try">Made-up market: 800 hobbyists, each willing to pay some amount between $0 and $40 a month, and 200 businesses, each willing to pay between $0 and $200. People buy if the price is at or below what it's worth to them. Drag <strong>Price</strong> to bring in as much as you can. Then switch to <strong>Two plans</strong> and try again. Nothing is graded.</div>
+    <div class="seg" id="pr-mode" role="group" aria-label="Pricing"><button type="button" data-m="1" aria-pressed="true">One price</button><button type="button" data-m="2" aria-pressed="false">Two plans</button></div>
+    <div class="pr-ctl" id="pr-one"><label for="pr-p">Price</label><input type="range" id="pr-p" min="1" max="200" step="1" value="60"><span id="pr-p-v"></span></div>
+    <div class="pr-ctl" id="pr-two" hidden>
+      <label for="pr-b">Basic (hobbyists)</label><input type="range" id="pr-b" min="1" max="40" step="1" value="35"><span id="pr-b-v"></span>
+      <label for="pr-t">Pro (businesses)</label><input type="range" id="pr-t" min="1" max="200" step="1" value="60"><span id="pr-t-v"></span>
+    </div>
+    <div id="pr-chart" style="margin-top:.8rem"></div>
+    <div class="pr-out" id="pr-out" aria-live="polite"></div>
+  </section>
+
+  <p>With one price, the best you can do is about $11,900 a month. With two, it's $18,000, from the same people and the same product. No engineering was involved. The rest of the lesson explains where the extra money came from.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Set the floor and ceiling for a price, and say why "cost plus 30%" is a poor way to choose one.</li>
+      <li>Find the best price when demand is a straight line, and check whether a price rise pays off.</li>
+      <li>Explain what plans and tiers are for.</li>
+      <li>Choose what to charge for, and spot a pricing change that will backfire.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#value">Value, cost, and alternatives</a></li>
+      <li><a href="#demand">Finding the best price</a></li>
+      <li><a href="#tiers">Why there are three plans</a></li>
+      <li><a href="#metric">What to charge for</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="value">Value, cost, and alternatives</h2>
+  <p>Three things box a price in:</p>
+  <ul>
+    <li><strong>What it's worth to the customer</strong> is the ceiling. If your tool saves a team ten hours a month and an hour costs them $60, it's worth up to $600 a month to them. This is their <span class="hl">willingness to pay</span>.</li>
+    <li><strong>What it costs you to serve them</strong> is the floor. Below that, contribution is negative, as in <a href="01-revenue-and-margin.html#contribution">lesson 1</a>.</li>
+    <li><strong>What else they could do</strong> pulls the ceiling down: a competitor, a spreadsheet, or doing nothing. "Nothing" is the competitor people forget most often.</li>
+  </ul>
+  <p>In between, a price splits the value between you and the customer. Charge $200 for something worth $600 and they keep $400 of it, which is why they buy and stay.</p>
+  <p>Many beginners start from the wrong end and use <em>cost-plus</em> pricing: add up the costs, add 30%. Customers don't know or care about your costs. For software, where serving one more person costs almost nothing, cost-plus gives a price that's far too low. (Money already spent building the product doesn't count either. It's gone whatever price you choose, and economists call it a <span class="hl">sunk cost</span>.)</p>
+
+  <div class="mcq" data-id="prc-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A tool costs $2 a month per customer to run. It saves each customer about $300 a month, and the best alternative is a rival at $80. Which price is the most sensible place to start?</p>
+    <div class="choices">
+      <button type="button" data-why="It ignores the customer completely and leaves nearly all the value on the table. It can also make a serious tool look like a toy.">$2.60, which is cost plus 30%</button>
+      <button type="button">Around $80, higher if it clearly beats the rival</button>
+      <button type="button" data-why="The value sets the ceiling only if there's no alternative. Here most people would take the rival at $80.">$299, just under what it saves</button>
+      <button type="button" data-why="That may be a plan for getting attention, but it isn't a price, and it teaches customers that the tool is worth nothing.">Free, until there are more customers</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would a sensible customer compare you with?</details>
+    <div class="solution" hidden><p><strong>Around $80.</strong> The alternative sets the reference point, and you can go above it by as much as you're better. If you save customers $50 a month more than the rival does, $110 is still a good deal for them.</p></div>
+  </div>
+
+  <h2 id="demand">Finding the best price</h2>
+  <p>Raise a price and you earn more from each buyer but lose some buyers. The best price balances the two.</p>
+  <p><strong>Worked example.</strong> 1,000 people are each willing to pay some amount between $0 and $100, spread evenly. At price P, everyone willing to pay at least P buys, which is 1,000 × (1 − P/100) people. At $20, 800 buy and you take in $16,000. At $80, 200 buy and you take in $16,000 again. At $50, 500 buy and you take in $25,000, the most possible. Halfway is always best with a straight-line demand curve and no costs.</p>
+  <p>If each customer costs you something to serve, the best price moves up by half of that cost. With $20 of cost per customer, it's (100 + 20) / 2 = $60. You want fewer customers, because each one is worth less to you.</p>
+  <p>Real demand curves aren't straight lines, and nobody hands you one. Companies estimate them by testing prices on new customers, by asking people what they'd pay (carefully, since people tend to answer low), and by watching how many say yes without hesitating. If nobody ever complains about the price, it's probably too low.</p>
+
+  <div class="problem" data-id="prc-p1" data-answer="21000|$21000|21k|$21k">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In the worked example's market (1,000 people, willingness to pay spread evenly from $0 to $100), how much comes in at a price of $30?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many people are willing to pay at least $30? Multiply by the price.</details>
+    <div class="solution" hidden><p><strong>$21,000.</strong> 1,000 × (1 − 0.30) = 700 buyers, times $30.</p></div>
+  </div>
+
+  <div class="problem" data-id="prc-p2" data-answer="2750|$2750">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You have 1,000 customers paying $50 a month, and each costs $10 a month to serve. You raise the price to $55, and 5% of them leave. By how many dollars does monthly contribution go up?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Contribution before: 1,000 × (50 − 10). After: 950 × (55 − 10).</details>
+    <div class="solution" hidden><p><strong>$2,750.</strong> Before, 1,000 × 40 = 40,000. After, 950 × 45 = 42,750. A 10% price rise raised each customer's contribution by 12.5%, because the cost to serve them didn't move.</p></div>
+  </div>
+
+  <div class="mcq" data-id="prc-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">In that example, about what share of customers could leave before the price rise stopped paying off?</p>
+    <div class="choices">
+      <button type="button" data-why="At 5% it paid off by $2,750 a month. There's room for more.">5%</button>
+      <button type="button">About 11%</button>
+      <button type="button" data-why="It would be close, but contribution per customer rose 12.5%, not 10%, so you can lose a little more than 10%.">Exactly 10%, the same as the price rise</button>
+      <button type="button" data-why="500 customers at $45 is only 22,500, far below 40,000.">50%</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many customers at a contribution of $45 bring in the old $40,000?</details>
+    <div class="solution" hidden><p><strong>About 11%.</strong> 40,000 / 45 ≈ 889 customers, so you could lose 111 of 1,000. Work this number out before arguing about a price rise. "Will more than 11% leave?" is a question you can test. "Is this too expensive?" isn't.</p></div>
+  </div>
+
+  <h2 id="tiers">Why there are three plans</h2>
+  <p>In the panel, one price has to serve two very different groups. At $24, businesses that would happily pay $150 get a bargain. At $100, nearly all the hobbyists are gone. Charging different customers different prices for nearly the same thing is called <span class="hl">price discrimination</span>. The name sounds bad, but student discounts, matinee tickets, and off-season flights are all examples. It often lets people buy who'd otherwise be priced out.</p>
+  <p>The problem is that businesses won't volunteer to pay more. The usual solution is <span class="hl">versioning</span>: offer plans that differ in something the high-paying group needs and the others don't care about, and let customers sort themselves. In software, that's typically team controls, single sign-on, audit logs, higher limits, or a support contract. When you wonder why a login feature is locked behind the most expensive plan, this is why. It isn't what it costs to build. It's who needs it.</p>
+  <p>Plans fail when the line is in the wrong place. If businesses can get by on Basic, they will.</p>
+
+  <div class="problem" data-id="prc-p3" data-answer="18000|$18000|18k|$18k">
+    <span class="qtag">Practice 3</span>
+    <p class="q">In the panel, switch to Two plans. What is the most you can bring in per month?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each group has its own straight-line demand, so the best price for each is halfway up its range.</details>
+    <div class="solution" hidden><p><strong>$18,000.</strong> Basic at $20 sells to 400 hobbyists for $8,000, and Pro at $100 sells to 100 businesses for $10,000. One price tops out at $11,904, at $24.</p></div>
+  </div>
+
+  <div class="mcq" data-id="prc-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You sell a design tool to students and to agencies, and want a Pro plan that agencies will choose. Which feature is the best one to keep for Pro?</p>
+    <div class="choices">
+      <button type="button" data-why="Everyone needs it, so taking it away just makes Basic worse. Students leave, and agencies aren't the only ones annoyed.">Undo</button>
+      <button type="button" data-why="Nobody needs it, so nobody would pay more for it.">A nicer color for the toolbar</button>
+      <button type="button">Shared client folders with permissions</button>
+      <button type="button" data-why="Protecting people from your own bugs shouldn't be an upgrade. Students would be right to be angry.">Faster support for bugs that lose people's work</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look for something one group can't work without and the other would never notice missing.</details>
+    <div class="solution" hidden><p><strong>Shared client folders with permissions.</strong> An agency can't run without them, and a student never misses them. A good dividing line makes both groups feel their plan was made for them.</p></div>
+  </div>
+
+  <h2 id="metric">What to charge for</h2>
+  <p>The unit you charge by is the <span class="hl">pricing metric</span>: per user, per request, per gigabyte, per project. A good one meets three tests:</p>
+  <ul>
+    <li>It <strong>grows with the value</strong> the customer gets.</li>
+    <li>The customer can <strong>predict and control</strong> it.</li>
+    <li>It <strong>roughly follows your costs</strong>, so heavy use doesn't sink you.</li>
+  </ul>
+  <p>Per user has been the default in business software because it passes all three well enough. It has a weak spot, though: it only grows if the customer adds people. If your product, or an AI agent inside it, lets a customer do the same work with half the people, charging per user cuts your income in half for doing a good job. That's why many software companies are testing prices based on usage or on results, such as each support ticket resolved.</p>
+
+  <div class="mcq" data-id="prc-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company sells an AI agent that handles customer support requests, so its customers need fewer support staff. It charges $50 per support employee. What will happen as the product gets better?</p>
+    <div class="choices">
+      <button type="button" data-why="It is worth more, but the price is tied to a number that the product is shrinking.">Income rises, because the product is worth more</button>
+      <button type="button">Income falls, because customers pay for fewer people</button>
+      <button type="button" data-why="They're linked by the metric, and here the link runs backward.">Nothing: value and price are separate</button>
+      <button type="button" data-why="The company's own costs follow the requests handled, which go up.">Costs fall, because there are fewer employees</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the bill count, and which way is that number moving?</details>
+    <div class="solution" hidden><p><strong>Income falls.</strong> The metric punishes success. Charging per request handled, or per request solved without a person, would make the price rise with the value.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Unity's Runtime Fee, 2023</h3>
+    <p>Unity makes an engine that a huge number of games are built on, paid for by a yearly fee per developer. In September 2023 it announced a new Runtime Fee: past certain thresholds, developers would pay up to 20 cents <em>every time someone installed their game</em>.</p>
+    <p>Run it through the three tests. An install isn't income: a free game can have millions of installs and earn little. Developers couldn't predict or control how often strangers installed their games. And it was going to apply to games already on sale, whose makers had chosen the engine under the old rules. Developers revolted, some publicly promised never to use Unity again, and the chief executive left within weeks. A year later, the new chief executive canceled the fee and went back to charging per developer, with an ordinary price increase of 8% on the Pro plan. Customers accepted paying more. What they wouldn't accept was a bill they couldn't predict, changed after they'd committed.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>The customer's value is the ceiling, your cost to serve is the floor, and their alternatives decide what happens in between.</li>
+    <li>With straight-line demand, the best price is halfway between your cost per customer and the most anyone would pay.</li>
+    <li>Before raising a price, calculate how many customers you could afford to lose.</li>
+    <li>Plans let customers sort themselves. Draw the line at something only the high-paying group needs.</li>
+    <li>A good metric grows with value, is predictable, and roughly follows your costs.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="prc-c1" data-answer="13200|$13200">
+    <span class="qtag">Challenge</span>
+    <p class="q">In the panel's two-plan market, Basic is $20 and Pro is $100. The team puts too much in Basic, and 60 of the 100 businesses that would have bought Pro take Basic instead. The 400 hobbyists still buy Basic. How much comes in per month now?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Three groups: hobbyists on Basic, businesses still on Pro, and businesses that moved down.</details>
+    <div class="solution" hidden><p><strong>$13,200.</strong> 400 × 20 + 40 × 100 + 60 × 20 = 8,000 + 4,000 + 1,200. That's $4,800 less than before, and nearly back to what one price could do. This is called cannibalization: your own cheap plan eats your expensive one.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="prc-c2" data-answer="100|100%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A plan sells for $50 a month and costs $30 a month to serve. Sales wants a 20% discount to close more deals. By what percent must the number of customers rise just to earn the same total contribution?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the contribution per customer before the discount, and after it?</details>
+    <div class="solution" hidden><p><strong>100%: twice as many customers.</strong> The price drops to $40, so contribution falls from $20 to $10, by half. A 20% discount on the price was a 50% discount on what you keep. The thinner the margin, the more a discount costs, which is why finance teams get nervous when sales teams get generous.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-pricing">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <a href="04-ai-economics.html"><strong>What AI changes about the software business</strong></a>, where serving one more customer stops being free.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://ocw.mit.edu/courses/15-818-pricing-spring-2010/" target="_blank" rel="noopener">MIT 15.818: Pricing</a><span>Catherine Tucker's course: lecture notes, projects, and exams on everything here.</span></li>
+      <li><a href="https://saylordotorg.github.io/text_developing-new-products-and-services/s05-fundamentals-of-product-and-pr.html" target="_blank" rel="noopener">Saylor Academy: product and price differentiation</a><span>A free textbook chapter with demand curves and versioning worked through.</span></li>
+      <li><a href="https://store.hbr.org/product/versioning-the-smart-way-to-sell-information/98610" target="_blank" rel="noopener">Shapiro and Varian: Versioning, the Smart Way to Sell Information</a><span>The classic 1998 Harvard Business Review article (paid).</span></li>
+      <li><a href="https://unity.com/blog/unity-is-canceling-the-runtime-fee" target="_blank" rel="noopener">Unity: canceling the Runtime Fee</a><span>The announcement from September 2024.</span></li>
+      <li><a href="https://www.theregister.com/2024/09/12/unity_cancel_runtime_fees/" target="_blank" rel="noopener">The Register: Unity cancels runtime fees</a><span>What was proposed, what changed, and the new prices.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // One price or two plans, in a market with two straight-line demand curves.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => '$' + num(n);
+    const hob = p => Math.max(0, 800 * (1 - p / 40)), biz = p => Math.max(0, 200 * (1 - p / 200));
+    let mode = 1, best = [0, 0];
+    const curve = (f, X, Y) => Array.from({ length: 200 }, (_, i) => `${i ? 'L' : 'M'}${X(i + 1).toFixed(1)},${Y(f(i + 1)).toFixed(1)}`).join('');
+    function render() {
+      const p = +$('pr-p').value, b = +$('pr-b').value, t = +$('pr-t').value;
+      $('pr-p-v').textContent = usd(p); $('pr-b-v').textContent = usd(b); $('pr-t-v').textContent = usd(t);
+      const W = innerWidth < 600 ? 340 : 600, X = v => 56 + v / 200 * (W - 80), Y = v => 190 - v / 13000 * 170;
+      const one = v => v * (hob(v) + biz(v)), rb = v => v * hob(v), rt = v => v * biz(v);
+      const dot = (v, f, c) => `<circle cx="${X(v)}" cy="${Y(f(v))}" r="7" fill="var(--hl)" stroke="${c}" stroke-width="3"/>`;
+      $('pr-chart').innerHTML = `<svg viewBox="0 0 ${W} 235" role="img" aria-label="Money per month against price" style="width:100%;max-width:640px">
+        <path d="M56,15V190H${W - 20}" fill="none" stroke="var(--rule)"/>
+        ${[0, 5000, 10000].map(v => `<text class="gsmall" x="50" y="${Y(v) + 4}" text-anchor="end">${v ? '$' + v / 1000 + 'k' : '0'}</text>`).join('')}
+        ${[0, 50, 100, 150, 200].map(v => `<text class="gsmall" x="${X(v)}" y="207" text-anchor="middle">$${v}</text>`).join('')}
+        ${mode === 1 ? `<path d="${curve(one, X, Y)}" fill="none" stroke="#2f6fd6" stroke-width="3"/>${dot(p, one, '#2f6fd6')}<text class="gsmall" x="${W / 2 + 18}" y="228" text-anchor="middle">price, everyone pays the same</text>`
+          : `<path d="${curve(rb, X, Y)}" fill="none" stroke="#d9480f" stroke-width="3"/><path d="${curve(rt, X, Y)}" fill="none" stroke="#2f6fd6" stroke-width="3"/>${dot(b, rb, '#d9480f')}${dot(t, rt, '#2f6fd6')}
+             <text class="gsmall" x="${X(30)}" y="${Y(8300)}">hobbyists</text><text class="gsmall" x="${X(100)}" y="${Y(10700)}" text-anchor="middle">businesses</text><text class="gsmall" x="${W / 2 + 18}" y="228" text-anchor="middle">price of each plan</text>`}</svg>`;
+      const total = mode === 1 ? one(p) : rb(b) + rt(t);
+      best[mode - 1] = Math.max(best[mode - 1], total);
+      $('pr-out').innerHTML = `${mode === 1 ? `At ${usd(p)}: ${num(hob(p))} hobbyists and ${num(biz(p))} businesses buy.` : `${num(hob(b))} hobbyists buy Basic, and ${num(biz(t))} businesses buy Pro.`}
+        That's <strong>${usd(total)} a month</strong>. Your best so far with ${mode === 1 ? 'one price' : 'two plans'}: ${usd(best[mode - 1])}.${mode === 2 ? '<br>This assumes every business needs something that only Pro has. The section on plans comes back to that.' : ''}`;
+    }
+    document.querySelectorAll('#pr-mode button').forEach(x => { x.onclick = () => {
+      mode = +x.dataset.m;
+      document.querySelectorAll('#pr-mode button').forEach(y => y.setAttribute('aria-pressed', y === x));
+      $('pr-one').hidden = mode !== 1; $('pr-two').hidden = mode !== 2;
+      render();
+    }; });
+    ['pr-p', 'pr-b', 'pr-t'].forEach(i => { $(i).oninput = render; });
+    render();
+  })();
+</script>
+</body>
+</html>
