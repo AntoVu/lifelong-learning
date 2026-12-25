@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The balance sheet | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .fs { max-width: 34rem; }
+  .fs .sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+  .bl-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+  .bl-btns button { font: .88rem var(--sans); color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 6px; padding: .4rem .7rem; cursor: pointer; }
+  .bl-btns button:hover { background: var(--hl); color: var(--hl-ink); }
+  .bl-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 2: Reading the numbers, lesson 2 of 5</div>
+    <h1>The balance sheet</h1>
+    <p class="lede">Accountants solved a problem 500 years ago that software engineers still get wrong: how to keep a record that can't quietly go out of sync. Their answer was to write every event down twice and check that the two sides agree. The result is the balance sheet, a snapshot of everything a company has and everyone with a claim on it. It's where you look to see whether a company would survive a bad year.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bl-title">
+    <h2 id="bl-title" style="margin-top:0">Break the balance, if you can</h2>
+    <div class="try">This is Lantern's balance sheet, in thousands of dollars. Press any event, in any order, as often as you like. Each one changes two things at once. Try to make the two columns different heights. Nothing is graded.</div>
+    <div class="bl-btns" id="bl-btns"></div>
+    <div id="bl-chart"></div>
+    <div class="bl-out" id="bl-out" aria-live="polite"></div>
+  </section>
+
+  <p>You can't. Every event moves money from somewhere to somewhere, and both ends get written down. If a real balance sheet ever fails to balance, nobody has found a loophole. Somebody has found a bug.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>State the balance sheet equation, and say which side any event touches.</li>
+      <li>Tell a dangerous liability from a healthy one.</li>
+      <li>Check whether a company can pay its bills for the next year.</li>
+      <li>Explain how borrowing magnifies both gains and losses.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#equation">What it has, and who has a claim on it</a></li>
+      <li><a href="#double">Everything happens twice</a></li>
+      <li><a href="#reading">Reading one</a></li>
+      <li><a href="#leverage">Borrowing makes everything bigger</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="equation">What it has, and who has a claim on it</h2>
+  <p>A balance sheet describes one moment, usually the last day of a year or quarter. (The income statement covers a stretch of time. One is a photo, the other a film.) It has two sides:</p>
+  <ul>
+    <li><span class="hl">Assets</span>: everything the company has that's worth something. Cash, unpaid customer bills, equipment.</li>
+    <li>Who has a claim on those assets. First come the <span class="hl">liabilities</span>, what it owes to others. Whatever is left belongs to the owners, and is called <span class="hl">equity</span>.</li>
+  </ul>
+  <p style="text-align:center" class="mono">assets = liabilities + equity</p>
+  <p>It isn't a law of nature. It's a definition: equity <em>is</em> assets minus liabilities. A house works the same way. If it's worth $400,000 and the mortgage is $300,000, your equity is $100,000. Here is Lantern at the start of the year, in thousands:</p>
+  <div class="table-scroll"><table class="fs"><tbody>
+    <tr><td>Cash</td><td class="num">3,000</td></tr>
+    <tr><td>Accounts receivable</td><td class="num">800</td></tr>
+    <tr><td>Equipment</td><td class="num">900</td></tr>
+    <tr class="sum"><td>Total assets</td><td class="num">4,700</td></tr>
+    <tr><td>Accounts payable (bills it hasn't paid)</td><td class="num">300</td></tr>
+    <tr><td>Deferred revenue</td><td class="num">1,000</td></tr>
+    <tr><td>Loans</td><td class="num">2,000</td></tr>
+    <tr class="sum"><td>Total liabilities</td><td class="num">3,300</td></tr>
+    <tr class="sum"><td>Equity</td><td class="num">1,400</td></tr>
+  </tbody></table></div>
+
+  <div class="problem" data-id="bal-p1" data-answer="260|$260">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A company has $900 of assets and $640 of liabilities (both in thousands). What is its equity, in thousands of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Equity is what's left after everyone else has been paid.</details>
+    <div class="solution" hidden><p><strong>260</strong>, or $260,000. If it sold everything at these values and paid every debt, that's what the owners would share.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bal-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company borrows $500,000 from a bank. What happens to its balance sheet at that moment?</p>
+    <div class="choices">
+      <button type="button" data-why="The money has to be paid back, so the owners are no richer.">Equity goes up by $500,000</button>
+      <button type="button">Cash goes up by $500,000, and so do liabilities</button>
+      <button type="button" data-why="Then the two sides wouldn't agree. Someone has a new claim on the company: the bank.">Assets go up, and nothing else changes</button>
+      <button type="button" data-why="The cash and the debt both exist from the first day.">Nothing, until the first payment is due</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Two things changed. One is the cash. Who has a claim on it?</details>
+    <div class="solution" hidden><p><strong>Cash and liabilities both rise.</strong> Borrowing makes a company bigger, not richer. That's why "it has $500,000 in the bank" tells you nothing until you know what it owes.</p></div>
+  </div>
+
+  <h2 id="double">Everything happens twice</h2>
+  <p>Recording each event in two places is called <span class="hl">double-entry bookkeeping</span>. A few from the panel:</p>
+  <div class="table-scroll"><table class="fs2"><thead><tr><th>Event</th><th class="num">One side</th><th class="num">The other</th></tr></thead><tbody>
+    <tr><td>Customer prepays for a year</td><td class="num">cash up</td><td class="num">deferred revenue up</td></tr>
+    <tr><td>You deliver a month of it</td><td class="num">deferred revenue down</td><td class="num">equity up</td></tr>
+    <tr><td>You pay salaries</td><td class="num">cash down</td><td class="num">equity down</td></tr>
+    <tr><td>You buy a server with cash</td><td class="num">equipment up</td><td class="num">cash down</td></tr>
+    <tr><td>A customer pays an old bill</td><td class="num">cash up</td><td class="num">receivables down</td></tr>
+  </tbody></table></div>
+  <p>Look at the second and third rows. Revenue raises equity, and expenses lower it. So a year's net income is simply how much equity grew from running the business. That's the thread that ties the income statement to the balance sheet.</p>
+  <p>If you've worked with databases, this should feel familiar. It's an <a href="../lessons/42-transactions.html">invariant that every transaction must preserve</a>. Every payment system and bank you'll ever work on has a double-entry ledger at its center. When you see a table with a single mutable <code>balance</code> column and no entries behind it, worry.</p>
+
+  <div class="problem" data-id="bal-p2" data-answer="1850|$1850">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A company has assets of $5,000 and liabilities of $3,000 (in thousands). It then pays $150 of salaries from its cash. What is its equity now, in thousands of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Cash falls by 150. Did the company owe anyone less afterward?</details>
+    <div class="solution" hidden><p><strong>1,850.</strong> Assets drop to 4,850 and liabilities stay at 3,000. The $150 was an expense, and expenses come out of the owners' share.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bal-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A customer pays an invoice you sent two months ago. What happens?</p>
+    <div class="choices">
+      <button type="button" data-why="You recorded the revenue when you delivered, two months ago. Counting it again would be double counting.">Revenue goes up</button>
+      <button type="button" data-why="You swapped one asset for another. The owners are exactly as rich as before.">Equity goes up</button>
+      <button type="button">Cash goes up, and receivables go down by the same amount</button>
+      <button type="button" data-why="The customer owed you, not the other way around.">Liabilities go down</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The company already had something worth this amount. What was it?</details>
+    <div class="solution" hidden><p><strong>One asset turns into another.</strong> Being paid feels like earning, but the earning happened earlier. It does matter for survival, though: you can't pay salaries with receivables.</p></div>
+  </div>
+
+  <h2 id="reading">Reading one</h2>
+  <p>Assets and liabilities are split by time. <span class="hl">Current</span> means within a year: cash, bills due, service owed to customers. Everything else is long-term. Dividing current assets by current liabilities gives the <span class="hl">current ratio</span>, a rough check on whether the company can meet the coming year's obligations. Below 1 is a warning.</p>
+  <p>But not all liabilities are equally worrying. A loan has to be repaid in cash, on a date. <strong>Deferred revenue</strong> only has to be repaid in service, most of which costs little to provide, and it means customers trusted you enough to pay early. Fast-growing deferred revenue is one of the best signs in a software company's accounts.</p>
+  <p>One asset deserves suspicion. When a company buys another for more than its parts are worth, the extra is recorded as <span class="hl">goodwill</span>. It can't be sold or used to pay anyone. If the purchase disappoints, goodwill is "written down", and a large slice of equity disappears in one afternoon.</p>
+
+  <div class="problem" data-id="bal-p3" data-answer="2.4">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A company has current assets of $4,800 and current liabilities of $2,000 (in thousands). What is its current ratio?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide what it can use within a year by what it owes within a year.</details>
+    <div class="solution" hidden><p><strong>2.4.</strong> It has $2.40 coming for every dollar due. That's comfortable.</p></div>
+  </div>
+
+  <div class="problem" data-id="bal-p4" data-answer="300|$300">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A company pays $500 million for a startup whose assets, minus its debts, are worth $200 million. How much goodwill does it record, in millions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did it pay beyond the value of the parts?</details>
+    <div class="solution" hidden><p><strong>300</strong> million dollars. It may have been a wise price for the team, the customers, and the brand. The balance sheet only knows it paid more than it can point to.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bal-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Two software companies each have $10 million of current liabilities and $9 million of current assets. At A, $8 million of the liabilities is deferred revenue. At B, $8 million is a bank loan due in June. Which is in more trouble?</p>
+    <div class="choices">
+      <button type="button" data-why="It owes them something that costs little to deliver. No one is coming for $8 million in cash.">A, because it owes service to many customers</button>
+      <button type="button">B, because it needs $8 million in cash by June</button>
+      <button type="button" data-why="The ratio treats all liabilities alike. That's its weakness, so always look at what's inside.">Both, because their current ratio is the same</button>
+      <button type="button" data-why="For B, &quot;nearly&quot; is the problem. A lender can force a company into bankruptcy over a missed payment.">Neither, since $9 million is nearly enough</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What exactly has to leave the building to settle each liability?</details>
+    <div class="solution" hidden><p><strong>B.</strong> A ratio is a place to start asking, never a place to stop. The same number can describe a healthy company and one that's about to fail.</p></div>
+  </div>
+
+  <h2 id="leverage">Borrowing makes everything bigger</h2>
+  <p>Using borrowed money to own more is called <span class="hl">leverage</span>. Measure it by dividing assets by equity. With $100 of assets, $20 of equity, and $80 of debt, leverage is 5.</p>
+  <p><strong>Worked example.</strong> If those assets gain 10%, they're worth $110. The debt is still $80, so equity is $30: a 50% gain for the owners from a 10% rise. Now run it the other way. If assets fall 10%, equity is $10, and half is gone. If they fall 20%, there's nothing left, and the company is <span class="hl">insolvent</span>: it owes more than it has.</p>
+  <p>So leverage is a multiplier on everything, including mistakes. And lenders can ask for their money at the worst time. Ordinary companies often run at a leverage of 2 or 3. Banks run at 10 or more, which is why they get a stage of their own.</p>
+
+  <div class="problem" data-id="bal-p5" data-answer="80|80%">
+    <span class="qtag">Practice 5</span>
+    <p class="q">A firm has $100 billion of assets, $95 billion of debt, and $5 billion of equity. Its assets lose 4% of their value. By what percent does its equity fall?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The debt doesn't shrink. How much equity is left?</details>
+    <div class="solution" hidden><p><strong>80%.</strong> The assets are worth $96 billion, the debt is still $95 billion, so $1 billion of equity remains out of 5. With leverage of 20, each 1% on the assets is 20% on the equity.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bal-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A founder can raise $2 million by selling shares or by borrowing it. What's the main thing the loan costs that the shares don't?</p>
+    <div class="choices">
+      <button type="button" data-why="That's what selling shares costs. Lenders don't own any of it.">A piece of the company</button>
+      <button type="button">Fixed payments that are due whether or not business is good</button>
+      <button type="button" data-why="Loans are repaid over time. The trouble is that the schedule doesn't care how you're doing.">The money itself, since loans must be repaid at once</button>
+      <button type="button" data-why="It's often cheaper when things go well. The price is what happens when they don't.">Nothing: debt is always cheaper</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What happens to each in a year with no profit?</details>
+    <div class="solution" hidden><p><strong>Fixed payments.</strong> Shareholders share the bad years. Lenders don't. That's why young companies with unpredictable income mostly sell shares, and steady ones mostly borrow.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Lehman Brothers, 2008</h3>
+    <p>By 2007, investors were nervous about how much Wall Street firms had borrowed, and wanted to see leverage come down. Lehman Brothers found a way to show them that. Just before each quarter ended, it handed over tens of billions of dollars of securities for cash, with an agreement to buy them back days later. That's ordinarily treated as a loan. Lehman used a rule that let it call the deal a sale, so the securities vanished from its balance sheet, and it used the cash to pay down other debts. After the photo was taken, it bought everything back.</p>
+    <p>At the end of the second quarter of 2008, about $50 billion was missing this way. Lehman reported a net leverage ratio of 12.1. Without the maneuver it would have been 13.9. It told nobody. One of its own executives called it "window dressing" in an email. The firm filed for bankruptcy in September. A balance sheet is true on one day, and it's worth asking what the company looked like the day before.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Assets = liabilities + equity. Every event changes two things, so it always balances.</li>
+    <li>Net income is the growth in equity from running the business.</li>
+    <li>Current ratio = current assets / current liabilities. Then look at what the liabilities are.</li>
+    <li>Deferred revenue is owed in service. Loans are owed in cash.</li>
+    <li>Leverage = assets / equity, and it multiplies losses as well as gains.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="bal-c1" data-answer="2330|$2330">
+    <span class="qtag">Challenge</span>
+    <p class="q">Lantern starts with equity of 1,400 (all amounts in thousands). Then it delivers $80 of service on credit, pays $150 of salaries, sells new shares for $1,000, borrows $500, and buys a $200 server with cash. What is its equity now?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Go through the five events and ask of each: are the owners' claims bigger, smaller, or the same?</details>
+    <div class="solution" hidden><p><strong>2,330.</strong> Service delivered is revenue (+80), salaries are an expense (−150), and new shares are the owners putting money in (+1,000). The loan and the server leave equity alone. 1,400 + 80 − 150 + 1,000 = 2,330. Notice that most of the growth came from selling shares, not from the business.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="bal-c2" data-answer="28|28.0|$28|28billion|$28billion|28b|$28b">
+    <span class="qtag">Challenge</span>
+    <p class="q">Use the numbers in the Lehman story. Moving about $50.4 billion of assets off the books cut its net leverage (assets / equity) from 13.9 to 12.1. Roughly how much equity did Lehman have, in billions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Equity didn't change. So the drop in the ratio, 13.9 − 12.1, equals 50.4 / equity.</details>
+    <div class="solution" hidden><p><strong>About $28 billion.</strong> 50.4 / 1.8 = 28. With net assets of about 13.9 × 28 = $389 billion on top of $28 billion of equity, a fall of a little over 7% in the value of those assets would have wiped out the owners. You just worked out from two published ratios what the market was worried about.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-balance">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>The cash flow statement</strong>, for companies that are profitable and broke.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/" target="_blank" rel="noopener">MIT 15.501: Introduction to Financial and Managerial Accounting</a><span>The first weeks build the balance sheet from single transactions, as the panel does.</span></li>
+      <li><a href="https://elischolar.library.yale.edu/journal-of-financial-crises/vol1/iss1/4/" target="_blank" rel="noopener">Yale: managing the balance sheet through Repo 105</a><span>A short case study of Lehman's maneuver.</span></li>
+      <li><a href="https://knowledge.wharton.upenn.edu/article/lehmans-demise-and-repo-105-no-accounting-for-deception/" target="_blank" rel="noopener">Wharton: Lehman's demise and Repo 105</a><span>Accounting and finance professors on what was allowed and what wasn't.</span></li>
+      <li><a href="https://www.banking.senate.gov/download/040611valukas-testimony&download=1" target="_blank" rel="noopener">Testimony of Lehman's bankruptcy examiner</a><span>The amounts for each quarter, from the person who investigated.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Events on a small balance sheet: each changes two accounts, so the columns always match.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const start = { cash: 3000, receivables: 800, equipment: 900, payables: 300, deferred: 1000, loans: 2000, equity: 1400 };
+    const names = { cash: 'cash', receivables: 'receivables', equipment: 'equipment', payables: 'bills to pay', deferred: 'deferred revenue', loans: 'loans', equity: 'equity' };
+    const events = [
+      ['Customer prepays 240', { cash: 240, deferred: 240 }, 'You hold the money, and you owe the service.'],
+      ['Deliver 100 of prepaid service', { deferred: -100, equity: 100 }, 'You owe less, so the owners have more. This is revenue.'],
+      ['Deliver 150 on credit', { receivables: 150, equity: 150 }, 'Revenue again, but the customer hasn\'t paid yet.'],
+      ['Customer pays a 200 bill', { cash: 200, receivables: -200 }, 'One asset becomes another. No revenue: that was counted on delivery.'],
+      ['Pay salaries of 300', { cash: -300, equity: -300 }, 'An expense comes out of the owners\' share.'],
+      ['Buy servers for 250', { cash: -250, equipment: 250 }, 'Cash became equipment. No expense yet. Depreciation will spread it out.'],
+      ['Borrow 500', { cash: 500, loans: 500 }, 'Bigger, but not richer.'],
+      ['Repay 400 of the loan', { cash: -400, loans: -400 }, 'Smaller, but not poorer.'],
+      ['Sell new shares for 600', { cash: 600, equity: 600 }, 'Equity rises, though nothing was earned. The owners put money in.'],
+    ];
+    let b = { ...start }, said = 'Press an event to begin.';
+    function render() {
+      const left = ['cash', 'receivables', 'equipment'], right = ['payables', 'deferred', 'loans', 'equity'];
+      const total = left.reduce((s, k) => s + b[k], 0), scale = 230 / Math.max(5500, total), fills = ['#2f6fd6', '#7aa5e8', '#b9d0f5'], other = ['#f3c2a5', '#ea9a6b', '#d9480f', 'var(--hl)'];
+      const column = (keys, colors, x) => { let y = 250; return keys.map((k, i) => { const h = b[k] * scale; y -= h; return `<rect x="${x}" y="${y}" width="142" height="${Math.max(0, h)}" fill="${colors[i]}" stroke="var(--ink)"/>` + (h > 13 ? `<text class="gsmall" x="${x + 71}" y="${y + h / 2 + 4}" text-anchor="middle" style="fill:${i === 0 && colors === fills || i === 2 && colors === other ? '#fff' : '#1b2a41'}">${names[k]} ${num(b[k])}</text>` : ''); }).join(''); };
+      $('bl-chart').innerHTML = `<svg viewBox="0 0 320 285" role="img" aria-label="Assets ${num(total)}, liabilities and equity ${num(total)}" style="width:100%;max-width:400px">
+        ${column(left, fills, 8)}${column(right, other, 170)}
+        <text class="glabel" x="79" y="268" text-anchor="middle">has</text><text class="glabel" x="241" y="268" text-anchor="middle">owes, and owns</text>
+        <text class="gsmall" x="80" y="282" text-anchor="middle">${num(total)}</text><text class="gsmall" x="240" y="282" text-anchor="middle">${num(right.reduce((s, k) => s + b[k], 0))}</text></svg>`;
+      $('bl-out').innerHTML = said;
+    }
+    events.forEach(([label, change, why]) => {
+      const x = document.createElement('button');
+      x.type = 'button'; x.textContent = label;
+      x.onclick = () => {
+        const short = Object.entries(change).find(([k, v]) => k !== 'equity' && b[k] + v < 0);
+        if (short) said = `Not possible: there isn't that much in ${names[short[0]]}.`;
+        else if (b.equity + (change.equity || 0) < 0) said = 'That would leave the owners with less than nothing. The company would be insolvent.';
+        else { for (const k in change) b[k] += change[k]; said = `<strong>${Object.entries(change).map(([k, v]) => `${names[k]} ${v > 0 ? '+' : '−'}${num(Math.abs(v))}`).join(', ')}.</strong> ${why}`; }
+        render();
+      };
+      $('bl-btns').append(x);
+    });
+    const again = document.createElement('button');
+    again.type = 'button'; again.textContent = 'Start over';
+    again.onclick = () => { b = { ...start }; said = 'Back to the start of the year.'; render(); };
+    $('bl-btns').append(again);
+    render();
+  })();
+</script>
+</body>
+</html>

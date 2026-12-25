@@ -22,7 +22,7 @@
       sources: ['MIT 15.501', 'OpenStax', 'SEC filings'],
       lessons: [
         { id: 'biz-income', title: 'The income statement, line by line', href: 'business/2-1-income-statement.html', minutes: 45 },
-        { id: 'biz-balance', title: 'The balance sheet', minutes: 45 },
+        { id: 'biz-balance', title: 'The balance sheet', href: 'business/2-2-balance-sheet.html', minutes: 45 },
         { id: 'biz-cash', title: 'The cash flow statement', minutes: 40 },
         { id: 'biz-ratios', title: 'Ratios and comparisons', minutes: 45 },
         { id: 'biz-report', title: 'Reading a real annual report', minutes: 50 },
@@ -42,7 +42,7 @@
   const CHALLENGES = {
     'biz-revenue': ['rev-c1', 'rev-c2'], 'biz-subscriptions': ['sbn-c1', 'sbn-c2'],
     'biz-pricing': ['prc-c1', 'prc-c2'], 'biz-ai': ['aib-c1', 'aib-c2'],
-    'biz-income': ['inc-c1', 'inc-c2'],
+    'biz-income': ['inc-c1', 'inc-c2'], 'biz-balance': ['bal-c1', 'bal-c2'],
   };
 
   const COURSES = [

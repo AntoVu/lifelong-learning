@@ -104,6 +104,7 @@
     'business/03-pricing.html': 'prc-q1 -prc-p1 prc-p2 -prc-q2 -prc-p3 prc-q3 prc-q4 -prc-c1 prc-c2',
     'business/04-ai-economics.html': 'aib-p1 aib-p2 aib-q1 -aib-p3 aib-p4 aib-q2 aib-p5 aib-q3 aib-q4 aib-c1 aib-c2',
     'business/2-1-income-statement.html': 'inc-p1 inc-q1 inc-p2 inc-q2 inc-p3 inc-p4 inc-q3 inc-q4 inc-c1 -inc-c2',
+    'business/2-2-balance-sheet.html': 'bal-p1 bal-q1 bal-p2 bal-q2 bal-p3 bal-p4 bal-q3 bal-p5 bal-q4 bal-c1 -bal-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;
