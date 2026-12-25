@@ -80,7 +80,7 @@
       <button type="button" data-why="It's the opposite: a reserved circuit guarantees capacity, while packets can be delayed or dropped.">Packets are guaranteed to arrive, circuits aren't</button>
       <button type="button">Computer traffic is bursty, so sharing links among everyone uses them far better than reserving capacity that sits idle</button>
       <button type="button" data-why="Packet headers add bytes, so packets carry slightly more data, not less.">Packets have no overhead</button>
-      <button type="button" data-why="A circuit's path is fixed for the whole call; it's packets that can each take a different route.">Circuits can't cross more than one network</button>
+      <button type="button" data-why="They can: phone calls crossed many companies' networks on one circuit. The trouble is the capacity each circuit reserves, used or not.">Circuits can't cross more than one network</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
     <div class="solution" hidden><p><strong>Sharing.</strong> The cost is unpredictability: queues, delay, and loss when links are busy. The internet accepts that trade and repairs it at the ends.</p></div>

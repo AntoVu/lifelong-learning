@@ -74,7 +74,7 @@
     <p class="q">A video call loses one packet of audio. Why do calling apps usually prefer UDP to TCP?</p>
     <div class="choices">
       <button type="button" data-why="Both run over the same IP network; UDP doesn't get faster routing.">UDP packets are routed faster</button>
-      <button type="button" data-why="UDP has the same checksum; the difference is what happens after a loss.">TCP can't carry audio</button>
+      <button type="button" data-why="TCP can carry any bytes, and music streaming uses it. The trouble is waiting for lost packets in a live call.">TCP can't carry audio</button>
       <button type="button" data-why="UDP doesn't encrypt anything by itself.">UDP is encrypted</button>
       <button type="button">TCP would stop delivering later audio until the lost packet is resent, and by then that audio is too late to play</button>
     </div>

@@ -131,7 +131,7 @@
       <button type="button">It runs in user mode, where the CPU blocks direct hardware access, so the kernel can enforce who reads what</button>
       <button type="button" data-why="Programs can be written in assembly; language isn't the barrier.">Programs aren't written in assembly</button>
       <button type="button" data-why="Speed isn't the reason. System calls are actually slower than direct access would be.">The disk is too fast for programs to keep up with</button>
-      <button type="button" data-why="The disk works the same for everyone; protection is about permission.">Only one program can exist at a time</button>
+      <button type="button" data-why="Many programs run at once, which is exactly why the kernel has to decide who may read what.">Only one program can exist at a time</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
     <div class="solution" hidden><p><strong>Protection.</strong> If any program could talk to the disk, file permissions would mean nothing. The hardware's user and kernel modes, plus the system call doorway, let the kernel check every request.</p></div>

@@ -124,8 +124,8 @@
     <span class="qtag">Check</span>
     <p class="q">Why does <code>enrollments</code> store <code>course_code</code> instead of copying each course's title and credits into every enrollment row?</p>
     <div class="choices">
-      <button type="button" data-why="Copying would make the table bigger, not smaller, but size isn't the main reason.">Text columns aren't allowed in tables with a foreign key</button>
-      <button type="button" data-why="Joins aren't slower than copies in any way that matters here, and that isn't the reason anyway.">Lookups by code are faster than reading a copy</button>
+      <button type="button" data-why="Text columns are allowed next to foreign keys; course_code is text itself.">Text columns aren't allowed in tables with a foreign key</button>
+      <button type="button" data-why="It's the other way around: a copy in the row would be a little faster to read, since a code needs a join. Avoiding contradictions is worth that cost.">Lookups by code are faster than reading a copy</button>
       <button type="button">So each fact is stored once: if a title changes, one row changes, and no copy can be left out of date</button>
       <button type="button" data-why="Rows can hold any number of columns; nothing stops you from copying. It's a design choice.">A row can only have three columns</button>
     </div>

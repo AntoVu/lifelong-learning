@@ -82,7 +82,7 @@
   <p>MIT's 6.102 calls the spec a <em>firewall</em> between client and implementer. The caller doesn't need to read the code, only the spec. The implementer can rewrite the code freely, as long as it still meets the spec. That's the deep module from <a href="51-complexity.html">lesson 51</a>, made precise: the spec <em>is</em> the interface, and everything not in it is a hidden secret.</p>
   <p>Two consequences surprise people. First, if the caller breaks the precondition, the spec promises nothing: the function may return garbage, raise an exception, or loop forever, and it's still "correct." In practice, good implementations <em>fail fast</em>: they check what they cheaply can and raise an error, so the bug shows up near its cause. Second, a spec can be <span class="hl">underdetermined</span>: S2 allows more than one right answer. On <code>[4, 7, 4]</code> looking for 4, both 0 and 2 meet it, which is why <code>first</code> and <code>last</code> both pass even though they disagree. A caller that relies on getting 0 is relying on something the spec never promised.</p>
 
-  <div class="problem" data-id="sp-p1" data-answer="2|two">
+  <div class="problem" data-id="spec-p1" data-answer="2|two">
     <span class="qtag">Practice 1</span>
     <p class="q">In the widget, how many of the three implementations meet S3?</p>
     <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
@@ -91,7 +91,7 @@
     <div class="solution" hidden><p><strong>2</strong>: <code>first</code> and <code>last</code>. S3 requires nothing, so the caller may ask for a value that isn't there, and the spec says to return -1. <code>sloppy</code> returns the list's length instead (0 on an empty list), so it breaks the promise.</p></div>
   </div>
 
-  <div class="mcq" data-id="sp-q1" data-correct="2">
+  <div class="mcq" data-id="spec-q1" data-correct="2">
     <span class="qtag">Check</span>
     <p class="q">Under S2, a caller runs <code>find([4, 7, 4], 4)</code>. What may the caller rely on?</p>
     <div class="choices">
@@ -105,7 +105,7 @@
     <div class="solution" hidden><p><strong>0 or 2.</strong> Any index where the value is 4 meets the postcondition. Code that assumes 0 works today and breaks the day someone swaps in <code>last</code>, which is just as correct.</p></div>
   </div>
 
-  <div class="mcq" data-id="sp-q2" data-correct="0">
+  <div class="mcq" data-id="spec-q2" data-correct="0">
     <span class="qtag">Check</span>
     <p class="q">Under S1 ("requires: val occurs exactly once"), a caller runs <code>find([4, 7, 4], 4)</code> and gets a result they didn't expect. Whose bug is it?</p>
     <div class="choices">
@@ -149,7 +149,7 @@
 
   <p>Why care? Because it tells you when a change is safe. Replacing a spec with a stronger one never breaks a caller: they asked for nothing more than the old spec, and they get at least that. Weakening a spec (adding a precondition, or promising less) can break callers that relied on what's gone. When a library's changelog says it "now raises an error for empty input," that's a stronger precondition, a weaker spec, and possibly a breaking change.</p>
 
-  <div class="problem" data-id="sp-p2" data-answer="s5|5">
+  <div class="problem" data-id="spec-p2" data-answer="s5|5">
     <span class="qtag">Practice 2</span>
     <p class="q">Which of the five specs is the strongest? (Type its name, like S1.)</p>
     <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
@@ -158,7 +158,7 @@
     <div class="solution" hidden><p><strong>S5.</strong> It requires nothing (the weakest precondition, tied with S3) and promises the lowest index or -1 (the strongest postcondition). It's stronger than every other spec, so an implementation of S5 can stand in wherever any of the others is expected.</p></div>
   </div>
 
-  <div class="mcq" data-id="sp-q3" data-correct="1">
+  <div class="mcq" data-id="spec-q3" data-correct="1">
     <span class="qtag">Check</span>
     <p class="q">Your code calls a library function documented with S2. The next version changes its spec to S4. What happens to your code?</p>
     <div class="choices">
@@ -188,7 +188,7 @@
   </div>
   <p>A type with no mutators is <span class="hl">immutable</span>: <code>str</code>, <code>tuple</code>, <code>frozenset</code>. Immutable values are easier to reason about, because no one else holding a reference can change them under you (the aliasing problem from <a href="04-values-and-control-flow.html">lesson 4</a>). So prefer immutable types unless you have a good reason not to. A useful check on any ADT design: it should have creators, observers, and either producers (immutable) or mutators (mutable). A type with no observers is a black hole: you can put data in, but never learn anything back.</p>
 
-  <div class="mcq" data-id="sp-q4" data-correct="1">
+  <div class="mcq" data-id="spec-q4" data-correct="1">
     <span class="qtag">Check</span>
     <p class="q">For Python's <code>str</code>, what kind of operation is <code>s.replace("a", "b")</code>?</p>
     <div class="choices">
@@ -202,7 +202,7 @@
     <div class="solution" hidden><p><strong>Producer.</strong> It takes an existing string and returns a new one; <code>s</code> itself never changes, because <code>str</code> has no mutators.</p></div>
   </div>
 
-  <div class="problem" data-id="sp-p3" data-answer="mutator|a mutator">
+  <div class="problem" data-id="spec-p3" data-answer="mutator|a mutator">
     <span class="qtag">Practice 3</span>
     <p class="q">For Python's <code>list</code>, what kind of operation is <code>xs.sort()</code>? (One word.)</p>
     <form class="answer-row"><input aria-label="Your answer" autocomplete="off" spellcheck="false"><button class="btn">Check</button></form>
@@ -260,7 +260,7 @@
     <figcaption>The rep invariant picks out the legal reps; the abstraction function maps each legal rep to the value it means. Illegal reps, like <code>"aab"</code>, have no meaning at all.</figcaption>
   </figure>
 
-  <div class="problem" data-id="sp-p4" data-answer="6|six">
+  <div class="problem" data-id="spec-p4" data-answer="6|six">
     <span class="qtag">Practice 4</span>
     <p class="q">How many different legal reps does CharSet have for the set {a, b, c}?</p>
     <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
@@ -269,7 +269,7 @@
     <div class="solution" hidden><p><strong>6</strong>: abc, acb, bac, bca, cab, cba (3 × 2 × 1). The abstraction function maps all six to the same set. Strings like "aabc" would also contain those letters, but they break the rep invariant, so they aren't legal reps.</p></div>
   </div>
 
-  <div class="problem" data-id="sp-p5" data-answer="3|three">
+  <div class="problem" data-id="spec-p5" data-answer="3|three">
     <span class="qtag">Practice 5</span>
     <p class="q">Someone deletes the <code>if c not in self._chars:</code> line from <code>add</code> and the <code>_check_rep()</code> calls with it. Then <code>s = CharSet(); s.add("a"); s.add("a"); s.add("b")</code>. What does <code>s.size()</code> return?</p>
     <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
@@ -299,7 +299,7 @@ p.songs().extend(["c", "d"])             # the playlist now has 4 songs</code></
     <li>Return or store <strong>immutable</strong> values instead: a <code>tuple(self._songs)</code> can't be changed by anyone, so no copy is needed to protect it.</li>
   </ul>
 
-  <div class="mcq" data-id="sp-q5" data-correct="2">
+  <div class="mcq" data-id="spec-q5" data-correct="2">
     <span class="qtag">Check</span>
     <p class="q">Which change to <code>songs()</code> stops callers from breaking the Playlist's invariant through it?</p>
     <div class="choices">

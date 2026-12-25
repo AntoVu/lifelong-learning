@@ -69,7 +69,7 @@
   </ul>
   <p>None of these raises an error. So instead of waiting for a symptom, you check each piece deliberately, by predicting a number and then measuring it. A prediction that fails is your error message.</p>
 
-  <div class="mcq" data-id="db-q1" data-correct="2">
+  <div class="mcq" data-id="dbn-q1" data-correct="2">
     <span class="qtag">Check</span>
     <p class="q">A training script runs to the end with no errors, and the loss goes down the whole time. What can you conclude?</p>
     <div class="choices">
@@ -92,7 +92,7 @@
   <p style="text-align:center" class="mono">−ln(1/C) = ln(C)</p>
   <p>For 10 classes, that's ln 10 ≈ 2.30. If your first loss is 2.3, then the output layer, the loss function, and the averaging are probably put together sensibly. If it's 15, the network starts out confidently wrong, which usually means the last layer's weights are too large. If it's far <em>below</em> 2.3, something is leaking the answer.</p>
 
-  <div class="problem" data-id="db-p1" data-answer="1.61|1.6|1.609|1.6094">
+  <div class="problem" data-id="dbn-p1" data-answer="1.61|1.6|1.609|1.6094">
     <span class="qtag">Practice 1</span>
     <p class="q">You're about to train a classifier with 5 classes. What cross-entropy loss do you expect at step 0? (Two decimal places.)</p>
     <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
@@ -103,7 +103,7 @@
 
   <p>When classes are unbalanced, an even guess is a poor start, and the first few hundred steps go to learning how common each class is. You can hand the network that fact instead, by setting the last layer's bias. For a sigmoid output with a small random weighted sum, the starting probability is about σ(b), so for a positive rate of r, set b = ln(r / (1 − r)), the log-odds.</p>
 
-  <div class="problem" data-id="db-p2" data-answer="-2.2|-2.20|-2.197">
+  <div class="problem" data-id="dbn-p2" data-answer="-2.2|-2.20|-2.197">
     <span class="qtag">Practice 2</span>
     <p class="q">In a fraud dataset, 10% of examples are positive. What should you set the output layer's bias to, so that the network starts by predicting a probability of 0.1? (One decimal place.)</p>
     <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
@@ -135,7 +135,7 @@
   <p><strong>Worked example, patient E.</strong> The initial loss is 2.303, as expected, so test 1 passes. One batch: the loss stops at 2.21 instead of 0, so there's a bug in the model, the loss, or the update. On real inputs it ends at 2.30, the same as on blank ones. Something is keeping the input from having any effect. The cause is that every weight was initialized to 0. As <a href="81-neural-nets.html#training">lesson 81</a> warned, that leaves the hidden units identical, and here it's worse: with zero weights, every hidden unit outputs 0 and no gradient reaches the weights at all. Only the final layer's bias ever learns.</p>
   <p>Now go back and try the other four.</p>
 
-  <div class="mcq" data-id="db-q2" data-correct="1">
+  <div class="mcq" data-id="dbn-q2" data-correct="1">
     <span class="qtag">Check</span>
     <p class="q">A 10-class image model starts at a loss of 2.30 and overfits one batch perfectly. But when you train it on the full dataset, validation loss never gets below 2.30, the same as with blank inputs. Where should you look first?</p>
     <div class="choices">
@@ -154,7 +154,7 @@
   <p>Karpathy's first step isn't a test at all. It's to spend hours looking through the data by hand, for duplicates, wrong labels, class imbalance, and odd outliers. After that, his advice is to look at the data once more <em>immediately before it enters the network</em>: take the actual array passed to the model, turn it back into an image or text, and print the label next to it. Bugs in cropping, normalizing, augmenting, and shuffling all happen after the point where you'd usually look.</p>
   <p>Another place where data goes wrong is inside the model, when a reshape or a broadcast mixes up examples in the same batch. Each example's prediction should depend only on that example. (Batch norm in training mode is the deliberate exception.) Backpropagation gives you an exact test for this: make the loss the sum of example i's outputs, run the backward pass to the <em>inputs</em>, and see which examples have nonzero gradients. Only example i should.</p>
 
-  <div class="mcq" data-id="db-q3" data-correct="3">
+  <div class="mcq" data-id="dbn-q3" data-correct="3">
     <span class="qtag">Check</span>
     <p class="q">You run that test on a batch of 4 with a model that has no batch norm, using the outputs of example 2 (counting from 0). The input gradients are nonzero for examples 0, 1, 2, and 3. What does this tell you?</p>
     <div class="choices">
@@ -185,7 +185,7 @@
   <p>The first two are <a href="77-overfitting.html">lesson 77</a>'s variance and bias. The gap between the curves tells you about overfitting; the height of the training curve tells you about underfitting. A loss that becomes <code>NaN</code> ("not a number") means some value grew past what floating point can hold (<a href="01-bits-and-bytes.html#floats">lesson 1</a>), or something took the log of 0. The learning rate is the usual suspect.</p>
   <p>One thing that isn't a bug: with dropout or strong augmentation, validation loss can sit <em>below</em> training loss, because training is done under a handicap that's removed for validation.</p>
 
-  <div class="mcq" data-id="db-q4" data-correct="0">
+  <div class="mcq" data-id="dbn-q4" data-correct="0">
     <span class="qtag">Check</span>
     <p class="q">All the sanity tests pass. After a long run, training loss has leveled off at 0.90 and validation loss at 0.93. People do this task almost perfectly. What should you try next?</p>
     <div class="choices">
@@ -215,7 +215,7 @@
     <li><strong>Search at random, not on a grid.</strong> James Bergstra and Yoshua Bengio showed in 2012 that random trials are more efficient. Usually only a few hyperparameters matter, and you don't know which. A 3 × 3 grid spends 9 runs on just 3 different learning rates. Nine random points try 9.</li>
   </ul>
 
-  <div class="problem" data-id="db-p3" data-answer="50|50%|0.5|1/2">
+  <div class="problem" data-id="dbn-p3" data-answer="50|50%|0.5|1/2">
     <span class="qtag">Practice 3</span>
     <p class="q">You sample learning rates with <code>10 ** uniform(-5, -1)</code>. On average, what percent of your trials use a learning rate below 0.001?</p>
     <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
@@ -224,7 +224,7 @@
     <div class="solution" hidden><p><strong>50%.</strong> The exponents from −5 to −3 are half the range. Sampling the learning rate itself evenly between 0.00001 and 0.1 would put only about 1% of trials below 0.001, and nearly all of them above 0.01, where many networks diverge.</p></div>
   </div>
 
-  <div class="problem" data-id="db-p4" data-answer="5">
+  <div class="problem" data-id="dbn-p4" data-answer="5">
     <span class="qtag">Practice 4</span>
     <p class="q">You have time for 25 runs to tune the learning rate and the weight decay. If you use a 5 × 5 grid, how many different learning rates do you get to try?</p>
     <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
