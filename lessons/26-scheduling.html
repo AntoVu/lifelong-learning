@@ -133,7 +133,7 @@
     <form class="answer-row"><input aria-label="Your answer" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>
     <div class="feedback" aria-live="polite"></div>
     <details class="hint"><summary>Hint</summary>A first runs at 0, B at 1, C at 2.</details>
-    <div class="solution" hidden><p>(0 + 1 + 2) / 3 = <strong>1</strong>, versus about 7.3 for FIFO. But average turnaround rises to about 8.3, because A's work is spread over 14 time units.</p></div>
+    <div class="solution" hidden><p>(0 + 1 + 2) / 3 = <strong>1</strong>, versus about 7.3 for FIFO. The price is turnaround. B and C now finish at 5 and 6, when shortest-job-first would have finished them at 2 and 4, so average turnaround is about 8.3 instead of 6.7. (That still beats FIFO's 12 here, because FIFO makes both short jobs wait for A.)</p></div>
   </div>
 
   <!-- 5 -->

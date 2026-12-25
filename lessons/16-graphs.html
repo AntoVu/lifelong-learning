@@ -175,7 +175,7 @@ def bfs(graph, start):
         if v not in visited:
             dfs(graph, v, visited)   # go deeper before trying u's other neighbors
     return visited</code></pre>
-  <p>Swap BFS's queue for a stack and you get DFS's order too; that's the one-line difference the maze shows. DFS also costs O(V + E). It doesn't find shortest paths, but it's the natural tool for questions about structure: is everything connected? Is there a cycle? Which pieces depend on which? It's also how most maze generators and puzzle solvers work, since it explores one complete possibility at a time. (One practical note: for real code, use a set for <code>visited</code>, not a list; <code>in</code> on a list is O(n), as lesson 1 warned.)</p>
+  <p>Swap BFS's queue for a stack and the search goes deep first too; that's the one-line difference the maze shows. (It may visit neighbors in a different order from the recursive version, but both are depth-first.) DFS also costs O(V + E). It doesn't find shortest paths, but it's the natural tool for questions about structure: is everything connected? Is there a cycle? Which pieces depend on which? It's also how most maze generators and puzzle solvers work, since it explores one complete possibility at a time. (One practical note: for real code, use a set for <code>visited</code>, not a list; <code>in</code> on a list is O(n), as lesson 1 warned.)</p>
 
   <div class="problem" data-id="graph-p4" data-answer="abdcef|a b d c e f">
     <span class="qtag">Practice 4</span>

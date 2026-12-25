@@ -82,7 +82,7 @@
       </tbody>
     </table>
   </div>
-  <p>The difference between 4xx and 5xx matters in practice: retrying a 4xx unchanged won't help, but a 503 might succeed in a moment. (1xx codes exist too, for informational messages during a request, but you'll rarely see them.)</p>
+  <p>The difference between 4xx and 5xx matters in practice: retrying a 4xx unchanged usually won't help, but a 503 might succeed in a moment. (The main exception is 429: wait as long as the server asks, then retry.) (1xx codes exist too, for informational messages during a request, but you'll rarely see them.)</p>
 
   <div class="problem" data-id="http-p1" data-answer="404">
     <span class="qtag">Practice 1</span>

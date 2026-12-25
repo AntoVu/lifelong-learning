@@ -274,7 +274,7 @@ print(total)</code></pre>
 <pre><code>if ((err = SSLHashSHA1.update(&amp;hashCtx, &amp;signedParams)) != 0)
     goto fail;
     goto fail;   /* always runs: it isn't part of the if */</code></pre>
-    <p>Without braces, only the first <code>goto fail</code> belongs to the <code>if</code>. The second always runs, skipping the final signature check while <code>err</code> still said "no error". For over a year, iPhones and Macs accepted forged certificates for these connections. Python's indentation rules make this exact mistake impossible, and many style guides for C-like languages now require braces on every <code>if</code>.</p>
+    <p>Without braces, only the first <code>goto fail</code> belongs to the <code>if</code>. The second always runs, skipping the check of the server's signature while <code>err</code> still said "no error". So an attacker on the same network could pose as a secure website. iPhones had the bug for over a year, and Macs for about four months. Python's indentation rules make this exact mistake impossible, and many style guides for C-like languages now require braces on every <code>if</code>.</p>
   </div>
 
   <h2>What to remember</h2>

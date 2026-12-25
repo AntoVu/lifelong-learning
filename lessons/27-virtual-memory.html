@@ -214,7 +214,7 @@ with open("data.bin", "wb") as f:
 
 with open("data.bin", "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as m:
     print(m[:5])           # b'hello' : the page was loaded on first touch
-    print(mmap.PAGESIZE)   # 4096 on most systems</code></pre>
+    print(mmap.PAGESIZE)   # 4096 on most systems, 16384 on Apple silicon Macs</code></pre>
 
   <section class="finish">
     <h2 style="margin-top:0">Finish lesson 3</h2>

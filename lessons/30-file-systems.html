@@ -141,7 +141,7 @@
   <!-- 4 -->
   <h2 id="fsync">When is data really saved?</h2>
   <p>When <code>write()</code> returns, your data is usually only in the OS's page cache in memory, which will be written to disk in a few seconds. That's much faster, and it's why a power cut can lose recent writes. Programs that must not lose data call <span class="hl"><code>fsync()</code></span>, which doesn't return until the file's data is on the disk itself. Databases call it every time they promise a transaction is saved; text editors call it when you save. It's slow, so programs batch work between calls.</p>
-  <p>Disks add their own layers: drives have caches too, and SSDs store data in flash cells that wear out, so their firmware spreads writes around and moves data behind the scenes. File systems and drives have to cooperate carefully for <code>fsync</code> to mean what it says.</p>
+  <p>Disks add their own layers: drives have caches too, and SSDs store data in flash cells that wear out, so their firmware spreads writes around and moves data behind the scenes. File systems and drives have to cooperate carefully for <code>fsync</code> to mean what it says. On macOS it promises less: <code>fsync</code> only hands the data to the drive, and a program that needs it on permanent storage must ask with <code>fcntl(fd, F_FULLFSYNC)</code>.</p>
 
   <div class="mcq" data-id="fs-q3" data-correct="3">
     <span class="qtag">Check</span>
@@ -178,7 +178,7 @@
 with open("notes.txt", "w") as f:
     f.write("hello")
     f.flush()
-    os.fsync(f.fileno())          # don't return until it's really on disk
+    os.fsync(f.fileno())          # Linux: don't return until it's on disk
 
 os.link("notes.txt", "also-notes.txt")      # a second name for the same inode
 a, b = os.stat("notes.txt"), os.stat("also-notes.txt")

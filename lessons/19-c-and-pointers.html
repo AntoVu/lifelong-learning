@@ -49,7 +49,7 @@
       <span class="tr-count" id="mem-count"></span>
     </div>
   </section>
-  <p>The addresses here are simplified (real ones look like <code>0x7ffd5a3c</code>), but the layout and the arithmetic are exactly what a real 64-bit machine does. Compiled and run, the program prints <code>7 99 20</code>.</p>
+  <p>The addresses here are simplified (real ones look like <code>0x7ffd5a3c91b4</code>), but the layout and the arithmetic are exactly what a real 64-bit machine does. Compiled and run, the program prints <code>7 99 20</code>.</p>
 
   <div class="goals">
     <h2>By the end of this lesson you can</h2>
@@ -217,7 +217,7 @@ swap(&amp;x, &amp;y);  // x and y swapped</code></pre>
       <button type="button">Undefined behavior: it writes to whatever memory is there</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
-    <div class="solution" hidden><p><strong>Undefined behavior.</strong> It computes <code>arr + 10</code> and writes there, possibly over another variable or a return address. Tools like AddressSanitizer (<code>gcc -fsanitize=address</code>) catch these during testing, and memory-safe languages like Rust check at compile time.</p></div>
+    <div class="solution" hidden><p><strong>Undefined behavior.</strong> It computes <code>arr + 10</code> and writes there, possibly over another variable or a return address. Tools like AddressSanitizer (<code>gcc -fsanitize=address</code>) catch these during testing, and memory-safe languages like Python and Rust check every index as the program runs, and stop instead of writing to the wrong place.</p></div>
   </div>
 
   <h2>When this goes wrong</h2>

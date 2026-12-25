@@ -281,7 +281,7 @@ while True:
     <form class="answer-row"><input aria-label="Your answer" inputmode="numeric" autocomplete="off"><button class="btn">Check</button></form>
     <div class="feedback" aria-live="polite"></div>
     <details class="hint"><summary>Hint</summary>Address 15 is the loop counter: how many times 3 gets added.</details>
-    <div class="solution" hidden><p>The loop now adds 3 five times: <strong>15</strong>. The CPU has no multiply instruction, so the program builds one out of addition, a counter, and a conditional jump. Early CPUs, like the 6502 in the Apple II, really did multiply this way in software.</p></div>
+    <div class="solution" hidden><p>The loop now adds 3 five times: <strong>15</strong>. The CPU has no multiply instruction, so the program builds one out of addition, a counter, and a conditional jump. Early CPUs, like the 6502 in the Apple II, had no multiply instruction either. Their programs multiplied in software too, usually with a faster method: shifting and adding, one step per bit.</p></div>
   </div>
 
   <!-- 5 -->
@@ -333,7 +333,7 @@ while True:
   <p>A modern CPU still fetches, decodes, and executes, but it adds a few big tricks to go faster:</p>
   <ul>
     <li><strong>More and wider registers.</strong> x86-64 has 16 general-purpose 64-bit registers; 64-bit ARM has 31.</li>
-    <li><strong>Pipelining.</strong> Like a laundry with a washer and dryer running at once, the CPU fetches the next instruction while decoding one and executing another. Modern cores keep dozens of instructions in flight.</li>
+    <li><strong>Pipelining.</strong> Like a laundry with a washer and dryer running at once, the CPU fetches the next instruction while decoding one and executing another. Modern cores keep hundreds of instructions in flight.</li>
     <li><strong>Branch prediction.</strong> A pipeline needs to know what to fetch next, but a jump's direction isn't known until it executes. So the CPU guesses, usually based on what the jump did last time, and throws the work away if it guessed wrong.</li>
     <li><strong>Caches.</strong> Main memory is slow. A trip to RAM takes on the order of 100 nanoseconds, which is hundreds of clock ticks. So CPUs keep copies of recently used memory in small, fast caches right on the chip.</li>
   </ul>
@@ -368,7 +368,7 @@ while True:
   </div>
   <div class="story">
     <h3>Spectre and Meltdown, 2018</h3>
-    <p>Branch prediction made CPUs fast for decades. In January 2018, researchers showed it could leak secrets. When the CPU guesses wrong, it throws away the results, but the guessed work has already pulled data into the cache, and an attacker can measure which memory is now fast to read. That's enough to read passwords and keys from other programs. Fixes went into operating systems, browsers, and new chip designs, and some cost real performance.</p>
+    <p>Running ahead made CPUs fast for decades. In January 2018, researchers showed it could leak secrets. Spectre abuses branch prediction: when the CPU guesses wrong, it throws away the results, but the guessed work has already pulled data into the cache. Meltdown abuses a similar head start: many Intel chips let later instructions use protected memory for a moment before the permission check stopped them. Either way, an attacker can measure which memory is now fast to read, and work out passwords and keys that belong to other programs or to the operating system. Fixes went into operating systems, browsers, and new chip designs, and some cost real performance.</p>
   </div>
 
   <h2>What to remember</h2>

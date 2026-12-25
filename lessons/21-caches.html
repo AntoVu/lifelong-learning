@@ -95,7 +95,7 @@
     </tbody>
   </table>
   </div>
-  <p>Exact numbers vary by machine and have improved for some levels (SSDs answer in tens of microseconds, not milliseconds), but the shape of the table hasn't changed: every step down the hierarchy is roughly ten to a thousand times slower than the one above.</p>
+  <p>Exact numbers vary by machine and have improved for some levels (SSDs answer in tens of microseconds, not milliseconds), but the shape of the table hasn't changed: every step down the hierarchy is many times slower than the one above, from about 14 times (L1 to L2) to tens of thousands (RAM to a spinning disk).</p>
 
   <div class="problem" data-id="cache-p1" data-answer="200|200s|200seconds">
     <span class="qtag">Practice 1</span>
@@ -109,7 +109,7 @@
   <!-- 2 -->
   <h2 id="caches">How a cache works</h2>
   <p>A <span class="hl">cache</span> keeps copies of recently used memory. When the CPU reads an address, the cache checks whether it has a copy: a <em>hit</em> answers in a nanosecond or so; a <em>miss</em> fetches from the next level down and keeps a copy for next time. When the cache is full, it evicts something, usually the line used least recently.</p>
-  <p>Caches never fetch a single byte. They move memory in fixed-size blocks called <span class="hl">cache lines</span>, 64 bytes on nearly every modern CPU. Reading one int brings in the 15 ints around it, on the bet that you'll want them soon. Modern CPUs have two or three levels: a small L1 (tens of KB) per core, a bigger L2, and an L3 of several MB shared by all the cores.</p>
+  <p>Caches never fetch a single byte. They move memory in fixed-size blocks called <span class="hl">cache lines</span>, 64 bytes on most modern CPUs (Apple's M-series chips use 128). Reading one int brings in the 15 ints around it, on the bet that you'll want them soon. Modern CPUs have two or three levels: a small L1 (tens of KB) per core, a bigger L2, and an L3 of several MB shared by all the cores.</p>
 
   <div class="problem" data-id="cache-p2" data-answer="16|sixteen">
     <span class="qtag">Practice 2</span>
@@ -200,7 +200,7 @@ for (int j = 0; j &lt; N; j++)
   <h2>Where this idea comes from</h2>
   <div class="story">
     <h3>Numbers every programmer should know</h3>
-    <p>The table at the top of this lesson comes from Peter Norvig's essay "Teach Yourself Programming in Ten Years", and Google's Jeff Dean spread a version of it through talks to engineers, where it became known as "latency numbers every programmer should know". Its point isn't the exact values, which change with every hardware generation. It's that the gaps are enormous and stable: registers and caches are a thousand times faster than a trip to RAM, which is a thousand times faster than a disk seek, which is many times faster than a trip across an ocean. Designs that respect those gaps, by keeping hot data close and doing expensive trips rarely and in bulk, beat cleverer designs that don't.</p>
+    <p>The table at the top of this lesson comes from Peter Norvig's essay "Teach Yourself Programming in Ten Years", and Google's Jeff Dean spread a version of it through talks to engineers, where it became known as "latency numbers every programmer should know". Its point isn't the exact values, which change with every hardware generation. It's that the gaps are enormous and stable: an L1 read is 200 times faster than a trip to RAM, which is 80,000 times faster than a disk seek, which is about 20 times faster than a round trip across an ocean. Designs that respect those gaps, by keeping hot data close and doing expensive trips rarely and in bulk, beat cleverer designs that don't.</p>
   </div>
 
   <h2>What to remember</h2>

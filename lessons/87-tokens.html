@@ -143,7 +143,7 @@
   </div>
 
   <h3>Bytes: no more unknowns</h3>
-  <p>If you start from characters, a character that wasn't in the training text is still unknown, and Unicode has nearly 160,000 of them. In 2019, GPT-2 used a neat fix: start from <em>bytes</em> instead. As you saw in <a href="01-bits-and-bytes.html#text">lesson 1</a>, UTF-8 writes any character as 1 to 4 bytes, and there are only 256 possible bytes. Put all 256 in the vocabulary from the start, and every possible text can be represented, in the worst case one byte at a time. (The widget uses characters, to keep things readable.)</p>
+  <p>If you start from characters, a character that wasn't in the training text is still unknown, and Unicode has more than 170,000 of them. In 2019, GPT-2 used a neat fix: start from <em>bytes</em> instead. As you saw in <a href="01-bits-and-bytes.html#text">lesson 1</a>, UTF-8 writes any character as 1 to 4 bytes, and there are only 256 possible bytes. Put all 256 in the vocabulary from the start, and every possible text can be represented, in the worst case one byte at a time. (The widget uses characters, to keep things readable.)</p>
   <p>So the size of a vocabulary is easy to work out: 256 bytes, plus one entry per merge, plus a few <span class="hl">special tokens</span>. Those are entries that never come from ordinary text and mark structure instead, such as where a document ends.</p>
 
   <div class="problem" data-id="tk-p3" data-answer="50257">

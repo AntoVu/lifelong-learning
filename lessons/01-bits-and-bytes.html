@@ -338,7 +338,7 @@ flip =  11111010
   <h2 id="text">Text: ASCII, Unicode, and UTF-8</h2>
   <p>Text works the same way: everyone agrees on a table that gives each character a number. The first widely used table was <span class="hl">ASCII</span> (1963). It uses 7 bits for 128 characters: English letters, digits, punctuation, and control codes like newline. In ASCII, <code>A</code> is 65 and <code>a</code> is 97. Try 65 on the switch panel (<code>01000001</code>).</p>
   <p class="callout">Lowercase is exactly 32 more than uppercase, and 32 is a single bit (<code>00100000</code>). Changing a letter's case in ASCII just flips one switch. Try it on the panel: switch between <code>01000001</code> and <code>01100001</code>.</p>
-  <p>128 characters is enough for English and nothing else. <span class="hl">Unicode</span> is the modern table. It gives a number, called a <strong>code point</strong>, to nearly 160,000 characters from every major writing system, plus symbols and emoji. Code points are written <code>U+</code> followed by hex. <code>A</code> is still <code>U+0041</code> (65), <code>é</code> is <code>U+00E9</code>, and 😀 is <code>U+1F600</code>.</p>
+  <p>128 characters is enough for English and nothing else. <span class="hl">Unicode</span> is the modern table. It gives a number, called a <strong>code point</strong>, to more than 170,000 characters from every major writing system, plus symbols and emoji. Code points are written <code>U+</code> followed by hex. <code>A</code> is still <code>U+0041</code> (65), <code>é</code> is <code>U+00E9</code>, and 😀 is <code>U+1F600</code>.</p>
   <p>Unicode only says which number each character gets. An <strong>encoding</strong> decides how to store that number as bytes. The one the web runs on is <span class="hl">UTF-8</span>. It uses 1 to 4 bytes per character, and the first bits of each byte tell the reader how many bytes belong together:</p>
 
   <div class="table-scroll">
@@ -432,7 +432,7 @@ flip =  11111010
   <p>These aren't textbook curiosities. Each of these happened because a value didn't fit in the bits it was given.</p>
   <div class="story">
     <h3>Ariane 5, 1996</h3>
-    <p>Forty seconds after launch, a rocket's guidance software converted a 64-bit floating-point value to a 16-bit signed integer. The value was larger than 32,767, the conversion failed, the guidance system shut down, and the rocket was destroyed. The code had been reused from Ariane 4, which never flew fast enough to hit the limit.</p>
+    <p>About 37 seconds after launch, a rocket's guidance software converted a 64-bit floating-point value to a 16-bit signed integer. The value was larger than 32,767, the conversion failed, the guidance system shut down, and the rocket was destroyed. The code had been reused from Ariane 4, which never flew fast enough to hit the limit.</p>
   </div>
   <div class="story">
     <h3>The Patriot missile clock, 1991</h3>
