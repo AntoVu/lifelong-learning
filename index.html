@@ -87,11 +87,16 @@
     <div class="next" id="next"></div>
   </section>
 
+  <section class="today" id="today"></section>
+
   <h2>Your route</h2>
   <ol class="route" id="route"></ol>
 
-  <h2>Achievements</h2>
-  <div class="awards" id="awards"></div>
+  <section class="game">
+    <h2>Achievements</h2>
+    <div class="awards" id="awards"></div>
+  </section>
+  <section class="game" id="cards"></section>
 
   <footer>
     Progress is saved in this browser only.
@@ -100,7 +105,10 @@
 </main>
 
 <script src="assets/progress.js"></script>
+<script src="assets/engage.js"></script>
 <script src="assets/curriculum.js"></script>
+<script src="assets/questions.js"></script>
+<script src="assets/cards.js"></script>
 <script src="assets/ui.js"></script>
 <script>
   // Render the route, the next-lesson card, and the achievement shelf from saved progress.
@@ -148,5 +156,6 @@
     if (confirm('Erase all XP, streaks, and achievements in this browser?')) { localStorage.removeItem(Progress.KEY); location.reload(); }
   };
 </script>
+<script src="assets/today.js"></script>
 </body>
 </html>

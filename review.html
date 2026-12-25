@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div></header>
+<main class="wrap session" id="session"></main>
+
+<script src="assets/progress.js"></script>
+<script src="assets/engage.js"></script>
+<script src="assets/curriculum.js"></script>
+<script src="assets/questions.js"></script>
+<script src="assets/cards.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/today.js"></script>
+<script>
+  // Each question is shown by opening its own lesson in a frame with ?review=<id> (see assets/ui.js), so there is no
+  // second copy of any question to keep up to date.
+  (function () {
+    const E = Engage, day = Progress.dayKey(), root = document.getElementById('session');
+    let queue = E.session(UI.state, day), at = 0, results = [];
+
+    function empty() {
+      const next = Object.values(E.data(UI.state).review).map(r => r.due).sort()[0];
+      const days = next && E.daysBetween(day, next);
+      root.innerHTML = `<h1>All caught up</h1><p>${next ? `Your next questions are ready ${days === 1 ? 'tomorrow' : `in ${days} days`}.` : 'Questions you answer in lessons will come back here, just before you would forget them.'}</p>
+        <p><a class="btn" href="index.html">Back to the course map</a></p>`;
+    }
+
+    function show() {
+      const q = queue[at];
+      if (!q) return finish();
+      root.innerHTML = `<h1>Review</h1>
+        <div class="pips" role="img" aria-label="Question ${at + 1} of ${queue.length}">${queue.map((_, i) => `<i class="${results[i] || (i === at ? 'now' : '')}"></i>`).join('')}</div>
+        <div class="where"><span>${Today.titleOf(q.file) || 'From an earlier lesson'}</span><span>${at + 1} of ${queue.length}</span></div>
+        <iframe title="Review question ${at + 1}" src="lessons/${encodeURIComponent(q.file)}?review=${encodeURIComponent(q.id)}"></iframe>
+        <div class="after-answer" aria-live="polite"></div>`;
+    }
+
+    function answered(mode) {
+      const q = queue[at], xp = E.grade(UI.state, q.id, mode, day);
+      if (results[at]) return;
+      results[at] = mode;
+      Today.learned(mode === 'reveal' ? [] : mode === 'first' ? ['review', 'first'] : ['review']);
+      if (mode !== 'reveal') Today.chime([659, 880]);
+      UI.commit(xp);
+      const days = E.daysBetween(day, UI.state.engage.review[q.id].due);
+      const box = root.querySelector('.after-answer');
+      box.innerHTML = `<span>${mode === 'first' ? `You remembered. It comes back in ${days} days.` : 'It comes back tomorrow, while it\'s fresh.'}
+        <a href="lessons/${encodeURIComponent(q.file)}${q.section ? '#' + encodeURIComponent(q.section) : ''}">Reread the section</a></span>
+        <button type="button" class="btn">${at + 1 < queue.length ? 'Next question' : 'Finish review'}</button>`;
+      root.querySelector('.pips').children[at].className = mode;
+      box.querySelector('button').onclick = () => { at++; show(); };
+      box.querySelector('button').focus({ preventScroll: true });
+    }
+
+    function finish() {
+      const first = results.filter(r => r === 'first').length, more = E.due(UI.state, day).length;
+      root.innerHTML = `<h1>${first === results.length ? 'All of it, from memory' : 'Review done'}</h1>
+        <div class="pips" aria-hidden="true">${results.map(r => `<i class="${r}"></i>`).join('')}</div>
+        <p style="margin-top:1rem">${first} of ${results.length} on the first try. ${first < results.length ? 'The others come back tomorrow, which is when another look helps most.' : 'They come back after a longer gap.'}</p>
+        ${more ? `<p>${more} more ${more === 1 ? 'is' : 'are'} ready if you want ${more === 1 ? 'it' : 'them'}. There's no rush.</p>` : ''}
+        <p><a class="btn" href="index.html">Back to the course map</a> ${more ? '<button type="button" class="linkish" id="more">Keep reviewing</button>' : ''}</p>`;
+      const btn = document.getElementById('more');
+      if (btn) btn.onclick = start;
+    }
+
+    function start() { queue = E.session(UI.state, day); at = 0; results = []; queue.length ? show() : empty(); }
+
+    addEventListener('message', ev => {
+      const frame = root.querySelector('iframe'), q = queue[at];
+      if (!frame || ev.source !== frame.contentWindow || ev.data?.id !== q?.id) return;
+      if (ev.data.type === 'review-size') frame.style.height = `${Math.max(120, Math.min(4000, +ev.data.height || 0)) + 8}px`;
+      if (ev.data.type === 'review-ready') q.section = /^[\w-]*$/.test(ev.data.section) ? ev.data.section : '';
+      if (ev.data.type === 'review-answer' && ['first', 'retry', 'reveal'].includes(ev.data.mode)) answered(ev.data.mode);
+      if (ev.data.type === 'review-missing') { delete UI.state.engage.review[q.id]; UI.commit(0); queue.splice(at, 1); at < queue.length ? show() : results.length ? finish() : empty(); }
+    });
+    start();
+  })();
+</script>
+</body>
+</html>

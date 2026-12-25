@@ -1,0 +1,110 @@
+/* The habit layer: Today panel, settings, review, and the daily trace. Colors come from style.css and the theme. */
+.icon-btn { background: none; border: 1.5px solid transparent; border-radius: 6px; color: var(--ink); padding: .35rem; line-height: 0; cursor: pointer; flex: none; }
+.icon-btn:hover { background: var(--hl); color: var(--hl-ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.quiet .topbar .stat, .quiet .game { display: none; }
+
+.today > h2 { margin-top: 1rem; }
+.today-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.tile { font: .98rem/1.5 var(--sans); background: var(--panel); border: 1.5px solid var(--ink); border-radius: 8px; padding: 1.1rem 1.2rem; }
+.tile h3 { margin: 0 0 .5rem; font-size: 1.08rem; }
+.tile .n { color: var(--ink-2); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.today-grid .tile { display: flex; flex-direction: column; align-items: flex-start; }
+.today-grid .tile .btn { margin-top: auto; }
+.today-grid .tile > * { max-width: 100%; }
+.goal-row { display: flex; align-items: center; gap: .7rem; margin-bottom: .6rem; }
+.goal-row b { font-size: 1.4rem; }
+.ring.big { width: 46px; height: 46px; -webkit-mask: radial-gradient(circle, transparent 14px, #000 15px); mask: radial-gradient(circle, transparent 14px, #000 15px); }
+.quests { list-style: none; margin: 0; padding: 0; width: 100%; }
+.quests li { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-top: 1px solid var(--rule); }
+.quests li.ok, .quests li.ok .n { color: var(--good); }
+.banner { font-family: var(--sans); border: 2px solid var(--ink); border-radius: 8px; padding: 1rem 1.2rem; margin: 0 0 1rem; background: var(--hl); color: var(--hl-ink); }
+.banner p { margin: .2rem 0 0; }
+.banner .seg { margin-top: .8rem; }
+.banner .seg button small { display: block; font-weight: 400; color: var(--ink-2); }
+.record { display: grid; grid-template-columns: 1fr auto; gap: 1rem 2rem; margin-top: 1rem; }
+.record p { margin: 0 0 .7rem; color: var(--ink-2); }
+.record p b { color: var(--ink); }
+.meter { height: 10px; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--paper); margin: .3rem 0; }
+.meter i { display: block; height: 100%; background: var(--good); }
+#next .meter { width: 12rem; max-width: 100%; margin-top: .5rem; }
+.cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 13px); grid-auto-columns: 13px; gap: 3px; }
+.cal i { border-radius: 3px; background: var(--code-bg); }
+.cal .d1 { background: color-mix(in srgb, var(--good) 35%, var(--panel)); }
+.cal .d2 { background: color-mix(in srgb, var(--good) 58%, var(--panel)); }
+.cal .d3 { background: var(--good); }
+.cal .d4 { background: var(--good); box-shadow: inset 0 0 0 2px var(--hl); }
+.cal .rest { background: none; border: 1.5px dashed var(--pencil); }
+.cal .now { outline: 2px solid var(--ink); outline-offset: 1px; }
+.cal-key { font-size: .85rem; margin-top: .5rem; }
+@media (max-width: 700px) { .record { grid-template-columns: 1fr; } .cal { grid-template-rows: repeat(7, 11px); grid-auto-columns: 11px; } }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .8rem; }
+.fact { font: .93rem/1.5 var(--sans); background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px; padding: .8rem 1rem; }
+.fact b { display: block; font-size: 1.02rem; }
+.fact p { margin: .3rem 0 .5rem; }
+.fact a { font-size: .85rem; color: var(--ink-2); }
+
+.day-note { position: fixed; z-index: 40; right: 1rem; bottom: 1rem; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100vh - 6rem); overflow: auto;
+  font: .95rem/1.5 var(--sans); background: var(--panel); border: 2px solid var(--ink); border-radius: 10px; padding: 1.1rem 1.2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+/* Toasts move to the top while the note is open, so neither covers the other. */
+body:has(.day-note:not(.below)) .toasts { bottom: auto; top: 4.4rem; }
+.day-note.below { position: static; margin: 0 auto 4rem; max-height: none; }
+.day-note h3 { margin: 0 0 .4rem; }
+.day-note p { margin: 0 0 .7rem; }
+.day-note .label { font-weight: 650; margin-bottom: .3rem; }
+.day-note .close { margin: .8rem 0 0; }
+.burst { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.burst span { position: absolute; top: -2rem; font: 700 1.1rem var(--mono); color: var(--good); animation: fall 1.9s cubic-bezier(.3, .2, .7, 1) forwards; }
+.burst span:nth-child(3n) { color: var(--bad); }
+.burst span:nth-child(3n + 1) { color: var(--hl); text-shadow: 0 0 1px var(--ink); }
+@keyframes fall { to { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: .2; } }
+
+.sheet { font-family: var(--sans); color: var(--ink); background: var(--panel); border: 2px solid var(--ink); border-radius: 10px; padding: 1.3rem 1.5rem; width: min(36rem, calc(100vw - 1.6rem)); max-height: calc(100dvh - 2rem); }
+.sheet::backdrop { background: rgba(0, 0, 0, .5); }
+.sheet h2 { margin: 0 0 .8rem; }
+.sheet h3 { margin: 1.4rem 0 .5rem; font-size: 1.05rem; }
+.sheet p { font-size: .95rem; margin-bottom: .6rem; }
+.sheet .close { float: right; font-size: 1rem; }
+.sheet .row { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.sheet input[type=text], .sheet input[type=time] { font: 1rem var(--sans); padding: .4em .6em; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); max-width: 13rem; }
+.sheet .check { display: flex; gap: .6rem; align-items: baseline; margin: .4rem 0; }
+.sheet .check input { accent-color: var(--good); }
+.sheet label.btn { position: relative; }
+.sheet label.btn:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.after { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+.after .later { margin: 1.1rem 0 0; font-size: .92rem; }
+
+/* review.html, and a lesson opened inside it */
+.reviewing, .reviewing body { background: none; }
+.reviewing body { padding: 2px; }
+.reviewing [hidden] { display: none !important; }
+.reviewing main { padding: 0; max-width: none; }
+.reviewing .problem, .reviewing .mcq { margin: 0; }
+.reviewing .qtag { display: none; }
+main.session { padding-top: 2.5rem; padding-bottom: 3rem; }
+.session .where { font: .95rem var(--sans); color: var(--ink-2); display: flex; justify-content: space-between; gap: 1rem; margin: 1rem 0 .5rem; }
+.session iframe { display: block; width: 100%; height: 320px; border: 0; background: none; color-scheme: normal; }
+.session .after-answer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; min-height: 3.2rem; font-family: var(--sans); }
+.pips { display: flex; gap: 5px; }
+.pips i { flex: 1; height: 8px; border-radius: 4px; background: var(--rule); }
+.pips .first { background: var(--good); }
+.pips .retry, .pips .reveal { background: var(--bad); }
+.pips .now { background: var(--ink); }
+
+/* trace.html */
+.trace-page pre { font-size: 1rem; }
+.trace-page .tries { font: .95rem var(--sans); color: var(--ink-2); }
+.trace-page .result { font-size: 1.6rem; letter-spacing: .1em; margin: 0 0 .4rem; }
+
+/* Top bar buttons: settings, then themes, whichever script adds its button first. */
+.topbar .icon-btn { order: 1; }
+.topbar .theme-btn { order: 2; margin-left: -.9rem; }
+@media (max-width: 600px) { .topbar .theme-btn { margin-left: -.3rem; } }
+/* On a phone, the total XP moves to the Today panel to make room for the buttons. */
+@media (max-width: 600px) {
+  .topbar .stat:nth-child(3) { display: none; }
+  .topbar .brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  html[data-theme] .topbar .brand { font-size: .95rem; }
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily trace | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div></header>
+<main class="wrap session trace-page" id="trace"></main>
+
+<script src="assets/progress.js"></script>
+<script src="assets/engage.js"></script>
+<script src="assets/curriculum.js"></script>
+<script src="assets/questions.js"></script>
+<script src="assets/cards.js"></script>
+<script src="assets/traces.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/today.js"></script>
+<script>
+  (function () {
+    const E = Engage, day = Progress.dayKey(), root = document.getElementById('trace');
+    const puzzle = E.traceOf(TRACES, day);
+    const escape = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const saved = () => E.data(UI.state).trace[day];
+
+    root.innerHTML = `<h1>Daily trace <span style="color:var(--ink-2)">#${E.traceNumber(day)}</span></h1>
+      <p>Run this Python program in your head. What does it print?</p>
+      <pre><code>${escape(puzzle.code)}</code></pre>
+      <div id="play"></div>`;
+    const play = document.getElementById('play');
+
+    function form(message) {
+      const left = 3 - (saved()?.tries || 0);
+      play.innerHTML = `<form class="answer-row"><input aria-label="What it prints" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Check</button></form>
+        <div class="feedback bad" aria-live="polite">${message || ''}</div><p class="tries">${left} ${left === 1 ? 'try' : 'tries'} left</p>`;
+      play.querySelector('form').onsubmit = ev => {
+        ev.preventDefault();
+        const input = play.querySelector('input');
+        if (!input.value.trim()) return;
+        const r = E.tryTrace(UI.state, puzzle, input.value, day);
+        if (!r.ok && r.left) { UI.commit(0); form('Not quite. Go through it line by line, writing down each value.'); play.querySelector('input').focus(); return; }
+        if (r.ok) Today.chime([659, 880, 1175]);
+        Today.learned(['trace']);
+        UI.commit(r.xp);
+        done();
+      };
+    }
+
+    function done() {
+      const t = saved();
+      play.innerHTML = `<p class="result" role="img" aria-label="${t.ok ? `Solved on try ${t.tries}` : 'Not solved'}">${'🟥'.repeat(t.tries - (t.ok ? 1 : 0))}${t.ok ? '🟩' : ''}</p>
+        <p>It prints <code>${escape(puzzle.answer)}</code>. ${puzzle.why}</p>
+        <p>More in <a href="lessons/${puzzle.see[0]}">${puzzle.see[1]}</a>.</p>
+        <p><button type="button" class="btn" id="share">Copy result</button> <a class="btn quiet" href="index.html">Course map</a></p>
+        <p class="tries" id="wait"></p>`;
+      document.getElementById('share').onclick = async ev => {
+        const text = E.shareText(UI.state, day);
+        try { await navigator.clipboard.writeText(text); ev.target.textContent = 'Copied'; }
+        catch { prompt('Copy your result:', text); }
+      };
+      const tick = () => {
+        const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), min = Math.ceil((next - now) / 6e4);
+        document.getElementById('wait').textContent = `Next trace in ${Math.floor(min / 60)} h ${min % 60} min`;
+      };
+      tick();
+      setInterval(tick, 3e4);
+    }
+    saved() && (saved().ok || saved().tries >= 3) ? done() : form();
+  })();
+</script>
+</body>
+</html>
