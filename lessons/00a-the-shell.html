@@ -59,7 +59,7 @@
     <li>The <span class="hl">shell</span> is the program running inside it that reads what you type, works out what you meant, and starts other programs. Common shells are <strong>bash</strong> (the default on most Linux systems), <strong>zsh</strong> (the default on macOS since 2019), and <strong>PowerShell</strong> on Windows. This course uses bash-style commands, which also work in zsh.</li>
     <li>The <strong>commands</strong> are mostly separate programs, files on disk like <code>/usr/bin/ls</code>, that the shell runs for you. A few, like <code>cd</code>, are built into the shell itself.</li>
   </ul>
-  <p>You met the machinery in stage 5's lesson on processes: the shell reads a line, forks a child process, and the child execs the program you named. When the program exits, its <em>exit status</em> goes back to the shell, which shows a new prompt. The shell is just an ordinary program whose job is starting other programs.</p>
+  <p>Stage 5's lesson on processes shows the machinery up close. In short, the shell reads a line, forks a child process, and the child execs the program you named. When the program exits, its <em>exit status</em> goes back to the shell, which shows a new prompt. The shell is just an ordinary program whose job is starting other programs.</p>
 
   <div class="mcq" data-id="sh-q1" data-correct="1">
     <span class="qtag">Check</span>
@@ -260,7 +260,8 @@
   </ul>
 
   <h3>Try it on your own computer</h3>
-  <p>On macOS, open Terminal. On Linux, open your terminal app. On Windows, install WSL from an administrator PowerShell with <code>wsl --install</code> to get a real Linux shell; Git Bash, which comes with Git for Windows, also works for this stage. Then:</p>
+  <p>On macOS, open Terminal. On Linux, open your terminal app. On Windows, install WSL from an administrator PowerShell with <code>wsl --install</code> to get a real Linux shell; Git Bash, which comes with Git for Windows, also works for this stage.</p>
+  <p>In this course's commands, everything after a <code>#</code> is a comment for you, not part of the command. On a Mac, the shell (zsh) doesn't ignore typed comments by default, so if you paste whole lines, run <code>setopt interactive_comments</code> first in each new terminal window. Then:</p>
 <pre><code>pwd                      # where am I?
 ls -la                   # what's here, including hidden files?
 mkdir -p ~/practice/notes

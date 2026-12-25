@@ -262,6 +262,7 @@ jobs:
 
   <h3>Try it on your own computer</h3>
   <p>Add the workflow above to a repository of yours, as <code>.github/workflows/ci.yml</code>, push it, and open a pull request: GitHub runs it and shows the result on the PR. To try containers, install Docker Desktop (or Docker Engine on Linux), then:</p>
+  <p>On a Mac, run <code>setopt interactive_comments</code> first if you paste lines with <code>#</code> comments (<a href="00a-the-shell.html">here's why</a>).</p>
 <pre><code>docker run --rm hello-world                  # pulls a tiny image and runs it
 docker run --rm -it python:3.15-slim python  # a Python shell inside a container
 docker ps -a                                 # containers on this machine

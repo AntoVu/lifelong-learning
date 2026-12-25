@@ -98,7 +98,7 @@
   <!-- 2 -->
   <h2 id="forward">Forwarding: longest-prefix match</h2>
   <p>A router has several links and a <strong>forwarding table</strong> of prefixes, each pointing to one of them. For every packet, it finds every prefix the destination falls inside and picks the <span class="hl">longest</span> one: the most specific information wins. That's what lets a router say "all of <code>10.0.0.0/8</code> goes to the campus core, except <code>10.1.2.0/24</code>, which is right here".</p>
-  <p>Big routers in the internet's core hold around a million IPv4 prefixes and forward hundreds of millions of packets per second, so this lookup is done in specialized hardware: tries walked a few bits at a time (lesson 15's trees, in silicon) or TCAM, a memory that compares a key with every entry at once.</p>
+  <p>Big routers in the internet's core hold around a million IPv4 prefixes and forward hundreds of millions of packets per second, so this lookup is done in specialized hardware: tries walked a few bits at a time (<a href="15-trees.html">stage 3's trees</a>, in silicon) or TCAM, a memory that compares a key with every entry at once.</p>
 
   <div class="problem" data-id="ip-p2" data-answer="c">
     <span class="qtag">Practice 2</span>
@@ -139,7 +139,7 @@
   <!-- 4 -->
   <h2 id="routing">Where the tables come from</h2>
   <p>Forwarding is the per-packet lookup. <strong>Routing</strong> is the slower background work of filling in the tables, done by routers talking to each other.</p>
-  <p>The internet is a network of about 75,000 independent networks, called <em>autonomous systems</em>: ISPs, universities, cloud providers, large companies. Inside one, routers run a protocol like OSPF that shares the network's map and computes shortest paths, Dijkstra's algorithm from lesson 17. Between them, they use <span class="hl">BGP</span> (Border Gateway Protocol): each network announces the prefixes it can reach, and its neighbors pass the announcements on. BGP is less about shortest paths than about business: who pays whom to carry traffic, and which routes each network is willing to use. And it largely runs on trust: a network can announce prefixes it doesn't own, which is what the story below is about.</p>
+  <p>The internet is a network of about 75,000 independent networks, called <em>autonomous systems</em>: ISPs, universities, cloud providers, large companies. Inside one, routers run a protocol like OSPF that shares the network's map and computes shortest paths, Dijkstra's algorithm from <a href="17-shortest-paths.html">stage 3</a>. Between them, they use <span class="hl">BGP</span> (Border Gateway Protocol): each network announces the prefixes it can reach, and its neighbors pass the announcements on. BGP is less about shortest paths than about business: who pays whom to carry traffic, and which routes each network is willing to use. And it largely runs on trust: a network can announce prefixes it doesn't own, which is what the story below is about.</p>
 
   <figure class="figure">
     <svg viewBox="0 0 600 190" role="img" aria-labelledby="as-t" style="max-width:640px">

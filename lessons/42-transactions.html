@@ -97,9 +97,9 @@
     <li><strong>Atomicity</strong>: all of the transaction's changes happen, or none do. A transfer never takes money out without putting it in. Provided by logging (section 5).</li>
     <li><strong>Consistency</strong>: a transaction takes the data from one valid state to another, respecting the constraints from lesson 2. Partly the database's job (it checks constraints), partly yours (it can't know every business rule).</li>
     <li><strong>Isolation</strong>: concurrent transactions don't see each other's partial work; ideally, each behaves as if it ran alone. Provided by concurrency control (sections 3 and 4).</li>
-    <li><strong>Durability</strong>: once <code>COMMIT</code> returns, the changes survive crashes and power cuts. Provided by logging and <code>fsync</code> (lesson 30).</li>
+    <li><strong>Durability</strong>: once <code>COMMIT</code> returns, the changes survive crashes and power cuts. Provided by logging and <a href="30-file-systems.html"><code>fsync</code></a>.</li>
   </ul>
-  <p>Jim Gray worked out much of this in the 1970s and 1980s, building on System R, and received the 1998 Turing Award largely for it. The idea is so useful that you've already met pieces of it: the journaling file system in lesson 30 is a transaction system for file system metadata.</p>
+  <p>Jim Gray worked out much of this in the 1970s and 1980s, building on System R, and received the 1998 Turing Award largely for it. The idea is so useful that you've already met pieces of it: the journaling file system in <a href="30-file-systems.html">stage 5</a> is a transaction system for file system metadata.</p>
 
   <div class="mcq" data-id="db6-q1" data-correct="3">
     <span class="qtag">Check</span>
@@ -172,7 +172,7 @@
     <figcaption>2PL: no new locks once any lock is released. Strict 2PL: release everything only at the end, so no one ever sees uncommitted data.</figcaption>
   </figure>
 
-  <p>Waiting creates a new risk: <span class="hl">deadlock</span>, the same circular wait as lesson 29. In the widget's "Lost update" under locking, both transactions hold a shared lock on A and each wants an exclusive lock, so each waits for the other forever. Databases detect this by keeping a <em>waits-for graph</em> and looking for a cycle, or simply by timing out, and then abort one transaction, the <em>victim</em>, which releases its locks and lets the other finish. The application sees an error such as PostgreSQL's "deadlock detected", and should retry the transaction.</p>
+  <p>Waiting creates a new risk: <span class="hl">deadlock</span>, the same circular wait as in <a href="29-locks-and-deadlock.html">stage 5's lesson on locks</a>. In the widget's "Lost update" under locking, both transactions hold a shared lock on A and each wants an exclusive lock, so each waits for the other forever. Databases detect this by keeping a <em>waits-for graph</em> and looking for a cycle, or simply by timing out, and then abort one transaction, the <em>victim</em>, which releases its locks and lets the other finish. The application sees an error such as PostgreSQL's "deadlock detected", and should retry the transaction.</p>
 
   <div class="mcq" data-id="db6-q2" data-correct="0">
     <span class="qtag">Check</span>
@@ -197,7 +197,7 @@
       <button type="button" data-why="The deadlock happens inside the database; a restart doesn't change the code that caused it, and it can happen again.">Restart the database server</button>
     </div>
     <div class="feedback" aria-live="polite"></div>
-    <div class="solution" hidden><p><strong>Retry.</strong> Atomicity means the victim left no trace. Accessing rows in a consistent order (say, by id) makes deadlocks rarer, the same lock-ordering fix as lesson 29.</p></div>
+    <div class="solution" hidden><p><strong>Retry.</strong> Atomicity means the victim left no trace. Accessing rows in a consistent order (say, by id) makes deadlocks rarer, the same lock-ordering fix as for threads.</p></div>
   </div>
 
   <!-- 4 -->

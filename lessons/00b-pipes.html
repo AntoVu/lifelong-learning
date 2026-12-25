@@ -22,7 +22,7 @@
 
   <section class="panel" aria-labelledby="t-title">
     <h2 id="t-title" style="margin-top:0;font-size:1.25rem">Investigate a server log</h2>
-    <div class="try">Your website's log is in <code>logs/access.log</code>: one line per request, with the visitor's IP address, the time, the request, the status code (lesson 35), and the size. Something went wrong this morning. Use the tasks below to find out what. Look at the file first with <code>head logs/access.log</code>. Each task links to the section that teaches it, so read on and come back as you go.</div>
+    <div class="try">Your website's log is in <code>logs/access.log</code>: one line per request, with the visitor's IP address, the time, the request, the status code (200 means it worked, 4xx and 5xx mean errors), and the size. Something went wrong this morning. Use the tasks below to find out what. Look at the file first with <code>head logs/access.log</code>. Each task links to the section that teaches it, so read on and come back as you go.</div>
     <div id="term"></div>
   </section>
   <p>Each task is answered by a short line of commands, none of which knows anything about web logs. <code>grep</code> finds lines, <code>cut</code> picks columns, <code>sort</code> sorts, <code>uniq -c</code> counts repeats. Joined with <code>|</code>, they become a log analyzer that took seconds to write.</p>
@@ -203,7 +203,7 @@
 
   <!-- 5 -->
   <h2 id="globs">Wildcards and quoting</h2>
-  <p>Before running a command, the shell expands <span class="hl">wildcards</span> (also called globs) into matching file names: <code>*</code> matches any characters, <code>?</code> matches exactly one, and <code>[abc]</code> matches one of a set. So <code>ls *.log</code> is really <code>ls access.log error.log</code>: <code>ls</code> never sees the star. If nothing matches, bash passes the pattern through unchanged.</p>
+  <p>Before running a command, the shell expands <span class="hl">wildcards</span> (also called globs) into matching file names: <code>*</code> matches any characters, <code>?</code> matches exactly one, and <code>[abc]</code> matches one of a set. So <code>ls *.log</code> is really <code>ls access.log error.log</code>: <code>ls</code> never sees the star. If nothing matches, bash passes the pattern through unchanged, while zsh, the Mac's shell, stops with "no matches found".</p>
   <p>Quoting turns this off, and changes how spaces are treated. Inside <code>'single quotes'</code>, everything is literal. Inside <code>"double quotes"</code>, wildcards and spaces are literal, but <code>$VARIABLES</code> are still expanded (lesson 3). Quote any argument that contains spaces or special characters: <code>cat "my notes.txt"</code> reads one file, while <code>cat my notes.txt</code> tries to read two files, <code>my</code> and <code>notes.txt</code>.</p>
 
   <div class="problem" data-id="pipe-p4" data-answer="report?.csv">
@@ -249,6 +249,7 @@
 
   <h3>Try it on your own computer</h3>
   <p>Any text file works. On a Mac or Linux, try these on a log the system already keeps (some need <code>sudo</code>), or on any file of your own:</p>
+  <p>On a Mac, run <code>setopt interactive_comments</code> first if you paste lines with <code>#</code> comments (<a href="00a-the-shell.html">here's why</a>).</p>
 <pre><code>history | tail -n 20                      # your last 20 commands
 ls -l | sort -k5 -n | tail -n 3           # the 3 largest files here (5th column is size)
 grep -rn "TODO" .                         # every TODO in every file below this folder

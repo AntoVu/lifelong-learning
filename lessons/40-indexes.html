@@ -72,13 +72,13 @@
   <!-- 1 -->
   <h2 id="why">What an index buys you</h2>
   <p>Without an index, <code>SELECT * FROM students WHERE id = 4217</code> has only one plan: a <em>full table scan</em>, reading every page of the heap file and checking every row. Lesson 3's table of a million 100-byte rows fills about 12,800 pages, so that's 12,800 page reads to find one row.</p>
-  <p>An <span class="hl">index</span> is a second structure, built from one or more columns of the table (the <em>search key</em>), that stores each key alongside the record ID of its row, sorted by key. Sorted data can be searched in logarithmic time. A sorted array would work if the table never changed, but tables do change, and inserting into the middle of a sorted array on disk means shifting everything after it. We need something sorted, cheap to search in pages, and cheap to update. Lesson 15 in stage 3 had balanced binary search trees, which are close, but each node holds one key, so a million keys need about 20 levels, and every level is another page read.</p>
+  <p>An <span class="hl">index</span> is a second structure, built from one or more columns of the table (the <em>search key</em>), that stores each key alongside the record ID of its row, sorted by key. Sorted data can be searched in logarithmic time. A sorted array would work if the table never changed, but tables do change, and inserting into the middle of a sorted array on disk means shifting everything after it. We need something sorted, cheap to search in pages, and cheap to update. <a href="15-trees.html">Stage 3's lesson on trees</a> had balanced binary search trees, which are close, but each node holds one key, so a million keys need about 20 levels, and every level is another page read.</p>
 
   <div class="mcq" data-id="db4-q1" data-correct="2">
     <span class="qtag">Check</span>
     <p class="q">Why don't databases put indexes in a balanced binary search tree, one key per node, with each node in its own page?</p>
     <div class="choices">
-      <button type="button" data-why="Binary search trees can be kept balanced, as lesson 15 showed. Balance isn't the problem.">Binary search trees can't be kept balanced</button>
+      <button type="button" data-why="Binary search trees can be kept balanced, as stage 3 showed. Balance isn't the problem.">Binary search trees can't be kept balanced</button>
       <button type="button" data-why="Both structures give logarithmic search. The problem is the base of the logarithm, and what each step costs.">Binary search trees are slower in Big-O terms</button>
       <button type="button">With two children per node, a million keys need about 20 levels, so about 20 page reads per lookup; a node with hundreds of children needs only 3 or 4</button>
       <button type="button" data-why="Both can store any comparable keys, numbers or strings.">Binary search trees can only store numbers</button>
@@ -152,7 +152,7 @@
   <!-- 3 -->
   <h2 id="ops">Search, scan, and split</h2>
   <p><strong>Search</strong> starts at the root. In each internal node, find the first key greater than the one you want and follow the pointer to its left (or the last pointer if none is greater). At the leaf, the key is either there or nowhere. Use Find in the widget and the path lights up: one node per level.</p>
-  <p><strong>A range scan</strong>, such as <code>WHERE id BETWEEN 10 AND 30</code>, searches for the low end, then walks right along the leaf links until it passes the high end. Each extra leaf is one more page, read in key order. This is why B+ trees, unlike hash tables (lesson 13), are good at ranges, sorting, and prefixes: the leaves are the keys in order.</p>
+  <p><strong>A range scan</strong>, such as <code>WHERE id BETWEEN 10 AND 30</code>, searches for the low end, then walks right along the leaf links until it passes the high end. Each extra leaf is one more page, read in key order. This is why B+ trees, unlike <a href="13-hash-tables.html">hash tables</a>, are good at ranges, sorting, and prefixes: the leaves are the keys in order.</p>
   <p><strong>Insert</strong> searches for the right leaf and adds the key there. If the leaf overflows, it splits in two, and the first key of the new right leaf is <em>copied</em> up into the parent as a new signpost. If that makes the parent overflow, it splits too, and its middle key <em>moves</em> up (internal nodes don't need to keep a copy). If the root splits, a new root is made above it, and the tree is one level taller. <strong>Delete</strong> is the reverse: if a node falls below half full, it borrows a key from a sibling or merges with one. Many real systems skip merging and just let pages stay partly empty, since the space is usually filled again by later inserts.</p>
 
   <div class="problem" data-id="db4-p3" data-answer="2|2 leaves|two">
@@ -237,7 +237,7 @@
   <h2 id="cost">What indexes cost</h2>
   <p>If indexes are this good, why not index every column? Because every index is a copy of some of the data that must be kept in sync. An insert into a table with five indexes is six writes, and an update to an indexed column moves its entry within the tree. Indexes also take space and buffer pool memory. So you index the columns your queries actually search, join, and sort on, and you measure.</p>
   <p>An index also doesn't always help reads. A secondary index gives you record IDs in key order, but the rows they point to are scattered across the heap, so each one can cost a random page read. If a query matches a large share of the table, it's cheaper to scan every page in order than to jump around. The query optimizer (lesson 5) estimates how many rows will match, the <em>selectivity</em>, and picks a scan or the index accordingly. That's why adding an index sometimes changes nothing: the optimizer decided not to use it.</p>
-  <p>B+ trees aren't the only kind. A <em>hash index</em> (lesson 13) answers equality lookups in one step but can't do ranges or sorting. Write-heavy systems like RocksDB and Cassandra use log-structured merge trees, which buffer writes in memory and write sorted runs sequentially. But for a general-purpose database, the B+ tree has been the answer for over fifty years.</p>
+  <p>B+ trees aren't the only kind. A <em>hash index</em>, built on <a href="13-hash-tables.html">stage 3's hash tables</a>, answers equality lookups in one step but can't do ranges or sorting. Write-heavy systems like RocksDB and Cassandra use log-structured merge trees, which buffer writes in memory and write sorted runs sequentially. But for a general-purpose database, the B+ tree has been the answer for over fifty years.</p>
 
   <div class="mcq" data-id="db4-q4" data-correct="0">
     <span class="qtag">Check</span>
