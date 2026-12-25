@@ -20,6 +20,19 @@ No install or account needed:
 Your progress (XP, streaks, achievements, solved problems) is saved in your browser's local storage, so it stays
 on your machine.
 
+## Keeping it going
+
+A few minutes a day beats a long weekend, so the course map has a **Today** section:
+
+- **Review**: questions you've answered come back days and weeks later, just before you'd forget them.
+- **Daily trace**: one short program a day. Work out what it prints in three tries.
+- **Streaks with rest days**: one answer keeps your streak, rest days cover the days you miss, and a comeback brings back
+  a lost streak.
+- **Goals, quests, levels, and fact cards**, if you like that sort of thing. If you don't, quiet mode hides them.
+
+The settings button in the top bar also has a daily calendar reminder and a backup of your progress.
+[TEACHING.md](TEACHING.md) explains why each of these is here, and what we left out.
+
 ## What's in it
 
 The course is split into 19 stages, numbered from 0, built from what top university programs have in common (Harvard CS50, MIT,

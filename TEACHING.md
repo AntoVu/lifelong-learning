@@ -76,6 +76,34 @@ refers to. No decorative motion, no images that are only decoration.
 Each lesson ends with a true story where the idea mattered ("When this goes wrong"). Concrete, verified cases make
 abstract rules memorable and show why they matter. Never invent or embellish details.
 
+## Coming back tomorrow
+A lesson only sticks if the learner returns to it (rule 8), so the course borrows what popular apps do to bring people
+back the next day. Each tactic is kept only in a form that also helps learning. The logic is in `assets/engage.js`,
+the screens in `assets/today.js`.
+
+| What popular apps do | Why it works | What we do with it |
+|---|---|---|
+| Streaks (Duolingo, Snapchat) | A visible chain is worth protecting. Duolingo reports that learners with a 7-day streak are 2.4 times as likely to return the next day | One answer a day keeps the streak. The daily goal is separate: Duolingo saw better 14-day retention after splitting the two |
+| Streak freezes and repairs | A broken streak makes people quit; being able to repair it softens that (Silverman & Barasch 2023) | Five learning days earn a rest day, used automatically. After a longer gap, eight answers bring the streak back. Never for sale |
+| Something waiting for you | An open task pulls | Questions come back 1, 3, 7, 16, 35, and 90 days later, ten at a time at most. This is also the best-supported study method we have (rules 4 and 8) |
+| One puzzle a day (Wordle) | Scarcity, a shared puzzle, a result to share | The daily trace: one short program, three tries |
+| Quests and variable rewards | Small, clear aims, and a little surprise | Three quests a day, all of them learning, and a random fact card for reaching the goal |
+| Levels and progress bars | People speed up as a goal gets close | Early levels come quickly; a started lesson shows how much is done |
+| Autoplay | The next step takes no decision | A finished lesson offers the next one |
+| Reminders | A cue starts a habit | A calendar event tied to something the learner already does |
+
+What we leave out, on purpose:
+- **No guilt.** No sad mascots, no "you're about to lose everything", no invented rivals on a leaderboard.
+- **No endless session.** When the goal is reached, the page says that stopping is a good choice.
+- **No XP without thinking.** Shown answers still earn nothing, and a review pays only when the question is due.
+- **No lock-in.** Quiet mode in the settings hides all of it and leaves the lessons, reviews, and traces.
+
+Nothing here interrupts a question: celebrations come after an answer, and motion respects the reduced-motion setting.
+
+A question joins the reviews when it's answered, unless its wording points at something else on the page ("the widget",
+"above", "Practice 2"). `node tools/index-questions.js` rebuilds the list in `assets/questions.js`; it's optional, since
+new lessons work without it. To add a daily trace or a fact card, append to `assets/traces.js` or `assets/cards.js`.
+
 ## Challenge questions
 Every lesson ends with an optional **Challenge** section: two harder questions, just before the finish block.
 Stage 0 is done; stages 1 to 8 are still to do, and new stages get them as they're written.
@@ -137,5 +165,10 @@ Markup and wiring:
   Science*, 35, 481–498.
 - Sinha, T., & Kapur, M. (2021). When problem solving followed by instruction works: Evidence for productive
   failure. *Review of Educational Research*, 91(5), 761–798.
+- Silverman, J., & Barasch, A. (2023). On or off track: How (broken) streaks affect consumer decisions. *Journal of
+  Consumer Research*, 49(6), 1095–1117.
 - Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. *Cognitive Science*, 12(2),
   257–285.
+- Duolingo's own figures: [Improving the streak](https://blog.duolingo.com/improving-the-streak) and
+  [How the streak builds habit](https://blog.duolingo.com/how-duolingo-streak-builds-habit). They're company-reported, and
+  people who keep streaks may differ from those who don't.
