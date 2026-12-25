@@ -70,7 +70,9 @@ may draw on earlier lessons as long as rule 1 holds.
 ### 9. Words and pictures together, with nothing extra
 People learn more from a diagram plus explanation than from either alone, and less when the page has decorative
 material that competes for attention (Mayer, *Multimedia Learning*). Every diagram explains something the text
-refers to. No decorative motion, no images that are only decoration.
+refers to. No decorative motion, no images that are only decoration. Themes may dress up the page around a lesson, but
+diagrams keep their meaning and contrast in every one. For that, use the variables in `assets/style.css` for colors,
+and `:root[data-scheme="dark"]` (not `prefers-color-scheme`) for anything that must differ in the dark.
 
 ### 10. Real stakes
 Each lesson ends with a true story where the idea mattered ("When this goes wrong"). Concrete, verified cases make
@@ -141,6 +143,9 @@ Markup and wiring:
 - [ ] Every question has a hint. Every wrong option has a `data-why`; every solution explains why.
 - [ ] At least one worked example before the learner has to produce something similar.
 - [ ] Links back to earlier lessons where an idea builds on one.
+- [ ] `<script src="../assets/theme.js"></script>` just before the `style.css` link, so the page doesn't flash the default
+      theme first. (Without it the page still works; the theme just arrives a moment late.)
+- [ ] `node --test` passes. It checks ids, answers, notes on wrong choices, links, and theme colors.
 
 ## References
 - Atkinson, R. K., Renkl, A., & Merrill, M. M. (2003). Transitioning from studying examples to solving problems:

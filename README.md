@@ -33,6 +33,19 @@ A few minutes a day beats a long weekend, so the course map has a **Today** sect
 The settings button in the top bar also has a daily calendar reminder and a backup of your progress.
 [TEACHING.md](TEACHING.md) explains why each of these is here, and what we left out.
 
+## Make it yours
+
+The palette button in the top bar has 22 themes:
+
+- **Classic**: notebook (follows your device), day, night
+- **Video games**: 8-bit, handheld, arcade, fantasy quest
+- **Anime**: cherry blossom, training arc, manga page, starlight
+- **Sci-fi and tech**: neon city, synthwave, terminal, deep space, blueprint
+- **Cozy and calm**: cozy café, forest, old library
+- **Sports and focus**: match day, high contrast (light and dark)
+
+Most also rename your levels and change the sounds. "A different one every day" picks for you.
+
 ## What's in it
 
 The course is split into 19 stages, numbered from 0, built from what top university programs have in common (Harvard CS50, MIT,
@@ -67,6 +80,9 @@ A plain static site with no build step and no dependencies: HTML, CSS, and JavaS
 - `index.html`: the dashboard and course map.
 - `assets/curriculum.js`: the list of stages and lessons.
 - `assets/progress.js`: XP, streaks, and achievements.
+- `assets/engage.js`: rest days, reviews, quests, levels, and the daily trace; `assets/today.js` draws them.
+- `assets/theme.js` and `assets/themes.css`: the themes. A new one takes a line in the first and a block in the second.
+- `review.html` and `trace.html`: the daily review and the daily trace.
 - `assets/shell.js`: the in-browser practice terminal (a simulated shell and Git) used by stages 0 and 8.
 - `assets/alice.js`: the text of *Alice's Adventures in Wonderland*, for the word predictor in lesson 89.
 - `lessons/`: one HTML file per lesson.
