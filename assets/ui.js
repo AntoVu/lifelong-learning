@@ -205,7 +205,9 @@
   renderStats();
   updateFinish();
   // Lessons don't list these scripts themselves, so a new lesson gets them without any extra markup.
-  if (!reviewing && !window.Engage) ['engage.js', 'curriculum.js', 'questions.js', 'cards.js', 'today.js'].forEach(f => {
+  const extras = window.Theme ? [] : ['theme.js'];
+  if (!reviewing && !window.Engage) extras.push('engage.js', 'curriculum.js', 'questions.js', 'cards.js', 'today.js');
+  extras.forEach(f => {
     const s = document.createElement('script');
     s.src = here + f;
     s.async = false;

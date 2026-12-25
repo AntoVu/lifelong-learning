@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 <style>
   .hero { padding: 4.5rem 0 2rem; }
@@ -55,7 +56,7 @@
   .lessons .meta .gold { color: #9a6b00; font-weight: 700; }
   .stop.mastered .dot { background: radial-gradient(circle at 35% 30%, #fff3b0, #f2c94c 55%, #d9a514); border: 4px double #9a6b00; color: #1b2a41;
     box-shadow: 0 0 0 4px color-mix(in srgb, #f2c94c 40%, transparent), 0 0 14px color-mix(in srgb, #f2c94c 55%, transparent); }
-  @media (prefers-color-scheme: dark) { .lessons .meta .gold { color: #f2c94c; } }
+  :root[data-scheme="dark"] .lessons .meta .gold { color: #f2c94c; }
   .lessons a { font-weight: 600; }
   .lessons .meta { margin-left: auto; font-size: .85rem; color: var(--ink-2); white-space: nowrap; }
   .lessons .planned { color: var(--pencil); }
