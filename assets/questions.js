@@ -105,6 +105,7 @@
     'business/04-ai-economics.html': 'aib-p1 aib-p2 aib-q1 -aib-p3 aib-p4 aib-q2 aib-p5 aib-q3 aib-q4 aib-c1 aib-c2',
     'business/2-1-income-statement.html': 'inc-p1 inc-q1 inc-p2 inc-q2 inc-p3 inc-p4 inc-q3 inc-q4 inc-c1 -inc-c2',
     'business/2-2-balance-sheet.html': 'bal-p1 bal-q1 bal-p2 bal-q2 bal-p3 bal-p4 bal-q3 bal-p5 bal-q4 bal-c1 -bal-c2',
+    'business/2-3-cash-flow.html': 'cfs-q1 cfs-q2 cfs-p1 cfs-q3 cfs-p2 cfs-p3 cfs-q4 cfs-c1 cfs-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;

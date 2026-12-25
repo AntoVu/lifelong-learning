@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cash flow statement | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .cf-ctl { display: grid; grid-template-columns: 11rem 1fr 5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .cf-ctl input { width: 100%; accent-color: var(--ink); }
+  .cf-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .cf-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .cf-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .cf-ctl span { grid-column: 2; } }
+  .cf-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .cf-out strong { white-space: nowrap; }
+  .fs { max-width: 34rem; }
+  .fs .sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 2: Reading the numbers, lesson 3 of 5</div>
+    <h1>The cash flow statement</h1>
+    <p class="lede">Profit is an opinion, the saying goes, and cash is a fact. A company can report a profit every quarter and still miss payroll, and another can report losses for ten years while its bank balance grows. The cash flow statement explains both. It's the shortest of the three statements, the hardest to dress up, and the one experienced readers often open first.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cf-title">
+    <h2 id="cf-title" style="margin-top:0">Turn profit into cash</h2>
+    <div class="try">Lantern earned $825,000 this year. The bars walk from that profit to its free cash flow, the cash it can really use, in thousands of dollars. Try the other two companies, then move the sliders and find out what drains cash fastest. Nothing is graded.</div>
+    <div class="seg" id="cf-k" role="group" aria-label="Company"><button type="button" data-k="lantern" aria-pressed="true">Lantern</button><button type="button" data-k="slow" aria-pressed="false">Profitable, slow customers</button><button type="button" data-k="pre" aria-pressed="false">Loss-making, paid up front</button></div>
+    <div class="cf-ctl">
+      <label for="cf-n">Net income</label><input type="range" id="cf-n" min="-2000" max="2000" step="25" value="825"><span id="cf-n-v"></span>
+      <label for="cf-r">Customers owe more</label><input type="range" id="cf-r" min="-500" max="3000" step="50" value="500"><span id="cf-r-v"></span>
+      <label for="cf-d">More paid in advance</label><input type="range" id="cf-d" min="-500" max="3000" step="50" value="600"><span id="cf-d-v"></span>
+      <label for="cf-x">Equipment bought</label><input type="range" id="cf-x" min="0" max="3000" step="50" value="700"><span id="cf-x-v"></span>
+    </div>
+    <div id="cf-chart" style="margin-top:.8rem"></div>
+    <div class="cf-out" id="cf-out" aria-live="polite"></div>
+  </section>
+
+  <p>The second company is profitable and losing cash. The third is losing money and gaining cash. If you only read income statements, you'd get both of them backward.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain why profit and cash differ, and name the usual causes.</li>
+      <li>Turn net income into operating cash flow.</li>
+      <li>Calculate free cash flow and runway.</li>
+      <li>Spot a company whose profits aren't turning into cash.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#why">Why profit isn't cash</a></li>
+      <li><a href="#three">Three kinds of cash</a></li>
+      <li><a href="#fcf">Free cash flow and runway</a></li>
+      <li><a href="#quality">Is the profit real?</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="why">Why profit isn't cash</h2>
+  <p>You've already met every reason, one at a time:</p>
+  <ul>
+    <li><strong>Customers pay late.</strong> The revenue counted, the cash didn't come. Receivables grow.</li>
+    <li><strong>Customers pay early.</strong> The cash came, the revenue will count later. Deferred revenue grows.</li>
+    <li><strong>You bought something that lasts.</strong> All the cash left, but only a year's depreciation was an expense.</li>
+    <li><strong>You paid people in shares.</strong> An expense, with no cash at all.</li>
+    <li><strong>You borrowed or repaid.</strong> Cash moved, and it was never revenue or an expense.</li>
+  </ul>
+  <p>The <span class="hl">cash flow statement</span> starts from net income and undoes each of these, until it arrives at the change in the bank balance. Bank balances can be checked, which is what makes this statement so useful.</p>
+
+  <div class="mcq" data-id="cfs-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company's income statement includes $300,000 of depreciation. Why does the cash flow statement add it back?</p>
+    <div class="choices">
+      <button type="button" data-why="It's an expense, and a real cost. It just isn't a payment this year.">Because depreciation is extra income</button>
+      <button type="button">Because it lowered profit without any cash leaving this year</button>
+      <button type="button" data-why="Depreciation is about using equipment, not selling it.">Because the equipment was sold</button>
+      <button type="button" data-why="Tax has its own rules. This is only about cash that did or didn't move.">Because tax rules require it</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>When did the cash for that equipment actually leave?</details>
+    <div class="solution" hidden><p><strong>No cash left.</strong> The money was spent on the day the equipment was bought, and it shows up in that year's investing section. Adding depreciation back doesn't make it free.</p></div>
+  </div>
+
+  <div class="mcq" data-id="cfs-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">Receivables grew by $500,000 this year. What does that do to operating cash flow, compared with net income?</p>
+    <div class="choices">
+      <button type="button">Lowers it by $500,000, because that revenue hasn't been collected</button>
+      <button type="button" data-why="Receivables are an asset, but not a spendable one. Growing means customers took longer to pay, or there are more of them owing.">Raises it by $500,000, because assets went up</button>
+      <button type="button" data-why="Eventually isn't this year, and &quot;will be&quot; isn't certain.">Nothing, since it will be collected eventually</button>
+      <button type="button" data-why="Revenue stays as it is. It was earned on delivery.">Lowers revenue by $500,000</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Net income includes that $500,000. Does the bank account?</details>
+    <div class="solution" hidden><p><strong>It lowers it.</strong> This is the most common way for a growing company to run short: every new customer who pays late is a small loan you're making.</p></div>
+  </div>
+
+  <h2 id="three">Three kinds of cash</h2>
+  <p>The statement sorts every cash movement into three groups:</p>
+  <ul>
+    <li><span class="hl">Operating</span>: from running the business. Customers paying, salaries going out.</li>
+    <li><span class="hl">Investing</span>: buying or selling things that last. Equipment, buildings, other companies. Buying equipment is called <span class="hl">capital expenditure</span>, or capex.</li>
+    <li><span class="hl">Financing</span>: dealing with owners and lenders. Borrowing, repaying, selling shares, paying dividends.</li>
+  </ul>
+  <p>Here is Lantern's year, in thousands. Follow it down, and check that it matches the income statement in <a href="2-1-income-statement.html#lines">lesson 1</a> and the opening balance sheet in <a href="2-2-balance-sheet.html#equation">lesson 2</a>:</p>
+  <div class="table-scroll"><table class="fs"><tbody>
+    <tr><td>Net income</td><td class="num">825</td></tr>
+    <tr><td>Add back depreciation</td><td class="num">+300</td></tr>
+    <tr><td>Add back pay in shares</td><td class="num">+400</td></tr>
+    <tr><td>Customers owe more</td><td class="num">−500</td></tr>
+    <tr><td>Bills not yet paid</td><td class="num">+100</td></tr>
+    <tr><td>More paid in advance</td><td class="num">+600</td></tr>
+    <tr class="sum"><td>Cash from operations</td><td class="num">1,725</td></tr>
+    <tr><td>Equipment bought</td><td class="num">−700</td></tr>
+    <tr><td>Loan repaid</td><td class="num">−500</td></tr>
+    <tr class="sum"><td>Change in cash</td><td class="num">525</td></tr>
+    <tr><td>Cash at the start</td><td class="num">3,000</td></tr>
+    <tr class="sum"><td>Cash at the end</td><td class="num">3,525</td></tr>
+  </tbody></table></div>
+  <p>The pattern of signs tells a story by itself. A healthy grown-up company has operating plus, investing minus, financing minus: it earns cash, reinvests some, and gives some back. A startup has operating minus, investing minus, financing plus: it lives on investors. A company with operating minus and investing <em>plus</em> is selling its furniture.</p>
+
+  <div class="problem" data-id="cfs-p1" data-answer="1150|$1150">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A company has net income of $600, depreciation of $250, and pay in shares of $200. Receivables grew by $300, and deferred revenue grew by $400 (all in thousands). What is its cash from operations?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add back what wasn't cash. Then ask, for the last two, whether cash came in or stayed away.</details>
+    <div class="solution" hidden><p><strong>1,150.</strong> 600 + 250 + 200 − 300 + 400.</p></div>
+  </div>
+
+  <div class="mcq" data-id="cfs-q3" data-correct="3">
+    <span class="qtag">Check</span>
+    <p class="q">A company repays $2 million of a bank loan. Where does it appear?</p>
+    <div class="choices">
+      <button type="button" data-why="Only the interest is an expense. Repaying what you borrowed makes you smaller, not poorer.">On the income statement, as an expense</button>
+      <button type="button" data-why="Operations is the business itself. Lenders and owners have their own section.">In cash from operations</button>
+      <button type="button" data-why="Investing is for things the company buys to use. This is settling with a lender.">In investing</button>
+      <button type="button">In financing, and not on the income statement at all</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Is this about customers, equipment, or the people who fund the company?</details>
+    <div class="solution" hidden><p><strong>Financing.</strong> A company can have a fine income statement and still be crushed by repayments that never appear on it.</p></div>
+  </div>
+
+  <h2 id="fcf">Free cash flow and runway</h2>
+  <p><span class="hl">Free cash flow</span> is cash from operations minus capital expenditure: what's left after keeping the business running and equipped. It's the money that could go to owners, lenders, or new ideas. Lantern's is 1,725 − 700 = 1,025.</p>
+  <p>If it's negative, the company is burning cash, and the question becomes how long it can go on. <span class="hl">Runway</span> is cash in the bank divided by cash burned per month. If you ever consider joining a startup, ask for this number. It's a normal question, and a good company will answer it. Raising money typically takes months, so a runway of under six means the founders are, or should be, doing little else.</p>
+
+  <div class="problem" data-id="cfs-p2" data-answer="12|12months">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A startup has $3.6 million in the bank and spends $300,000 a month more than it takes in. How many months of runway does it have?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide the cash by the monthly burn.</details>
+    <div class="solution" hidden><p><strong>12 months</strong>, if nothing changes. Two hires at $15,000 a month each would cut it to about 11.</p></div>
+  </div>
+
+  <div class="problem" data-id="cfs-p3" data-answer="67|$67|67billion|$67billion|67b|$67b|67.0">
+    <span class="qtag">Practice 3</span>
+    <p class="q">In the year to June 2026, Microsoft reported $182.9 billion of cash from operations and $115.9 billion of additions to property and equipment. What was its free cash flow, in billions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Cash from operations minus capital expenditure.</details>
+    <div class="solution" hidden><p><strong>$67.0 billion.</strong> The year before it was 136.2 − 64.6 = $71.6 billion. So operating income rose 21%, and free cash flow <em>fell</em>. The difference is data centers, paid for now and turned into expenses over years. Whether that's wise depends on what they earn. You can't even ask the question from the income statement alone.</p></div>
+  </div>
+
+  <h2 id="quality">Is the profit real?</h2>
+  <p>Over several years, profit and operating cash flow should tell roughly the same story. Late payers pay, and depreciation catches up with spending. When profit keeps rising and cash doesn't follow, something needs explaining. Usual suspects:</p>
+  <ul>
+    <li>Receivables growing much faster than revenue: customers aren't paying, or sales were pushed through on generous terms to make a target.</li>
+    <li>Everyday costs being recorded as assets, so they skip the income statement.</li>
+    <li>Revenue that doesn't exist.</li>
+  </ul>
+  <p>None of these is proof. They're reasons to read the footnotes.</p>
+
+  <div class="mcq" data-id="cfs-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Over three years, a company's net income goes 10, 14, 20 (in millions). Its cash from operations goes 9, 4, −3. Its receivables have tripled, while revenue is up 40%. What's your first question?</p>
+    <div class="choices">
+      <button type="button" data-why="The cash suggests that much of the growth may not have happened yet, or at all.">How did they grow profit so quickly?</button>
+      <button type="button">Are the customers actually paying, and do they exist?</button>
+      <button type="button" data-why="They may have to soon. But that's a consequence, not the cause.">Why aren't they borrowing more?</button>
+      <button type="button" data-why="It wouldn't help if the bills aren't being paid.">Should they raise their prices?</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which number can't be explained by simply having more customers?</details>
+    <div class="solution" hidden><p><strong>Are they paying?</strong> Revenue up 40% should mean receivables up about 40%. Tripled means a growing pile of revenue that nobody has handed over money for. Lesson 5 tells the story of a company where the answer was no.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>WorldCom, 2002</h3>
+    <p>WorldCom ran one of America's largest telephone networks. A big everyday cost was the fees it paid other companies to carry its calls on their lines. They bought nothing lasting. They were used up the moment a call ended, so they belonged on the income statement.</p>
+    <p>When business weakened, senior managers had those fees moved, quarter after quarter, into accounts for long-term assets, as if the company had been building something. The expense disappeared, and a loss turned into a profit. When it came out in June 2002, the amount was about $3.8 billion, over $3 billion of it for 2001 alone. The company was bankrupt within a month, and more accounting fraud surfaced afterward.</p>
+    <p>The trick fooled the income statement, and it even flattered cash from operations, because the payments had moved to the investing section. One figure didn't change by a cent: free cash flow. The money had left the building, and no label could bring it back.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Profit and cash differ because of timing: late and early payments, long-lived purchases, pay in shares, and loans.</li>
+    <li>Operating + investing + financing = the change in the bank balance.</li>
+    <li>Free cash flow = cash from operations − capital expenditure.</li>
+    <li>Runway = cash / monthly burn.</li>
+    <li>Over a few years, profit should turn into cash. If it doesn't, find out why.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="cfs-c1" data-answer="-120000|-$120000|$-120000|(120000)|($120000)|-120k|-$120k|$-120k|(120k)|($120k)">
+    <span class="qtag">Challenge</span>
+    <p class="q">A company's sales jump from $100,000 to $200,000 a month and stay there. Customers pay three months after delivery. Costs are 70% of sales and are paid right away. What is its total cash flow over the first three months at the higher level, in dollars? (Use a minus sign if cash goes down.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What arrives in those three months is from old sales. What goes out is for new ones.</details>
+    <div class="solution" hidden><p><strong>−$120,000.</strong> It collects 3 × 100,000 = 300,000 from sales made before the jump, and pays 3 × 140,000 = 420,000. Over the same months it reports a profit of 3 × 60,000 = $180,000. The best quarter in the company's history is the one that can kill it.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="cfs-c2" data-answer="0|$0">
+    <span class="qtag">Challenge</span>
+    <p class="q">In 2001 WorldCom moved about $3 billion of everyday costs from expenses to capital expenditure. By how many billions of dollars did that change its free cash flow?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Free cash flow is cash from operations minus capital expenditure. What did the move do to each of the two?</details>
+    <div class="solution" hidden><p><strong>$0.</strong> Cash from operations went up by 3, capital expenditure went up by 3, and they cancel. Reported profit rose by nearly the whole amount. If you compare profit with free cash flow over several years, tricks like this leave a gap you can see.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-cash">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Ratios and comparisons</strong>, because a number on its own means nothing.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/" target="_blank" rel="noopener">MIT 15.501: Introduction to Financial and Managerial Accounting</a><span>Its sessions on the cash flow statement come with worked solutions.</span></li>
+      <li><a href="https://www.sec.gov/litigation/litreleases/lr-17588" target="_blank" rel="noopener">SEC: WorldCom charged with a $3.8 billion fraud</a><span>The announcement from June 2002.</span></li>
+      <li><a href="https://www.sec.gov/litigation/complaints/complr17588.htm" target="_blank" rel="noopener">SEC complaint against WorldCom</a><span>A few readable pages showing how the entries were made, quarter by quarter.</span></li>
+      <li><a href="https://microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast" target="_blank" rel="noopener">Microsoft: results for fiscal year 2026</a><span>The source of the free cash flow figures.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // From net income to the change in cash, as a waterfall.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const sets = { lantern: [825, 500, 600, 700], slow: [900, 2200, 0, 600], pre: [-600, 100, 2100, 300] };
+    function render() {
+      const v = id => +$(id).value, n = v('cf-n'), r = v('cf-r'), d = v('cf-d'), x = v('cf-x');
+      ['cf-n', 'cf-r', 'cf-d', 'cf-x'].forEach(id => { $(id + '-v').textContent = num(v(id)).replace('-', '−'); });
+      const steps = [['profit', n], ['not cash', 700], ['late', -r], ['early', d]], ops = n + 700 - r + d, free = ops - x;
+      const bars = []; let at = 0;
+      steps.forEach(([name, amount], i) => { bars.push([name, at, at + amount, i === 0 ? 'var(--ink-2)' : amount < 0 ? 'var(--bad)' : 'var(--good)', amount]); at += amount; });
+      bars.push(['from operations', 0, ops, '#2f6fd6', ops], ['equipment', ops, free, 'var(--bad)', -x], ['free cash', 0, free, 'var(--hl)', free]);
+      const hi = Math.max(0, ...bars.flatMap(b => [b[1], b[2]])), lo = Math.min(0, ...bars.flatMap(b => [b[1], b[2]])), W = innerWidth < 600 ? 340 : 620, w = (W - 20) / 7, Y = u => 25 + (hi - u) / (hi - lo || 1) * 170;
+      $('cf-chart').innerHTML = `<svg viewBox="0 0 ${W} 235" role="img" aria-label="From net income of ${num(n)} to free cash flow of ${num(free)}" style="width:100%;max-width:660px">
+        <line x1="8" y1="${Y(0)}" x2="${W - 8}" y2="${Y(0)}" stroke="var(--pencil)"/>
+        ${bars.map(([name, a, b, color, amount], i) => `<rect x="${10 + i * w + 4}" y="${Y(Math.max(a, b))}" width="${w - 8}" height="${Math.max(1, Math.abs(Y(a) - Y(b)))}" fill="${color}" stroke="var(--ink)"/>
+          <text class="gsmall" x="${10 + i * w + w / 2}" y="${Y(Math.max(a, b)) - 5}" text-anchor="middle">${amount < 0 ? '−' : ''}${num(Math.abs(amount))}</text>
+          ${name.split(' ').map((s, j) => `<text class="gsmall" x="${10 + i * w + w / 2}" y="${212 + j * 12}" text-anchor="middle" ${W < 400 ? 'style="font-size:9px"' : ''}>${s}</text>`).join('')}`).join('')}</svg>`;
+      $('cf-out').innerHTML = `Profit <strong>${usd(n * 1000)}</strong>, free cash flow <strong>${usd(free * 1000)}</strong>. ${n > 0 && free < 0 ? 'Profitable, and running out of money.' : n < 0 && free > 0 ? 'Losing money, and the bank balance is growing.' : n > 0 ? 'The profit is turning into cash.' : 'Losing money both ways.'}
+        <br>"Not cash" is $300,000 of depreciation and $400,000 of pay in shares.`;
+    }
+    seg('cf-k', k => { ['cf-n', 'cf-r', 'cf-d', 'cf-x'].forEach((id, i) => { $(id).value = sets[k][i]; }); render(); });
+    ['cf-n', 'cf-r', 'cf-d', 'cf-x'].forEach(id => { $(id).oninput = render; });
+    render();
+  })();
+</script>
+</body>
+</html>
