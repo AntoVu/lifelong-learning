@@ -78,6 +78,19 @@ and `:root[data-scheme="dark"]` (not `prefers-color-scheme`) for anything that m
 Each lesson ends with a true story where the idea mattered ("When this goes wrong"). Concrete, verified cases make
 abstract rules memorable and show why they matter. Never invent or embellish details.
 
+## The business course
+The same rules apply, with a few of its own:
+- **Start from what the learner knows.** They know software, so examples are software companies, and new terms are tied
+  to work they've seen: a slow query is a cost of revenue, a login feature is a pricing decision.
+- **Every idea ends in a number they can work out.** Contribution, churn, break-even. Made-up numbers are labeled as such.
+- **Date anything that changes.** Model prices, tax limits, and interest rates go out of date. Teach the principle, use
+  round made-up figures for practice, and put a year and a source on real ones.
+- **Facts, estimates, and opinions are labeled.** An analyst's guess is called one, and so is a judgment about careers.
+- **Explain, don't advise.** Show how to compare a loan or a fund, and what it depends on. Don't say which to pick.
+
+A business lesson goes in `business/`, links back to `../index.html#business`, and is listed in `assets/courses.js` with
+its challenge ids. Its stage gets its achievements by itself once every lesson in it has an `href`.
+
 ## Coming back tomorrow
 A lesson only sticks if the learner returns to it (rule 8), so the course borrows what popular apps do to bring people
 back the next day. Each tactic is kept only in a form that also helps learning. The logic is in `assets/engage.js`,
