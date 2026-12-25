@@ -16,7 +16,18 @@
         { id: 'biz-ai', title: 'What AI changes about the software business', href: 'business/04-ai-economics.html', minutes: 45 },
       ],
     },
-    { title: 'Reading the numbers', summary: 'The three financial statements, how they fit together, and how to read a real annual report.', sources: ['MIT 15.501', 'OpenStax', 'SEC filings'] },
+    {
+      title: 'Reading the numbers',
+      summary: 'The three financial statements, how they fit together, and how to read a real annual report.',
+      sources: ['MIT 15.501', 'OpenStax', 'SEC filings'],
+      lessons: [
+        { id: 'biz-income', title: 'The income statement, line by line', href: 'business/2-1-income-statement.html', minutes: 45 },
+        { id: 'biz-balance', title: 'The balance sheet', minutes: 45 },
+        { id: 'biz-cash', title: 'The cash flow statement', minutes: 40 },
+        { id: 'biz-ratios', title: 'Ratios and comparisons', minutes: 45 },
+        { id: 'biz-report', title: 'Reading a real annual report', minutes: 50 },
+      ],
+    },
     { title: 'Marketing and sales', summary: 'Finding who has the problem, positioning, channels, funnels, and how large deals are sold.', sources: ['MIT 15.810', 'OpenStax', 'case studies'] },
     { title: 'Money over time', summary: 'Interest, inflation, present value, and the few ideas behind every loan, bond, and investment.', sources: ['MIT 15.401', 'OpenStax'] },
     { title: 'Your own money', summary: 'Cash flow, emergency funds, debt, bank accounts, insurance, taxes in principle, and buying versus renting.', sources: ['CFPB', 'IRS', 'OpenStax'] },
@@ -31,6 +42,7 @@
   const CHALLENGES = {
     'biz-revenue': ['rev-c1', 'rev-c2'], 'biz-subscriptions': ['sbn-c1', 'sbn-c2'],
     'biz-pricing': ['prc-c1', 'prc-c2'], 'biz-ai': ['aib-c1', 'aib-c2'],
+    'biz-income': ['inc-c1', 'inc-c2'],
   };
 
   const COURSES = [

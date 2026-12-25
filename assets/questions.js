@@ -103,6 +103,7 @@
     'business/02-subscriptions.html': 'sbn-p1 sbn-p2 sbn-q1 sbn-p3 sbn-q2 sbn-p4 sbn-p5 sbn-q3 sbn-p6 sbn-q4 sbn-c1 sbn-c2',
     'business/03-pricing.html': 'prc-q1 -prc-p1 prc-p2 -prc-q2 -prc-p3 prc-q3 prc-q4 -prc-c1 prc-c2',
     'business/04-ai-economics.html': 'aib-p1 aib-p2 aib-q1 -aib-p3 aib-p4 aib-q2 aib-p5 aib-q3 aib-q4 aib-c1 aib-c2',
+    'business/2-1-income-statement.html': 'inc-p1 inc-q1 inc-p2 inc-q2 inc-p3 inc-p4 inc-q3 inc-q4 inc-c1 -inc-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;

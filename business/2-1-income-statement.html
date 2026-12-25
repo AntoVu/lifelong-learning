@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The income statement, line by line | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .in-ctl { display: grid; grid-template-columns: 11rem 1fr 5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .in-ctl input { width: 100%; accent-color: var(--ink); }
+  .in-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .in-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .in-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .in-ctl span { grid-column: 2; } }
+  .in-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .in-out strong { white-space: nowrap; }
+  .fs { max-width: 34rem; }
+  .fs .sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+  .in-leg { font: .85rem var(--sans); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 2: Reading the numbers, lesson 1 of 5</div>
+    <h1>The income statement, line by line</h1>
+    <p class="lede">A customer pays you $12,000 today for a year of service. How much did you earn today? Not $12,000. In accounting terms, nothing yet. The income statement has its own idea of <em>when</em> money counts, and once you know it, you can read the results of almost any company, and see how a few people have bent the rules to look better than they were.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="in-title">
+    <h2 id="in-title" style="margin-top:0">When does it count?</h2>
+    <div class="try">One customer, one $12,000 contract for a year of service. Pick how they pay, then drag through the year. Watch the two lines: cash received, and revenue earned. Nothing is graded.</div>
+    <div class="seg" id="in-k" role="group" aria-label="How the customer pays"><button type="button" data-k="ahead" aria-pressed="true">Pays for the year up front</button><button type="button" data-k="late" aria-pressed="false">Pays each bill 60 days late</button><button type="button" data-k="monthly" aria-pressed="false">Pays every month</button></div>
+    <div class="in-ctl">
+      <label for="in-m">Months of service</label><input type="range" id="in-m" min="0" max="12" step="1" value="3"><span id="in-m-v"></span>
+    </div>
+    <div id="in-chart" style="margin-top:.8rem"></div>
+    <div class="in-out" id="in-out" aria-live="polite"></div>
+  </section>
+
+  <p>The revenue line never moved. You deliver one month of service, you earn one month of revenue, however the customer pays. The gap between the two lines has to live somewhere, and it does: on the balance sheet, which is the next lesson.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say when a sale counts as revenue, and what happens to money received early or late.</li>
+      <li>Spread the cost of something long-lived over the years it's used.</li>
+      <li>Walk from revenue to net income, and say what each line leaves out.</li>
+      <li>Read "adjusted" profit figures with the right amount of suspicion.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#revenue">When revenue counts</a></li>
+      <li><a href="#costs">When costs count</a></li>
+      <li><a href="#lines">From the top line to the bottom line</a></li>
+      <li><a href="#adjusted">"Adjusted" profit</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="revenue">When revenue counts</h2>
+  <p>Company accounts use <span class="hl">accrual accounting</span>. Things are recorded when they happen, not when money changes hands. For revenue, "happens" means you delivered what you promised. Three cases cover most of software:</p>
+  <ul>
+    <li><strong>Paid before you deliver.</strong> The customer pays $12,000 for a year. Each month you earn $1,000, and the rest is <span class="hl">deferred revenue</span>: money you hold but still owe service for.</li>
+    <li><strong>Delivered before you're paid.</strong> You've earned the revenue, and the customer owes you. The unpaid bill is <span class="hl">accounts receivable</span>.</li>
+    <li><strong>Signed, but not started.</strong> A contract alone is worth nothing on the income statement. Sales teams call it a <em>booking</em>, and bookings aren't revenue.</li>
+  </ul>
+  <p>Why go to this trouble? Because it matches the effort to the result. If you counted the full $12,000 in the month it arrived, January would look wonderful and every other month terrible, though the business was the same all year.</p>
+
+  <div class="problem" data-id="inc-p1" data-answer="4000|$4000|4k|$4k">
+    <span class="qtag">Practice 1</span>
+    <p class="q">On November 1 a customer pays $24,000 for 12 months of service, starting that day. How much revenue does the company earn from them by December 31, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much is one month of service worth, and how many months were delivered?</details>
+    <div class="solution" hidden><p><strong>$4,000.</strong> 24,000 / 12 = 2,000 a month, for November and December. The other $20,000 is deferred revenue. It arrived this year and becomes revenue next year.</p></div>
+  </div>
+
+  <div class="mcq" data-id="inc-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">On December 28 a sales team signs a $1 million contract. Service starts on January 15, and the customer pays in February. How much of it is revenue for the year that's ending?</p>
+    <div class="choices">
+      <button type="button" data-why="A signature is a promise by both sides. Nothing has been delivered. This is a booking.">$1 million, because the contract is signed</button>
+      <button type="button">None of it</button>
+      <button type="button" data-why="Service hasn't started, so no part of it was delivered in December.">The part covering December 28 to 31</button>
+      <button type="button" data-why="The invoice affects what the customer owes, not what was earned.">It depends on when the invoice is sent</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What had the customer received by December 31?</details>
+    <div class="solution" hidden><p><strong>None.</strong> The team will celebrate, and rightly, but the income statement waits for delivery. When a company talks loudly about bookings and quietly about revenue, notice.</p></div>
+  </div>
+
+  <h2 id="costs">When costs count</h2>
+  <p>Costs follow the same logic: they count in the period they help earn revenue. Salaries and cloud bills are simple, because they're used up as you go. Things that last are different.</p>
+  <p><strong>Worked example.</strong> You buy a $30,000 machine that will be useful for five years. Counting it all this year would make this year look awful and the next four look free. So the cost is spread out, 30,000 / 5 = $6,000 a year. That yearly share is <span class="hl">depreciation</span>. (For things you can't touch, like a purchased patent, the word is <em>amortization</em>.) Recording a cost as a long-lived asset instead of an expense is called <span class="hl">capitalizing</span> it.</p>
+  <p>Notice that someone had to guess the "five years". Accounts are full of honest estimates like this, and a company that suddenly decides its servers last six years instead of four has just raised its profit without doing anything. The footnotes will say so. Hardly anyone reads them.</p>
+
+  <div class="problem" data-id="inc-p2" data-answer="12000|$12000|12k|$12k">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A company buys servers for $36,000 and expects to use them for three years. How much depreciation goes on each year's income statement, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Spread the cost evenly over the years of use.</details>
+    <div class="solution" hidden><p><strong>$12,000.</strong> 36,000 / 3. The cash left on day one, all $36,000 of it. The expense arrives a third at a time.</p></div>
+  </div>
+
+  <div class="mcq" data-id="inc-q2" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">The same company changes its estimate from three years to six. Nothing else changes. What happens to this year's profit?</p>
+    <div class="choices">
+      <button type="button">It goes up, because less of the cost is counted this year</button>
+      <button type="button" data-why="The total cost is the same $36,000. Only the timing moves.">It goes down, because the servers will cost more in the end</button>
+      <button type="button" data-why="Cash doesn't move, but profit isn't cash. The yearly expense changes.">Nothing, because the cash was already spent</button>
+      <button type="button" data-why="The servers do exactly what they did before. Only the estimate changed.">It goes up, because the servers earn more</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is the yearly depreciation now?</details>
+    <div class="solution" hidden><p><strong>Profit goes up.</strong> Depreciation falls from $12,000 to $6,000 a year. It may be a fair estimate, since hardware really can last longer. But when you see profit improve, ask how much of it came from a pencil.</p></div>
+  </div>
+
+  <h2 id="lines">From the top line to the bottom line</h2>
+  <p>Here is a year at <strong>Lantern</strong>, a made-up software company you'll meet in every lesson of this stage. Amounts are in thousands of dollars, as company reports usually are, so 10,000 means $10 million.</p>
+  <div class="table-scroll"><table class="fs"><tbody>
+    <tr><td>Revenue</td><td class="num">10,000</td></tr>
+    <tr><td>Cost of revenue</td><td class="num">−2,000</td></tr>
+    <tr class="sum"><td>Gross profit</td><td class="num">8,000</td></tr>
+    <tr><td>Research and development</td><td class="num">−3,000</td></tr>
+    <tr><td>Sales and marketing</td><td class="num">−2,800</td></tr>
+    <tr><td>General and administrative</td><td class="num">−1,000</td></tr>
+    <tr class="sum"><td>Operating income</td><td class="num">1,200</td></tr>
+    <tr><td>Interest on loans</td><td class="num">−100</td></tr>
+    <tr class="sum"><td>Income before tax</td><td class="num">1,100</td></tr>
+    <tr><td>Income tax (25%)</td><td class="num">−275</td></tr>
+    <tr class="sum"><td>Net income</td><td class="num">825</td></tr>
+  </tbody></table></div>
+  <p>You know the first three lines from <a href="01-revenue-and-margin.html#statement">stage 1</a>. The rest:</p>
+  <ul>
+    <li><strong>Research and development</strong> is mostly engineers. <strong>General and administrative</strong> is finance, legal, HR, and the executives.</li>
+    <li><span class="hl">Operating income</span> is what the business itself earned, before loans and taxes. It's the best single line for judging how the company is run.</li>
+    <li><span class="hl">Net income</span>, the "bottom line", is what's left for the owners. Divide it by the number of shares and you have <span class="hl">earnings per share</span>, or EPS.</li>
+  </ul>
+  <p>Between those two lines, odd things turn up: interest, gains from selling a building, changes in the value of investments. They're real, but they say little about next year.</p>
+
+  <div class="problem" data-id="inc-p3" data-answer="1500|$1500">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A company has revenue of $9,000, cost of revenue of $2,500, research and development of $2,200, sales and marketing of $2,000, and general and administrative costs of $800 (all in thousands). What is its operating income, in thousands of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Start from revenue and subtract the other four.</details>
+    <div class="solution" hidden><p><strong>1,500</strong>, meaning $1.5 million. 9,000 − 2,500 = 6,500 of gross profit, less 5,000 of operating expenses.</p></div>
+  </div>
+
+  <div class="problem" data-id="inc-p4" data-answer="0.5|0.50|$0.50|$0.5|.5|.50|$.50|50cents">
+    <span class="qtag">Practice 4</span>
+    <p class="q">Lantern's net income is $825 thousand, and it has 1,650,000 shares. What are its earnings per share, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Mind the units: 825 thousand is 825,000.</details>
+    <div class="solution" hidden><p><strong>$0.50.</strong> 825,000 / 1,650,000. If Lantern issued more shares to pay its employees, the same profit would be split more ways and EPS would fall.</p></div>
+  </div>
+
+  <div class="mcq" data-id="inc-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company's net income doubled this year. Its operating income was flat. Which is the most likely explanation?</p>
+    <div class="choices">
+      <button type="button" data-why="That would show up in operating income, which didn't move.">Its products are selling much better</button>
+      <button type="button">Something outside the business, such as selling a building or a gain on an investment</button>
+      <button type="button" data-why="Lower engineering costs would raise operating income.">It cut its engineering budget</button>
+      <button type="button" data-why="Higher prices lift revenue, and so operating income.">It raised its prices</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which lines sit between operating income and net income?</details>
+    <div class="solution" hidden><p><strong>Something outside the business.</strong> It's real money, but you can only sell the headquarters once. Read upward from the bottom line until you find where the change came from.</p></div>
+  </div>
+
+  <h2 id="adjusted">"Adjusted" profit</h2>
+  <p>Next to the official figures, companies like to show their own versions. The official ones follow <span class="hl">GAAP</span>, the American rulebook (most other countries use a similar one called IFRS). The company's own are labeled non-GAAP or "adjusted".</p>
+  <p>The most common is <span class="hl">EBITDA</span>: earnings before interest, taxes, depreciation, and amortization. It's handy for comparing companies with different loans and tax rates. But it leaves out the cost of equipment, which for a company full of servers isn't a detail.</p>
+  <p>Software companies often leave out one more thing: <span class="hl">stock-based compensation</span>, the shares they pay employees with. The argument is that no cash left the company. The answer is that without the shares, the employees would want cash, and that every new share leaves the existing owners with a smaller slice. It's a cost. It's just paid by the shareholders directly.</p>
+  <p>Companies must show how they get from the official number to the adjusted one. That little table is one of the most useful in any report: it lists exactly what they'd rather you didn't count.</p>
+
+  <div class="mcq" data-id="inc-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company reports a GAAP operating loss of $40 million and an "adjusted" operating profit of $25 million. Its table shows $65 million of stock-based compensation added back. What's the fairest reading?</p>
+    <div class="choices">
+      <button type="button" data-why="It paid $65 million of its wage bill in shares. Take that away and most of those people would leave.">The company is really making $25 million, and the loss is a technicality</button>
+      <button type="button">The business covers its costs only if you don't count the part of its pay that shareholders cover</button>
+      <button type="button" data-why="It's allowed, as long as the official number and the steps between them are shown.">The adjusted number is illegal</button>
+      <button type="button" data-why="Not necessarily. Paying in shares saves cash, which is one of the reasons companies do it.">The company is out of cash</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>If the shares stopped, what would those employees need instead?</details>
+    <div class="solution" hidden><p><strong>It covers its costs only without that pay.</strong> The adjusted figure does tell you something: this company isn't burning much cash. But ask who is paying, and the answer is the owners, a little of their company at a time.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>MicroStrategy, 2000</h3>
+    <p>MicroStrategy sold business software in large bundles: a license, plus services and future products to be delivered over years. The rules said that when the pieces belonged together, the revenue had to be spread over the delivery. The company booked much of it at once.</p>
+    <p>On March 20, 2000, it announced that it would restate its results for 1998 and 1999. The shares fell from $260 to $86 that day, and to $33 within a month. The corrected accounts, which in the end covered 1997 as well, took out about $66 million of the $365 million in revenue it had reported. Years that had shown profits had really been losses. The contracts were genuine and the customers were real. What was wrong was the <em>when</em>, and that was enough.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Revenue counts when you deliver, not when a contract is signed or cash arrives.</li>
+    <li>Paid early: deferred revenue. Paid late: accounts receivable.</li>
+    <li>Things that last are spread over their useful life as depreciation. Someone chose that life.</li>
+    <li>Operating income shows how the business is doing. Net income includes everything else.</li>
+    <li>For any adjusted figure, find the table of what was left out.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="inc-c1" data-answer="160000|$160000|160k|$160k">
+    <span class="qtag">Challenge</span>
+    <p class="q">A customer signs a three-year deal for $360,000. The sales team calls it a $240,000 license, counted now, plus $120,000 of services spread evenly over three years. The auditors say the pieces can't be separated, so the whole $360,000 must be spread evenly. By how many dollars did the first method overstate the first year's revenue?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work out year one under each method. In the first, it's the license plus a third of the services.</details>
+    <div class="solution" hidden><p><strong>$160,000.</strong> The team's version: 240,000 + 40,000 = 280,000. The right one: 360,000 / 3 = 120,000. The same contract, and more than twice the revenue. In years two and three the difference comes back as a shortfall, which creates pressure to sign another deal like it.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="inc-c2" data-answer="87|87%|86.7|86.7%">
+    <span class="qtag">Challenge</span>
+    <p class="q">Next year Lantern's revenue grows 20%, to 12,000. Cost of revenue stays at 20% of revenue and sales and marketing at 28%, while research and administration stay at 4,000 in total. By what percent does operating income grow? (Whole percent. It was 1,200.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>New operating income: 12,000 minus 20% of it, minus 28% of it, minus 4,000.</details>
+    <div class="solution" hidden><p><strong>87%.</strong> 12,000 − 2,400 − 3,360 − 4,000 = 2,240, and 2,240 / 1,200 = 1.867. Revenue grew 20% and profit 87%, because a third of the costs didn't grow at all. It's the operating leverage from stage 1, seen in a real-looking statement, and it runs just as fast downhill.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-income">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>The balance sheet</strong>, where the gap between those two lines went.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/" target="_blank" rel="noopener">MIT 15.501: Introduction to Financial and Managerial Accounting</a><span>Lecture notes and problem sets with solutions. This stage follows its order.</span></li>
+      <li><a href="https://www.sec.gov/news/press/2000-186txt" target="_blank" rel="noopener">SEC: the case against MicroStrategy's executives</a><span>The regulator's summary, with the restated amounts.</span></li>
+      <li><a href="https://www.sec.gov/litigation/admin/34-43724" target="_blank" rel="noopener">SEC order on MicroStrategy</a><span>The contracts themselves, and which rule each one broke.</span></li>
+      <li><a href="https://microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast" target="_blank" rel="noopener">Microsoft: results for fiscal year 2026</a><span>A real income statement to practice on. You'll take it apart in lesson 5.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // One contract, three ways to pay: cash received against revenue earned.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    let kind = 'ahead';
+    const cashAt = { ahead: () => 12000, late: m => Math.max(0, m - 2) * 1000, monthly: m => m * 1000 };
+    function render() {
+      const m = +$('in-m').value, rev = 1000 * m, cash = cashAt[kind](m), gap = cash - rev;
+      $('in-m-v').textContent = m;
+      const W = innerWidth < 600 ? 340 : 600, X = v => 58 + v / 12 * (W - 80), Y = v => 175 - v / 12000 * 150;
+      const line = (f, color, dash) => `<path d="${Array.from({ length: 13 }, (_, i) => `${i ? 'L' : 'M'}${X(i)},${Y(f(i))}`).join('')}" fill="none" stroke="${color}" stroke-width="3" ${dash ? 'stroke-dasharray="7 5"' : ''}/>`;
+      $('in-chart').innerHTML = `<svg viewBox="0 0 ${W} 225" role="img" aria-label="Cash received and revenue earned over twelve months" style="width:100%;max-width:640px">
+        <path d="M58,15V175H${W - 20}" fill="none" stroke="var(--rule)"/>
+        ${[0, 6000, 12000].map(v => `<text class="gsmall" x="52" y="${Y(v) + 4}" text-anchor="end">${v ? '$' + v / 1000 + 'k' : '0'}</text>`).join('')}
+        ${[0, 6, 12].map(v => `<text class="gsmall" x="${X(v)}" y="193" text-anchor="${v === 12 ? 'end' : 'middle'}">${v ? 'month ' + v : 'start'}</text>`).join('')}
+        <line x1="${X(m)}" y1="15" x2="${X(m)}" y2="175" stroke="var(--pencil)" stroke-dasharray="4 4"/>
+        ${line(cashAt[kind], '#d9480f', false)}${line(v => v * 1000, '#2f6fd6', kind === 'monthly')}
+        <line x1="${W / 2 - 110}" y1="215" x2="${W / 2 - 85}" y2="215" stroke="#2f6fd6" stroke-width="3"/><text class="gsmall" x="${W / 2 - 79}" y="219">revenue</text>
+        <line x1="${W / 2}" y1="215" x2="${W / 2 + 25}" y2="215" stroke="#d9480f" stroke-width="3"/><text class="gsmall" x="${W / 2 + 31}" y="219">cash</text></svg>`;
+      $('in-out').innerHTML = `After ${m} ${m === 1 ? 'month' : 'months'}: revenue <strong>${usd(rev)}</strong>, cash received <strong>${usd(cash)}</strong>.<br>${
+        gap > 0 ? `You still owe the customer ${usd(gap)} of service. That's <strong>deferred revenue</strong>.` : gap < 0 ? `The customer owes you ${usd(-gap)}. That's an <strong>account receivable</strong>.` : 'Nobody owes anybody anything.'}`;
+    }
+    seg('in-k', k => { kind = k; render(); });
+    $('in-m').oninput = render;
+    render();
+  })();
+</script>
+</body>
+</html>

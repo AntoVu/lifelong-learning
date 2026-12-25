@@ -5,7 +5,8 @@ const { isReviewable, pageOf } = require('../assets/engage.js');
 
 // These need something else on their page, in a way the wording doesn't show.
 const NEEDS_PAGE = new Set(`pipe-p3 prog-p3 fn-p3 graph-p2 graph-p4 sp-p1 sp-p3 race-p2 sync-p1 db-q2 db-p4 db2-p1 db4-p2 git-q3 cx-q2 cx-p3 cx-c1 spec-p2
-  dep-c1 pat-c2 url-p3 ev-p1 bp-p1 bp-p2 bp-p3 cn-p2 dbn-p3 db-c2 lm-p3 at-p2 at-p4 at-p5 pt-q2 ovf-p3 fetch-p1 fetch-q2 lsq-p2 tn-p1 tk-c1 rev-p2 rev-p4 prc-p1 prc-q2 grad-c2 heap-p2 sched-p2 cl-p5`.split(/\s+/));
+  dep-c1 pat-c2 url-p3 ev-p1 bp-p1 bp-p2 bp-p3 cn-p2 dbn-p3 db-c2 lm-p3 at-p2 at-p4 at-p5 pt-q2 ovf-p3 fetch-p1 fetch-q2 lsq-p2 tn-p1 tk-c1 rev-p2 rev-p4 prc-p1 prc-q2 grad-c2 heap-p2 sched-p2 cl-p5
+  inc-c2`.split(/\s+/));
 
 const root = path.join(__dirname, '..');
 const files = folder => fs.readdirSync(path.join(root, folder)).filter(f => f.endsWith('.html')).sort();
