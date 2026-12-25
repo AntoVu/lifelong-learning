@@ -3,8 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 
-const root = path.join(__dirname, '..'), dir = path.join(root, 'lessons');
-const pages = fs.readdirSync(dir).filter(f => f.endsWith('.html')).map(f => ({ f, html: fs.readFileSync(path.join(dir, f), 'utf8') }));
+const root = path.join(__dirname, '..'), folders = ['lessons', 'business'];
+const pages = folders.flatMap(d => fs.readdirSync(path.join(root, d)).filter(f => f.endsWith('.html')).map(f => ({ f: `${d}/${f}`, html: fs.readFileSync(path.join(root, d, f), 'utf8') })));
 const tagsOf = html => html.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '')
   .match(/<[a-z][^\s>]*(?:\s+[^\s=>"']+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"']+))?|[^>])*>/gi) || [];
 
@@ -44,9 +44,9 @@ test('links between pages, and to sections, point at something that exists', () 
   const idsIn = file => ids[file] = ids[file] || new Set([...fs.readFileSync(file, 'utf8').matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
   for (const { f, html } of pages) for (const m of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)) {
     if (/^(https?:|mailto:)/.test(m[1])) continue;
-    const [file, hash] = m[1].split('#'), target = file ? path.resolve(dir, file) : path.join(dir, f);
+    const [file, hash] = m[1].split('#'), target = file ? path.resolve(root, path.dirname(f), file) : path.join(root, f);
     assert.ok(fs.existsSync(target), `${f}: ${m[1]}`);
-    if (hash) assert.ok(idsIn(target).has(hash), `${f}: ${m[1]}`);
+    if (hash && !target.endsWith('index.html')) assert.ok(idsIn(target).has(hash), `${f}: ${m[1]}`);
   }
 });
 

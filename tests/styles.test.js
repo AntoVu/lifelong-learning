@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path');
 
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
-const lessonClasses = () => fs.readdirSync(path.join(root, 'lessons')).map(f => [f, new Set([...read('lessons/' + f).matchAll(/<style>([\s\S]*?)<\/style>/g)]
+const lessonClasses = () => ['lessons', 'business'].flatMap(d => fs.readdirSync(path.join(root, d)).map(f => `${d}/${f}`)).map(f => [f, new Set([...read(f).matchAll(/<style>([\s\S]*?)<\/style>/g)]
   .flatMap(m => [...m[1].matchAll(/\.([a-z][\w-]*)/g)]).map(m => m[1]))]);
 
 test('engage.css styles no class that a lesson defines for itself', () => {

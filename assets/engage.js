@@ -52,6 +52,13 @@
     return a;
   }
 
+  // Reviews remember where a question lives: 'x.html' for the software course, 'business/x.html' for the business course.
+  const fileOf = pathname => {
+    const [folder, file] = decodeURIComponent(pathname).split('/').slice(-2);
+    return folder === 'lessons' ? file : `${folder}/${file}`;
+  };
+  const pageOf = file => !/^([a-z]+\/)?[\w.-]+\.html$/.test(file) ? 'index.html' : file.includes('/') ? file : `lessons/${file}`;
+
   // ---- Streaks, rest days, and comebacks ----
 
   // Call when a page opens. Covers missed days with rest days if there are enough of them, or offers a comeback.
@@ -257,7 +264,7 @@
   ];
   extra.forEach(a => { if (!P.ACHIEVEMENTS.some(x => x.id === a.id)) P.ACHIEVEMENTS.push(a); });
 
-  const api = { GOALS, REST_MAX, REST_EVERY, COMEBACK_ANSWERS, GAPS, SESSION, REVIEW_XP, QUESTS, TIERS, data, daysBetween, settle, activity, isReviewable,
+  const api = { GOALS, REST_MAX, REST_EVERY, COMEBACK_ANSWERS, GAPS, SESSION, REVIEW_XP, QUESTS, TIERS, data, fileOf, pageOf, daysBetween, settle, activity, isReviewable,
     schedule, seed, due, session, grade, quests, progress, level, levelStart, drawCard, traceNumber, traceOf, tryTrace, shareText, weekXp, bestWeek, reminder };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Engage = api;

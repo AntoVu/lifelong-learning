@@ -46,8 +46,8 @@ test('theme ids are unique, and each has a look and ten ranks or none', () => {
 });
 
 test('pages follow the theme, not only the device', () => {
-  const dir = path.join(__dirname, '..', 'lessons');
-  for (const f of fs.readdirSync(dir)) {
+  for (const folder of ['lessons', 'business']) for (const f of fs.readdirSync(path.join(__dirname, '..', folder))) {
+    const dir = path.join(__dirname, '..', folder);
     assert.ok(!fs.readFileSync(path.join(dir, f), 'utf8').includes('prefers-color-scheme'), `${f}: use :root[data-scheme="dark"] instead`);
   }
 });

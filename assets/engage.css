@@ -108,3 +108,11 @@ main.session { padding-top: 2.5rem; padding-bottom: 3rem; }
   .topbar .brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   html[data-theme] .topbar .brand { font-size: .95rem; }
 }
+
+/* Course tabs on the map */
+.courses { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.2rem; border-bottom: 2px solid var(--ink); }
+.courses button { font: 650 1.02rem var(--sans); color: var(--ink-2); background: none; border: 2px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; padding: .5rem 1rem; margin-bottom: -2px; cursor: pointer; }
+.courses button:hover { color: var(--ink); background: var(--code-bg); }
+.courses button[aria-pressed="true"] { color: var(--ink); background: var(--panel); border-color: var(--ink); box-shadow: 0 2px 0 var(--panel); }
+#intro small { display: block; margin-top: .5rem; font: .9rem var(--sans); }
+@media (max-width: 600px) { .courses button { padding: .45rem .7rem; font-size: .95rem; } }

@@ -99,6 +99,10 @@
     '91-transformers.html': 'xf-p1 xf-q1 xf-p2 xf-q2 xf-p3 xf-p4 xf-p5 xf-p6 xf-q3 xf-c1 xf-c2',
     '92-pretraining.html': 'pt-q1 pt-p1 pt-p2 pt-p3 pt-p4 -pt-q2 pt-q3 pt-c1 pt-c2',
     '93-post-training.html': 'po-q1 po-p1 po-p2 po-q2 po-q3 po-p3 po-c1 po-c2',
+    'business/01-revenue-and-margin.html': 'rev-p1 -rev-p2 rev-q1 rev-q2 rev-p3 -rev-p4 rev-q3 rev-p5 rev-q4 rev-c1 rev-c2',
+    'business/02-subscriptions.html': 'sbn-p1 sbn-p2 sbn-q1 sbn-p3 sbn-q2 sbn-p4 sbn-p5 sbn-q3 sbn-p6 sbn-q4 sbn-c1 sbn-c2',
+    'business/03-pricing.html': 'prc-q1 -prc-p1 prc-p2 -prc-q2 -prc-p3 prc-q3 prc-q4 -prc-c1 prc-c2',
+    'business/04-ai-economics.html': 'aib-p1 aib-p2 aib-q1 -aib-p3 aib-p4 aib-q2 aib-p5 aib-q3 aib-q4 aib-c1 aib-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;

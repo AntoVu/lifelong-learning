@@ -84,7 +84,8 @@
 <main class="wide">
   <section class="hero">
     <h1>The Pursuit of Lifelong Learning</h1>
-    <p>A broad, self-paced course through software engineering and AI, built from what the best university programs teach in common. Each stage builds on the last, from a single bit to the systems shaping where AI goes next.</p>
+    <div class="courses" id="courses" role="group" aria-label="Course"></div>
+    <p id="intro"></p>
     <div class="next" id="next"></div>
   </section>
 
@@ -108,19 +109,39 @@
 <script src="assets/progress.js"></script>
 <script src="assets/engage.js"></script>
 <script src="assets/curriculum.js"></script>
+<script src="assets/courses.js"></script>
 <script src="assets/questions.js"></script>
 <script src="assets/cards.js"></script>
 <script src="assets/ui.js"></script>
 <script>
   // Render the route, the next-lesson card, and the achievement shelf from saved progress.
+  // Which course is showing: the #hash in the address (lessons link back with one), or the last one picked.
+  let course = COURSES.find(c => c.id === location.hash.slice(1)) || COURSES.find(c => { try { return c.id === localStorage.getItem('lifelong.course'); } catch { return false; } }) || COURSES[0];
+  function pick(c) {
+    course = c;
+    try { localStorage.setItem('lifelong.course', c.id); } catch { /* private mode */ }
+    history.replaceState(null, '', '#' + c.id);
+    document.getElementById('route').innerHTML = '';
+    UI.refresh();
+  }
+  addEventListener('hashchange', () => { const c = COURSES.find(c => c.id === location.hash.slice(1)); if (c && c !== course) pick(c); });
+
   function render(s) {
-    const all = CURRICULUM.flatMap(st => st.lessons || []);
+    const tabs = document.getElementById('courses');
+    if (tabs.dataset.on !== course.id) {
+      tabs.dataset.on = course.id;
+      tabs.innerHTML = COURSES.map(c => `<button type="button" aria-pressed="${c === course}">${c.name}</button>`).join('');
+      [...tabs.children].forEach((b, i) => { b.onclick = () => { pick(COURSES[i]); tabs.children[i].focus(); }; });
+      document.getElementById('intro').innerHTML = course.intro + (course.note ? ` <small>${course.note}</small>` : '');
+    }
+    const stages = course.stages, all = stages.flatMap(st => st.lessons || []);
     const next = all.find(l => l.href && !s.lessons[l.id]);
+    const begun = course.first === 0 ? Object.keys(s.solved).length : all.some(l => s.lessons[l.id]) || Object.values(s.engage?.review || {}).some(r => r.file.startsWith(course.id + '/'));
     const stageDone = st => st.lessons && st.lessons.every(l => s.lessons[l.id]);
-    const current = CURRICULUM.findIndex(st => !stageDone(st));
+    const current = stages.findIndex(st => !stageDone(st));
 
     document.getElementById('next').innerHTML = next
-      ? `<div><small>${Object.keys(s.solved).length ? 'Up next' : 'Start here'}</small><strong>${next.title}</strong></div><a class="btn" href="${next.href}">${Object.keys(s.solved).length ? 'Continue lesson' : 'Start lesson'}</a>`
+      ? `<div><small>${begun ? 'Up next' : 'Start here'}</small><strong>${next.title}</strong></div><a class="btn" href="${next.href}">${begun ? 'Continue lesson' : 'Start lesson'}</a>`
       : `<div><small>All written lessons finished</small><strong>New lessons are on the way.</strong></div>`;
 
     // Re-rendering (after progress changes) must not snap open stages shut.
@@ -134,7 +155,8 @@
       const total = (Progress.CHALLENGES[l.id] || []).length;
       return total ? `Finished · challenges ${earned(l)}/${total}` : 'Finished';
     };
-    route.innerHTML = CURRICULUM.map((st, i) => {
+    route.innerHTML = stages.map((st, i) => {
+      const n = i + course.first;
       const mastered = st.lessons && Progress.stageReady(st.lessons.map(l => l.id)) && st.lessons.every(l => tier(l) === 'mastered');
       const cls = (stageDone(st) ? 'done' : i === current ? 'current' : '') + (mastered ? ' mastered' : '');
       const finished = st.lessons ? st.lessons.filter(l => s.lessons[l.id]).length : 0;
@@ -143,8 +165,8 @@
         <ol class="lessons">${st.lessons.map((l, j) => `
         <li><span class="n ${tier(l) === 'todo' ? '' : tier(l)}" title="${{ todo: '', finished: 'Finished', mastered: 'Mastered: finished, with every challenge solved' }[tier(l)]}">${j + 1}</span>${l.href ? `<a href="${l.href}">${l.title}</a>` : `<span class="planned">${l.title}</span>`}
         <span class="meta">${meta(l)}</span></li>`).join('')}</ol></details>` : '';
-      return `<li class="stop ${cls}"><span class="dot" aria-hidden="true">${i}</span>
-        <h3>Stage ${i}: ${st.title}</h3><p>${st.summary}</p>
+      return `<li class="stop ${cls}"><span class="dot" aria-hidden="true">${n}</span>
+        <h3>Stage ${n}: ${st.title}</h3><p>${st.summary}</p>
         <div class="src">Draws on ${st.sources.join(', ')}</div>${lessons}</li>`;
     }).join('');
 

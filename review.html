@@ -18,6 +18,7 @@
 <script src="assets/progress.js"></script>
 <script src="assets/engage.js"></script>
 <script src="assets/curriculum.js"></script>
+<script src="assets/courses.js"></script>
 <script src="assets/questions.js"></script>
 <script src="assets/cards.js"></script>
 <script src="assets/ui.js"></script>
@@ -42,7 +43,7 @@
       root.innerHTML = `<h1>Review</h1>
         <div class="pips" role="img" aria-label="Question ${at + 1} of ${queue.length}">${queue.map((_, i) => `<i class="${results[i] || (i === at ? 'now' : '')}"></i>`).join('')}</div>
         <div class="where"><span>${Today.titleOf(q.file) || 'From an earlier lesson'}</span><span>${at + 1} of ${queue.length}</span></div>
-        <iframe title="Review question ${at + 1}" src="lessons/${encodeURIComponent(q.file)}?review=${encodeURIComponent(q.id)}"></iframe>
+        <iframe title="Review question ${at + 1}" src="${encodeURI(E.pageOf(q.file))}?review=${encodeURIComponent(q.id)}"></iframe>
         <div class="after-answer" aria-live="polite"></div>`;
     }
 
@@ -56,7 +57,7 @@
       const days = E.daysBetween(day, UI.state.engage.review[q.id].due);
       const box = root.querySelector('.after-answer');
       box.innerHTML = `<span>${mode === 'first' ? `You remembered. It comes back in ${days} days.` : 'It comes back tomorrow, while it\'s fresh.'}
-        <a href="lessons/${encodeURIComponent(q.file)}${q.section ? '#' + encodeURIComponent(q.section) : ''}">Reread the section</a></span>
+        <a href="${encodeURI(E.pageOf(q.file))}${q.section ? '#' + encodeURIComponent(q.section) : ''}">Reread the section</a></span>
         <button type="button" class="btn">${at + 1 < queue.length ? 'Next question' : 'Finish review'}</button>`;
       root.querySelector('.pips').children[at].className = mode;
       box.querySelector('button').onclick = () => { at++; show(); };

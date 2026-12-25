@@ -9,7 +9,7 @@ const TRACES = require('../assets/traces.js');
 const CARDS = require('../assets/cards.js');
 const QUESTIONS = require('../assets/questions.js');
 
-const lesson = f => path.join(__dirname, '..', 'lessons', f);
+const lesson = f => path.join(__dirname, '..', E.pageOf(f));
 const learnOn = (s, days) => days.forEach(d => { P.solve(s, 'x' + d, 'first', d); E.activity(s, d); });
 const run = (from, n) => Array.from({ length: n }, (_, i) => P.shift(from, i));
 

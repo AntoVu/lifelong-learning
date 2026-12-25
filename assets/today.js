@@ -6,8 +6,11 @@
   const save = () => P.save(state);
   const e = () => E.data(state);
   const base = document.currentScript.src.replace(/assets\/today\.js.*$/, '');
-  const lessons = (window.CURRICULUM || []).flatMap(st => st.lessons || []);
-  const titleOf = file => lessons.find(l => l.href === `lessons/${file}`)?.title;
+  const inCourse = c => c.stages.flatMap(st => st.lessons || []);
+  const courses = window.COURSES || [], lessons = courses.flatMap(inCourse);
+  // The course the learner is looking at: the open lesson's, or the tab chosen on the map.
+  const courseOf = id => courses.find(c => inCourse(c).some(l => l.id === id)) || courses[0];
+  const titleOf = file => lessons.find(l => l.href === E.pageOf(file))?.title;
   const make = (tag, cls, html = '') => { const el = document.createElement(tag); if (cls) el.className = cls; el.innerHTML = html; return el; };
   const s = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const quiet = () => e().quiet;
@@ -58,7 +61,7 @@
     if (session) { n.classList.add('below'); session.after(n); } else document.body.append(n);
   }
 
-  const cardHtml = c => `<div class="fact"><b>${c.name}</b><p>${c.fact}</p><a href="${base}lessons/${c.page}">${titleOf(c.page) || 'The lesson'}</a></div>`;
+  const cardHtml = c => `<div class="fact"><b>${c.name}</b><p>${c.fact}</p><a href="${base}${E.pageOf(c.page)}">${titleOf(c.page) || 'The lesson'}</a></div>`;
 
   function goalReached() {
     const card = quiet() ? null : E.drawCard(state, window.CARDS || [], today());
@@ -82,7 +85,7 @@
   }
 
   document.addEventListener('answered', ({ detail: { id, mode, box } }) => {
-    const file = decodeURIComponent(location.pathname.split('/').pop());
+    const file = E.fileOf(location.pathname);
     const listed = ` ${window.QUESTIONS?.[file] || ''} `;
     const usable = listed.includes(` ${id} `) || !listed.includes(` -${id} `) && E.isReviewable(box.querySelector('.q').textContent);
     if (usable) E.schedule(state, id, file, mode, today());
@@ -163,10 +166,10 @@
       ${own.length ? `<div class="facts">${own.sort((a, b) => d.cards[b.id].localeCompare(d.cards[a.id])).map(cardHtml).join('')}</div>` : ''}`;
 
     // How far into the next lesson the learner already is: a started lesson pulls harder than a new one.
-    const link = document.querySelector('#next a'), next = lessons.find(l => l.href && !state.lessons[l.id]);
+    const link = document.querySelector('#next a'), next = lessons.find(l => l.href === link?.getAttribute('href'));
     if (link && next && !document.querySelector('#next .meter')) {
       const challenges = P.CHALLENGES[next.id] || [];
-      const ids = (window.QUESTIONS?.[next.href.replace('lessons/', '')] || '').split(' ').map(id => id.replace(/^-/, '')).filter(id => id && !challenges.includes(id));
+      const ids = (window.QUESTIONS?.[next.href.replace(/^lessons\//, '')] || '').split(' ').map(id => id.replace(/^-/, '')).filter(id => id && !challenges.includes(id));
       const done = ids.filter(id => state.solved[id]).length;
       if (done) link.previousElementSibling.append(make('div', 'meter', `<i style="width:${done / ids.length * 100}%"></i>`), make('small', '', `${done} of ${ids.length} checks done`));
     }
@@ -185,8 +188,8 @@
   function drawFinish() {
     const btn = document.querySelector('[data-finish]');
     if (!btn || !state.lessons[btn.dataset.finish] || document.querySelector('.after')) return;
-    const i = lessons.findIndex(l => l.id === btn.dataset.finish), next = lessons.slice(i + 1).find(l => l.href && !state.lessons[l.id]);
-    const file = decodeURIComponent(location.pathname.split('/').pop());
+    const own = inCourse(courseOf(btn.dataset.finish)), i = own.findIndex(l => l.id === btn.dataset.finish), next = own.slice(i + 1).find(l => l.href && !state.lessons[l.id]);
+    const file = E.fileOf(location.pathname);
     const back = Object.values(e().review).filter(r => r.file === file);
     // Some lessons already end with their own "Next:" line.
     const finish = btn.parentElement, teaser = [...finish.querySelectorAll('p')].some(p => /^\s*Next:/.test(p.textContent));
