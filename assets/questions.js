@@ -107,6 +107,7 @@
     'business/2-2-balance-sheet.html': 'bal-p1 bal-q1 bal-p2 bal-q2 bal-p3 bal-p4 bal-q3 bal-p5 bal-q4 bal-c1 -bal-c2',
     'business/2-3-cash-flow.html': 'cfs-q1 cfs-q2 cfs-p1 cfs-q3 cfs-p2 cfs-p3 cfs-q4 cfs-c1 cfs-c2',
     'business/2-4-ratios.html': 'rat-p1 rat-p2 rat-q1 rat-p3 rat-q2 rat-p4 rat-q3 rat-p5 rat-p6 rat-q4 rat-c1 rat-c2',
+    'business/2-5-annual-report.html': 'ten-q1 -ten-p1 -ten-p2 ten-q2 -ten-p3 -ten-p4 -ten-q3 ten-q4 -ten-c1 -ten-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;

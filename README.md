@@ -102,7 +102,7 @@ banking, and careers. It teaches how things work; it isn't personal financial, t
 | Stage | Topic | Status |
 |---|---|---|
 | 1 | How a software business works | 4 lessons |
-| 2 | Reading the numbers | 4 of 5 lessons |
+| 2 | Reading the numbers | 5 lessons |
 | 3 | Marketing and sales | Coming soon |
 | 4 | Money over time | Coming soon |
 | 5 | Your own money | Coming soon |

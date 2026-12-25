@@ -25,7 +25,7 @@
         { id: 'biz-balance', title: 'The balance sheet', href: 'business/2-2-balance-sheet.html', minutes: 45 },
         { id: 'biz-cash', title: 'The cash flow statement', href: 'business/2-3-cash-flow.html', minutes: 40 },
         { id: 'biz-ratios', title: 'Ratios and comparisons', href: 'business/2-4-ratios.html', minutes: 45 },
-        { id: 'biz-report', title: 'Reading a real annual report', minutes: 50 },
+        { id: 'biz-report', title: 'Reading a real annual report', href: 'business/2-5-annual-report.html', minutes: 50 },
       ],
     },
     { title: 'Marketing and sales', summary: 'Finding who has the problem, positioning, channels, funnels, and how large deals are sold.', sources: ['MIT 15.810', 'OpenStax', 'case studies'] },
@@ -44,6 +44,7 @@
     'biz-pricing': ['prc-c1', 'prc-c2'], 'biz-ai': ['aib-c1', 'aib-c2'],
     'biz-income': ['inc-c1', 'inc-c2'], 'biz-balance': ['bal-c1', 'bal-c2'],
     'biz-cash': ['cfs-c1', 'cfs-c2'], 'biz-ratios': ['rat-c1', 'rat-c2'],
+    'biz-report': ['ten-c1', 'ten-c2'],
   };
 
   const COURSES = [
