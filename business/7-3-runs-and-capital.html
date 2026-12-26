@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runs, capital, and safety | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rn-ctl { display: grid; grid-template-columns: 11rem 1fr 5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .rn-ctl input { width: 100%; accent-color: var(--ink); }
+  .rn-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .rn-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .rn-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .rn-ctl span { grid-column: 2; } }
+  .rn-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .rn-out strong { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 7: How banks work, lesson 3 of 7</div>
+    <h1>Runs, capital, and safety</h1>
+    <p class="lede">On a Thursday in March 2023, customers of a 40-year-old bank tried to take out $42 billion in a single day, mostly by tapping on their phones. By Friday lunchtime the bank didn't exist. It hadn't gambled on anything exotic. It owned bonds, most of them backed by the government. This lesson explains why sensible people run, why a run can kill a bank that looked fine the week before, and what has been built to prevent it.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="rn-title">
+    <h2 id="rn-title" style="margin-top:0">Survive a run</h2>
+    <div class="try">Your bank has $100 billion: $10 billion in cash, $40 billion in bonds, and $50 billion in loans. It owes depositors $90 billion, and $10 billion belongs to the owners. Set how far the bonds have fallen below what you paid. Then let depositors start leaving. You pay them with cash first, then by selling bonds, then by selling loans in a hurry at a 20% discount. Nothing is graded.</div>
+    <div class="rn-ctl">
+      <label for="rn-l">Bonds worth less by</label><input type="range" id="rn-l" min="0" max="30" step="1" value="5"><span id="rn-l-v"></span>
+      <label for="rn-w">Depositors who leave</label><input type="range" id="rn-w" min="0" max="100" step="1" value="10"><span id="rn-w-v"></span>
+    </div>
+    <div id="rn-chart" style="margin-top:.8rem"></div>
+    <div class="rn-out" id="rn-out" aria-live="polite"></div>
+  </section>
+
+  <p>With the bonds down 5%, the bank can pay out a surprising amount. With them down 20%, it's finished once about half the depositors leave, and it had almost nothing to spare before the first one did. Now look at it from a depositor's side: if you suspect that's the situation, when should you leave? First.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Tell a bank that's out of cash from one that's out of money.</li>
+      <li>Explain why running can be sensible for each depositor and a disaster for all of them.</li>
+      <li>Calculate a capital ratio with risk weights.</li>
+      <li>Name the main protections, and what each one doesn't cover.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#two">Two ways to fail</a></li>
+      <li><a href="#runs">Why sensible people run</a></li>
+      <li><a href="#capital">Capital: whose money is lost first</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="two">Two ways to fail</h2>
+  <p>A bank can get into trouble in two different ways, and people mix them up constantly:</p>
+  <ul>
+    <li><span class="hl">Illiquid</span>: it has enough assets, but can't turn them into cash quickly. Its loans are good. They just won't be repaid this week.</li>
+    <li><span class="hl">Insolvent</span>: its assets are worth less than what it owes. No amount of time will fix that.</li>
+  </ul>
+  <p>The cure for the first is a loan. The cure for the second is new owners. The trouble is that from outside, on a Thursday afternoon, nobody can tell which one they're looking at. And the first can become the second. To raise cash fast, a bank sells what it owns at whatever price it can get, and those losses eat its equity.</p>
+
+  <div class="mcq" data-id="run-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A bank owns $50 billion of good loans and $2 billion of cash, and owes depositors $45 billion. They ask for $5 billion by tonight. What is it?</p>
+    <div class="choices">
+      <button type="button" data-why="Its assets are worth $52 billion, and it owes $45 billion. It has more than enough. Just not tonight.">Insolvent</button>
+      <button type="button">Illiquid: it has the money, but not in cash</button>
+      <button type="button" data-why="Its assets are worth more than its debts, so it isn't insolvent, unless it's forced to sell the loans cheaply.">Both</button>
+      <button type="button" data-why="It needs $5 billion and has $2 billion. That's a real problem by midnight.">Neither</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare everything it owns with everything it owes. Then compare cash with what's needed today.</details>
+    <div class="solution" hidden><p><strong>Illiquid.</strong> Someone could safely lend it $3 billion against those loans. That's the job of a central bank.</p></div>
+  </div>
+
+  <div class="problem" data-id="run-p1" data-answer="3|$3|3billion|$3billion|3b|$3b">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A bank needs $27 billion for depositors, and has to raise all of it by selling bonds. The bonds now sell for 10% less than it paid. How large a loss does it take, in billions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>To raise 27 at 90 cents on the dollar, how much must it sell, at the price it paid?</details>
+    <div class="solution" hidden><p><strong>$3 billion.</strong> It sells bonds that cost $30 billion and gets 27. Until that day, the loss may have sat quietly in a footnote. Selling makes it real, and makes it news.</p></div>
+  </div>
+
+  <h2 id="runs">Why sensible people run</h2>
+  <p>Imagine you hear a rumor about your bank. You think it's probably false. Should you take your money out?</p>
+  <p>If the bank is fine and you leave, you've lost half an hour. If it's not fine and you stay, you may lose your savings. Everyone else is doing the same sum. And if enough of them leave, the bank fails <em>even if the rumor was false</em>, because no bank keeps enough cash to pay everyone at once. So the rumor makes itself true. Three economists won a Nobel Prize in 2022, partly for working this out.</p>
+  <p>It isn't stupidity or panic. Each person is being reasonable, and the result is a disaster for all of them. The way out is to remove the reason to be first:</p>
+  <ul>
+    <li><span class="hl">Deposit insurance.</span> In the United States the FDIC covers $250,000 per depositor, per bank, for each type of ownership. If you're covered, there's nothing to run from.</li>
+    <li><span class="hl">Lender of last resort.</span> The central bank lends cash to banks against good assets, so that a sound one doesn't have to sell in a hurry.</li>
+  </ul>
+  <p>Both have a side effect. If someone else carries the losses, why should depositors care what the bank does with their money? That's called <span class="hl">moral hazard</span>, and it's the main argument for the next section.</p>
+
+  <div class="mcq" data-id="run-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Why might you withdraw your money from a bank that you believe is healthy?</p>
+    <div class="choices">
+      <button type="button" data-why="Perhaps, but that's not why people leave in a hurry.">Because healthy banks pay less interest</button>
+      <button type="button">Because if others leave first, even a healthy bank could fail with your money in it</button>
+      <button type="button" data-why="Insurance doesn't run out for the covered part. It's the reason covered depositors can stay calm.">Because deposit insurance runs out in a run</button>
+      <button type="button" data-why="What matters isn't only what you believe, but what you think others will do.">There's no sensible reason</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does your outcome depend on, besides the bank's own condition?</details>
+    <div class="solution" hidden><p><strong>Because of the others.</strong> You don't have to believe the rumor. You only have to believe that other people might.</p></div>
+  </div>
+
+  <div class="problem" data-id="run-p2" data-answer="650000|$650000|650k|$650k|650000$">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A small company keeps $900,000 in one account in its own name at one American bank. How much of it is above the $250,000 insurance limit, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Subtract the limit.</details>
+    <div class="solution" hidden><p><strong>$650,000.</strong> That's money for salaries, which is why companies were first out of the door in 2023. Businesses manage this by spreading deposits across banks, or by using services that do it for them.</p></div>
+  </div>
+
+  <h2 id="capital">Capital: whose money is lost first</h2>
+  <p>The second line of defense is equity, which in banking is called <span class="hl">capital</span>. When loans go bad, the owners' money is used up first, and depositors are untouched until it's gone. So regulators insist on a minimum.</p>
+  <p>You'll often hear that banks must "hold" or "set aside" capital, as if it were cash in a safe. It isn't. Capital describes where the bank's money <em>came from</em>: owners rather than lenders. A bank with 10% capital can lend out all of it.</p>
+  <p>Not every asset is equally risky, so each gets a <span class="hl">risk weight</span>. Cash and U.S. government bonds count as 0%, a typical mortgage around 50%, an ordinary business loan 100%. Add up the weighted amounts, and divide the bank's best capital by that:</p>
+  <p style="text-align:center" class="mono">capital ratio = capital / risk-weighted assets</p>
+  <p>The version you'll hear about most is <span class="hl">CET1</span>, which counts only common equity. In the United States the bare minimum is 4.5%, and extra buffers push large banks to roughly twice that or more. The detailed rules were being rewritten during 2026, so look up the current ones before quoting them.</p>
+
+  <div class="problem" data-id="run-p3" data-answer="12.3|12.3%">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A bank has $8 billion of capital. It owns $20 billion of cash and government bonds (weight 0%), $50 billion of mortgages (50%), and $40 billion of business loans (100%). What is its capital ratio, in percent? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Risk-weighted assets: 20 × 0 + 50 × 0.5 + 40 × 1.</details>
+    <div class="solution" hidden><p><strong>12.3%.</strong> 8 / 65. Without the weights it would be 8 / 110 = 7.3%. Both numbers are used, because each has a blind spot.</p></div>
+  </div>
+
+  <div class="mcq" data-id="run-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Government bonds have a risk weight of 0%. What does that leave out?</p>
+    <div class="choices">
+      <button type="button" data-why="They very rarely do. That's the risk the weight has in mind, and zero is about right for it.">That governments of rich countries often fail to pay</button>
+      <button type="button">That the bonds can lose a lot of value when interest rates rise</button>
+      <button type="button" data-why="They do, but that's income, not a risk.">That the bonds pay interest</button>
+      <button type="button" data-why="Safe from default. You saw in the last lesson what a jump in rates does to them.">Nothing: they're perfectly safe</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Think back to lesson 2. What can go wrong with a bond that will certainly be repaid?</details>
+    <div class="solution" hidden><p><strong>Interest rate risk.</strong> The weight measures the danger of not being repaid. A bank could fill itself with 30-year government bonds and look perfect by this ratio. One came close.</p></div>
+  </div>
+
+  <div class="mcq" data-id="run-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A bank's capital falls close to the minimum. Which of these would raise its capital ratio?</p>
+    <div class="choices">
+      <button type="button" data-why="More loans with the same capital makes the ratio worse.">Taking in more deposits and lending them out</button>
+      <button type="button">Selling new shares, or making fewer loans</button>
+      <button type="button" data-why="Cash has a weight of zero wherever it sits.">Moving its cash to a different bank</button>
+      <button type="button" data-why="That hands capital back to the owners. The ratio falls.">Paying a larger dividend</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The ratio is capital over risky assets. What raises the top or shrinks the bottom?</details>
+    <div class="solution" hidden><p><strong>Sell shares or lend less.</strong> In a recession banks do the second, because nobody wants to buy their shares. That's how trouble at banks becomes trouble for everybody else: good companies are refused loans.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Silicon Valley Bank, 2023</h3>
+    <p>Silicon Valley Bank was where startups kept their money. When investors poured cash into startups in 2020 and 2021, the bank's deposits exploded. It couldn't lend that much that fast, so it bought long-term bonds, at the lowest interest rates in history. By the end of 2022 more than half its assets were bonds, against a quarter at similar banks. And about 94% of its deposits were above the insurance limit.</p>
+    <p>Then rates rose faster than they had in 40 years. The bonds lost value, and startups began spending the cash they'd deposited. On Wednesday, March 8, 2023, the bank announced that it had sold $21 billion of bonds at a loss of $1.8 billion and wanted to raise new capital. Its customers all knew each other, shared investors, and sat in the same group chats. On Thursday they withdrew over $40 billion. The bank expected another $100 billion of requests on Friday. Regulators closed it that morning.</p>
+    <p>Every piece is in this stage: borrowing short and lending long, duration, losses that hadn't been shown, deposits with a reason to run. The Fed's own review blamed the bank's managers, and also its own supervisors, who had seen the problems and moved too slowly.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Illiquid means short of cash. Insolvent means short of value. A run can turn one into the other.</li>
+    <li>In a run, each person is being sensible. Insurance works by removing the reason to be first.</li>
+    <li>FDIC insurance covers $250,000 per depositor, per bank, per type of ownership.</li>
+    <li>Capital is where the money came from, not cash in a safe. It takes the losses first.</li>
+    <li>Risk weights measure the danger of not being repaid. They can miss interest rate risk.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="run-c1" data-answer="15|$15|15billion|$15billion|15b|$15b">
+    <span class="qtag">Challenge</span>
+    <p class="q">A bank has $8 billion of capital and $65 billion of risk-weighted assets, and wants to keep its ratio at 10% or more. How many more billions of dollars of business loans (weight 100%) can it make?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>With $8 billion of capital, how large can risk-weighted assets be at exactly 10%?</details>
+    <div class="solution" hidden><p><strong>$15 billion.</strong> 8 / 0.10 = 80, and 80 − 65 = 15. If it made mortgages with a weight of 50% instead, it could lend $30 billion. The rules don't only keep banks safe. They quietly steer what the whole country can borrow for.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="run-c2" data-answer="4|$4|4billion|$4billion|4b|$4b">
+    <span class="qtag">Challenge</span>
+    <p class="q">A bank owns $10 billion of cash, bonds that cost $40 billion and now sell for 15% less, and $50 billion of loans. It has $10 billion of equity on its books. Depositors take out as much as it can pay without touching the loans. How much equity is left afterward, in billions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>It sells every bond. What is the loss, and who takes it?</details>
+    <div class="solution" hidden><p><strong>$4 billion.</strong> It raises 10 + 34 = $44 billion and takes a $6 billion loss, so 10 − 6 = 4. What remains is $50 billion of loans, $46 billion of deposits, and no cash at all. It has survived the day, and the remaining depositors have an even better reason to leave tomorrow.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-runs">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Lending and credit risk</strong>, the other way banks lose money, and the older one.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.federalreserve.gov/publications/2023-april-svb-key-takeaways.htm" target="_blank" rel="noopener">Federal Reserve: review of Silicon Valley Bank</a><span>Two pages of key points from an unusually frank report.</span></li>
+      <li><a href="https://federalreserve.gov/publications/2023-April-SVB-Evolution-of-Silicon-Valley-Bank.htm" target="_blank" rel="noopener">Federal Reserve: how Silicon Valley Bank got there</a><span>Charts of its deposits, bonds, and hidden losses.</span></li>
+      <li><a href="https://www.fdic.gov/news/speeches/2023/spmar2923.html" target="_blank" rel="noopener">FDIC: testimony on the 2023 bank failures</a><span>The week hour by hour, from the agency that had to clean up.</span></li>
+      <li><a href="https://www.congress.gov/crs-product/R47447" target="_blank" rel="noopener">Congressional Research Service: Bank capital requirements, a primer</a><span>Explains the rules for people who have to vote on them.</span></li>
+      <li><a href="https://www.federalreserve.gov/publications/files/large-bank-capital-requirements-20260624.pdf" target="_blank" rel="noopener">Federal Reserve: large bank capital requirements, 2026</a><span>The actual requirement for each large bank.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // A run: pay with cash, then bonds at a loss, then loans at a 20% discount.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    function render() {
+      const fall = +$('rn-l').value / 100, share = +$('rn-w').value / 100;
+      $('rn-l-v').textContent = Math.round(fall * 100) + '%'; $('rn-w-v').textContent = Math.round(share * 100) + '%';
+      let need = 90 * share, cash = 10, bonds = 40, loans = 50, loss = 0;
+      const use = Math.min(cash, need); cash -= use; need -= use;
+      const sellB = Math.min(bonds, need / (1 - fall)); bonds -= sellB; need -= sellB * (1 - fall); loss += sellB * fall;
+      const sellL = Math.min(loans, need / .8); loans -= sellL; need -= sellL * .8; loss += sellL * .2;
+      const owed = 90 * (1 - share) + need, booked = 10 - loss, honest = booked - bonds * fall;
+      const W = innerWidth < 600 ? 340 : 600, s = (W - 90) / 100, parts = [[cash, 'cash', 'var(--hl)', '#1b2a41'], [bonds, 'bonds', '#2f6fd6', '#fff'], [loans, 'loans', '#b9d0f5', '#1b2a41']];
+      const row = (y, items) => { let x = 80; return items.map(([v, name, color, ink]) => { const w = Math.max(0, v * s), out = v > .05 ? `<rect x="${x}" y="${y}" width="${w}" height="34" fill="${color}" stroke="var(--ink)"/>${w > 44 ? `<text class="gsmall" x="${x + w / 2}" y="${y + 21}" text-anchor="middle" style="fill:${ink}">${name} ${v.toFixed(0)}</text>` : ''}` : ''; x += w; return out; }).join(''); };
+      $('rn-chart').innerHTML = `<svg viewBox="0 0 ${W} 100" role="img" aria-label="What the bank has left and what it still owes, in billions" style="width:100%;max-width:640px">
+        <text class="gsmall" x="72" y="27" text-anchor="end">has</text>${row(6, parts)}
+        <text class="gsmall" x="72" y="77" text-anchor="end">owes, owns</text>${row(56, [[owed, 'deposits', '#ea9a6b', '#1b2a41'], [Math.max(0, booked), 'equity', 'var(--good)', 'var(--paper)']])}</svg>`;
+      $('rn-out').innerHTML = `Paid out: <strong>$${(90 * share - need).toFixed(1)} billion</strong>. Losses from selling: $${loss.toFixed(1)} billion. Equity on the books: <strong>$${Math.max(0, booked).toFixed(1)} billion</strong>, and ${honest < -.05 ? '−' : ''}$${Math.abs(honest).toFixed(1)} billion if the remaining bonds were counted at today's price.<br>${
+        booked <= 0 || need > .05 ? '<strong>Failed.</strong> The bank can no longer cover what it owes.' : honest <= 0 ? 'Still open, and already insolvent if anyone looks closely at the bonds. The careful depositors have.' : loss > 0 ? 'Still standing, and everyone can now see the loss.' : 'Cash covers it. An ordinary day.'}`;
+    }
+    $('rn-l').oninput = render; $('rn-w').oninput = render;
+    render();
+  })();
+</script>
+</body>
+</html>
