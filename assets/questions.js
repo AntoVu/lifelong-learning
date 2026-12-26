@@ -112,6 +112,7 @@
     'business/7-2-rates-and-bonds.html': 'bnd-p1 bnd-q1 bnd-p2 bnd-q2 bnd-p3 bnd-p4 bnd-q3 bnd-p5 bnd-c1 bnd-c2',
     'business/7-3-runs-and-capital.html': 'run-q1 run-p1 run-q2 -run-p2 run-p3 run-q3 run-q4 run-c1 run-c2',
     'business/7-4-credit.html': 'crd-p1 crd-q1 crd-p2 crd-p3 crd-q2 crd-q3 crd-p4 crd-q4 crd-c1 crd-c2',
+    'business/7-5-payments.html': 'pay-p1 pay-q1 pay-q2 pay-q3 pay-p2 -pay-p3 pay-q4 pay-p4 pay-c1 pay-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;

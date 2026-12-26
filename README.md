@@ -107,7 +107,7 @@ banking, and careers. It teaches how things work; it isn't personal financial, t
 | 4 | Money over time | Coming soon |
 | 5 | Your own money | Coming soon |
 | 6 | Investing | Coming soon |
-| 7 | How banks work | 4 of 7 lessons |
+| 7 | How banks work | 5 of 7 lessons |
 | 8 | Getting ahead at work | Coming soon |
 | 9 | What a company is worth | Coming soon |
 | 10 | The wider economy | Coming soon |

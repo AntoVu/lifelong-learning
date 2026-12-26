@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving money | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pm-t td, .pm-t th { padding: .35rem .5rem; }
+  .pm-t .chg { background: var(--hl); color: var(--hl-ink); }
+  .pm-nav { display: flex; gap: .6rem; align-items: center; margin: .9rem 0 0; font: .92rem var(--sans); }
+  @media (max-width: 600px) { .pm-t { font-size: .85rem; } .pm-t td, .pm-t th { padding: .35rem .25rem; } }
+  .pm-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; min-height: 6.5rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 7: How banks work, lesson 5 of 7</div>
+    <h1>Moving money</h1>
+    <p class="lede">When you send a friend $50, nothing moves. No coins travel down a wire. Two or three computers change some numbers, in the right order, and everybody agrees to believe them. Doing that a few hundred million times a day, without ever losing or inventing a cent, is one of the great engineering achievements nobody notices. It's also where a software engineer at a bank is most likely to work.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pm-title">
+    <h2 id="pm-title" style="margin-top:0">Follow $100</h2>
+    <div class="try">Ana banks at North, and Ben banks at South. Both banks have an account at the central bank. Choose how Ana pays Ben $100, then step through it and watch which numbers change, and when. Nothing is graded.</div>
+    <div class="seg" id="pm-k" role="group" aria-label="Way to pay"><button type="button" data-k="wire" aria-pressed="true">Wire</button><button type="button" data-k="ach" aria-pressed="false">ACH transfer</button><button type="button" data-k="card" aria-pressed="false">Card, in Ben's shop</button><button type="button" data-k="same" aria-pressed="false">If both used North</button></div>
+    <div class="table-scroll"><table class="pm-t"><thead><tr><th>Account</th><th>Kept by</th><th class="num">Balance</th></tr></thead><tbody id="pm-body"></tbody></table></div>
+    <div class="pm-nav"><button type="button" class="btn quiet" id="pm-back">Back</button><button type="button" class="btn" id="pm-next">Next step</button><span id="pm-n"></span></div>
+    <div class="pm-out" id="pm-out" aria-live="polite"></div>
+  </section>
+
+  <p>In the last case it takes one step, inside one bank's database. Everything complicated about payments comes from there being two banks that don't trust each other's databases.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain a payment between two banks as a set of ledger entries.</li>
+      <li>Choose between a card, ACH, a wire, and an instant payment, by speed, cost, and whether it can be undone.</li>
+      <li>Work out what a merchant keeps from a card sale.</li>
+      <li>Build payment code that survives retries, and records that can be checked.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#ledger">A payment is a few ledger entries</a></li>
+      <li><a href="#rails">Four sets of rails</a></li>
+      <li><a href="#cards">What happens when you tap a card</a></li>
+      <li><a href="#build">Building it so that money doesn't vanish</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="ledger">A payment is a few ledger entries</h2>
+  <p>If Ana and Ben use the same bank, the bank lowers one number and raises another. Done.</p>
+  <p>If they don't, Ana's bank can lower her balance, but it can't raise Ben's, because that number lives in somebody else's computer. South will only credit Ben if it gets something real in return. So the banks <span class="hl">settle</span>: North's own account at the central bank goes down by $100, and South's goes up. The customers' numbers and the banks' numbers are separate layers, and they don't have to move at the same moment.</p>
+  <p>That gap in time is where most of the difficulty lives. If South credits Ben before North has settled, South is lending the money for a while. If North fails in between, South has lost it.</p>
+  <p>Banks also save effort by <span class="hl">netting</span>: they add up everything owed in both directions and settle only the difference.</p>
+
+  <div class="problem" data-id="pay-p1" data-answer="40|$40|40million|$40million|40m|$40m">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In one batch, customers of North pay customers of South $500 million, and customers of South pay customers of North $460 million. With netting, how many millions of dollars actually move between the two banks?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Only the difference has to be settled.</details>
+    <div class="solution" hidden><p><strong>$40 million</strong>, from North to South. $960 million of payments, settled by moving 4% of it. The risk is that if one bank fails before settling, the whole batch may have to be untangled.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pay-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Ana pays Ben $100, and both have accounts at the same bank. What does the bank need from the central bank?</p>
+    <div class="choices">
+      <button type="button" data-why="That's for payments between two different banks.">A transfer of $100 between two reserve accounts</button>
+      <button type="button">Nothing: it changes two numbers in its own ledger</button>
+      <button type="button" data-why="Banks follow rules, but nobody approves individual transfers like this.">Permission for each transfer</button>
+      <button type="button" data-why="No cash is involved. The bank owes Ana less and Ben more. Its total debt to customers is the same.">$100 in cash</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much does the bank owe its customers in total, before and after?</details>
+    <div class="solution" hidden><p><strong>Nothing.</strong> This is why large banks and payment apps love having both sides as customers: such payments are instant and nearly free for them.</p></div>
+  </div>
+
+  <h2 id="rails">Four sets of rails</h2>
+  <p>The systems that carry payments between banks are called <span class="hl">rails</span>. These are the main ones in the United States; other countries have their own versions, often faster.</p>
+  <div class="table-scroll"><table class="pm3"><thead><tr><th>Rail</th><th>Speed</th><th>Can it be undone?</th><th>Who pays, roughly</th></tr></thead><tbody>
+    <tr><td>Card</td><td>seconds to approve, days to settle</td><td>yes, by a dispute</td><td>the shop, 2 to 3%</td></tr>
+    <tr><td>ACH</td><td>hours to days, in batches</td><td>sometimes, for days or weeks</td><td>cents</td></tr>
+    <tr><td>Wire</td><td>minutes to hours, on business days</td><td>no</td><td>sender, often $15 to $50</td></tr>
+    <tr><td>Instant (RTP, FedNow)</td><td>seconds, day and night</td><td>no</td><td>cents</td></tr>
+  </tbody></table></div>
+  <p>ACH carries salaries and bills, and it can also <em>pull</em> money: you authorize the gym, and the gym collects. Wires and instant payments only push. Read the third column carefully, because it's the most important one. When a payment can't be undone, a mistake or a scam is permanent, and that's why banks slow you down and ask questions exactly when a payment is large and fast.</p>
+
+  <div class="mcq" data-id="pay-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You're buying a house. The seller will hand over the keys only once the money has certainly arrived and can't be taken back. What do you use?</p>
+    <div class="choices">
+      <button type="button" data-why="The buyer could dispute the charge, and the seller would pay a fee of thousands.">A credit card</button>
+      <button type="button" data-why="It can come back days later if there wasn't enough money or it wasn't authorized.">An ACH transfer</button>
+      <button type="button">A wire</button>
+      <button type="button" data-why="The seller would like the keys to stay with them, please.">A promise to pay next week</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which column of the table does the seller care about?</details>
+    <div class="solution" hidden><p><strong>A wire.</strong> It's final, which is its whole purpose. That's also why criminals send house buyers fake emails with "updated wire instructions". Call the number you already had, not the one in the email.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pay-q3" data-correct="0">
+    <span class="qtag">Check</span>
+    <p class="q">A company pays 3,000 employees every second Friday. Which rail fits best?</p>
+    <div class="choices">
+      <button type="button">ACH: cheap, in one batch, with a date set in advance</button>
+      <button type="button" data-why="At $20 or so each, that's $60,000 per payday to be a few hours faster.">Wires</button>
+      <button type="button" data-why="The company would pay a percentage of every salary.">Cards</button>
+      <button type="button" data-why="They'd work, but speed isn't needed when the date is known two weeks ahead.">Instant payments, because they're fastest</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Does anyone need the money within seconds? How many payments are there?</details>
+    <div class="solution" hidden><p><strong>ACH.</strong> It isn't exciting, and it moves a large part of the country's salaries. Choosing the boring rail that fits is most of payment engineering.</p></div>
+  </div>
+
+  <h2 id="cards">What happens when you tap a card</h2>
+  <p>Tapping a card involves five parties: you, the shop, the shop's bank (the <span class="hl">acquirer</span>), your bank (the <span class="hl">issuer</span>), and the card network, such as Visa or Mastercard, connecting the two.</p>
+  <ol>
+    <li><strong>Authorization</strong>, in about a second: your bank checks your balance and the odds of fraud, and says yes. No money has moved. It's only a hold.</li>
+    <li><strong>Clearing</strong>, at the end of the day: the shop sends in its approved sales.</li>
+    <li><strong>Settlement</strong>, a day or two later: your bank pays the shop's bank, minus a fee.</li>
+  </ol>
+  <p>The largest part of the fee, <span class="hl">interchange</span>, goes to your bank. That's what pays for your cashback, and it's why your bank would like you to use the card for everything. A typical online price for a small business is 2.9% plus 30 cents.</p>
+
+  <div class="problem" data-id="pay-p2" data-answer="96.8|96.80|$96.80|$96.8">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A shop takes a $100 card payment at 2.9% plus $0.30. How much does it keep, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>2.9% of 100, plus 0.30.</details>
+    <div class="solution" hidden><p><strong>$96.80.</strong> If the shop's operating margin was 10%, the card fee took about a third of what would have been its profit.</p></div>
+  </div>
+
+  <div class="problem" data-id="pay-p3" data-answer="8.9|8.9%">
+    <span class="qtag">Practice 3</span>
+    <p class="q">The same shop sells a $5 coffee by card. What percent of the price goes to the fee? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>2.9% of $5 is 14.5 cents. Add the 30.</details>
+    <div class="solution" hidden><p><strong>8.9%.</strong> 44.5 cents out of $5. The fixed part hurts on small amounts, which explains both the "$10 minimum for cards" sign and why apps bundle several small purchases into one charge.</p></div>
+  </div>
+
+  <h2 id="build">Building it so that money doesn't vanish</h2>
+  <p>If you write payment software, three habits matter more than any framework.</p>
+  <p><strong>Make retries safe.</strong> Your code calls the bank and the connection times out. Did the payment happen? You can't know. If you try again, you may pay twice. The answer is an <span class="hl">idempotency key</span>: a unique ID you create for each payment and send with every attempt, so that the other side can recognize a repeat and do it only once. It's the same problem as in <a href="../lessons/57-partial-failure.html">the software course's lesson on failure</a>, with someone's rent attached.</p>
+  <p><strong>Write entries, not balances.</strong> Never overwrite a balance. Add an entry for each movement, always in pairs that sum to zero, and calculate the balance from them. Then every cent has a history, and a mistake is corrected by a new entry instead of a deleted one.</p>
+  <p><strong>Reconcile.</strong> Every day, compare your records with the bank's, line by line, and chase each difference until it's explained. <span class="hl">Reconciliation</span> sounds like the dullest job in finance. When a company called Synapse, which sat between finance apps and their banks, went bankrupt in 2024, its records said customers were owed $265 million, and the banks held $180 million for them. Nobody could say where the difference had gone, and tens of thousands of people couldn't reach their savings.</p>
+
+  <div class="mcq" data-id="pay-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Your service sends a $2,000 payment and gets a timeout instead of an answer. What should it do?</p>
+    <div class="choices">
+      <button type="button" data-why="If the first one went through, you've now paid twice.">Send it again right away</button>
+      <button type="button" data-why="It may have succeeded. Now your records and the bank's disagree.">Mark it as failed and tell the customer</button>
+      <button type="button">Try again with the same idempotency key, or ask for the status of that key</button>
+      <button type="button" data-why="They will. By then there may be hundreds like it.">Wait for the customer to complain</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How can the bank tell a second attempt from a second payment?</details>
+    <div class="solution" hidden><p><strong>The same key.</strong> The bank has seen it before or it hasn't, and either way the customer pays once. A timeout means "I don't know", and code that treats it as "no" is one of the most common ways that software loses money.</p></div>
+  </div>
+
+  <div class="problem" data-id="pay-p4" data-answer="68|68%|67.9|67.9%">
+    <span class="qtag">Practice 4</span>
+    <p class="q">In the Synapse case, customers were owed $265 million and the banks held $180 million. If the shortfall were shared equally, how many cents would each customer get back for every dollar? (Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide what's there by what's owed.</details>
+    <div class="solution" hidden><p><strong>About 68 cents.</strong> The trustee's later estimates of the gap ranged from $65 million to $96 million, and the width of that range is the real scandal. A ledger exists so that this number is never a matter of opinion.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Citibank and Revlon, 2020</h3>
+    <p>On August 11, 2020, Citibank had a routine job: pass on about $7.8 million of interest to the lenders of the cosmetics company Revlon. In the bank's old loan software, part of this had to be entered as if the entire loan were being repaid, with the main amount redirected to an internal account by ticking certain boxes. The person entering it ticked one box. The software needed three.</p>
+    <p>The bank had a "six eyes" rule: one person enters, a second checks, a third approves. All three looked at the same screen and saw nothing wrong. Citibank wired out about $900 million of <em>its own money</em>, paying off a loan that wasn't due for three years.</p>
+    <p>Wires are final. Some lenders sent the money back. Others kept about $500 million, saying it was exactly what they were owed. A judge agreed with them in 2021. It took until September 2022 for an appeals court to rule for the bank.</p>
+    <p>Three people checking the same confusing screen isn't three checks. A line reading "You are about to send $894,000,000 outside the bank" might have done what six eyes couldn't.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A payment between banks has two layers: customers' balances, and settlement between the banks.</li>
+    <li>Choose a rail by speed, cost, and whether it can be undone. Final payments make mistakes permanent.</li>
+    <li>A card tap is a promise. The money follows in a day or two, minus a fee.</li>
+    <li>Send an idempotency key with every payment. A timeout means you don't know.</li>
+    <li>Record entries in pairs, and reconcile every day.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="pay-c1" data-answer="5">
+    <span class="qtag">Challenge</span>
+    <p class="q">A shop sells a gadget for $200 that costs it $160. A thief buys one with a stolen card. The real cardholder disputes the charge, so the shop loses the sale, the gadget, and a $15 dispute fee. How many honest sales does it take to make up for it? (Round up, and ignore card fees.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did the shop lose in total, and what does it earn on an honest sale?</details>
+    <div class="solution" hidden><p><strong>5.</strong> It lost 160 + 15 = $175, and earns $40 per sale: 175 / 40 = 4.4, so five. That's why shops with thin margins turn away orders that look even slightly odd. It's the credit cutoff from lesson 4 again, with different numbers.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="pay-c2" data-answer="0|$0">
+    <span class="qtag">Challenge</span>
+    <p class="q">You keep a double-entry ledger where money coming into an account is positive and money going out is negative. Ana sends Ben $100, and the bank takes a $1 fee from Ana. You record: Ana −101, Ben +100, fees +1. A day later you find that the payment was a mistake and add entries to undo everything, fee included. What do all six entries add up to, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each event's entries should sum to the same thing.</details>
+    <div class="solution" hidden><p><strong>$0.</strong> The first three sum to zero, and so do the three that undo them (+101, −100, −1). That's the test: at any moment, all entries in the ledger add up to zero. If they don't, money has been invented or lost, and you know it immediately, long before a customer tells you. Notice, too, that the mistake is still visible. An auditor would want it that way.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-payments">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Investment banking and markets</strong>, the part they make films about.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.npr.org/transcripts/1019909860" target="_blank" rel="noopener">NPR Planet Money: How Citibank accidentally paid Revlon's $900 million loan</a><span>The story told minute by minute, with the screen that caused it.</span></li>
+      <li><a href="https://www.cnbc.com/2022/09/08/citigroup-wins-appeal-over-mistaken-revlon-wire-transfer.html" target="_blank" rel="noopener">CNBC: Citigroup wins its appeal</a><span>How it ended.</span></li>
+      <li><a href="https://www.nbcnews.com/business/business-news/synapse-bankruptcy-trustee-says-85-million-customer-savings-missing-fi-rcna156108" target="_blank" rel="noopener">NBC News: $85 million of customer savings missing</a><span>What the Synapse trustee found.</span></li>
+      <li><a href="https://www.consumercomplianceoutlook.org/articles/2025/third-issue-2025/the-electronic-fund-transfer-act-regulation-e-and-instant-payment-services" target="_blank" rel="noopener">Federal Reserve Bank of Philadelphia: instant payment services</a><span>RTP and FedNow compared, and what happens when a payment goes wrong.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Ledger entries for one payment on each rail.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const names = { ana: ["Ana's account", 'North'], ben: ["Ben's account", 'South'], ben2: ["Ben's account", 'North'], north: ["North's reserves", 'central bank'], south: ["South's reserves", 'central bank'] };
+    const begin = { ana: 500, ben: 200, ben2: 200, north: 9000, south: 7000 };
+    const rails = {
+      wire: [[{}, 'Ana asks North to wire $100 to Ben. This one can\'t be undone, so North checks her identity first.'], [{ ana: -100 }, 'North takes the money from Ana. It now owes her $100 less.'], [{ north: -100, south: 100 }, 'The central bank moves $100 from North\'s account to South\'s. This is <strong>settlement</strong>, and it\'s final.'], [{ ben: 100 }, 'South has been paid, so it credits Ben. Nobody was exposed to anybody along the way.']],
+      ach: [[{}, 'Ana schedules a transfer. North adds it to a file with thousands of others.'], [{ ana: -100 }, 'North takes the money from Ana.'], [{}, 'The file goes to the ACH operator, which sorts it and works out what each bank owes in total.'], [{ north: -100, south: 100 }, 'Hours later, or the next business day, the banks settle the totals. We show only Ana\'s $100.'], [{ ben: 100 }, 'South credits Ben. For some time afterward the payment can still come back, for example if it wasn\'t authorized.']],
+      card: [[{}, 'Ana taps her card. In about a second, North replies "approved" and puts a hold on $100. <strong>No balance has changed anywhere.</strong>'], [{}, 'That night, Ben\'s shop sends its approved sales to South, its bank. South passes them to the card network.'], [{ ana: -100 }, 'North turns the hold into a real charge.'], [{ north: -98, south: 98 }, 'North settles through the network, and keeps its share of the fee: about $2 here.'], [{ ben: 97 }, 'South takes its own cut and credits Ben with $97. Ana can still dispute the payment for months, and then the money flows back.']],
+      same: [[{}, 'Ana asks North to pay Ben, who also banks at North.'], [{ ana: -100, ben2: 100 }, 'North changes two numbers in one transaction. Its total debt to customers is the same. No other bank is involved, and it\'s over.']],
+    };
+    let kind = 'wire', at = 0;
+    function render() {
+      const steps = rails[kind], b = { ...begin }, keys = kind === 'same' ? ['ana', 'ben2'] : ['ana', 'north', 'south', 'ben'];
+      for (let i = 0; i <= at; i++) for (const k in steps[i][0]) b[k] += steps[i][0][k];
+      $('pm-body').innerHTML = keys.map(k => { const d = steps[at][0][k]; return `<tr${d ? ' class="chg"' : ''}><td>${names[k][0]}</td><td>${names[k][1]}</td><td class="num">${usd(b[k])}${d ? ` (${d > 0 ? '+' : '−'}${Math.abs(d)})` : ''}</td></tr>`; }).join('');
+      $('pm-out').innerHTML = steps[at][1];
+      $('pm-n').textContent = `Step ${at + 1} of ${steps.length}`;
+      $('pm-back').disabled = at === 0; $('pm-next').disabled = at === steps.length - 1;
+    }
+    seg('pm-k', k => { kind = k; at = 0; render(); });
+    $('pm-back').onclick = () => { at--; render(); };
+    $('pm-next').onclick = () => { at++; render(); };
+    render();
+  })();
+</script>
+</body>
+</html>
