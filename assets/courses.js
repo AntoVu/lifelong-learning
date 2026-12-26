@@ -43,7 +43,7 @@
         { id: 'biz-credit', title: 'Lending and credit risk', href: 'business/7-4-credit.html', minutes: 45 },
         { id: 'biz-payments', title: 'Moving money', href: 'business/7-5-payments.html', minutes: 45 },
         { id: 'biz-markets', title: 'Investment banking and markets', href: 'business/7-6-investment-banking.html', minutes: 45 },
-        { id: 'biz-risk', title: 'Rules, risk, and where engineers fit', minutes: 50 },
+        { id: 'biz-risk', title: 'Rules, risk, and where engineers fit', href: 'business/7-7-rules-and-careers.html', minutes: 50 },
       ],
     },
     { title: 'Getting ahead at work', summary: 'How companies decide on promotions, managing up, making work visible, negotiating pay, and moving into a bank.', sources: ['Organizational research', 'published engineering ladders'] },
@@ -60,7 +60,7 @@
     'biz-report': ['ten-c1', 'ten-c2'], 'biz-bank': ['bkm-c1', 'bkm-c2'],
     'biz-rates': ['bnd-c1', 'bnd-c2'], 'biz-runs': ['run-c1', 'run-c2'],
     'biz-credit': ['crd-c1', 'crd-c2'], 'biz-payments': ['pay-c1', 'pay-c2'],
-    'biz-markets': ['ibk-c1', 'ibk-c2'],
+    'biz-markets': ['ibk-c1', 'ibk-c2'], 'biz-risk': ['rsk-c1', 'rsk-c2'],
   };
 
   const COURSES = [

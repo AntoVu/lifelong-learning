@@ -114,6 +114,7 @@
     'business/7-4-credit.html': 'crd-p1 crd-q1 crd-p2 crd-p3 crd-q2 crd-q3 crd-p4 crd-q4 crd-c1 crd-c2',
     'business/7-5-payments.html': 'pay-p1 pay-q1 pay-q2 pay-q3 pay-p2 -pay-p3 pay-q4 pay-p4 pay-c1 pay-c2',
     'business/7-6-investment-banking.html': 'ibk-q1 ibk-p1 -ibk-p2 ibk-p3 ibk-q2 ibk-p4 ibk-q3 ibk-c1 ibk-c2',
+    'business/7-7-rules-and-careers.html': 'rsk-q1 rsk-q2 rsk-q3 -rsk-p1 rsk-p2 rsk-q4 rsk-p3 rsk-q5 rsk-c1 rsk-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;

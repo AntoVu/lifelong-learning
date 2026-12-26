@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules, risk, and where engineers fit | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .bk-map { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem .8rem; }
+  .bk-map h4 { margin: 0; font: 700 .9rem/1.3 var(--sans); align-self: end; }
+  .bk-map button { font: .92rem/1.25 var(--sans); padding: .55rem .5rem; min-height: 3.1rem; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .bk-map button[aria-pressed="true"] { background: var(--hl); color: var(--hl-ink); }
+  .bk-case { font: 1rem/1.5 var(--sans); margin: 0 0 1rem; }
+  .bk-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .9rem 0; min-height: 8rem; }
+  @media (max-width: 600px) { .bk-map { gap: .4rem; } .bk-map h4 { font-size: .8rem; } .bk-map button { font-size: .82rem; padding: .45rem .2rem; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 7: How banks work, lesson 7 of 7</div>
+    <h1>Rules, risk, and where engineers fit</h1>
+    <p class="lede">Engineers who join a bank often have the same first month. They need three approvals to change one line. Somebody called "second line" has questions. A database they need is off limits until a form is signed. It looks like bureaucracy, and some of it is. But most of it is there because of a particular disaster, and you've now read about several. This lesson explains who watches a bank, how it watches itself, and what all this means if you want to work in one, and do well.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bk-title">
+    <h2 id="bk-title" style="margin-top:0">Who do you call?</h2>
+    <div class="try">Here is a bank, with nine of its teams. Read the situation and press the team whose job it is. You can also press any team just to see what it does, how it's judged, and what its engineers build. Nothing is graded.</div>
+    <p class="bk-case" id="bk-case"></p>
+    <div class="bk-map" id="bk-map"></div>
+    <div class="bk-out" id="bk-out" aria-live="polite"></div>
+    <button type="button" class="btn quiet" id="bk-next">Another situation</button>
+  </section>
+
+  <p>The left column brings in the money, the middle one says how much risk is acceptable, and the right one makes it all actually happen. Hardly anything important in a bank is done by one column alone. That's on purpose.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Name the main American regulators, and what each looks after.</li>
+      <li>Explain the three lines of defense, and why no one may approve their own work.</li>
+      <li>Calculate what a fraud or money-laundering alert is really worth.</li>
+      <li>Read a bank's job titles, and tell where an engineer's work counts most.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#who">Who watches a bank</a></li>
+      <li><a href="#lines">Three lines of defense</a></li>
+      <li><a href="#aml">Looking for the bad payments</a></li>
+      <li><a href="#models">Models and software under supervision</a></li>
+      <li><a href="#career">Working in a bank</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="who">Who watches a bank</h2>
+  <p>If a restaurant fails, its customers eat somewhere else. If a large bank fails, companies can't pay salaries. So banks are among the most closely supervised businesses there are, and in the United States, for historical reasons, by many agencies at once:</p>
+  <div class="table-scroll"><table class="rg1"><thead><tr><th>Agency</th><th>What it looks after</th></tr></thead><tbody>
+    <tr><td>Federal Reserve</td><td>large banking groups as a whole, and interest rates</td></tr>
+    <tr><td>OCC</td><td>national banks: licenses and inspections</td></tr>
+    <tr><td>FDIC</td><td>deposit insurance, and closing failed banks</td></tr>
+    <tr><td>CFPB</td><td>fair treatment of consumers</td></tr>
+    <tr><td>SEC</td><td>share and bond markets, and public companies</td></tr>
+    <tr><td>FINRA</td><td>brokers and their staff (run by the industry, overseen by the SEC)</td></tr>
+  </tbody></table></div>
+  <p>States have regulators as well. Examiners from these agencies don't only read reports. At the biggest banks, some of them work there all year. When they find a problem, they write a formal finding, and the bank must fix it by a date. In a bank's technology department, a project with a regulator's date on it goes to the front of the line. If you ever wonder why some dull project has endless money and attention, look for the finding.</p>
+
+  <div class="mcq" data-id="rsk-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A bank charges customers for an insurance product they never asked for. Which agency's main job is this?</p>
+    <div class="choices">
+      <button type="button" data-why="It insures deposits and handles failures.">The FDIC</button>
+      <button type="button">The CFPB</button>
+      <button type="button" data-why="It oversees brokers who sell shares and bonds.">FINRA</button>
+      <button type="button" data-why="It looks after investors and markets.">The SEC</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who has been harmed: depositors, investors, or ordinary customers?</details>
+    <div class="solution" hidden><p><strong>The CFPB</strong>, the Consumer Financial Protection Bureau. It was one of the agencies that fined Wells Fargo in the story from lesson 1. How active it is changes a good deal from one government to the next.</p></div>
+  </div>
+
+  <h2 id="lines">Three lines of defense</h2>
+  <p>Banks organize their own checking in three layers. You'll hear these words in your first week.</p>
+  <ul>
+    <li><span class="hl">First line</span>: the people who do the business, including the engineers who build for them. They own the risk, because they create it.</li>
+    <li><span class="hl">Second line</span>: risk and compliance. They set the limits and challenge the first line. They don't report to it.</li>
+    <li><span class="hl">Third line</span>: internal audit. They check whether the first two are doing what they say, and report to the board.</li>
+  </ul>
+  <p>Underneath is one simple principle, <span class="hl">segregation of duties</span>: nobody completes a risky action alone. The person who makes a trade doesn't also confirm it. The person who writes code doesn't also approve and release it. In 1995 a trader named Nick Leeson, who was in charge of both trading and the record-keeping for his trades, hid his losses until they destroyed Barings, a 233-year-old bank.</p>
+  <p>So when you're asked for a second approval, it isn't about you. It protects you as well: if something goes wrong, it can't have been only you.</p>
+
+  <div class="mcq" data-id="rsk-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A developer has access to change production data directly, and also maintains the log that records such changes. What's wrong?</p>
+    <div class="choices">
+      <button type="button" data-why="They may well be. The bank can't prove it, and neither can they.">Nothing, if the developer is trustworthy</button>
+      <button type="button">One person could make a change and erase the evidence, so the two should be separated</button>
+      <button type="button" data-why="That's stricter than needed. The trouble is the combination.">Developers should never see any data</button>
+      <button type="button" data-why="Audit reads logs. It doesn't have to run them.">Logs are the job of the third line</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Compare this with the trader who kept his own records.</details>
+    <div class="solution" hidden><p><strong>The combination.</strong> Each permission is reasonable on its own. Access reviews, which everybody complains about, exist to find pairs like this one.</p></div>
+  </div>
+
+  <div class="mcq" data-id="rsk-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">The risk team tells a trading desk that its position is over the limit. The desk earns a great deal of money, and its head outranks the risk manager. Who decides?</p>
+    <div class="choices">
+      <button type="button" data-why="That's how limits turn into suggestions.">The desk, because it earns the money</button>
+      <button type="button">The limit holds, until people outside the desk formally agree to change it</button>
+      <button type="button" data-why="This is why risk reports up a separate line: so that rank inside the business can't settle it.">Whoever is more senior</button>
+      <button type="button" data-why="It would check later whether the rule was followed. It doesn't decide.">Internal audit</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Remember what happened to the Whale's limit in lesson 6.</details>
+    <div class="solution" hidden><p><strong>The limit holds.</strong> If you want to know what a bank is really like, ask what happened the last time someone profitable went over a limit.</p></div>
+  </div>
+
+  <h2 id="aml">Looking for the bad payments</h2>
+  <p>By law, a bank must know who its customers are (<span class="hl">know your customer</span>, or KYC), and must look for signs of criminal money (<span class="hl">anti-money laundering</span>, or AML). When something looks wrong, it files a <em>suspicious activity report</em> with the Treasury, and it's a crime to tell the customer about it. Payments must also be checked against sanctions lists.</p>
+  <p>This is a huge area for software and machine learning, with one stubborn difficulty: almost everybody is innocent.</p>
+  <p><strong>Worked example.</strong> Of 1,000,000 payments, 100 are criminal. Your model catches 90% of those: 90 alerts. It also wrongly flags 1% of the other 999,900: 9,999 alerts. So of 10,089 alerts, 90 are real. That's 0.9%. A person has to look at every one. A model that's "99% accurate" on innocent payments has buried the investigators.</p>
+  <p>This is <a href="../lessons/74-probability.html">base rates</a> again. The same sum decides whether a fraud system helps, and it's why the most valuable improvement is usually fewer false alarms, not more catches.</p>
+
+  <div class="problem" data-id="rsk-p1" data-answer="4.5|4.5%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You improve that system. It still catches 90 of the 100 criminal payments, but now wrongly flags only 1,910 innocent ones. What percent of alerts are now real?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide the real alerts by all alerts.</details>
+    <div class="solution" hidden><p><strong>4.5%.</strong> 90 / 2,000. It catches not one criminal more, and it cuts the work by 80%. The investigators, no longer buried, will probably find more.</p></div>
+  </div>
+
+  <div class="problem" data-id="rsk-p2" data-answer="161780|$161780">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Before the change there were 10,089 alerts, and now there are 2,000. Each takes an investigator half an hour, at a cost of $40 an hour. How many dollars does the change save on this one batch of payments?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many fewer alerts, and what does each cost?</details>
+    <div class="solution" hidden><p><strong>$161,780.</strong> 8,089 alerts × $20. If you want your work noticed in a bank, this is the sentence to put in front of it.</p></div>
+  </div>
+
+  <h2 id="models">Models and software under supervision</h2>
+  <p>Banks have used models for everything for decades: credit, prices, risk, fraud. After enough of them went wrong, regulators wrote guidance on <span class="hl">model risk</span>. For fifteen years this was a document called SR 11-7. In April 2026 a new one, SR 26-2, replaced it. The core survived: keep a list of all your models, have people who didn't build a model check it, and watch it after release. The new guidance leaves generative AI outside its scope, so banks are still working out for themselves how to govern it. If you know both how these systems fail and how a bank thinks, you're useful in that conversation.</p>
+  <p>Three habits make an engineer easy to work with in a bank:</p>
+  <ul>
+    <li><strong>Leave a trail.</strong> Who changed what, when, why, and who agreed. "It's in the commit history" is a better answer here than almost anywhere else.</li>
+    <li><strong>Plan the way back first.</strong> A release plan without a rollback isn't a plan.</li>
+    <li><strong>Move in small steps.</strong> One branch, then ten, then all of them.</li>
+  </ul>
+
+  <div class="mcq" data-id="rsk-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You've built a credit model that beats the current one. In a bank, what comes next?</p>
+    <div class="choices">
+      <button type="button" data-why="They're your numbers. That's the difficulty.">Release it, since the numbers are better</button>
+      <button type="button">People who didn't build it test it, it's recorded with its limits, and then it's released and watched</button>
+      <button type="button" data-why="Regulators check that the bank has a sound process. They rarely approve single models.">Ask the regulator to approve it</button>
+      <button type="button" data-why="Banks change models all the time. They want to know how the new one fails.">Keep the old one, because banks avoid change</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which of the London Whale's spreadsheet problems would this have caught?</details>
+    <div class="solution" hidden><p><strong>Independent validation.</strong> Expect to be asked for your data sources, your assumptions, and the cases where the model shouldn't be used. Write them down while you build, and it takes days instead of months.</p></div>
+  </div>
+
+  <div class="problem" data-id="rsk-p3" data-answer="8.76|8.8|8.76hours|8.8hours|8.7">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A payment service promises to be available 99.9% of the time. How many hours a year may it be down? (One decimal place. A year has 8,760 hours.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>0.1% of a year.</details>
+    <div class="solution" hidden><p><strong>8.8 hours.</strong> Fine for a photo app. For salaries on a Friday morning it's a front-page story, and the hours don't get to choose when they arrive.</p></div>
+  </div>
+
+  <h2 id="career">Working in a bank</h2>
+  <p>Banks sort work by its distance from the money. The <span class="hl">front office</span> deals with clients and earns revenue. The <span class="hl">middle office</span> controls risk. The <span class="hl">back office</span> settles, records, and runs the systems. Technology people exist in all three, and it matters which one you're in, because areas that earn revenue tend to pay more and areas counted as cost tend to be squeezed in bad years.</p>
+  <p>Titles need translating. At many investment banks the ladder runs: analyst, associate, vice president, director (or executive director), managing director. A bank can have thousands of vice presidents. It's usually an experienced professional, roughly what a tech company would call a senior engineer, and not someone who runs a division.</p>
+  <p>The rest of this section is judgment, not fact. Others would tell you something different.</p>
+  <ul>
+    <li><strong>Learn the product you support.</strong> Many engineers in banks never do. One who can say what a change earns, saves, or prevents, in dollars, stands out quickly. You've had practice at that throughout this course.</li>
+    <li><strong>Treat risk and audit as colleagues.</strong> Bring them in early. The engineer who gets things approved smoothly is trusted with larger things.</li>
+    <li><strong>Pick the seat with care.</strong> Engineers who sit with traders, payments, or risk decisions tend to see more of the business than those far from it.</li>
+    <li><strong>Getting in from software:</strong> payments, fraud, data platforms, security, and cloud migrations need your skills now, with the banking learned on the job. Moving inside the bank later is much easier than arriving from outside.</li>
+  </ul>
+  <p>In interviews, be ready to explain how a bank makes money, what happened to a bank that failed, and one risk in the product you'd be working on. After this stage you can do all three.</p>
+
+  <div class="mcq" data-id="rsk-q5" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You meet someone at an investment bank whose title is Vice President. What's the best guess?</p>
+    <div class="choices">
+      <button type="button" data-why="The bank may have thousands of them.">They're second in command of the bank</button>
+      <button type="button">They're an experienced professional, some years into their career</button>
+      <button type="button" data-why="New graduates usually start as analysts.">They've just joined from university</button>
+      <button type="button" data-why="Many manage nobody.">They manage at least a hundred people</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where does it sit on the ladder?</details>
+    <div class="solution" hidden><p><strong>An experienced professional.</strong> If you're comparing offers, compare the pay, the responsibilities, and who you'd report to. The words on the card differ too much from firm to firm.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>TSB, 2018</h3>
+    <p>TSB, a British bank, had to move about five million customers from its former owner's computers to a new platform. It planned to move nearly all of them in one weekend in April 2018. When the new system opened, some customers saw other people's accounts. Up to 1.9 million couldn't get into their own, some of them for weeks. Fraudsters noticed, and phoned the confused customers pretending to be the bank. Things didn't return to normal until December.</p>
+    <p>The new system ran in two data centers that were meant to be identical. They weren't, and only one had been tested under full load. Outside investigators found that the bank had chosen one big move over smaller stages without properly weighing the risk, and that its board hadn't pressed hard enough when the plan slipped and was rushed. It cost the bank £330 million. The chief executive left. In 2022 regulators added a fine of £48.65 million.</p>
+    <p>Nobody gambled or cheated here. It was a software release. For a modern bank, that's as serious a danger as a bad loan, and regulators now treat it as one. It's also the best argument for why banks need engineers who understand what they're carrying.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Many agencies watch a bank. A project with a regulator's date on it comes first.</li>
+    <li>First line owns the risk, second line challenges, third line checks both.</li>
+    <li>No one completes a risky action alone. It protects the bank, and you.</li>
+    <li>When bad cases are rare, most alerts are false. Cutting false alarms is worth real money.</li>
+    <li>Learn the business you build for, leave a trail, and release in small steps.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="rsk-c1" data-answer="63|£63|$63">
+    <span class="qtag">Challenge</span>
+    <p class="q">TSB's failed migration cost it £330 million, and it had 5.2 million customers. How many pounds is that per customer? (Nearest pound.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide the cost by the number of customers.</details>
+    <div class="solution" hidden><p><strong>About £63</strong> for every customer, including those who noticed nothing. If a bank keeps a margin of 3.4%, as American banks did on average in 2026, it would take a year of income on about £1,870 per customer just to pay for one weekend.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="rsk-c2" data-answer="23.35|£23.35|$23.35|23.35million|£23.35million|23.4|23.3">
+    <span class="qtag">Challenge</span>
+    <p class="q">You must move 5 million customers to a new system. There's a 10% chance that it has a serious hidden fault, and a fault costs £50 for every customer already moved. Plan A moves everyone at once. Plan B moves 50,000 first, which would reveal the fault, but running both systems for longer costs £1.4 million. By how many millions of pounds is plan B's expected cost lower?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Expected fault cost = chance × customers moved × £50. Work it out for each plan, and add the extra cost to plan B.</details>
+    <div class="solution" hidden><p><strong>£23.35 million.</strong> Plan A: 0.10 × 5,000,000 × 50 = £25 million. Plan B: 0.10 × 50,000 × 50 = £0.25 million, plus 1.4 = £1.65 million. The extra £1.4 million will appear in somebody's budget as a cost, and the £25 million won't appear anywhere. Showing this sum to the person who holds the budget is what an engineer with business knowledge is for.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 7</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-risk">Finish lesson</button>
+
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.fca.org.uk/news/press-releases/tsb-fined-48m-operational-resilience-failings" target="_blank" rel="noopener">UK Financial Conduct Authority: TSB fined £48.65 million</a><span>The regulators' summary of what went wrong.</span></li>
+      <li><a href="https://www.bakertilly.com/insights/updated-interagency-guidance-on-model-risk-management" target="_blank" rel="noopener">Baker Tilly: updated guidance on model risk management</a><span>What changed when SR 26-2 replaced SR 11-7 in 2026.</span></li>
+      <li><a href="https://www.consumerfinance.gov/" target="_blank" rel="noopener">Consumer Financial Protection Bureau</a><span>What the consumer regulator does, in plain language.</span></li>
+      <li><a href="https://www.fdic.gov/quarterly-banking-profile" target="_blank" rel="noopener">FDIC: Quarterly Banking Profile</a><span>The health of the whole industry, four times a year. Good reading before an interview.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Nine teams in a bank, and situations to match with them.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const teams = {
+      bankers: ['Client bankers', 'First line. They look after customers, from families to large companies.', 'Judged by income, and by how many clients stay.', 'Customer apps, loan applications, tools that show a client\'s whole picture.'],
+      risk: ['Risk', 'Second line. They set limits on lending and trading, and say no.', 'Judged by the absence of nasty surprises, which is hard to put in a yearly review.', 'Limit monitoring, stress tests, credit and market models.'],
+      ops: ['Operations', 'They make sure every payment and trade really arrives, and chase the ones that don\'t.', 'Judged by errors, delays, and cost.', 'Settlement, reconciliation, and anything that replaces a spreadsheet.'],
+      trading: ['Trading desk', 'First line. They quote prices and hold positions.', 'Judged by profit, every single day.', 'Pricing, fast execution, live risk displays. The engineers often sit beside the traders.'],
+      compliance: ['Compliance', 'Second line. They know the rules, watch for money laundering, and train everyone else.', 'Judged by findings from regulators.', 'Alert systems, identity checks, screening against sanctions lists.'],
+      tech: ['Technology', 'They build and run the systems. Counted as first line, because they create risk too.', 'Judged by delivery, outages, and budget.', 'Everything: core ledgers, cloud platforms, security, developer tools.'],
+      treasury: ['Treasury', 'They fund the bank, and manage what happens to it when interest rates move.', 'Judged by the cost of funds, and by never running short of cash.', 'Cash forecasts, interest rate models, liquidity reports.'],
+      audit: ['Internal audit', 'Third line. They check the checkers, and report to the board.', 'Judged by finding problems before regulators do.', 'Tools that test every record instead of a sample of fifty.'],
+      finance: ['Finance', 'They produce the statements from stage 2, and the reports that regulators require.', 'Judged by accuracy, and by closing the books on time.', 'Data pipelines that let every reported number be traced back to its source.'],
+    };
+    const cases = [
+      ['A customer who usually receives $3,000 a month has just made forty cash deposits of $9,900.', 'compliance', 'Amounts kept just under $10,000 are a classic warning sign, because banks must report cash deposits above that.'],
+      ['Our records say we paid a client $2 million. The client\'s bank says it never arrived.', 'ops', 'They\'ll compare both records line by line until they find where the two part ways.'],
+      ['If interest rates rise by two points, how much would our bonds lose, and could we still pay depositors?', 'treasury', 'Silicon Valley Bank needed a better answer to this one.'],
+      ['Half of our business loans now go to a single industry.', 'risk', 'Concentration: one bad year for that industry hits every loan together.'],
+      ['Has anybody checked that the risk team really tests its models, as it says it does?', 'audit', 'Checking the second line is the third line\'s job.'],
+      ['A large client wants to sell two million shares before noon without moving the price.', 'trading', 'They\'ll quote a price, split the order, and hedge what they\'re left holding.'],
+      ['Login times have doubled since last night\'s release.', 'tech', 'Roll back first. Find out why afterward.'],
+      ['A regulator asks how one figure in last quarter\'s report was calculated.', 'finance', 'If it takes three weeks to answer, there will be a second question.'],
+      ['A family wants to borrow $400,000 for a house, and has questions.', 'bankers', 'Risk sets the rules for the decision. The conversation belongs to them.'],
+    ];
+    const order = ['bankers', 'risk', 'ops', 'trading', 'compliance', 'tech', 'treasury', 'audit', 'finance'];
+    let at = 0, picked = null;
+    function render() {
+      const [text, right, why] = cases[at];
+      $('bk-case').innerHTML = `<strong>Situation ${at + 1} of ${cases.length}:</strong> ${text}`;
+      $('bk-map').innerHTML = '<h4>Brings in money</h4><h4>Controls the risk</h4><h4>Makes it work</h4>' + order.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === picked}">${teams[k][0]}</button>`).join('');
+      $('bk-map').querySelectorAll('button').forEach(b => { b.onclick = () => { picked = b.dataset.k; render(); $('bk-map').querySelector(`[data-k="${picked}"]`).focus({ preventScroll: true }); }; });
+      if (!picked) { $('bk-out').innerHTML = 'Who would you call?'; return; }
+      const t = teams[picked];
+      $('bk-out').innerHTML = `${picked === right ? `<strong>Yes, ${t[0].toLowerCase()}.</strong> ${why}` : `<strong>Not ${t[0].toLowerCase()}.</strong> Read what they do, and try another.`}<br>${t[1]} ${t[2]} <em>Engineers here build:</em> ${t[3].charAt(0).toLowerCase() + t[3].slice(1)}`;
+    }
+    $('bk-next').onclick = () => { at = (at + 1) % cases.length; picked = null; render(); };
+    render();
+  })();
+</script>
+</body>
+</html>
