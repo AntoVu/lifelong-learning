@@ -98,20 +98,21 @@ A plain static site with no build step and no dependencies: HTML, CSS, and JavaS
 
 A second course, on its own tab of the course map. It starts with the business side of software and moves on to money,
 banking, and careers. It teaches how things work; it isn't personal financial, tax, or legal advice.
+[business/PLAN.md](business/PLAN.md) lists every lesson still to come, the order they'll be written in, and what finishes the course.
 
 | Stage | Topic | Status |
 |---|---|---|
 | 1 | How a software business works | 4 lessons |
 | 2 | Reading the numbers | 5 lessons |
-| 3 | Marketing and sales | Coming soon |
-| 4 | Money over time | Coming soon |
-| 5 | Your own money | Coming soon |
-| 6 | Investing | Coming soon |
+| 3 | Marketing and sales | 6 lessons planned |
+| 4 | Money over time | 4 lessons planned |
+| 5 | Your own money | 7 lessons planned |
+| 6 | Investing | 7 lessons planned |
 | 7 | How banks work | 7 lessons |
-| 8 | Getting ahead at work | Coming soon |
-| 9 | What a company is worth | Coming soon |
-| 10 | The wider economy | Coming soon |
-| 11 | Strategy and starting something | Coming soon |
+| 8 | Getting ahead at work | 7 lessons planned |
+| 9 | What a company is worth | 6 lessons planned |
+| 10 | The wider economy | 7 lessons planned |
+| 11 | Strategy and starting something | 7 lessons planned |
 
 ## Found a mistake?
 
