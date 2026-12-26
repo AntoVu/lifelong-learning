@@ -38,7 +38,7 @@
       sources: ['Federal Reserve', 'FDIC', 'Yale ECON 252'],
       lessons: [
         { id: 'biz-bank', title: 'What a bank does', href: 'business/7-1-what-a-bank-does.html', minutes: 45 },
-        { id: 'biz-rates', title: 'Interest rates and bonds', minutes: 45 },
+        { id: 'biz-rates', title: 'Interest rates and bonds', href: 'business/7-2-rates-and-bonds.html', minutes: 45 },
         { id: 'biz-runs', title: 'Runs, capital, and safety', minutes: 45 },
         { id: 'biz-credit', title: 'Lending and credit risk', minutes: 45 },
         { id: 'biz-payments', title: 'Moving money', minutes: 45 },
@@ -58,6 +58,7 @@
     'biz-income': ['inc-c1', 'inc-c2'], 'biz-balance': ['bal-c1', 'bal-c2'],
     'biz-cash': ['cfs-c1', 'cfs-c2'], 'biz-ratios': ['rat-c1', 'rat-c2'],
     'biz-report': ['ten-c1', 'ten-c2'], 'biz-bank': ['bkm-c1', 'bkm-c2'],
+    'biz-rates': ['bnd-c1', 'bnd-c2'],
   };
 
   const COURSES = [

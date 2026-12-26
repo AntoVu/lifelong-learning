@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interest rates and bonds | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .bd-ctl { display: grid; grid-template-columns: 11rem 1fr 5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .bd-ctl input { width: 100%; accent-color: var(--ink); }
+  .bd-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .bd-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .bd-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .bd-ctl span { grid-column: 2; } }
+  .bd-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .bd-out strong { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 7: How banks work, lesson 2 of 7</div>
+    <h1>Interest rates and bonds</h1>
+    <p class="lede">In 2020 you could lend money to the U.S. government for ten years at less than 1% a year. Two years later new loans paid 4%, and everyone still holding the old ones found they had lost a fifth of their value, though the government hadn't missed a payment and never would. If you understand why, you understand the most important force in banking. It takes one idea: money later is worth less than money now.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bd-title">
+    <h2 id="bd-title" style="margin-top:0">What is an old bond worth?</h2>
+    <div class="try">You own a bond that pays a fixed $30 a year on $1,000 (that's 3%), and pays the $1,000 back at the end. When you bought it, 3% was the going rate. Now move the going rate, and see what someone would pay you for it. Then compare a bond with 2 years left with one that has 30. Nothing is graded.</div>
+    <div class="bd-ctl">
+      <label for="bd-r">Going rate today</label><input type="range" id="bd-r" min="0.5" max="10" step="0.25" value="3"><span id="bd-r-v"></span>
+      <label for="bd-n">Years left</label><input type="range" id="bd-n" min="1" max="30" step="1" value="10"><span id="bd-n-v"></span>
+    </div>
+    <div id="bd-chart" style="margin-top:.8rem"></div>
+    <div class="bd-out" id="bd-out" aria-live="polite"></div>
+  </section>
+
+  <p>Rates up, price down, always. And the longer the bond, the harder it falls. At a going rate of 5%, the two-year bond is worth $963, the ten-year $846, and the thirty-year $693. Same borrower, same promise, same safety.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Work out what a future payment is worth today.</li>
+      <li>Explain why bond prices fall when rates rise.</li>
+      <li>Use duration to estimate the loss on a bond or a whole portfolio.</li>
+      <li>Say how a central bank's decision reaches a mortgage, and why banks are exposed to it.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#pv">Money later is worth less</a></li>
+      <li><a href="#bond">What a bond is worth</a></li>
+      <li><a href="#duration">A rule of thumb for losses</a></li>
+      <li><a href="#central">From the central bank to your mortgage</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="pv">Money later is worth less</h2>
+  <p>Would you rather have $1,000 today or $1,000 in a year? Today, because you could put it in a safe account and have more by then. At 5%, $1,000 becomes $1,050. So $1,050 in a year and $1,000 today are the same thing, seen from two ends.</p>
+  <p>Running that backward is called <span class="hl">discounting</span>, and the result is the <span class="hl">present value</span>:</p>
+  <p style="text-align:center" class="mono">present value = future amount / (1 + rate)<sup>years</sup></p>
+  <p><strong>Worked example.</strong> What is $1,000 in three years worth today, at 5%? 1,000 / 1.05³ = 1,000 / 1.1576 = $864. The further away the money, and the higher the rate, the less it's worth now.</p>
+  <p>Nearly everything in finance is this formula wearing different clothes. A loan, a bond, a whole company: list the payments, discount each one, add them up.</p>
+
+  <div class="problem" data-id="bnd-p1" data-answer="1000|$1000|1k|$1k">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Someone will pay you $1,102.50 in two years. If the going rate is 5% a year, what is that worth today, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide by 1.05 twice.</details>
+    <div class="solution" hidden><p><strong>$1,000.</strong> 1,102.50 / 1.05 = 1,050, and 1,050 / 1.05 = 1,000.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bnd-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">The going rate rises from 3% to 6%. What happens to the present value of $10,000 due in ten years?</p>
+    <div class="choices">
+      <button type="button" data-why="Higher interest helps money you put away now. This amount is fixed, and you have to wait for it.">It rises, because interest is higher</button>
+      <button type="button">It falls, because less money put away today would now grow to $10,000</button>
+      <button type="button" data-why="That's what you'll receive. The question is what it's worth today.">It stays at $10,000</button>
+      <button type="button" data-why="Nothing here is about the borrower. Even a certain payment falls in value.">It falls, because the borrower is less likely to pay</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much would you need to put aside today to have $10,000 in ten years, at each rate?</details>
+    <div class="solution" hidden><p><strong>It falls.</strong> At 3% you'd need $7,441 today. At 6%, only $5,584. No one will pay more for the promise than it costs to make their own.</p></div>
+  </div>
+
+  <h2 id="bond">What a bond is worth</h2>
+  <p>A <span class="hl">bond</span> is a loan cut into pieces that can be bought and sold. The borrower, often a government or a large company, promises a fixed payment each year (the <span class="hl">coupon</span>) and the full amount at the end (at <span class="hl">maturity</span>).</p>
+  <p>The coupon never changes. So when rates change, the <em>price</em> has to. Suppose you own a bond paying 3%, and new ones pay 5%. Nobody will give you full price for yours. You'd have to lower the price until a buyer earns 5% on it, counting both the small coupons and the gain at the end. That overall return to the buyer is called the <span class="hl">yield</span>. Price and yield are two ends of a seesaw.</p>
+  <p>If you hold on until the end, you get every dollar you were promised. People say this makes the loss "only on paper". It's more honest to say you take the loss slowly, by earning 3% for years while everyone else earns 5%.</p>
+
+  <div class="problem" data-id="bnd-p2" data-answer="971|$971|971.43|$971.43">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A bond will pay $1,020 in exactly one year, and nothing else. The going rate is 5%. What is it worth today, to the nearest dollar?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Discount one payment by one year.</details>
+    <div class="solution" hidden><p><strong>$971.</strong> 1,020 / 1.05 = 971.43. A buyer who pays that earns exactly 5%.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bnd-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Rates rise by two percentage points. Which of these loses the most value?</p>
+    <div class="choices">
+      <button type="button" data-why="The low coupon hurts only twice before the money comes back.">A government bond with 2 years left</button>
+      <button type="button">A government bond with 30 years left</button>
+      <button type="button" data-why="Cash doesn't lose anything. It starts earning more.">Cash in a savings account</button>
+      <button type="button" data-why="The change in rates is the same. What differs is how long each one is stuck with the old rate.">They all lose about the same</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one has to live with the old rate for longest?</details>
+    <div class="solution" hidden><p><strong>The 30-year bond.</strong> It carries the low coupon for three decades. "Safe" can mean that you'll certainly be paid, or that the price won't move. A long government bond is the first and not the second.</p></div>
+  </div>
+
+  <h2 id="duration">A rule of thumb for losses</h2>
+  <p>Nobody recalculates every payment to answer a quick question. They use <span class="hl">duration</span>, a single number for how sensitive a bond is. Roughly:</p>
+  <p style="text-align:center" class="mono">% change in price ≈ −duration × change in rate</p>
+  <p>A bond with a duration of 7 loses about 7% when rates rise by one percentage point, and gains about 7% when they fall by one. Duration is counted in years, and it's a little shorter than the time to maturity, because the coupons arrive along the way. For large changes the estimate is a bit too pessimistic, but it's close enough to know whether you're in trouble.</p>
+  <p>It works for a whole portfolio too, and for a whole bank.</p>
+
+  <div class="problem" data-id="bnd-p3" data-answer="18|18%|-18|-18%">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A portfolio of bonds has a duration of 6. Rates rise by 3 percentage points. About what percent of its value does it lose?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply the two.</details>
+    <div class="solution" hidden><p><strong>About 18%.</strong> Something close to this happened to many bond portfolios in 2022, a year when people who had bought bonds for safety learned what duration means.</p></div>
+  </div>
+
+  <div class="problem" data-id="bnd-p4" data-answer="9|$9|9billion|$9billion|9b|$9b|-9">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A bank holds $100 billion of bonds with a duration of 6. Rates go up by 1.5 percentage points. About how much value is lost, in billions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>6 × 1.5 gives the percentage.</details>
+    <div class="solution" hidden><p><strong>$9 billion.</strong> A 9% loss on 100 billion. If the bank's equity is $15 billion, more than half of it just vanished, and no borrower has missed a payment.</p></div>
+  </div>
+
+  <h2 id="central">From the central bank to your mortgage</h2>
+  <p>The <span class="hl">central bank</span> (in the United States, the Federal Reserve, or "the Fed") controls one rate directly: what banks earn and pay on money overnight. It raises that rate to slow the economy when prices rise too fast, and lowers it to help when jobs are being lost.</p>
+  <p>Everything else follows, loosely. Savings accounts and credit cards move within weeks. Long rates, such as those on mortgages, depend on what people think the short rate will be for years ahead. Drawing the rate for each length of loan gives the <span class="hl">yield curve</span>. Usually it slopes upward: lending for longer pays more. When short rates climb above long ones, the curve is <em>inverted</em>, which often comes before a recession.</p>
+  <p>Now put a bank on that curve. It pays depositors the short rate and earns the long one. When the curve slopes up, that's a comfortable living. When short rates jump, its costs rise at once, and its income stays stuck in loans it made years ago. It loses twice: the margin shrinks, and the old loans and bonds are worth less. Managing this is the job of a department called <span class="hl">treasury</span>, or asset-liability management. Lesson 3 is about a bank where nobody did.</p>
+
+  <div class="mcq" data-id="bnd-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A bank funds itself with savings accounts and has lent everything in 30-year mortgages at 3%. The central bank raises its rate from 1% to 5%. What happens to the bank first?</p>
+    <div class="choices">
+      <button type="button" data-why="The mortgages are fixed at 3% for decades.">Its mortgage income rises</button>
+      <button type="button">It must pay savers more, or watch them leave, while its income stays at 3%</button>
+      <button type="button" data-why="Their payments haven't changed. They're delighted with their 3%.">Its borrowers stop paying</button>
+      <button type="button" data-why="Deposit insurance protects depositors. It doesn't protect the bank's profit.">Nothing, because the bank is protected by insurance</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which side of its balance sheet can change its rate right away?</details>
+    <div class="solution" hidden><p><strong>Its costs rise and its income doesn't.</strong> The borrowers' good deal is the bank's bad one. Exactly this ruined an entire industry, as the story below tells.</p></div>
+  </div>
+
+  <div class="problem" data-id="bnd-p5" data-answer="-30|-$30|$-30|(30)|($30)|-30million|-$30million|-30m|-$30m|30|$30">
+    <span class="qtag">Practice 5</span>
+    <p class="q">A lender has $1 billion of mortgages earning 6%, and must pay 9% to keep its depositors. What is its net interest income for the year, in millions of dollars? (Use a minus sign for a loss.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Take the difference between the two rates, times the amount.</details>
+    <div class="solution" hidden><p><strong>−$30 million.</strong> (6% − 9%) × 1,000. It loses 3 cents on every dollar, every year, and the only thing it can sell to escape is worth far less than it paid.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The savings and loans, 1980s</h3>
+    <p>America once had thousands of small lenders called savings and loans. Their business was simple: take in savings and make 30-year mortgages at a fixed rate. For decades rates barely moved, and it was one of the safest jobs in finance.</p>
+    <p>In October 1979 the Federal Reserve set out to break high inflation, and interest rates shot up. The savings and loans had to pay more to keep their depositors, and their mortgages went on paying the old rates. In 1981 the average one earned a full percentage point <em>less</em> on its mortgages than it paid for its money. Measured honestly, most of the industry was already worth less than nothing.</p>
+    <p>Closing the failed ones in 1983 would have cost about $25 billion, and their insurance fund had only $6 billion. So they were allowed to stay open, under looser rules, and many tried to win the money back with wild bets on property. By the time it was cleaned up in the 1990s, the bill to taxpayers had reached as much as $124 billion. The first loss came from interest rates. The rest came from waiting.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Present value = future amount / (1 + rate)^years.</li>
+    <li>Rates up, bond prices down. The longer the bond, the bigger the move.</li>
+    <li>% change in price ≈ −duration × change in rate.</li>
+    <li>Holding to the end avoids a sale at a loss, not the loss itself.</li>
+    <li>Banks borrow short and lend long, so a fast rise in rates hits them twice.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="bnd-c1" data-answer="768|$768|768.35|$768.35">
+    <span class="qtag">Challenge</span>
+    <p class="q">A bond pays $20 a year for ten years and then $1,000. The going rate is 5%. What is it worth today, to the nearest dollar? (Use these: ten yearly payments of $1 at 5% are worth $7.7217 today, and $1 in ten years is worth $0.61391.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Value the coupons and the final payment separately, and add them.</details>
+    <div class="solution" hidden><p><strong>$768.</strong> 20 × 7.7217 = 154.43, and 1,000 × 0.61391 = 613.91. Bought for $1,000 when 2% was the going rate, it has lost 23% without anything going wrong. The duration estimate, about 9 × 3 = 27%, is too pessimistic, as it usually is for large moves.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="bnd-c2" data-answer="1.8|$1.8|1.8billion|$1.8billion|1.8b|$1.8b">
+    <span class="qtag">Challenge</span>
+    <p class="q">A bank has $100 billion of assets with a duration of 5, $90 billion of deposits and borrowing with a duration of 1, and $10 billion of equity. Rates rise by 2 percentage points. About how much is its equity worth now, in billions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Both sides fall in value. The assets fall by 10%, the liabilities by 2%.</details>
+    <div class="solution" hidden><p><strong>$1.8 billion.</strong> Assets fall to 90, and what it owes falls to 88.2. Equity is the difference: 1.8, down 82%. Its accounts may still say 10, because the rules let banks show some bonds at what they paid. Depositors who can do this calculation don't wait for the accounts to catch up.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-rates">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Runs, capital, and safety</strong>, where those depositors all leave on the same afternoon.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.federalreservehistory.org/essays/savings-and-loan-crisis" target="_blank" rel="noopener">Federal Reserve History: Savings and loan crisis</a><span>How it began, and why it was allowed to grow.</span></li>
+      <li><a href="https://www.econlib.org/library/Enc/SavingsandLoanCrisis.html" target="_blank" rel="noopener">Econlib: Savings and loan crisis</a><span>With the figures for how far under water the lenders were.</span></li>
+      <li><a href="https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/" target="_blank" rel="noopener">MIT 15.401: Finance Theory I</a><span>Andrew Lo's lectures. The early ones cover present value and bonds properly.</span></li>
+      <li><a href="https://openstax.org/books/principles-economics-3e/pages/27-4-how-banks-create-money" target="_blank" rel="noopener">OpenStax Economics, chapter 27</a><span>Money, banks, and how the central bank's rate reaches them.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Price of a 3% bond against the going rate.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const price = (r, n) => { let p = 1000 / (1 + r) ** n; for (let t = 1; t <= n; t++) p += 30 / (1 + r) ** t; return p; };
+    function render() {
+      const r = +$('bd-r').value, n = +$('bd-n').value, p = price(r / 100, n);
+      $('bd-r-v').textContent = r + '%'; $('bd-n-v').textContent = n;
+      const W = innerWidth < 600 ? 340 : 600, top = Math.max(1300, price(.005, n) * 1.03), X = v => 58 + v / 10 * (W - 80), Y = v => 190 - v / top * 170;
+      const curve = k => Array.from({ length: 39 }, (_, i) => { const x = .5 + i * .25; return `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(price(x / 100, k)).toFixed(1)}`; }).join('');
+      $('bd-chart').innerHTML = `<svg viewBox="0 0 ${W} 232" role="img" aria-label="Bond price against the going rate" style="width:100%;max-width:640px">
+        <path d="M58,15V190H${W - 20}" fill="none" stroke="var(--rule)"/>
+        ${[0, 500, 1000].map(v => `<text class="gsmall" x="52" y="${Y(v) + 4}" text-anchor="end">${v ? '$' + num(v) : '0'}</text>`).join('')}
+        <line x1="58" y1="${Y(1000)}" x2="${W - 20}" y2="${Y(1000)}" stroke="var(--pencil)" stroke-dasharray="4 4"/>
+        ${[0, 2, 4, 6, 8, 10].map(v => `<text class="gsmall" x="${X(v)}" y="207" text-anchor="middle">${v}%</text>`).join('')}<text class="gsmall" x="${W / 2 + 19}" y="226" text-anchor="middle">going rate</text>
+        ${n === 2 ? '' : `<path d="${curve(2)}" fill="none" stroke="var(--pencil)" stroke-width="2"/><text class="gsmall" x="${X(10) - 2}" y="${Y(price(.1, 2)) - 7}" text-anchor="end">2 years</text>`}
+        <path d="${curve(n)}" fill="none" stroke="#2f6fd6" stroke-width="3"/>
+        <circle cx="${X(r)}" cy="${Y(p)}" r="7" fill="var(--hl)" stroke="var(--ink)" stroke-width="2"/></svg>`;
+      const up = (price(r / 100 + .01, n) / p - 1) * 100, change = (p / 1000 - 1) * 100;
+      $('bd-out').innerHTML = `Worth <strong>${usd(p)}</strong> today${Math.abs(change) < .05 ? ', what you paid' : `, ${change < 0 ? 'a loss' : 'a gain'} of ${Math.abs(change).toFixed(0)}%`}.<br>If rates rose one more point, it would lose another ${Math.abs(up).toFixed(1)}%. The grey line is a bond with 2 years left.`;
+    }
+    $('bd-r').oninput = render; $('bd-n').oninput = render;
+    render();
+  })();
+</script>
+</body>
+</html>

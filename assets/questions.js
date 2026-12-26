@@ -109,6 +109,7 @@
     'business/2-4-ratios.html': 'rat-p1 rat-p2 rat-q1 rat-p3 rat-q2 rat-p4 rat-q3 rat-p5 rat-p6 rat-q4 rat-c1 rat-c2',
     'business/2-5-annual-report.html': 'ten-q1 -ten-p1 -ten-p2 ten-q2 -ten-p3 -ten-p4 -ten-q3 ten-q4 -ten-c1 -ten-c2',
     'business/7-1-what-a-bank-does.html': 'bkm-q1 bkm-p1 -bkm-p2 bkm-p3 bkm-q2 bkm-q3 -bkm-c1 -bkm-c2',
+    'business/7-2-rates-and-bonds.html': 'bnd-p1 bnd-q1 bnd-p2 bnd-q2 bnd-p3 bnd-p4 bnd-q3 bnd-p5 bnd-c1 bnd-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;
