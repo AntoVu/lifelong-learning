@@ -138,7 +138,8 @@
     const next = all.find(l => l.href && !s.lessons[l.id]);
     const begun = course.first === 0 ? Object.keys(s.solved).length : all.some(l => s.lessons[l.id]) || Object.values(s.engage?.review || {}).some(r => r.file.startsWith(course.id + '/'));
     const stageDone = st => st.lessons && st.lessons.every(l => s.lessons[l.id]);
-    const current = stages.findIndex(st => !stageDone(st));
+    // Stages can be written out of order, so mark the one with the next lesson to take.
+    const current = next ? stages.findIndex(st => (st.lessons || []).includes(next)) : stages.findIndex(st => !stageDone(st));
 
     document.getElementById('next').innerHTML = next
       ? `<div><small>${begun ? 'Up next' : 'Start here'}</small><strong>${next.title}</strong></div><a class="btn" href="${next.href}">${begun ? 'Continue lesson' : 'Start lesson'}</a>`
