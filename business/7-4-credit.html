@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lending and credit risk | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .cr-ctl { display: grid; grid-template-columns: 11rem 1fr 5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .cr-ctl input { width: 100%; accent-color: var(--ink); }
+  .cr-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .cr-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .cr-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .cr-ctl span { grid-column: 2; } }
+  .cr-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .cr-out strong { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 7: How banks work, lesson 4 of 7</div>
+    <h1>Lending and credit risk</h1>
+    <p class="lede">Every lender in history has faced the same question: will this person pay me back? Get it wrong once in fifty times and you can make a good living. Get it wrong once in ten and you're out of business. Today the question is mostly answered by software, in about a second. This lesson shows the arithmetic behind that second, the rules about what the software may consider, and the mistake that brought down the world economy in 2008.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cr-title">
+    <h2 id="cr-title" style="margin-top:0">Set the cutoff</h2>
+    <div class="try">1,000 people apply for a $10,000 loan. Each has a credit score. If a borrower repays, you earn $800. If they don't, you lose $6,000. Drag the lowest score you'll accept to earn as much as you can. Then turn on the recession and see whether your choice still works. Nothing is graded.</div>
+    <div class="seg" id="cr-k" role="group" aria-label="Economy"><button type="button" data-k="1" aria-pressed="true">Normal year</button><button type="button" data-k="3" aria-pressed="false">Recession</button></div>
+    <div class="cr-ctl">
+      <label for="cr-c">Lowest score accepted</label><input type="range" id="cr-c" min="500" max="800" step="5" value="560"><span id="cr-c-v"></span>
+    </div>
+    <div id="cr-chart" style="margin-top:.8rem"></div>
+    <div class="cr-out" id="cr-out" aria-live="polite"></div>
+  </section>
+
+  <p>The best cutoff isn't where nobody defaults. If it were, you'd be turning away people who would have paid you. It's where the last person you accept is just barely worth it. In a recession that line moves, and the loans you've already made don't move with it.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Break a possible loss into three parts, and calculate the expected loss.</li>
+      <li>Find the chance of default at which a loan stops being worth making.</li>
+      <li>Explain what lenders look at, and why they must be able to say why they said no.</li>
+      <li>Say what correlation does to a pile of loans that each look safe.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#expected">Expected loss</a></li>
+      <li><a href="#price">Who to say yes to, and at what price</a></li>
+      <li><a href="#judge">What lenders look at, and what they can't</a></li>
+      <li><a href="#together">When everyone defaults at once</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="expected">Expected loss</h2>
+  <p>Bankers split credit risk into three questions:</p>
+  <ul>
+    <li><span class="hl">Probability of default</span> (PD): how likely is it that they stop paying?</li>
+    <li><span class="hl">Exposure at default</span> (EAD): how much will they owe at that moment?</li>
+    <li><span class="hl">Loss given default</span> (LGD): what share of that will never come back?</li>
+  </ul>
+  <p style="text-align:center" class="mono">expected loss = PD × EAD × LGD</p>
+  <p><strong>Worked example.</strong> A $300,000 mortgage, with a 1% yearly chance of default. If it happens, the bank can sell the house and will lose about 20%. Expected loss: 0.01 × 300,000 × 0.20 = $600 a year. A credit card is the opposite kind of loan: small, with nothing to sell, so LGD might be 80% or more. That's a large part of why card rates are so much higher than mortgage rates.</p>
+  <p>Expected losses aren't a surprise. Across thousands of loans they turn up as reliably as the electricity bill, so they belong in the price. What a bank needs capital for is the <em>unexpected</em>: the year when PD triples.</p>
+
+  <div class="problem" data-id="crd-p1" data-answer="80|$80">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A $10,000 car loan has a 2% chance of default this year. If that happens, the lender loses 40% of it after selling the car. What is the expected loss for the year, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply the three.</details>
+    <div class="solution" hidden><p><strong>$80.</strong> 0.02 × 10,000 × 0.40. No single loan loses $80. Most lose nothing and a few lose $4,000. The average is $80, and the lender must charge at least that much more than its other costs.</p></div>
+  </div>
+
+  <div class="mcq" data-id="crd-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A borrower offers their house as security (<em>collateral</em>) for a business loan. Which part of the expected loss does that mainly reduce?</p>
+    <div class="choices">
+      <button type="button" data-why="Perhaps a little, since they have more to lose. But the business is as risky as before.">The probability of default</button>
+      <button type="button" data-why="They'd still owe the same amount.">The exposure</button>
+      <button type="button">The loss given default</button>
+      <button type="button" data-why="It mostly changes one: what the lender gets back after things have gone wrong.">All three equally</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>If the business fails anyway, what is different for the lender?</details>
+    <div class="solution" hidden><p><strong>Loss given default.</strong> Collateral doesn't make a bad idea good. It makes a failure cheaper for the lender, which can tempt lenders to stop asking whether the idea is any good.</p></div>
+  </div>
+
+  <h2 id="price">Who to say yes to, and at what price</h2>
+  <p>A lender's rate has to cover four things: what the money costs, the expected loss, the running costs, and a profit. For a riskier borrower the second one grows, and so does the rate.</p>
+  <p>Where to stop? Look at the panel. A repaid loan earns $800, and a default loses $6,000. A borrower with default probability <em>p</em> is worth it as long as 800 × (1 − p) is more than 6,000 × p. The two are equal at p = 800 / 6,800, just under 12%. That's the cutoff: not a feeling about people, but a ratio of two costs. If you did <a href="../lessons/78-evaluation.html">the lesson on evaluation</a> in the software course, you've met this. It's choosing a threshold.</p>
+  <p>Couldn't you just charge risky borrowers more? Up to a point. A higher rate is harder to repay, so it raises the chance of default. And the borrowers most willing to accept a terrible rate are the ones who know something you don't. This is called <span class="hl">adverse selection</span>, and it's why lenders say no instead of naming an enormous price.</p>
+
+  <div class="problem" data-id="crd-p2" data-answer="10|10%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A loan earns the lender $500 if it's repaid and loses $4,500 if it isn't. At what probability of default does the lender break even, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Set 500 × (1 − p) equal to 4,500 × p.</details>
+    <div class="solution" hidden><p><strong>10%.</strong> 500 / (500 + 4,500). Nine good loans are needed to make up for one bad one, so at one bad in ten there's nothing left.</p></div>
+  </div>
+
+  <div class="problem" data-id="crd-p3" data-answer="6.2|6.2%">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Money costs a bank 3%. For a certain borrower the expected loss is 1.2% a year, running costs are 1%, and the bank wants a 1% profit. What interest rate should it charge, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add up everything the rate has to cover.</details>
+    <div class="solution" hidden><p><strong>6.2%.</strong> When your bank offers you a rate, this sum is behind it. A better credit record changes only one of the four numbers, and that's often the largest one you can influence.</p></div>
+  </div>
+
+  <h2 id="judge">What lenders look at, and what they can't</h2>
+  <p>Before computers, bankers were taught the "five Cs": <em>character</em> (have you repaid before?), <em>capacity</em> (is your income enough?), <em>capital</em> (what have you put in yourself?), <em>collateral</em> (what can we take?), and <em>conditions</em> (how's the economy?). A credit score, usually between 300 and 850, squeezes the first one into a number.</p>
+  <p>For a machine learning engineer, credit looks like the perfect problem: millions of examples with a clear outcome. It has two catches.</p>
+  <p><strong>You can't always use the best model.</strong> In the United States the Equal Credit Opportunity Act forbids discriminating by race, sex, religion, age, and other protected traits. Leaving those columns out doesn't settle it, because a postcode can stand in for them. (How far the law reaches into indirect effects like that has been changing, so check the current rules.) And a lender that says no must give the specific reasons. "The model said so" isn't one. A model nobody can explain may simply not be usable.</p>
+  <p><strong>Your data is missing the people you rejected.</strong> You only see whether someone repaid if you lent to them. A model trained on approved loans knows little about everyone else, and it will be confident about them anyway.</p>
+
+  <div class="mcq" data-id="crd-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You build a credit model that's slightly more accurate than the old one, but nobody can say why it rejects a given person. What's the main problem at an American lender?</p>
+    <div class="choices">
+      <button type="button" data-why="Speed is rarely the obstacle in lending.">It will run too slowly</button>
+      <button type="button">Rejected applicants must be told the specific reasons, and you can't supply them</button>
+      <button type="button" data-why="It isn't. Many lenders use it, with constraints like this one.">Machine learning is banned in lending</button>
+      <button type="button" data-why="It may be accurate already. Accuracy isn't what's missing.">It needs more training data</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the lender owe to someone it turns down?</details>
+    <div class="solution" hidden><p><strong>The reasons.</strong> In regulated work, "can we explain it?" is a requirement, like latency or cost. Teams that learn this at the end of a project have to start again.</p></div>
+  </div>
+
+  <div class="mcq" data-id="crd-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A bank trains a model on its past loans and finds that people with scores under 600 repaid 97% of the time. It decides to approve everyone under 600. What did it miss?</p>
+    <div class="choices">
+      <button type="button" data-why="It might be fine. The problem is who the 97% describes.">97% is too low to be profitable</button>
+      <button type="button">Those few were approved for special reasons, and aren't like the ones who were turned down</button>
+      <button type="button" data-why="True, and minor beside the real problem.">Scores change over time</button>
+      <button type="button" data-why="Any model trained on this data would learn the same wrong lesson.">It should have used a deeper model</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Why would a careful loan officer have approved someone with a score under 600?</details>
+    <div class="solution" hidden><p><strong>The sample was hand-picked.</strong> Perhaps they had large savings, or a parent who guaranteed the loan. The people who were refused aren't in the data. Before trusting any model, ask how each row got into the table.</p></div>
+  </div>
+
+  <h2 id="together">When everyone defaults at once</h2>
+  <p>With enough loans, luck evens out. 10,000 loans with a 2% chance of default will lose about 200, and hardly ever more than 250. That's true <em>if the borrowers' fates are separate</em>. One person loses a job, another falls ill, and these don't happen together.</p>
+  <p>A recession happens to everyone together. When house prices fall across the country, borrowers in Florida and Nevada get into trouble in the same month. Their defaults are <span class="hl">correlated</span>. The average over many years may still be 2%, but it arrives as 0.5% for nine years and then 15% in the tenth. Spreading your loans around protects you from separate accidents. It doesn't protect you from the weather.</p>
+  <p>A related danger is <span class="hl">concentration</span>: too much lent to one borrower, one industry, or one town.</p>
+
+  <div class="problem" data-id="crd-p4" data-answer="200">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A bank makes 10,000 separate loans, each with a 2% chance of default. How many defaults should it expect?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply.</details>
+    <div class="solution" hidden><p><strong>200.</strong> If they're independent, the actual number will nearly always land between about 170 and 230. If one event can hit all of them, the average is still 200, and it tells you almost nothing about next year.</p></div>
+  </div>
+
+  <div class="mcq" data-id="crd-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these portfolios is safest, if every loan has the same 2% chance of default?</p>
+    <div class="choices">
+      <button type="button" data-why="One bad summer or one new law hits them all.">500 loans to restaurants in one city</button>
+      <button type="button" data-why="If it closes, everyone loses their income in the same week.">500 loans to workers at one large factory</button>
+      <button type="button">500 loans across many regions, jobs, and industries</button>
+      <button type="button" data-why="Usually it goes well. The other 2% of the time you lose everything at once.">One loan, to the most reliable customer</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each one, name a single event that would cause many defaults together.</details>
+    <div class="solution" hidden><p><strong>The spread-out one.</strong> Same average, very different worst case. It's still exposed to a national recession, which is what capital is for.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The ratings, 2008</h3>
+    <p>In the 2000s, banks bundled thousands of mortgages into securities and sold them in slices. If some borrowers defaulted, the bottom slice took the loss. The top slices would be hurt only if a large share of borrowers across the country failed together. Rating agencies calculated how unlikely that was, and stamped them triple-A, the grade meant for the very safest borrowers. From 2000 to 2007, Moody's gave it to nearly 45,000 mortgage securities. At the time, six American companies had it.</p>
+    <p>The models had been fed on decades in which house prices had never fallen across the whole country at once. So they treated a bad year in Florida and a bad year in Nevada as mostly separate accidents. Then prices fell everywhere. The same loose lending had been done everywhere, too, so borrowers failed together. Of the mortgage securities Moody's rated triple-A in 2006, 83% were eventually downgraded. Banks around the world had filled their balance sheets with them, because the risk weights said they were nearly free of risk.</p>
+    <p>Most of the individual loans had been described more or less correctly. The mistake was in one assumption about how they moved together. (The agencies were also paid by the banks whose products they graded, which can't have helped.)</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Expected loss = probability of default × exposure × share lost.</li>
+    <li>Break-even chance of default = gain / (gain + loss).</li>
+    <li>The rate covers funding, expected loss, running costs, and profit.</li>
+    <li>A lender must be able to say why it said no. A model must too.</li>
+    <li>Averages hide correlation. Ask what single event would hit many borrowers at once.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="crd-c1" data-answer="44000|$44000|44k|$44k">
+    <span class="qtag">Challenge</span>
+    <p class="q">A lender earns $800 on a repaid loan and loses $6,000 on a default. It approved 800 people with a 3% chance of default and 200 with a 15% chance. How many dollars more would it have expected to earn by turning the second group away?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is one loan in the second group worth on average? 0.85 × 800 − 0.15 × 6,000.</details>
+    <div class="solution" hidden><p><strong>$44,000.</strong> Each loses 680 − 900 = −$220 on average, and there are 200 of them. The first group earned about $477,000, so a report on "the portfolio" would look excellent. As with ad spending in stage 1, the average hides a bad last step.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="crd-c2" data-answer="10|10%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A security is built from 100 mortgages, each with a 10% chance of default. It loses money only if more than half of them default. If the defaults were independent, that would practically never happen. Suppose instead they're perfectly correlated: either all of them default or none do. What is the chance that the security loses money, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>If they all move together, how many separate events are there?</details>
+    <div class="solution" hidden><p><strong>10%.</strong> The hundred loans behave like one loan. Same borrowers, same average, and the risk went from "practically never" to one in ten, only because of how they're connected. The real world lay in between, and the ratings assumed it was close to the first case.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-credit">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Moving money</strong>, where the engineering gets serious.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.govinfo.gov/content/pkg/GPO-FCIC/pdf/GPO-FCIC.pdf" target="_blank" rel="noopener">The Financial Crisis Inquiry Report</a><span>The official account of 2008. The chapter on ratings is gripping and readable.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Credit_rating_agencies_and_the_subprime_crisis" target="_blank" rel="noopener">Wikipedia: Credit rating agencies and the subprime crisis</a><span>A quick overview with links to the evidence.</span></li>
+      <li><a href="https://www.consumerfinance.gov/" target="_blank" rel="noopener">Consumer Financial Protection Bureau</a><span>Search it for "adverse action" to see what lenders must tell people they reject.</span></li>
+      <li><a href="https://openstax.org/details/books/principles-finance" target="_blank" rel="noopener">OpenStax: Principles of Finance</a><span>A free textbook, with chapters on credit and lending.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // 1,000 applicants, one cutoff.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    let mult = 1;
+    const scores = Array.from({ length: 61 }, (_, i) => 500 + i * 5), weight = scores.map(s => Math.exp(-(((s - 670) / 65) ** 2) / 2)), total = weight.reduce((a, b) => a + b, 0);
+    const people = weight.map(w => w / total * 1000), pd = s => Math.min(.95, mult / (1 + Math.exp((s - 540) / 40)));
+    const profit = s => 800 * (1 - pd(s)) - 6000 * pd(s);
+    const from = c => scores.reduce((r, s, i) => s >= c ? { n: r.n + people[i], bad: r.bad + people[i] * pd(s), money: r.money + people[i] * profit(s) } : r, { n: 0, bad: 0, money: 0 });
+    function render() {
+      const c = +$('cr-c').value, now = from(c), curve = scores.map(s => from(s).money), best = Math.max(...curve);
+      $('cr-c-v').textContent = c;
+      const W = innerWidth < 600 ? 340 : 600, lo = Math.min(-100000, ...curve), hi = Math.max(600000, best), X = s => 62 + (s - 500) / 300 * (W - 84), Y = v => 20 + (hi - v) / (hi - lo) * 165;
+      $('cr-chart').innerHTML = `<svg viewBox="0 0 ${W} 228" role="img" aria-label="Profit for each possible cutoff" style="width:100%;max-width:640px">
+        <line x1="62" y1="${Y(0)}" x2="${W - 20}" y2="${Y(0)}" stroke="var(--pencil)"/>
+        ${[0, 300000, 600000].map(v => `<text class="gsmall" x="56" y="${Y(v) + 4}" text-anchor="end">${v ? '$' + v / 1000 + 'k' : '0'}</text>`).join('')}
+        <path d="${curve.map((v, i) => `${i ? 'L' : 'M'}${X(scores[i]).toFixed(1)},${Y(v).toFixed(1)}`).join('')}" fill="none" stroke="#2f6fd6" stroke-width="3"/>
+        <circle cx="${X(c)}" cy="${Y(now.money)}" r="7" fill="var(--hl)" stroke="var(--ink)" stroke-width="2"/>
+        ${[500, 600, 700, 800].map(s => `<text class="gsmall" x="${X(s)}" y="203" text-anchor="middle">${s}</text>`).join('')}<text class="gsmall" x="${W / 2 + 20}" y="222" text-anchor="middle">lowest score accepted</text></svg>`;
+      $('cr-out').innerHTML = `Approved <strong>${num(now.n)}</strong> of 1,000. Expected defaults: ${num(now.bad)} (${(now.bad / now.n * 100).toFixed(1)}%). Expected profit: <strong>${usd(now.money)}</strong>.<br>The last person you accept has a ${(pd(c) * 100).toFixed(0)}% chance of default${pd(c) > .1176 ? ', which costs more than it earns' : ', which is worth it'}.${now.money >= best - 1 ? ' <strong>That\'s the best cutoff there is.</strong>' : ''}`;
+    }
+    seg('cr-k', k => { mult = +k; render(); });
+    $('cr-c').oninput = render;
+    render();
+  })();
+</script>
+</body>
+</html>

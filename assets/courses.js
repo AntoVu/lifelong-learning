@@ -40,7 +40,7 @@
         { id: 'biz-bank', title: 'What a bank does', href: 'business/7-1-what-a-bank-does.html', minutes: 45 },
         { id: 'biz-rates', title: 'Interest rates and bonds', href: 'business/7-2-rates-and-bonds.html', minutes: 45 },
         { id: 'biz-runs', title: 'Runs, capital, and safety', href: 'business/7-3-runs-and-capital.html', minutes: 45 },
-        { id: 'biz-credit', title: 'Lending and credit risk', minutes: 45 },
+        { id: 'biz-credit', title: 'Lending and credit risk', href: 'business/7-4-credit.html', minutes: 45 },
         { id: 'biz-payments', title: 'Moving money', minutes: 45 },
         { id: 'biz-markets', title: 'Investment banking and markets', minutes: 45 },
         { id: 'biz-risk', title: 'Rules, risk, and where engineers fit', minutes: 50 },
@@ -59,6 +59,7 @@
     'biz-cash': ['cfs-c1', 'cfs-c2'], 'biz-ratios': ['rat-c1', 'rat-c2'],
     'biz-report': ['ten-c1', 'ten-c2'], 'biz-bank': ['bkm-c1', 'bkm-c2'],
     'biz-rates': ['bnd-c1', 'bnd-c2'], 'biz-runs': ['run-c1', 'run-c2'],
+    'biz-credit': ['crd-c1', 'crd-c2'],
   };
 
   const COURSES = [
