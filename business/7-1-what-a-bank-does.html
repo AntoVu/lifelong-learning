@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a bank does | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .bk-ctl { display: grid; grid-template-columns: 11rem 1fr 5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .bk-ctl input { width: 100%; accent-color: var(--ink); }
+  .bk-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .bk-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .bk-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .bk-ctl span { grid-column: 2; } }
+  .bk-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .bk-out strong { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 7: How banks work, lesson 1 of 7</div>
+    <h1>What a bank does</h1>
+    <p class="lede">You put $1,000 in the bank. Where is it? Not in a vault with your name on it. The bank owes you $1,000, and it has already lent most of it to somebody buying a house. This works remarkably well, nearly all the time, and it's the strangest ordinary business there is. This lesson takes one apart: what it owns, what it owes, where the profit comes from, and what a bank can do that no other company can.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bk-title">
+    <h2 id="bk-title" style="margin-top:0">Run a small bank</h2>
+    <div class="try">Your bank has $1 billion: $900 million from depositors and $100 million from its owners. It lends $700 million and keeps $300 million in cash and safe bonds that pay 4%. Raise the rate you pay depositors and watch what happens. Then try to rescue your profit. Nothing is graded.</div>
+    <div class="bk-ctl">
+      <label for="bk-l">Rate on loans</label><input type="range" id="bk-l" min="3" max="12" step="0.1" value="6.5"><span id="bk-l-v"></span>
+      <label for="bk-d">Rate paid to depositors</label><input type="range" id="bk-d" min="0" max="8" step="0.1" value="2"><span id="bk-d-v"></span>
+      <label for="bk-b">Loans that go bad each year</label><input type="range" id="bk-b" min="0" max="5" step="0.1" value="0.5"><span id="bk-b-v"></span>
+      <label for="bk-f">Fees, $ million</label><input type="range" id="bk-f" min="0" max="40" step="1" value="10"><span id="bk-f-v"></span>
+    </div>
+    <div id="bk-chart" style="margin-top:.8rem"></div>
+    <div class="bk-out" id="bk-out" aria-live="polite"></div>
+  </section>
+
+  <p>At the starting settings, the bank earns $12 million on $1 billion: a little over one cent per dollar. Everything about banking follows from that. The margins are thin, the amounts are enormous, and small changes in interest rates or bad loans decide whether it's a good year.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Read a bank's balance sheet, where deposits are debts and loans are the product.</li>
+      <li>Calculate net interest income and net interest margin.</li>
+      <li>Explain how lending creates new money, and what limits it.</li>
+      <li>Tell the main kinds of banks apart, and see where a finance app's money really sits.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#sheet">A balance sheet turned around</a></li>
+      <li><a href="#margin">Where the profit comes from</a></li>
+      <li><a href="#create">Banks create money</a></li>
+      <li><a href="#kinds">Kinds of banks</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="sheet">A balance sheet turned around</h2>
+  <p>You learned to read a balance sheet in <a href="2-2-balance-sheet.html">stage 2</a>. A bank's looks inside out:</p>
+  <ul>
+    <li><strong>Your deposit is the bank's debt.</strong> It's a liability, because you can ask for it back at any time.</li>
+    <li><strong>A loan is an asset.</strong> The borrower owes the bank, so a mortgage that weighs on a family is a treasure to the bank.</li>
+    <li><strong>Equity is thin.</strong> Often around a tenth of the assets. The other nine tenths are borrowed, mostly from people like you.</li>
+  </ul>
+  <p>Here's the bank from the panel, in millions:</p>
+  <div class="table-scroll"><table class="bk2"><thead><tr><th>Assets</th><th class="num"></th><th>Liabilities and equity</th><th class="num"></th></tr></thead><tbody>
+    <tr><td>Cash and safe bonds</td><td class="num">300</td><td>Deposits</td><td class="num">900</td></tr>
+    <tr><td>Loans</td><td class="num">700</td><td>Equity</td><td class="num">100</td></tr>
+    <tr><td>Total</td><td class="num">1,000</td><td>Total</td><td class="num">1,000</td></tr>
+  </tbody></table></div>
+  <p>Notice the mismatch. Depositors can leave tomorrow, and a mortgage lasts 30 years. Turning short-term deposits into long-term loans is called <span class="hl">maturity transformation</span>. It's the useful thing banks do for the world: savers get their money whenever they like, and borrowers get decades to repay. It's also exactly how banks die, which is the subject of the next two lessons.</p>
+
+  <div class="mcq" data-id="bkm-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You deposit $5,000 in cash. What happens to the bank's balance sheet?</p>
+    <div class="choices">
+      <button type="button" data-why="It owes the money to you. The owners are no richer.">Its equity goes up by $5,000</button>
+      <button type="button">Its cash and its liabilities both go up by $5,000</button>
+      <button type="button" data-why="It may lend more later. At this moment it has cash and a debt.">Its loans go up by $5,000</button>
+      <button type="button" data-why="A safe-deposit box would be storage. A deposit is a loan from you to the bank.">Nothing, because it's only storing your money</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who has a claim on that cash now?</details>
+    <div class="solution" hidden><p><strong>Both sides rise.</strong> You lent the bank $5,000. "Money in the bank" is legally a promise, and that's why the bank's health is your business, up to the point where insurance takes over.</p></div>
+  </div>
+
+  <h2 id="margin">Where the profit comes from</h2>
+  <p>Most of a typical bank's income is <span class="hl">net interest income</span>: what it earns on loans and bonds, minus what it pays depositors and other lenders.</p>
+  <p><strong>Worked example.</strong> The bank in the panel earns 6.5% on $700 million of loans ($45.5 million) and 4% on $300 million of cash and bonds ($12 million). It pays 2% on $900 million of deposits ($18 million). Net interest income is 45.5 + 12 − 18 = $39.5 million. Divide by the $1,000 million that earns interest, and you get the <span class="hl">net interest margin</span>, or NIM: 3.95%. For American banks as a whole it was 3.39% in the third quarter of 2026.</p>
+  <p>Then add fees (cards, overdrafts, advice), and subtract the running costs and the loans that won't be repaid. That last item, <span class="hl">provisions</span>, is an estimate made in advance, and when the economy turns it can grow tenfold in a quarter.</p>
+  <p>Because equity is so thin, tiny profits become decent returns. $12 million on $1,000 million of assets is a <span class="hl">return on assets</span> of 1.2%, which is normal. But the owners put in only $100 million, so their return on equity is 12%.</p>
+
+  <div class="problem" data-id="bkm-p1" data-answer="32|$32|32million|$32million|32m|$32m">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A bank earns 6% on $800 million of loans and 4% on $200 million of bonds. It pays 2.5% on $960 million of deposits and other borrowing. What is its net interest income, in millions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Interest earned: 0.06 × 800 + 0.04 × 200. Then subtract the interest paid.</details>
+    <div class="solution" hidden><p><strong>$32 million.</strong> 48 + 8 = 56 earned, and 0.025 × 960 = 24 paid.</p></div>
+  </div>
+
+  <div class="problem" data-id="bkm-p2" data-answer="3.2|3.2%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">That bank has $1,000 million of assets earning interest. What is its net interest margin, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Net interest income divided by the assets that earn interest.</details>
+    <div class="solution" hidden><p><strong>3.2%.</strong> 32 / 1,000. When the news says a bank's margin "narrowed by 20 basis points", it means 0.20 percentage points. A <em>basis point</em> is a hundredth of a percent, and bankers use the word all day long.</p></div>
+  </div>
+
+  <div class="problem" data-id="bkm-p3" data-answer="69|69%|68.6|68.6%">
+    <span class="qtag">Practice 3</span>
+    <p class="q">In the third quarter of 2026, American banks had $202.9 billion of net interest income and $92.8 billion of other income, such as fees. What percent of the total was net interest income? (Whole percent.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide by the sum of the two.</details>
+    <div class="solution" hidden><p><strong>69%.</strong> 202.9 / 295.7. Lending is still most of the business. Large banks with trading and advisory arms earn a bigger share from fees.</p></div>
+  </div>
+
+  <h2 id="create">Banks create money</h2>
+  <p>Here is the part that surprises people. Suppose you're approved for a $20,000 car loan. The bank doesn't take $20,000 out of anyone's account. It writes two entries: you owe it $20,000 (an asset), and your account now shows $20,000 (a liability). The balance sheet grew on both sides, and there's $20,000 of spendable money that didn't exist a minute ago. When you repay the loan, that money disappears again.</p>
+  <p>Most of the money in a modern economy is made this way. As economists at the Bank of England have explained, the usual textbook picture has it backward: banks don't wait for savings to come in before they lend. Lending creates the deposit.</p>
+  <p>So what stops a bank from lending without limit? When you spend the $20,000, it leaves for the seller's bank, and your bank has to hand over real central bank money. It also has to find borrowers who will repay, have enough equity to absorb the losses, and lend at a rate that covers its costs. The interest rate set by the central bank works through that last one.</p>
+
+  <div class="mcq" data-id="bkm-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A bank approves a $300,000 mortgage and credits the borrower's account. At that moment, before anything is spent, what changed?</p>
+    <div class="choices">
+      <button type="button" data-why="Nobody's balance moved. If banks worked that way, you'd notice.">Other depositors' balances fell by $300,000 in total</button>
+      <button type="button">The bank's assets and its deposits both rose by $300,000</button>
+      <button type="button" data-why="It will, when the borrower pays a seller who banks elsewhere. Not yet.">The bank's cash fell by $300,000</button>
+      <button type="button" data-why="The loan is matched by a new debt to the borrower. Profit comes slowly, as interest.">The bank's equity rose by $300,000</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Write both entries. Who owes whom?</details>
+    <div class="solution" hidden><p><strong>Both rose.</strong> The borrower owes the bank $300,000, and the bank owes the borrower $300,000. The next minute, the borrower spends it, and the bank needs funding to cover what leaves.</p></div>
+  </div>
+
+  <h2 id="kinds">Kinds of banks</h2>
+  <p>"Bank" covers very different businesses, often under one roof:</p>
+  <div class="table-scroll"><table class="bk3"><thead><tr><th>Kind</th><th>Customers</th><th>What it sells</th></tr></thead><tbody>
+    <tr><td>Retail bank</td><td>people and small firms</td><td>deposits, cards, mortgages</td></tr>
+    <tr><td>Commercial bank</td><td>larger companies</td><td>loans, cash management, trade</td></tr>
+    <tr><td>Investment bank</td><td>companies and big investors</td><td>raising money, advice, trading</td></tr>
+    <tr><td>Credit union</td><td>its members, who own it</td><td>deposits and loans</td></tr>
+    <tr><td>Central bank</td><td>the banks and the government</td><td>sets rates, issues money, lends in a crisis</td></tr>
+  </tbody></table></div>
+  <p>JPMorgan Chase, Bank of America, and Citigroup do the first three. In 2026 the United States had about 4,200 insured banks, most of them small and local.</p>
+  <p>Many finance apps aren't on the list, because they aren't banks. The app has a pretty interface and a partner bank behind it that holds the money. That's fine while the records agree. If you use one, check which bank holds your deposits. If you work for one, the records are your job, and lesson 5 has a story about that.</p>
+
+  <div class="mcq" data-id="bkm-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A popular savings app says your money is "held at our partner bank". The app company goes bankrupt. What matters most for getting your money back quickly?</p>
+    <div class="choices">
+      <button type="button" data-why="Popularity doesn't pay you back.">How many users the app had</button>
+      <button type="button">Whether the bank's records show clearly how much of the money is yours</button>
+      <button type="button" data-why="Interesting, but not how a court decides who owns what.">Whether the app's code was open source</button>
+      <button type="button" data-why="It clearly wasn't. The question is about the money at the bank.">Whether the app was profitable</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The bank still has the money. What does it need to know to hand it over?</details>
+    <div class="solution" hidden><p><strong>The records.</strong> Deposit insurance covers the failure of the <em>bank</em>. If the company in the middle fails and its records are a mess, your money may be safe and unreachable at the same time.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Wells Fargo, 2016</h3>
+    <p>Wells Fargo was admired for one number: how many products each customer had with it. An extra account or card makes a customer more profitable and less likely to leave, so branch staff were given targets for opening them, with bonuses for hitting the target and trouble for missing it.</p>
+    <p>There are only so many accounts a person needs. Employees across the country began opening them for customers who hadn't asked: deposit accounts, credit cards, online banking. In September 2016 regulators announced penalties of $185 million. More than two million accounts may have been opened without permission, and about 5,300 people had been fired over several years, including managers. The bank scrapped its sales goals, and the wider consequences went on for years.</p>
+    <p>The strategy was sound on a slide. The metric was easy to count and easy to fake, and it was tied to people's pay. If you ever design a target, ask what the cheapest way to hit it would be, because someone will find it.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Deposits are a bank's debts. Loans are its assets.</li>
+    <li>Net interest income = interest earned − interest paid. It's about two thirds of American banks' income.</li>
+    <li>A return on assets near 1% becomes a return on equity near 10%, because equity is so thin.</li>
+    <li>A loan creates a deposit. Funding, equity, and good borrowers are the limits.</li>
+    <li>An app isn't a bank. Ask who holds the money and who keeps the records.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="bkm-c1" data-answer="7|$7|7million|$7million|7m|$7m">
+    <span class="qtag">Challenge</span>
+    <p class="q">Go back to the panel's bank: $900 million of deposits, and a pre-tax profit of $16 million. Competition forces it to pay depositors one percentage point more. Its loans are all at fixed rates. What is its pre-tax profit now, in millions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>One percent of $900 million is an extra cost, and nothing else changes.</details>
+    <div class="solution" hidden><p><strong>$7 million.</strong> The extra interest is $9 million, so profit falls from 16 to 7, by more than half. One percentage point, on one line. This is why bank executives watch what depositors expect more closely than almost anything else.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="bkm-c2" data-answer="22.5|22.5%">
+    <span class="qtag">Challenge</span>
+    <p class="q">The same bank decides to run with half the equity: $50 million, with $950 million of deposits at 2%. Everything else is as at the start: it earns $57.5 million of interest and $10 million of fees, spends $30 million on costs, loses $3.5 million on bad loans, and pays 25% tax. What is its return on equity, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Interest paid is now 0.02 × 950. Work down to profit after tax, then divide by 50.</details>
+    <div class="solution" hidden><p><strong>22.5%.</strong> 57.5 − 19 + 10 − 30 − 3.5 = 15, and after tax 11.25. Divided by 50, that's 22.5%, up from 12%. Profit went <em>down</em> slightly and the return nearly doubled. What the number doesn't show: a loss of 5% on its assets would now wipe the bank out, where it used to take 10%. Every bank faces this temptation, and it's why the amount of equity isn't left up to them.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-bank">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Interest rates and bonds</strong>, the force that moves everything a bank owns.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy" target="_blank" rel="noopener">Bank of England: Money creation in the modern economy</a><span>Short, clear, and written by the people who issue the money.</span></li>
+      <li><a href="https://openstax.org/books/principles-economics-3e/pages/27-4-how-banks-create-money" target="_blank" rel="noopener">OpenStax Economics 27.4: How banks create money</a><span>The textbook version, with bank balance sheets. Compare its "multiplier" with the article above.</span></li>
+      <li><a href="https://www.fdic.gov/quarterly-banking-profile" target="_blank" rel="noopener">FDIC: Quarterly Banking Profile</a><span>The whole industry's margins, profits, and bad loans, every three months.</span></li>
+      <li><a href="https://www.consumerfinance.gov/archive/newsroom/written-testimony-richard-cordray-director-cfpb-senate-committee-banking-housing-and-urban-affairs/" target="_blank" rel="noopener">CFPB testimony on Wells Fargo</a><span>What the regulator found, and why the bonuses mattered.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // A small bank's year, from interest earned to return on equity.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const m = n => `${n < 0 ? '−' : ''}$${Math.abs(n).toFixed(1)}m`;
+    function render() {
+      const l = +$('bk-l').value, d = +$('bk-d').value, b = +$('bk-b').value, f = +$('bk-f').value;
+      $('bk-l-v').textContent = l.toFixed(1) + '%'; $('bk-d-v').textContent = d.toFixed(1) + '%'; $('bk-b-v').textContent = b.toFixed(1) + '%'; $('bk-f-v').textContent = f;
+      const parts = [['Interest earned', 7 * l + 12, 1], ['Fees', f, 1], ['Paid to depositors', 9 * d, -1], ['Running costs', 30, -1], ['Bad loans', 7 * b, -1]];
+      const pre = parts.reduce((s, p) => s + p[1] * p[2], 0), net = pre > 0 ? pre * .75 : pre, nim = (7 * l + 12 - 9 * d) / 10;
+      const W = innerWidth < 600 ? 340 : 600, x0 = 128, scale = (W - x0 - 62) / Math.max(60, ...parts.map(p => p[1]));
+      $('bk-chart').innerHTML = `<svg viewBox="0 0 ${W} 178" role="img" aria-label="Where the money comes from and goes" style="width:100%;max-width:640px">${parts.concat([['Before tax', Math.abs(pre), 0]]).map(([name, v, s], i) => `
+        <text class="gsmall" x="${x0 - 8}" y="${20 + i * 29}" text-anchor="end">${name}</text>
+        <rect x="${x0}" y="${6 + i * 29}" width="${Math.max(1, v * scale)}" height="20" fill="${s > 0 ? '#2f6fd6' : s < 0 ? '#d9480f' : pre < 0 ? 'var(--bad)' : 'var(--hl)'}" stroke="var(--ink)"/>
+        <text class="gsmall" x="${x0 + v * scale + 6}" y="${20 + i * 29}">${s === 0 ? m(pre) : m(v)}</text>`).join('')}</svg>`;
+      $('bk-out').innerHTML = `Net interest margin <strong>${nim.toFixed(2)}%</strong>. Profit after tax <strong>${m(net)}</strong>: ${(net / 10).toFixed(2).replace('-', '−')}% of assets, and <strong>${net.toFixed(1).replace('-', '−')}%</strong> on the owners' equity.${net < 0 ? ` At this rate the equity is gone in ${Math.max(1, Math.round(100 / -net))} ${Math.round(100 / -net) <= 1 ? 'year' : 'years'}.` : ''}`;
+    }
+    ['bk-l', 'bk-d', 'bk-b', 'bk-f'].forEach(id => { $(id).oninput = render; });
+    render();
+  })();
+</script>
+</body>
+</html>

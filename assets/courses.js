@@ -32,7 +32,20 @@
     { title: 'Money over time', summary: 'Interest, inflation, present value, and the few ideas behind every loan, bond, and investment.', sources: ['MIT 15.401', 'OpenStax'] },
     { title: 'Your own money', summary: 'Cash flow, emergency funds, debt, bank accounts, insurance, taxes in principle, and buying versus renting.', sources: ['CFPB', 'IRS', 'OpenStax'] },
     { title: 'Investing', summary: 'Stocks, bonds, funds, risk, diversification, fees, and why beating the market is hard.', sources: ['Yale ECON 252', 'MIT 15.401', 'SEC Investor.gov'] },
-    { title: 'How banks work', summary: 'What banks do with deposits, retail and investment banking, trading, payments, risk, regulation, and where engineers fit.', sources: ['Federal Reserve', 'FDIC', 'Yale ECON 252'] },
+    {
+      title: 'How banks work',
+      summary: 'What banks do with deposits, retail and investment banking, trading, payments, risk, regulation, and where engineers fit.',
+      sources: ['Federal Reserve', 'FDIC', 'Yale ECON 252'],
+      lessons: [
+        { id: 'biz-bank', title: 'What a bank does', href: 'business/7-1-what-a-bank-does.html', minutes: 45 },
+        { id: 'biz-rates', title: 'Interest rates and bonds', minutes: 45 },
+        { id: 'biz-runs', title: 'Runs, capital, and safety', minutes: 45 },
+        { id: 'biz-credit', title: 'Lending and credit risk', minutes: 45 },
+        { id: 'biz-payments', title: 'Moving money', minutes: 45 },
+        { id: 'biz-markets', title: 'Investment banking and markets', minutes: 45 },
+        { id: 'biz-risk', title: 'Rules, risk, and where engineers fit', minutes: 50 },
+      ],
+    },
     { title: 'Getting ahead at work', summary: 'How companies decide on promotions, managing up, making work visible, negotiating pay, and moving into a bank.', sources: ['Organizational research', 'published engineering ladders'] },
     { title: 'What a company is worth', summary: 'Choosing projects, the cost of capital, valuing a company, and why firms buy each other.', sources: ['MIT 15.401', 'NYU Stern (Damodaran)'] },
     { title: 'The wider economy', summary: 'Supply and demand, competition, central banks, interest rates, recessions, and what they do to tech.', sources: ['OpenStax', 'CORE Econ', 'Federal Reserve'] },
@@ -44,7 +57,7 @@
     'biz-pricing': ['prc-c1', 'prc-c2'], 'biz-ai': ['aib-c1', 'aib-c2'],
     'biz-income': ['inc-c1', 'inc-c2'], 'biz-balance': ['bal-c1', 'bal-c2'],
     'biz-cash': ['cfs-c1', 'cfs-c2'], 'biz-ratios': ['rat-c1', 'rat-c2'],
-    'biz-report': ['ten-c1', 'ten-c2'],
+    'biz-report': ['ten-c1', 'ten-c2'], 'biz-bank': ['bkm-c1', 'bkm-c2'],
   };
 
   const COURSES = [
