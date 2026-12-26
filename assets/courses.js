@@ -99,7 +99,7 @@
       summary: 'How companies decide on promotions, managing up, making work visible, negotiating pay, and moving into a bank.',
       sources: ['Organizational research', 'published engineering ladders'],
       lessons: [
-        { id: 'biz-promotion', title: 'How promotions are decided', minutes: 45 },
+        { id: 'biz-promotion', title: 'How promotions are decided', href: 'business/8-1-promotions.html', minutes: 45 },
         { id: 'biz-visible', title: 'Making your work visible', minutes: 45 },
         { id: 'biz-manager', title: 'Working with your manager', minutes: 45 },
         { id: 'biz-influence', title: 'Getting a yes without being in charge', minutes: 45 },
@@ -160,6 +160,7 @@
     'biz-rates': ['bnd-c1', 'bnd-c2'], 'biz-runs': ['run-c1', 'run-c2'],
     'biz-credit': ['crd-c1', 'crd-c2'], 'biz-payments': ['pay-c1', 'pay-c2'],
     'biz-markets': ['ibk-c1', 'ibk-c2'], 'biz-risk': ['rsk-c1', 'rsk-c2'],
+    'biz-promotion': ['pro-c1', 'pro-c2'],
   };
 
   const COURSES = [

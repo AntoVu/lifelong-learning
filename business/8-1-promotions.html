@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How promotions are decided | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .cl-list { display: grid; gap: .5rem; margin: .8rem 0; }
+  .cl-list button { text-align: left; font: .92rem/1.45 var(--sans); padding: .6rem .8rem; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .cl-list button[aria-pressed="true"] { background: var(--hl); color: var(--hl-ink); }
+  .cl-list b { display: block; }
+  .cl-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0; min-height: 7rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 8: Getting ahead at work, lesson 1 of 7</div>
+    <h1>How promotions are decided</h1>
+    <p class="lede">Somewhere in your company, twice a year, a group of managers sits in a room with a list of names. One of them says yours. The next two minutes decide your title and your pay, and you aren't there. Most people learn how that meeting works only after it has gone badly for them. This lesson takes you into the room, so that you can start preparing for it months before it happens.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cl-title">
+    <h2 id="cl-title" style="margin-top:0">Be in the room</h2>
+    <div class="try">Five engineers are up for promotion, and there's money for two. You've never worked with any of them. All you have is what their managers wrote. Choose two, then find out what the notes left out. Nothing is graded.</div>
+    <div class="cl-list" id="cl-list"></div>
+    <button type="button" class="btn" id="cl-go">Decide</button> <button type="button" class="btn quiet" id="cl-again">Start over</button>
+    <div class="cl-out" id="cl-out" aria-live="polite"></div>
+  </section>
+
+  <p>You probably did your honest best, and you may still have passed over the person who deserved it most. The room can't reward work. It can only reward what it has been told about the work.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Read a job ladder, and tell strong evidence for the next level from hard work at this one.</li>
+      <li>Follow a promotion from your manager to the budget, and estimate its odds.</li>
+      <li>Split a raise budget, and explain why a good review can come with a small raise.</li>
+      <li>Ask your manager the questions that turn "keep it up" into a plan.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#ladder">A level describes a job</a></li>
+      <li><a href="#room">From your manager to the budget</a></li>
+      <li><a href="#money">Raises come out of a pot</a></li>
+      <li><a href="#gap">The best at this job, or the best for the next?</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="ladder">A level describes a job</h2>
+  <p>Most large companies have a <span class="hl">job ladder</span>: a document saying what's expected at each level. Several have been published, and they differ in detail but agree on the main idea. What grows from level to level isn't mainly skill. It's <span class="hl">scope</span>: how large and how vague a problem you can be trusted with.</p>
+  <div class="table-scroll"><table class="pr1"><thead><tr><th>Level</th><th>You're handed</th><th>You're judged on</th></tr></thead><tbody>
+    <tr><td>Early</td><td>a task somebody has described</td><td>the task is done well</td></tr>
+    <tr><td>Middle</td><td>a project, with some help</td><td>the project works, and others can build on it</td></tr>
+    <tr><td>Senior</td><td>a problem nobody has broken down yet</td><td>a team moves faster because of you</td></tr>
+    <tr><td>Beyond</td><td>a direction for several teams</td><td>the company makes a better choice</td></tr>
+  </tbody></table></div>
+  <p>Many companies promote people who are <em>already</em> doing the next job. So doing this one brilliantly, or doing twice as much of it, may earn a good bonus and no promotion. This surprises people more than anything else in this lesson.</p>
+
+  <div class="mcq" data-id="pro-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You want to go from the middle level to senior. Which piece of evidence helps most?</p>
+    <div class="choices">
+      <button type="button" data-why="That's this level's job, done quickly. It's an argument for a bonus.">You closed more tickets than anyone on the team</button>
+      <button type="button" data-why="It shows commitment, and it says nothing about the size of problem you can handle.">You worked most weekends since spring</button>
+      <button type="button">You found out why releases kept failing, got three teams to agree on a fix, and failures halved</button>
+      <button type="button" data-why="Learning is good. The room wants to see it used on a larger problem.">You passed two certificates</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Look at the "you're handed" column. Who described the problem in each case?</details>
+    <div class="solution" hidden><p><strong>The releases.</strong> Nobody handed it over, it crossed teams, and it had a result. All three match the next row of the table.</p></div>
+  </div>
+
+  <h2 id="room">From your manager to the budget</h2>
+  <p>A typical path at a large company, which varies from place to place:</p>
+  <ol>
+    <li>Your manager decides whether to put you forward, and writes the case.</li>
+    <li>Managers of similar teams compare all the cases, so that "excellent" means the same thing everywhere. This is called <span class="hl">calibration</span>.</li>
+    <li>Someone higher up fits the list to the money available.</li>
+  </ol>
+  <p>Every step can stop you, so the odds multiply. If your chances are 90%, 80%, and 90%, that sounds safe, and it comes to 65%.</p>
+  <p>Two things follow. First, <strong>timing</strong>: the letter arrives in March, and the case was written in December from what your manager remembered. Telling them in February is too late. Second, <strong>your manager has to win an argument with strangers</strong>. They need sentences they can repeat, with facts in them. "She's great" loses to "failures halved" every time.</p>
+
+  <div class="problem" data-id="pro-p1" data-answer="50.4|50.4%|50|50%|.504|.504%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Your manager is 90% likely to put you forward. The group agrees with 80% of such cases. The budget then covers 70% of those. What are your chances, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply the three.</details>
+    <div class="solution" hidden><p><strong>About 50%.</strong> 0.9 × 0.8 × 0.7 = 0.504. A "no" is often about step 3, and not about you. It's worth asking which step it was, because each one has a different remedy.</p></div>
+  </div>
+
+  <div class="problem" data-id="pro-p2" data-answer="60|60%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A department has money for 12 promotions this cycle. Managers put forward 20 people. If all the cases are equally strong, what is each person's chance, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Places divided by people.</details>
+    <div class="solution" hidden><p><strong>60%.</strong> Next year's budget may be for 6. A growing department promotes more people than a shrinking one, whoever is in it. Where you work matters along with how you work.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pro-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Reviews are written in December, and decisions announced in March. When is the best time to tell your manager that you'd like to be promoted?</p>
+    <div class="choices">
+      <button type="button" data-why="They were settled weeks ago.">In March, when results come out</button>
+      <button type="button" data-why="The case is being written now. There's no time left to build evidence.">In December, with the review</button>
+      <button type="button">Around June, asking what's missing</button>
+      <button type="button" data-why="You've just sat in the room. It didn't speak.">Never: good work speaks for itself</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How long would it take to close a gap that they point out?</details>
+    <div class="solution" hidden><p><strong>Around June.</strong> A gap takes months to close, so ask while there are months left.</p></div>
+  </div>
+
+  <h2 id="money">Raises come out of a pot</h2>
+  <p>Yearly raises usually come from a fixed <span class="hl">merit budget</span>, a percentage of the team's total salaries. In recent years American companies have planned around 3.5%. Your manager divides it.</p>
+  <p><strong>Worked example.</strong> Five people earn $100,000 each. At 3.5%, there's $17,500 for all five. If everyone gets the same, that's $3,500 each. To give one person $8,000, the manager has to take it from the others, who average $2,375.</p>
+  <p>So a small raise with a glowing review isn't a contradiction. It's arithmetic. It also explains why a promotion, a new job, or an offer from outside moves pay far more than a good year does: those use different money.</p>
+
+  <div class="problem" data-id="pro-p3" data-answer="2000|$2000|2k|$2k">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A team has four people on $150,000 each, and a merit budget of 3%. The manager gives the strongest one $12,000. How much does each of the others get, on average, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Find the whole pot first: 3% of all four salaries.</details>
+    <div class="solution" hidden><p><strong>$2,000.</strong> The pot is $18,000, and $6,000 is left for three people. When your manager says "I got you as much as I could", this may be literally true.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pro-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company says that every team must rate 20% of its people "below expectations". A team of ten has had its best year ever. What happens?</p>
+    <div class="choices">
+      <button type="button" data-why="A forced curve has no exceptions. That's what makes it forced.">The rule doesn't apply to them</button>
+      <button type="button">Two people who did well are rated poorly</button>
+      <button type="button" data-why="Perhaps for a year. Then the easiest way to look good is to stand next to someone weaker.">Everyone tries harder, and the team improves</button>
+      <button type="button" data-why="The rule was written so that managers couldn't say that.">The manager can explain that all ten are good</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many people is 20% of ten?</details>
+    <div class="solution" hidden><p><strong>Two of them lose.</strong> A curve can be roughly right for a thousand people and absurd for ten. The best people notice, and avoid joining a team of other excellent people. The story below is about a company that found this out.</p></div>
+  </div>
+
+  <h2 id="gap">The best at this job, or the best for the next?</h2>
+  <p>Three economists studied sales staff at 214 American firms. The best sellers were more likely to be made managers. And the better they had sold, the more their new teams' sales <em>fell</em>. The firms were rewarding the last job when they should have been choosing for the next one. The idea is called the <span class="hl">Peter principle</span>: people rise until they reach a job they're bad at.</p>
+  <p>You can use this in two ways. As a warning, before you chase a title: do you want what that person does all day? And as a method: work on the next job's skills early, while mistakes are cheap.</p>
+  <p>What follows is judgment, not research. These questions tend to get useful answers from a manager:</p>
+  <ul>
+    <li>"If the group met today, what would they say is missing?"</li>
+    <li>"Which project this half would show it, if it went well?"</li>
+    <li>"Who else in that meeting needs to know my work?"</li>
+  </ul>
+  <p>Write the answers down, and send them back in a short message. It isn't pressure. It's a shared record, and managers change.</p>
+
+  <div class="mcq" data-id="pro-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Your manager says, "You're doing great, just keep it up." What's the most useful reply?</p>
+    <div class="choices">
+      <button type="button" data-why="Pleasant. In six months you'll be exactly where you are.">"Thanks!"</button>
+      <button type="button" data-why="A fair question, and it puts them on the defensive about a decision that's over.">"Then why wasn't I promoted?"</button>
+      <button type="button">"Thanks. What would I need to show by November for you to put my name forward?"</button>
+      <button type="button" data-why="If it's true it's a serious step, and it still doesn't tell you what's missing here.">"I have another offer"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one leads to something that you can do on Monday?</details>
+    <div class="solution" hidden><p><strong>Ask what you'd need to show.</strong> It has a date, it asks for evidence, and it reminds them that they're the one who has to make the case.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Microsoft's curve, until 2013</h3>
+    <p>For years, Microsoft made its managers fit each team to a curve: a set share at the top, most in the middle, and a set share at the bottom, no matter how good the team was. Employees called it stack ranking. In 2012 a reporter who had interviewed many current and former employees wrote that every one of them named it as the most destructive process in the company. People described avoiding strong colleagues, since somebody on each team had to lose, and holding back help from the person in the next chair.</p>
+    <p>On November 12, 2013, the head of human resources told all employees that it was over: no more curve, and no more ratings. The idea has defenders. Jack Welch, who made it famous at General Electric, argued that it was honest with people about where they stood. But the design had a flaw you can now calculate: it treated ten people as if they were a thousand.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A level describes the size of problem you can be trusted with. Show the next one, not more of this one.</li>
+    <li>Your manager, the group, and the budget each have to say yes, and the odds multiply.</li>
+    <li>The room hears two minutes. Give your manager facts they can repeat.</li>
+    <li>Raises come from a fixed pot. Promotions and outside offers use different money.</li>
+    <li>Ask what's missing while there are still months to fix it.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="pro-c1" data-answer="21.6|21.6%|21.6points|22|22%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A promotion has three steps, with chances of 90%, 50%, and 80%. The weak one is the group, where nobody knows your work. Suppose that a project with two other teams raises that step to 80%. By how many percentage points do your overall chances rise? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work out the product before and after.</details>
+    <div class="solution" hidden><p><strong>21.6 points</strong>, from 36% to 57.6%. Raising your manager's 90% to a perfect 100% would have added only 4 points. People usually put their effort into the person who's already convinced.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="pro-c2" data-answer="41|41%|40.95|40.95%|41.0|41.0%|40.951|40.951%">
+    <span class="qtag">Challenge</span>
+    <p class="q">On a team of ten equally good people, one must be rated at the bottom each year, and it's effectively random. What is the chance that you get that rating at least once in five years, in percent? (Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the chance of escaping it in one year? In five in a row?</details>
+    <div class="solution" hidden><p><strong>41%.</strong> The chance of escaping five times is 0.9<sup>5</sup> = 59%. So over a third of an excellent team would be marked as failures at some point, by a system meant to find the weakest. When a method gives a strange answer, check what it assumes before you believe what it says about people.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-promotion">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Making your work visible</strong>: how to write those facts that your manager can repeat.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.nber.org/papers/w24343" target="_blank" rel="noopener">Benson, Li, and Shue: Promotions and the Peter Principle</a><span>The study of 214 firms.</span></li>
+      <li><a href="https://insights.som.yale.edu/insights/why-is-my-boss-incompetent" target="_blank" rel="noopener">Yale Insights: Why is my boss incompetent?</a><span>The same study, told in plain language by one of its authors.</span></li>
+      <li><a href="https://www.shrm.org/topics-tools/news/benefits-compensation/stack-ranking-ends-microsoft-generating-heated-debate" target="_blank" rel="noopener">SHRM: "Stack ranking" ends at Microsoft</a><span>The announcement, and the argument that followed.</span></li>
+      <li><a href="https://money.cnn.com/2013/11/13/technology/enterprise/microsoft-stack-ranking/index.html" target="_blank" rel="noopener">CNN: Microsoft kills employee-ranking system</a><span>How the system worked.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Five cases, two places. The room sees only the notes.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const people = [
+      ['Ana', 'Works very hard, helps everyone, always positive. A pleasure to have on the team.', 'She found and fixed a fault that would have stopped payments for a day, and four newer colleagues go to her first. Her manager forgot to mention any of it.', 9],
+      ['Ben', 'Led the payments rewrite with three teams. On time. Failed payments fell from 2% to 0.5%. Two directors confirm.', 'All true.', 8],
+      ['Chloe', 'Finished 140 changes this half, the most on the team.', 'Mostly small fixes that others had described. Excellent work at her present level.', 4],
+      ['Dev', 'Wrote the plan that three teams now follow. Runs on-call for two of them. One other manager confirms.', 'All true.', 7],
+      ['Eli', 'Built a dashboard that the chief executive praised in front of everyone.', 'It took a weekend, and it was opened twice.', 3],
+    ];
+    let picked = new Set(), shown = false;
+    function render() {
+      $('cl-list').innerHTML = people.map((p, i) => `<button type="button" aria-pressed="${picked.has(i)}"><b>${p[0]}</b>${p[1]}${shown ? `<br><em>In reality:</em> ${p[2]}` : ''}</button>`).join('');
+      [...$('cl-list').children].forEach((b, i) => { b.onclick = () => { if (shown) return; picked.has(i) ? picked.delete(i) : picked.size < 2 && picked.add(i); render(); $('cl-list').children[i].focus({ preventScroll: true }); }; });
+      $('cl-go').disabled = shown || picked.size < 2;
+      if (!shown) { $('cl-out').innerHTML = picked.size < 2 ? `Choose ${picked.size ? 'one more' : 'two'}.` : 'Ready? Press Decide.'; return; }
+      const has = n => [...picked].some(i => people[i][0] === n);
+      $('cl-out').innerHTML = `You promoted <strong>${[...picked].map(i => people[i][0]).join('</strong> and <strong>')}</strong>. ` + (has('Ana') ? 'You chose Ana, and there was nothing in her note to go on. In a real room, someone would have asked you for one example, and you\'d have had none.' : 'Ana did the most valuable work of the five. Nobody in the room could know that, because her note is praise without a single fact.')
+        + (has('Ben') && has('Dev') ? ' Ben and Dev were good choices on the evidence, and that\'s the lesson: evidence is what gets chosen.' : has('Eli') ? ' Eli\'s note has a famous name in it and no result. That works more often than it should.' : has('Chloe') ? ' Chloe\'s number is large, but it counts activity at her present level.' : '');
+    }
+    $('cl-go').onclick = () => { shown = true; render(); };
+    $('cl-again').onclick = () => { picked = new Set(); shown = false; render(); };
+    render();
+  })();
+</script>
+</body>
+</html>
