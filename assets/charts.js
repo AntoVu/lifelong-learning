@@ -29,12 +29,16 @@
     return { state, draw, set(values) { for (const k in values) $(`${prefix}-${k}`).value = values[k]; draw(); } };
   }
 
+  // The names of the lines, on as many rows as they need.
   function legend(items, W, y) {
-    let x = 58;
-    return items.map(([name, color, dash]) => {
-      const at = x; x += 30 + name.length * 6.6;
-      return `<line x1="${at}" x2="${at + 18}" y1="${y - 4}" y2="${y - 4}" stroke="${color}" stroke-width="3.5"${dash ? ' stroke-dasharray="5 4"' : ''}/><text class="gsmall" x="${at + 23}" y="${y}">${name}</text>`;
+    let x = 58, row = 0;
+    const html = items.map(([name, color, dash]) => {
+      const need = 30 + name.length * 6.6;
+      if (x > 58 && x + need > W) { x = 58; row++; }
+      const at = x, h = y + row * 18; x += need;
+      return `<line x1="${at}" x2="${at + 18}" y1="${h - 4}" y2="${h - 4}" stroke="${color}" stroke-width="3.5"${dash ? ' stroke-dasharray="5 4"' : ''}/><text class="gsmall" x="${at + 23}" y="${h}">${name}</text>`;
     }).join('');
+    return { html, height: items.length ? 22 + row * 18 : 0 };
   }
 
   function line(el, o) {
@@ -45,14 +49,14 @@
     const X = x => 58 + (x - x0) / (x1 - x0) * (W - 78), Y = y => 14 + (hi - y) / (hi - lo) * 170;
     const ticks = o.yt || (lo < 0 ? [lo, 0, hi] : [lo, (lo + hi) / 2, hi]);
     const xt = o.xt || [0, 0.25, 0.5, 0.75, 1].map(f => { const v = x0 + (x1 - x0) * f; return [v, String(Math.round(v * 100) / 100)]; });
-    const clip = v => Math.max(lo, Math.min(hi, v)), named = o.series.filter(s => s.name);
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${named.length ? 252 : 230}" role="img" aria-label="${o.label}" style="width:100%;max-width:640px">
+    const clip = v => Math.max(lo, Math.min(hi, v)), colors = [BLUE, ORANGE, 'var(--pencil)'], names = legend(o.series.map((s, i) => [s.name, s.color || colors[i], s.dash]).filter(s => s[0]), W, 245);
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${230 + names.height}" role="img" aria-label="${o.label}" style="width:100%;max-width:640px">
       ${ticks.map(t => `<line x1="58" x2="${W - 20}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(${t === 0 ? '--pencil' : '--grid'})"/><text class="gsmall" x="52" y="${Y(t) + 4}" text-anchor="end">${yf(t)}</text>`).join('')}
       ${o.vline === undefined ? '' : `<line x1="${X(o.vline)}" x2="${X(o.vline)}" y1="14" y2="184" stroke="var(--pencil)" stroke-dasharray="4 4"/>`}
-      ${o.series.map((s, i) => `<path d="${pts[i].map((p, k) => `${k ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(clip(p[1])).toFixed(1)}`).join('')}" fill="none" stroke="${s.color || [BLUE, ORANGE, 'var(--pencil)'][i]}" stroke-width="${s.w || 3}"${s.dash ? ' stroke-dasharray="6 5"' : ''}/>`).join('')}
+      ${o.series.map((s, i) => `<path d="${pts[i].map((p, k) => `${k ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(clip(p[1])).toFixed(1)}`).join('')}" fill="none" stroke="${s.color || colors[i]}" stroke-width="${s.w || 3}"${s.dash ? ' stroke-dasharray="6 5"' : ''}/>`).join('')}
       ${(o.dots || []).map(d => `<circle cx="${X(d[0])}" cy="${Y(clip(d[1]))}" r="7" fill="var(--hl)" stroke="var(--ink)" stroke-width="2"/>`).join('')}
       ${xt.map(([v, t]) => `<text class="gsmall" x="${X(v)}" y="202" text-anchor="${X(v) > W - 40 ? 'end' : 'middle'}">${t}</text>`).join('')}
-      <text class="gsmall" x="${W / 2 + 18}" y="221" text-anchor="middle">${o.xl || ''}</text>${legend(named.map((s) => [s.name, s.color || [BLUE, ORANGE, 'var(--pencil)'][o.series.indexOf(s)], s.dash]), W, 245)}</svg>`;
+      <text class="gsmall" x="${W / 2 + 18}" y="221" text-anchor="middle">${o.xl || ''}</text>${names.html}</svg>`;
   }
 
   // Horizontal bars. An item is [name, value, color, text]; negative values grow to the left of zero.
