@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inflation and real returns | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .inf2-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .inf2-ctl input { width: 100%; accent-color: var(--ink); }
+  .inf2-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .inf2-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .inf2-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .inf2-ctl span { grid-column: 2; } }
+  .inf2-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .inf2-out strong { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 4: Money over time, lesson 2 of 4</div>
+    <h1>Inflation and real returns</h1>
+    <p class="lede">In 1970 an American worker with $10,000 in a savings account was doing well. Ten years later the account had grown to about $16,500, and it bought less than before. Nobody had stolen anything. The bank had paid every cent of interest it promised. This lesson is about the quietest force in finance: what it does to savings, wages, and debts, and how to see through a number to what it can buy.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="inf2-title">
+    <h2 id="inf2-title" style="margin-top:0">What will it buy?</h2>
+    <div class="try">You have $10,000 in an account that pays interest, while prices rise. The blue line is the number on your statement. The orange line is what the money will buy, in today's dollars. Find a combination in which the statement looks good and you're getting poorer. Nothing is graded.</div>
+    <div class="inf2-ctl">
+      <label for="inf2-i">Interest you earn</label><input type="range" id="inf2-i" min="0" max="10" step="0.25" value="4"><span id="inf2-i-v"></span>
+      <label for="inf2-p">Prices rise by</label><input type="range" id="inf2-p" min="0" max="12" step="0.25" value="3.5"><span id="inf2-p-v"></span>
+      <label for="inf2-y">Years</label><input type="range" id="inf2-y" min="1" max="40" step="1" value="20"><span id="inf2-y-v"></span>
+    </div>
+    <div id="inf2-chart" style="margin-top:.8rem"></div>
+    <div class="inf2-out" id="inf2-out" aria-live="polite"></div>
+  </section>
+
+  <p>The bank reports only the blue line. Nobody sends you a letter about the orange one.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain what a price index measures, and what it doesn't.</li>
+      <li>Turn a return or a raise into a real one, after inflation.</li>
+      <li>Compare prices and wages from different years.</li>
+      <li>Say who gains and who loses when inflation surprises everybody.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#index">Measuring prices</a></li>
+      <li><a href="#real">Real and nominal</a></li>
+      <li><a href="#then">Then and now</a></li>
+      <li><a href="#who">Who gains and who loses</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="index">Measuring prices</h2>
+  <p><span class="hl">Inflation</span> is a rise in prices in general, not of one thing. To measure it, statisticians price a fixed basket of what typical households buy: rent, food, gasoline, insurance, haircuts. In the United States the best-known one is the <span class="hl">consumer price index</span>, or CPI. It's set to 100 for a starting period. If it stands at 330 now, the basket costs 3.3 times as much as then.</p>
+  <p style="text-align:center" class="mono">inflation = (index now / index a year ago) − 1</p>
+  <p>In November 2026 it was 3.7% higher than a year before. Two things to keep in mind. It's an average, and your own basket may differ: if you rent in a city where rents jump, your inflation is higher. And when inflation <em>falls</em>, prices don't go down. They only rise more slowly. A fall in prices is called <span class="hl">deflation</span>, and it's rare.</p>
+
+  <div class="problem" data-id="ifl-p1" data-answer="4|4%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A price index was 250 a year ago, and is 260 now. What is the rate of inflation, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>By how much did it rise, compared with 250?</details>
+    <div class="solution" hidden><p><strong>4%.</strong> 10 / 250. A common slip is to say "10 points, so 10%". Points of an index aren't percent.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ifl-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">The news says, "Inflation fell from 6% to 3%." What happened to prices?</p>
+    <div class="choices">
+      <button type="button" data-why="They're higher than last year. Only the speed changed.">They fell by 3%</button>
+      <button type="button">They're still rising, at half the speed</button>
+      <button type="button" data-why="That would take deflation, and probably a deep recession.">They went back to where they were</button>
+      <button type="button" data-why="That would be 0%.">They stopped rising</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>If a car slows down from 60 to 30, which way is it moving?</details>
+    <div class="solution" hidden><p><strong>Still rising, more slowly.</strong> This is why people stay angry after inflation is "over": the prices they remember aren't coming back.</p></div>
+  </div>
+
+  <h2 id="real">Real and nominal</h2>
+  <p>The number on the statement is <span class="hl">nominal</span>. What it can buy is <span class="hl">real</span>. To get from one to the other, subtract inflation:</p>
+  <p style="text-align:center" class="mono">real return ≈ nominal return − inflation</p>
+  <p>It's a good approximation for small numbers. Exactly, it's (1 + nominal) / (1 + inflation) − 1. At 5% interest and 3% inflation, the quick answer is 2%, and the exact one 1.94%.</p>
+  <p>It applies to your salary as well. If you got a 3% raise in a year when prices rose 3.7%, you took a pay cut of 0.7%, and probably said thank you. In a review, the honest starting point of a raise is inflation and not zero.</p>
+  <p>At the end of 2026 the average American savings account paid 0.43%. Some online banks paid many times that, close to 4%. With inflation at 3.7%, one of those keeps up, and the other loses over 3% a year. Yet both are called "savings".</p>
+
+  <div class="problem" data-id="ifl-p2" data-answer="-2|-2%|2|2%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Your savings earn 1.5% in a year when prices rise 3.5%. What is your real return, in percent? (Use the quick method, and a minus sign for a loss.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Subtract.</details>
+    <div class="solution" hidden><p><strong>−2%.</strong> The balance went up, and what it buys went down. On $20,000 that's about $400 a year, taken so gently that most people never notice.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ifl-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these people got the largest <em>real</em> raise?</p>
+    <div class="choices">
+      <button type="button" data-why="1%.">Ana: a 9% raise, while prices rose 8%</button>
+      <button type="button" data-why="0%. He's exactly where he was.">Ben: a 5% raise, while prices rose 5%</button>
+      <button type="button">Chloe: a 3% raise, while prices rose 1%</button>
+      <button type="button" data-why="A small cut, with the largest number of the four.">Dev: a 10% raise, while prices rose 10.5%</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Subtract inflation from each.</details>
+    <div class="solution" hidden><p><strong>Chloe, with about 2%.</strong> She got the smallest number. People mostly react to the number, which economists call <em>money illusion</em>, and employers know it.</p></div>
+  </div>
+
+  <h2 id="then">Then and now</h2>
+  <p>"In 1980 a house cost $64,000" says little until you know what a dollar was. To move a price through time, use the index of both years:</p>
+  <p style="text-align:center" class="mono">price in today's money = old price × index now / index then</p>
+  <p>The rule of 72 from the last lesson gives you a feeling for it. At 3% inflation, prices double every 24 years. So someone who retires at 65 on a fixed income sees its value cut in half by 89. "How much will I need?" always means "in whose dollars?"</p>
+
+  <div class="problem" data-id="ifl-p3" data-answer="75000|$75000|75k|$75k">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A job paid $30,000 when the price index was 120. The index is now 300. What would the same salary be in today's dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many times higher is the index?</details>
+    <div class="solution" hidden><p><strong>$75,000.</strong> 300 / 120 = 2.5. If the job pays $60,000 today, it looks like double, and it's a cut of 20%.</p></div>
+  </div>
+
+  <div class="problem" data-id="ifl-p4" data-answer="24|24years|24 years">
+    <span class="qtag">Practice 4</span>
+    <p class="q">With inflation at a steady 3%, after about how many years does a dollar buy half of what it buys now? (Use the rule of 72.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>When have prices doubled?</details>
+    <div class="solution" hidden><p><strong>24 years.</strong> When prices are twice as high, the same money buys half. At 7%, it would take about 10.</p></div>
+  </div>
+
+  <h2 id="who">Who gains and who loses</h2>
+  <p>Inflation that everybody expects does little harm. Lenders ask for more interest, workers for higher raises, and it nets out. A <em>surprise</em> moves wealth from some people to others:</p>
+  <ul>
+    <li><strong>Lenders and savers at a fixed rate lose.</strong> They get back the promised dollars, and each buys less.</li>
+    <li><strong>Borrowers at a fixed rate gain.</strong> A mortgage of $2,000 a month stays $2,000, while wages and prices rise around it.</li>
+    <li><strong>People on fixed incomes lose.</strong> U.S. Social Security is adjusted every year. Many private pensions aren't.</li>
+    <li><strong>Owners of things are somewhere between.</strong> Houses and companies can often raise their prices, though not always, and not at once.</li>
+  </ul>
+  <p>Some investments are built for this. The U.S. Treasury sells bonds called <span class="hl">TIPS</span>, and savings bonds called I bonds, whose value follows the price index. You earn a real rate, which is lower and certain. If they pay less than ordinary bonds, the difference tells you how much inflation the market expects.</p>
+
+  <div class="mcq" data-id="ifl-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You took out a 30-year mortgage at a fixed 3%. Then inflation jumps to 8% for two years, and wages follow. How are you affected, as a borrower?</p>
+    <div class="choices">
+      <button type="button" data-why="Food does. But the question is about the loan, and it hasn't changed.">You're worse off, since everything costs more</button>
+      <button type="button">You're better off: the payment is the same, and each dollar you pay is easier to earn</button>
+      <button type="button" data-why="The dollars are the same. What they're worth isn't.">It has no effect on the loan</button>
+      <button type="button" data-why="It can't. That's what &quot;fixed&quot; means.">You're worse off, because the bank raises your rate</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many hours of work does the payment take, before and after?</details>
+    <div class="solution" hidden><p><strong>Better off.</strong> The bank, or whoever owns the loan now, is worse off by the same amount. Lesson 2 of the bank stage told that story from the other side.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The savers of the 1970s</h3>
+    <p>In 1970 the U.S. price index averaged 38.8. In 1980 it averaged 82.4. Prices had more than doubled in ten years, pushed up by oil shocks, loose money, and everyone's growing habit of expecting more of the same.</p>
+    <p>For most of that time, the law limited what banks could pay ordinary savers. A savings account paid around 5%, while prices rose 7% a year on average, and over 13% in 1980. Someone who put $10,000 into savings in 1970 and never touched it had about $16,500 at the end. To buy what $10,000 had bought, they needed over $21,000. They'd been careful, patient, and thrifty, and it had cost them more than a fifth of their savings, before tax.</p>
+    <p>Wealthier people had a way out, because larger sums could earn market rates. That unfairness gave birth to the money market fund, which pooled small savings to get the large rate. It was a financial invention that truly helped ordinary people, and within ten years it held over $200 billion.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Inflation is a rise in prices in general. When it falls, prices still rise, only more slowly.</li>
+    <li>Real ≈ nominal − inflation. Do it for returns, and for raises.</li>
+    <li>To compare across years, multiply by index now / index then.</li>
+    <li>Unexpected inflation helps fixed-rate borrowers and hurts fixed-rate lenders and savers.</li>
+    <li>A safe number isn't the same as safe buying power.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="ifl-c1" data-answer="127423|$127423|127400">
+    <span class="qtag">Challenge</span>
+    <p class="q">A salary of $60,000 in 1970 would be how many dollars in 1980? (The price index went from 38.8 to 82.4. Round to the nearest dollar.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply by index then and now.</details>
+    <div class="solution" hidden><p><strong>$127,423.</strong> So someone whose pay had "doubled" to $120,000 was earning less than before. In years like those, a percentage without a price index next to it is worthless.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="ifl-c2" data-answer="-1.5|-1.5%|1.5|1.5%">
+    <span class="qtag">Challenge</span>
+    <p class="q">You earn 4% on $50,000. You pay 25% tax on the interest, and prices rise 4.5%. What is your real return after tax, in percent? (Use the quick method, one decimal place, with a minus sign for a loss.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Tax first. What do you keep of the 4%?</details>
+    <div class="solution" hidden><p><strong>−1.5%.</strong> After tax you keep 3%, and 3 − 4.5 = −1.5. You pay tax on the whole 4%, though all of it only made up for rising prices. That's why high inflation is so hard on savers, and why accounts that protect interest from tax (stage 5) are worth more when prices rise.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-inflation">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Comparing money at different times</strong>, which turns all of this into one tool.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener">U.S. Bureau of Labor Statistics: Consumer Price Index</a><span>The official figures, with a calculator for any two years.</span></li>
+      <li><a href="https://openstax.org/books/principles-economics-3e/pages/22-introduction-to-inflation" target="_blank" rel="noopener">OpenStax: Principles of Economics, chapter 22</a><span>How inflation is measured, and why it matters.</span></li>
+      <li><a href="https://www.treasurydirect.gov/marketable-securities/tips/" target="_blank" rel="noopener">TreasuryDirect: TIPS</a><span>Bonds that follow the price index, explained by the people who sell them.</span></li>
+      <li><a href="https://www.federalreservehistory.org/essays/great-inflation" target="_blank" rel="noopener">Federal Reserve History: The Great Inflation</a><span>What went wrong between 1965 and 1982.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('inf2', { i: v => v + '%', p: v => v + '%', y: v => v }, ({ i, p, y }, el) => {
+      const nominal = x => 10000 * (1 + i / 100) ** x, real = x => 10000 * ((1 + i / 100) / (1 + p / 100)) ** x;
+      line(el, { label: 'The balance and what it buys', x: [0, y], xl: 'years', dots: [[y, real(y)]], series: [{ f: nominal, name: 'on the statement' }, { f: real, name: 'what it buys', color: ORANGE }] });
+      const r = ((1 + i / 100) / (1 + p / 100) - 1) * 100;
+      return `After ${y} year${y > 1 ? 's' : ''} the statement says <strong>${usd(nominal(y))}</strong>. It buys what <strong>${usd(real(y))}</strong> buys today.<br>Real return: ${r < 0 ? '−' : ''}${Math.abs(r).toFixed(1)}% a year.${i > 0 && i < p ? ' The balance rises every year, and you get poorer every year.' : i > p ? ' You\'re gaining, more slowly than it looks.' : ''}`;
+    });
+  })();
+</script>
+</body>
+</html>
