@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with your manager | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .bn-ctl { display: grid; grid-template-columns: 11rem 1fr 5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .bn-ctl input { width: 100%; accent-color: var(--ink); }
+  .bn-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .bn-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .bn-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .bn-ctl span { grid-column: 2; } }
+  .bn-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .bn-out strong { white-space: nowrap; }
+  .say { font: .97rem/1.6 var(--sans); padding: .2rem 1rem; border-left: 4px solid var(--hl); background: var(--card, var(--paper)); margin: 1rem 0; max-width: 40rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 8: Getting ahead at work, lesson 3 of 7</div>
+    <h1>Working with your manager</h1>
+    <p class="lede">Your manager is the largest single influence on your next few years at work. They hand out the projects, tell your story when you aren't there, and find out about problems either from you or from somebody else. People talk about "managing up" as if it were flattery. It's closer to being a good service: predictable, honest about failures, and easy to work with. This lesson is about that, and about what happens when a whole company stops telling its bosses the truth.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bn-title">
+    <h2 id="bn-title" style="margin-top:0">When do you say it?</h2>
+    <div class="try">Your team launches in twelve weeks. In week 3 you see that you'll be three weeks late. Nobody else knows. Drag to the week in which you tell your manager, and see what can still be done about it. Nothing is graded.</div>
+    <div class="bn-ctl">
+      <label for="bn-w">You say it in week</label><input type="range" id="bn-w" min="3" max="12" step="1" value="9"><span id="bn-w-v"></span>
+    </div>
+    <div id="bn-chart" style="margin-top:.8rem"></div>
+    <div class="bn-out" id="bn-out" aria-live="polite"></div>
+  </section>
+
+  <p>The delay is the same three weeks in every case. What changes is how many ways are left to deal with it. Bad news isn't like wine. It's like milk.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what your manager is judged on, and what they need from you.</li>
+      <li>Run a one-to-one meeting that leads to decisions.</li>
+      <li>Deliver bad news early, in four sentences.</li>
+      <li>Turn "no" into a choice, and disagree without doing damage.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#job">What your manager is dealing with</a></li>
+      <li><a href="#oneonone">The meeting that's yours</a></li>
+      <li><a href="#news">Bad news, early</a></li>
+      <li><a href="#no">Saying no, and disagreeing</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="job">What your manager is dealing with</h2>
+  <p>From where you sit, your manager has power. From where they sit, they have a boss, a budget that's too small, eight people who each need something, and promises made to other teams on the basis of what those eight people said. What they want from you is mostly three things:</p>
+  <ul>
+    <li><strong>No surprises.</strong> They can handle a problem. They can't handle hearing about it from their own boss.</li>
+    <li><strong>Decisions they can make quickly.</strong> A question with two options and your recommendation takes two minutes. A question without them takes a meeting.</li>
+    <li><strong>One less thing to think about.</strong> If you say it'll be done, it's done, or they hear about it in time.</li>
+  </ul>
+  <p>Ask them directly: "What are you being judged on this quarter?" It's a normal question, few people ask it, and the answer tells you which of your projects matters most.</p>
+
+  <div class="mcq" data-id="mgr-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You need a decision on which database to use. What do you send your manager?</p>
+    <div class="choices">
+      <button type="button" data-why="Now they have to do the thinking you've already done.">"Which database should we use?"</button>
+      <button type="button" data-why="Thorough. It will be read on the weekend, if at all.">A 12-page comparison</button>
+      <button type="button">"I suggest Postgres: it does all we need and the team knows it. The alternative is faster, and would take us a month to learn. OK by Thursday?"</button>
+      <button type="button" data-why="For something small, yes. If it's hard to undo, they'll wish that you had asked.">Nothing. You decide, and mention it later</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one can be answered with a single word?</details>
+    <div class="solution" hidden><p><strong>The recommendation.</strong> It has a choice, a reason, the alternative, and a date. If they know something you don't, they'll say so. Otherwise they write "OK", and are grateful.</p></div>
+  </div>
+
+  <h2 id="oneonone">The meeting that's yours</h2>
+  <p>Most managers hold a regular <span class="hl">one-to-one</span>: a private meeting, often half an hour a week. Many people spend it reporting what they've done. That's a waste, because a message can do that. The meeting is for what can't be written down easily.</p>
+  <p>Come with your own short list. One way to fill it:</p>
+  <ul>
+    <li>one decision you need;</li>
+    <li>one thing that worries you;</li>
+    <li>one question about the bigger picture;</li>
+    <li>once a month, how you're doing, and what's missing for the next step.</li>
+  </ul>
+  <p>And ask for feedback in a way that can be answered. "Any feedback?" gets "No, all good." Try: "What's one thing I could have done better in Tuesday's presentation?" It assumes that there was something, which makes it easy to say.</p>
+
+  <div class="problem" data-id="mgr-p1" data-answer="24|24hours">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You have a half-hour one-to-one in 48 weeks of the year. How many hours of your manager's full attention is that?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>48 half hours.</details>
+    <div class="solution" hidden><p><strong>24 hours.</strong> Three working days a year in which one of the most useful people for your career listens only to you. It's worth ten minutes of preparation.</p></div>
+  </div>
+
+  <div class="mcq" data-id="mgr-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which question is most likely to get you useful feedback?</p>
+    <div class="choices">
+      <button type="button" data-why="The polite answer is no.">"Do you have any feedback for me?"</button>
+      <button type="button" data-why="The polite answer is yes.">"Was the presentation OK?"</button>
+      <button type="button">"What's one thing that would have made the presentation stronger?"</button>
+      <button type="button" data-why="Now they have to defend themselves before they can help you.">"Why didn't you like my presentation?"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one can't be answered with yes or no?</details>
+    <div class="solution" hidden><p><strong>"What's one thing…"</strong> It gives permission to criticize, and asks for something small enough to say out loud. When you get an answer, say thank you, and don't explain why it was so.</p></div>
+  </div>
+
+  <h2 id="news">Bad news, early</h2>
+  <p>We wait to report problems for understandable reasons. Perhaps it'll sort itself out. Perhaps we'll look bad. So we say "it's going well, a few small things", and each week the truth gets a little harder to tell.</p>
+  <p>But the panel shows what waiting costs. In week 4, someone can still help. In week 12, all that's left is to apologize. Four sentences are enough:</p>
+  <div class="say">
+    <p><strong>What:</strong> "We'll miss June 1 by about three weeks." <strong>Why, briefly:</strong> "The old data was in worse shape than we thought." <strong>What I'm doing:</strong> "We've cut two reports, which wins back a week." <strong>What I need:</strong> "Can you ask Sales if they can live without the export at launch?"</p>
+  </div>
+  <p>Say the bad part first. If you begin with everything that's going well, they'll either miss it or feel that you tried to hide it. And don't wait until you're certain. "There's a one-in-three chance that we'll be late, and I'll know on Friday" is very useful to someone who has made promises.</p>
+
+  <div class="problem" data-id="mgr-p2" data-answer="58400|$58400">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You find a flaw in the design. Correcting it now takes one person 2 days. After release it would take five people 15 days. A day of one person's work costs $800. How many dollars does speaking up now save?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work out both costs.</details>
+    <div class="solution" hidden><p><strong>$58,400.</strong> $1,600 now, or $60,000 later. In exchange for two uncomfortable minutes.</p></div>
+  </div>
+
+  <div class="mcq" data-id="mgr-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You've discovered that last night's change deleted some customer records. A backup exists. You're fairly sure that you can restore them in two hours. What now?</p>
+    <div class="choices">
+      <button type="button" data-why="If the restore fails, or a customer calls first, your manager learns two things at once: about the data, and about you.">Restore them first, then tell your manager the happy ending</button>
+      <button type="button">Tell your manager right away, with what you know, and start restoring</button>
+      <button type="button" data-why="Who did it can wait. The customers can't.">Find out whose change it was, then report</button>
+      <button type="button" data-why="Good for next week. Tonight it's one message.">Write a careful report by tomorrow</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What if the customer calls your manager in twenty minutes?</details>
+    <div class="solution" hidden><p><strong>Now, with what you know.</strong> "We lost some records last night, there's a backup, I'm restoring, more by 11." In a bank this may even be a rule, because regulators must be told about serious incidents within a fixed time.</p></div>
+  </div>
+
+  <h2 id="no">Saying no, and disagreeing</h2>
+  <p>If you say yes to everything, you'll fail at some of it, and your manager won't learn which until it happens. Saying "no" flatly doesn't work well either. What works is to make the trade visible: "Yes, I can do that. It would push the billing work to next month. Which should come first?" You've accepted that they decide, and given them something real to decide about.</p>
+  <p><strong>Disagreeing</strong> follows a similar rule. Do it before the decision, with a reason, and preferably in private: "I think this will double our support calls, and here's why." Then, once it's decided, carry it out properly. Many companies call this <em>disagree and commit</em>. The exception is anything illegal, unsafe, or dishonest. There you don't commit. Banks have confidential channels for reporting it, and laws that protect those who do.</p>
+  <p>Some managers are bad at the job, and no technique will fix that. You can write down what was agreed, build good relations with people beyond your manager, and look for another team. That's a judgment, and a common one: a good manager in a dull area usually does more for you than a poor one in an exciting one.</p>
+
+  <div class="problem" data-id="mgr-p3" data-answer="8|8hours">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You have about 30 hours a week for focused work, and 26 of them are promised. Your manager asks for something that needs 12 hours a week. By how many hours are you over?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add the new work to what's promised.</details>
+    <div class="solution" hidden><p><strong>8 hours.</strong> So the honest answer has a number in it: "I'm eight hours short. Which of these can wait?" Without the number it sounds like a complaint. With it, it's a planning problem, and your manager is paid to solve those.</p></div>
+  </div>
+
+  <div class="mcq" data-id="mgr-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You argued against a decision, and it was made anyway. A colleague asks what you think of it. What do you say?</p>
+    <div class="choices">
+      <button type="button" data-why="If it fails, people will wonder how hard you tried. If it works, you look worse.">"I told them it was a mistake"</button>
+      <button type="button" data-why="Everybody will understand exactly what you mean.">"No comment"</button>
+      <button type="button">"I saw it differently, and I understand the reasons. Here's how we make it work"</button>
+      <button type="button" data-why="It isn't true, and your colleague probably knows that.">"I love it!"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one is both honest and useful?</details>
+    <div class="solution" hidden><p><strong>Honest, and moving on.</strong> People who can do this are trusted with more decisions, because disagreeing with them is cheap.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Nokia, and the news nobody passed on</h3>
+    <p>In 2007 Nokia sold about half of the world's smartphones. Six years later it agreed to sell its phone business. Two researchers interviewed 76 of its managers, engineers, and outside experts to find out why. They didn't find a company of fools. Plenty of people inside had seen early on that Nokia's operating system, Symbian, couldn't keep up with the iPhone, and that replacing it would take years.</p>
+    <p>What they found was fear, in two layers. Top managers were afraid of investors and rivals, and pushed hard for quick results. Middle managers were afraid of top managers, some of whom had a reputation for shouting. So when asked whether a new phone would be ready on time, they gave the answer that was wanted. One told the researchers that he'd suggested a colleague challenge a decision. The colleague said he didn't have the courage: he had a family and small children.</p>
+    <p>So the people at the top kept making plans for a company that didn't exist. A boss who punishes bad news doesn't get less of it. They only get it later. If you ever manage people, how you react the first time somebody brings you a problem decides whether there'll be a second time.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Your manager wants no surprises, quick decisions, and one less thing to think about.</li>
+    <li>The one-to-one is your meeting. Bring a decision, a worry, and a question.</li>
+    <li>Bad news early: what, why, what I'm doing, what I need. The bad part first.</li>
+    <li>Turn "no" into a choice between two things, with numbers.</li>
+    <li>Disagree before the decision, then carry it out. Never commit to something dishonest.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="mgr-c1" data-answer="60|60%|59.9|59.9%|59.87|59.87%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A project has ten parts, each run by a different person. Every one of them honestly reports, "We're 95% sure to be on time." The launch needs all ten, and they don't affect each other. What is the chance that it launches on time, in percent? (Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What has to happen for the launch to be on time?</details>
+    <div class="solution" hidden><p><strong>60%.</strong> 0.95<sup>10</sup> = 0.599. Ten good reports, and it's not much better than a coin toss. Nobody lied. When you pass on "everything is green", do this sum first, and tell your manager the answer.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="mgr-c2" data-answer="8|8weeks">
+    <span class="qtag">Challenge</span>
+    <p class="q">A team knows that it's 27 weeks late. The news goes up through three managers, and each makes it sound a third shorter than what they heard. How many weeks late does the person at the top think the project is?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each step passes on two thirds of what it heard.</details>
+    <div class="solution" hidden><p><strong>8 weeks.</strong> 27 → 18 → 12 → 8. Each person softened it only a little, for kind reasons. The person at the top now plans the wrong thing with complete confidence. This is why good leaders sometimes skip the layers and ask the team directly.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-manager">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Getting a yes without being in charge</strong>, for all the people who aren't your manager.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://knowledge.insead.edu/strategy/who-killed-nokia-nokia-did" target="_blank" rel="noopener">INSEAD Knowledge: Who killed Nokia? Nokia did</a><span>The researchers' own short version.</span></li>
+      <li><a href="https://journals.sagepub.com/doi/10.1177/0001839215606951" target="_blank" rel="noopener">Vuori and Huy: How Nokia Lost the Smartphone Battle</a><span>The full study, in Administrative Science Quarterly.</span></li>
+      <li><a href="https://hbr.org/2013/12/how-google-sold-its-engineers-on-management" target="_blank" rel="noopener">Harvard Business Review: How Google sold its engineers on management</a><span>What Google found when it measured which managers are good, and why.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // The same delay, told in different weeks.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const stages = [[3, 4, 5, 'Someone can be moved over to help, or you drop a feature nobody has been promised yet. Most people will never know that there was a problem.'],
+      [5, 6, 15, 'It\'s too late for new people to be useful, since they\'d need weeks to learn. You can still cut features.'],
+      [7, 9, 40, 'Everything left is half built. Only the date can move, so advertising is rebooked and customers get an apology in advance.'],
+      [10, 12, 150, 'Customers were told June 1, and it won\'t happen. Your manager hears it along with everybody else, and has to explain why they didn\'t know.']];
+    const at = w => stages.find(s => w >= s[0] && w <= s[1]);
+    function render() {
+      const w = +$('bn-w').value, s = at(w), W = innerWidth < 600 ? 340 : 600, step = (W - 70) / 10, X = k => 54 + (k - 3) * step, Y = v => 170 - v;
+      $('bn-w-v').textContent = w;
+      $('bn-chart').innerHTML = `<svg viewBox="0 0 ${W} 212" role="img" aria-label="Cost of the delay by the week it is reported" style="width:100%;max-width:640px">
+        ${[0, 50, 100, 150].map(v => `<line x1="54" x2="${W - 14}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text class="gsmall" x="48" y="${Y(v) + 4}" text-anchor="end">$${v}k</text>`).join('')}
+        ${Array.from({ length: 10 }, (_, i) => i + 3).map(k => { const c = at(k)[2]; return `<rect x="${X(k) + 3}" y="${Y(c)}" width="${step - 6}" height="${c}" fill="${k === w ? 'var(--hl)' : '#2f6fd6'}" stroke="var(--ink)"/><text class="gsmall" x="${X(k) + step / 2}" y="187" text-anchor="middle">${k}</text>`; }).join('')}
+        <text class="gsmall" x="${W / 2 + 20}" y="206" text-anchor="middle">week in which you say it</text></svg>`;
+      $('bn-out').innerHTML = `Cost: about <strong>$${s[2]},000</strong> (made-up numbers, but the shape is typical).<br>${s[3]}`;
+    }
+    $('bn-w').oninput = render;
+    render();
+  })();
+</script>
+</body>
+</html>
