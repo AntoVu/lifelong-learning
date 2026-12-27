@@ -49,7 +49,7 @@
         { id: 'biz-compound', title: 'Compound growth', href: 'business/4-1-compound-growth.html', minutes: 45 },
         { id: 'biz-inflation', title: 'Inflation and real returns', href: 'business/4-2-inflation.html', minutes: 45 },
         { id: 'biz-present', title: 'Comparing money at different times', href: 'business/4-3-present-value.html', minutes: 45 },
-        { id: 'biz-loans', title: 'How a loan works', minutes: 45 },
+        { id: 'biz-loans', title: 'How a loan works', href: 'business/4-4-loans.html', minutes: 45 },
       ],
     },
     {
@@ -167,6 +167,7 @@
     'biz-compound': ['cmp-c1', 'cmp-c2'],
     'biz-inflation': ['ifl-c1', 'ifl-c2'],
     'biz-present': ['pvl-c1', 'pvl-c2'],
+    'biz-loans': ['lon-c1', 'lon-c2'],
   };
 
   const COURSES = [

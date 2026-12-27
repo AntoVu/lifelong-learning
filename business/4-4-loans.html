@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a loan works | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ln-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .ln-ctl input { width: 100%; accent-color: var(--ink); }
+  .ln-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .ln-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .ln-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .ln-ctl span { grid-column: 2; } }
+  .ln-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .ln-out strong { white-space: nowrap; }
+  .fs { max-width: 34rem; }
+  .fs .sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 4: Money over time, lesson 4 of 4</div>
+    <h1>How a loan works</h1>
+    <p class="lede">You borrow $300,000 for a house at 6%, and pay $1,799 a month. After the first year you've paid $21,584. How much less do you owe? $3,684. The rest was interest. Nobody cheated you, and it was all in the contract, in a table that hardly anybody reads. In this lesson you'll build that table, and use it to decide about extra payments, shorter terms, and refinancing.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="ln-title">
+    <h2 id="ln-title" style="margin-top:0">Where each payment goes</h2>
+    <div class="try">A fixed-rate loan, paid monthly. The blue part of each year's payments reduces what you owe. The orange part is interest. Change the term and the rate. Then add a little extra each month, and look at the total interest. Nothing is graded.</div>
+    <div class="ln-ctl">
+      <label for="ln-p">Amount, $ thousand</label><input type="range" id="ln-p" min="10" max="800" step="10" value="300"><span id="ln-p-v"></span>
+      <label for="ln-r">Rate</label><input type="range" id="ln-r" min="1" max="12" step="0.25" value="6"><span id="ln-r-v"></span>
+      <label for="ln-t">Years</label><input type="range" id="ln-t" min="5" max="30" step="5" value="30"><span id="ln-t-v"></span>
+      <label for="ln-x">Extra per month, $</label><input type="range" id="ln-x" min="0" max="1000" step="50" value="0"><span id="ln-x-v"></span>
+    </div>
+    <div id="ln-chart" style="margin-top:.8rem"></div>
+    <div class="ln-out" id="ln-out" aria-live="polite"></div>
+  </section>
+
+  <p>The payment is the same every month, but its insides change. Early on, nearly all of it is interest, because you owe nearly everything. An extra $200 a month on this loan saves about $91,000 of interest, and ends it nearly seven years sooner.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Split a monthly payment into interest and repayment.</li>
+      <li>Say what the term and the rate do to the payment and to the total.</li>
+      <li>Decide whether refinancing or paying extra is worth it.</li>
+      <li>Spot loans in which the debt can grow.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#inside">Inside one payment</a></li>
+      <li><a href="#term">The term and the rate</a></li>
+      <li><a href="#extra">Paying extra, and refinancing</a></li>
+      <li><a href="#grow">Debts that grow</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="inside">Inside one payment</h2>
+  <p>Each month, two things happen in order. The lender adds interest on what you still owe. Then your payment covers that interest, and whatever is left reduces the debt, which is called the <span class="hl">principal</span>.</p>
+  <p><strong>Worked example.</strong> $300,000 at 6% is 0.5% a month. First month: interest is 0.005 × 300,000 = $1,500. The payment is $1,798.65. So $298.65 goes to the principal, and you now owe $299,701.35. Next month the interest is $1.49 less, so $1.49 more goes to the principal. Then a little more, and a little more. After 30 years, the last payment is almost all principal.</p>
+  <p>This is called <span class="hl">amortization</span>. The payment is chosen so that the last one brings you to exactly zero. It's the annuity from the last lesson: the present value of all your payments, at the loan's own rate, equals the amount you borrowed. In a spreadsheet: <code>=PMT(6%/12, 360, 300000)</code>.</p>
+
+  <div class="problem" data-id="lon-p1" data-answer="1000|$1000|1k|$1k">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You owe $200,000 on a mortgage at 6% a year. How much interest is added this month, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is 6% a year, per month?</details>
+    <div class="solution" hidden><p><strong>$1,000.</strong> 0.5% of 200,000. Every day you owe that money costs you about $33.</p></div>
+  </div>
+
+  <div class="problem" data-id="lon-p2" data-answer="199|$199">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Your payment on that loan is $1,199. By how many dollars does the debt fall this month?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's left after the interest?</details>
+    <div class="solution" hidden><p><strong>$199.</strong> The next month it falls by $200. This is why someone who sells after three years is surprised by how much they still owe.</p></div>
+  </div>
+
+  <h2 id="term">The term and the rate</h2>
+  <p>Here's the same $300,000 at different terms:</p>
+  <div class="table-scroll"><table class="fs"><thead><tr><th>Loan</th><th class="num">Payment a month</th><th class="num">Total interest</th></tr></thead><tbody>
+    <tr><td>30 years at 6%</td><td class="num">$1,799</td><td class="num">$347,515</td></tr>
+    <tr><td>15 years at 6%</td><td class="num">$2,532</td><td class="num">$155,683</td></tr>
+    <tr><td>30 years at 7%</td><td class="num">$1,996</td><td class="num">$418,527</td></tr>
+    <tr><td>30 years at 5%</td><td class="num">$1,610</td><td class="num">$279,767</td></tr>
+  </tbody></table></div>
+  <p>Two lessons. <strong>Time costs.</strong> The 15-year loan costs $733 a month more, and saves $192,000. <strong>A point of interest is large.</strong> One percentage point is about $190 a month here, for 30 years.</p>
+  <p>But the shorter loan isn't automatically better. The $733 is a promise you must keep even if you lose your job. Taking the longer loan and paying extra when you can comes close to the same result, and lets you stop. Its price is a slightly higher rate, usually. At the end of 2026 the average American mortgage was at 7.2% for 30 years, and 6.6% for 15.</p>
+  <p>Be careful with car dealers and their question, "What monthly payment would suit you?" Any payment can be reached by adding years. Always ask for the total.</p>
+
+  <div class="mcq" data-id="lon-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A dealer cuts your car payment from $600 to $460 "at the same price". What most likely changed?</p>
+    <div class="choices">
+      <button type="button" data-why="Possible, but it would have to fall from very high to nearly zero.">The interest rate fell a lot</button>
+      <button type="button">The loan is longer, so you'll pay more in total</button>
+      <button type="button" data-why="They said that the price is the same.">The car got cheaper</button>
+      <button type="button" data-why="They'd have told you.">The dealer is paying part of it</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which number haven't they mentioned?</details>
+    <div class="solution" hidden><p><strong>The term.</strong> Four years became six. You pay less each month and more in total, and for a few years you may owe more than the car is worth.</p></div>
+  </div>
+
+  <h2 id="extra">Paying extra, and refinancing</h2>
+  <p><strong>Extra payments</strong> go entirely to the principal, because the month's interest is already covered. Each dollar then saves its interest for the rest of the loan. The return equals the loan's rate, for certain. So compare it with your other choices: 22% on a card first, a 6% mortgage perhaps, a 3% mortgage hardly ever, if savings pay 4%. (Tell the lender that it's for the principal. Otherwise it may be treated as next month's payment.)</p>
+  <p><span class="hl">Refinancing</span> means replacing a loan with a new one, at a better rate. It costs fees, often 2 to 5% of the loan. The basic test is a break-even:</p>
+  <p style="text-align:center" class="mono">months to break even = fees / monthly saving</p>
+  <p>If you'll keep the loan longer than that, it's probably worth it. One trap: if you've paid for eight years and start a new 30-year loan, part of the "saving" is only the extra eight years. Compare totals, or ask for a loan that ends when the old one would have.</p>
+
+  <div class="problem" data-id="lon-p3" data-answer="25|25months|25 months">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Refinancing would cost $5,000 in fees, and lower your payment by $200 a month, over the same remaining term. After how many months have you broken even?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide.</details>
+    <div class="solution" hidden><p><strong>25 months.</strong> If you might move within two years, don't. If you'll stay ten, it's worth about $19,000.</p></div>
+  </div>
+
+  <div class="mcq" data-id="lon-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You have $10,000 to spare, a cushion for emergencies, a mortgage at 3%, and a savings account at 4%. What does the arithmetic say about prepaying the mortgage?</p>
+    <div class="choices">
+      <button type="button" data-why="This one costs less than your savings earn.">Do it: debt is always bad</button>
+      <button type="button">Don't: the savings account earns more than the mortgage costs</button>
+      <button type="button" data-why="It makes about 1% of difference a year, before tax.">It makes no difference</button>
+      <button type="button" data-why="It is, as an amount. The rate is 3% throughout, and the rate is what you compare.">Do it, because interest is highest early on</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the money earn in each place?</details>
+    <div class="solution" hidden><p><strong>Leave the mortgage alone.</strong> Some people prepay anyway because they sleep better without debt. It's a fair reason, as long as they know that it costs them about $100 a year.</p></div>
+  </div>
+
+  <h2 id="grow">Debts that grow</h2>
+  <p>What if a payment doesn't even cover the interest? The unpaid part is added to the debt, and next month you pay interest on that as well. It's called <span class="hl">negative amortization</span>. You pay faithfully every month, and owe more each time.</p>
+  <p>It can happen with some student loans, when payments are tied to income, and with some private loans. Before signing any loan, ask three questions: Can the <strong>rate</strong> change, and how high can it go? Can the <strong>payment</strong> change? Can the <strong>amount I owe</strong> ever go up?</p>
+  <p>A loan whose rate can change is an <span class="hl">adjustable-rate</span> loan. It often starts lower, and you carry the risk that the bank would carry with a fixed one. That may be reasonable if you'll move soon. It's dangerous if you can only just afford the first payment.</p>
+
+  <div class="problem" data-id="lon-p4" data-answer="200|$200">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A loan of $240,000 charges 6% a year. The borrower may choose to pay just $1,000 a month. By how much does the debt grow in the first month, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much interest is added?</details>
+    <div class="solution" hidden><p><strong>$200.</strong> $1,200 of interest, and $1,000 paid. After a year they've paid $12,000 and owe about $2,470 more than at the start.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Pick a payment</h3>
+    <p>In the years before 2008, some American lenders sold a mortgage that let borrowers choose each month: the full payment, the interest only, or a small minimum that didn't even cover the interest. The names were friendly, such as "pick-a-payment". They'd been invented for people with irregular incomes, such as salesmen. By 2005 they were being sold to anyone who couldn't afford the full payment.</p>
+    <p>Many borrowers paid the minimum. Their debt grew every month, and as long as house prices rose faster, nobody minded. Then the loans reached a built-in limit, commonly 110 or 125% of the original amount, and the payment reset to a full one, sometimes double. By now prices were falling. People owed more than the house could be sold for, so they couldn't refinance and couldn't sell.</p>
+    <p>Washington Mutual, one of the largest lenders of this kind, became the biggest bank failure in American history in September 2008. Wachovia had bought another, with a portfolio of over $100 billion, and had to be rescued within weeks. Every one of these loans came with a table showing exactly what would happen.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Interest first, then principal. Early payments are mostly interest.</li>
+    <li>Longer terms lower the payment and raise the total. Ask for the total.</li>
+    <li>Prepaying earns the loan's own rate, for certain. Compare it with your alternatives.</li>
+    <li>Refinancing: fees divided by monthly saving, and watch the end date.</li>
+    <li>Before signing: can the rate, the payment, or the amount I owe go up?</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="lon-c1" data-answer="191831|$191831|191832|$191832|191800|192000">
+    <span class="qtag">Challenge</span>
+    <p class="q">The same $300,000 at 6% costs $1,798.65 a month for 30 years, or $2,531.57 a month for 15. How many dollars of interest does the shorter loan save in total? (Nearest dollar.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Total paid is the payment times the number of payments. The principal is the same in both.</details>
+    <div class="solution" hidden><p><strong>$191,831.</strong> 1,798.65 × 360 = 647,514, and 2,531.57 × 180 = 455,682.60. The extra $733 a month for 15 years could instead have been invested. If that earned more than 6% after tax, the longer loan would have won. If you'd simply have spent it, it wouldn't.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="lon-c2" data-answer="1.5|1.5%">
+    <span class="qtag">Challenge</span>
+    <p class="q">You have $20,000 of savings that earn 4%, and a car loan of $20,000 at 7%. Your income tax takes a quarter of the interest you earn. You could keep both, or use the savings to pay off the car. But then you'd have no cushion, and you'd value the cushion at 2.5% a year. By how many percentage points a year does paying off the loan still win?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What do the savings earn after tax? Add what the cushion is worth to you.</details>
+    <div class="solution" hidden><p><strong>1.5 points.</strong> 7 − (3 + 2.5). It still wins, but by far less than "7 against 4" suggests. A middle way is to use half of it. Putting a price on things like a cushion feels odd, but leaving them out of the sum means pricing them at zero.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-loans">Finish lesson</button>
+
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.consumerfinance.gov/owning-a-home/" target="_blank" rel="noopener">Consumer Financial Protection Bureau: Buying a house</a><span>Tools and plain explanations, including how to read a loan estimate.</span></li>
+      <li><a href="https://openstax.org/books/principles-finance/pages/8-3-loan-amortization" target="_blank" rel="noopener">OpenStax: Loan amortization</a><span>How the table is built, with a spreadsheet.</span></li>
+      <li><a href="https://www.freddiemac.com/pmms" target="_blank" rel="noopener">Freddie Mac: mortgage rates</a><span>The weekly American average, since 1971.</span></li>
+      <li><a href="https://www.govinfo.gov/content/pkg/GPO-FCIC/pdf/GPO-FCIC.pdf" target="_blank" rel="noopener">The Financial Crisis Inquiry Report</a><span>Chapters 6 and 7 cover the loans in the story.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('ln', { p: v => '$' + v + 'k', r: v => v + '%', t: v => v, x: v => '$' + v }, ({ p, r, t, x }, el) => {
+      const P = p * 1000, i = r / 1200, n = t * 12, pay = P * i / (1 - (1 + i) ** -n);
+      const run = extra => { let owe = P, interest = 0, m = 0; const years = []; while (owe > .005 && m < 720) { const y = Math.floor(m / 12), add = owe * i, down = Math.min(owe, pay + extra - add); years[y] = years[y] || [0, 0]; years[y][0] += down; years[y][1] += add; interest += add; owe -= down; m++; } return { interest, m, years }; };
+      const base = run(0), now = run(x), W = wide(), step = (W - 76) / t, top = Math.max(...base.years.concat(now.years).map(y => y[0] + y[1])), Y = v => 170 - v / top * 150;
+      el.innerHTML = `<svg viewBox="0 0 ${W} 214" role="img" aria-label="Principal and interest paid each year" style="width:100%;max-width:640px"><text class="gsmall" x="52" y="24" text-anchor="end">${short(top)}</text><text class="gsmall" x="52" y="174" text-anchor="end">$0</text><line x1="58" x2="${W - 18}" y1="170" y2="170" stroke="var(--pencil)"/>
+        ${now.years.map((y, k) => `<rect x="${58 + k * step}" y="${Y(y[0])}" width="${Math.max(1.5, step - 2)}" height="${170 - Y(y[0])}" fill="${BLUE}"/><rect x="${58 + k * step}" y="${Y(y[0] + y[1])}" width="${Math.max(1.5, step - 2)}" height="${Y(y[0]) - Y(y[0] + y[1])}" fill="${PEACH}"/>`).join('')}
+        <text class="gsmall" x="58" y="188">year 1</text><text class="gsmall" x="${W - 18}" y="188" text-anchor="end">year ${t}</text><rect x="58" y="198" width="12" height="12" fill="${BLUE}"/><text class="gsmall" x="75" y="208">pays down the loan</text><rect x="205" y="198" width="12" height="12" fill="${PEACH}"/><text class="gsmall" x="222" y="208">interest</text></svg>`;
+      return `Payment: <strong>${usd(pay + x, 0)}</strong> a month. Total interest: <strong>${usd(now.interest)}</strong>.<br>In the first year, ${Math.round(now.years[0][1] / (now.years[0][0] + now.years[0][1]) * 100)}% of what you pay is interest.${x ? ` The extra saves ${usd(base.interest - now.interest)} and ends the loan ${((base.m - now.m) / 12).toFixed(1)} years early.` : ''}`;
+    });
+  })();
+</script>
+</body>
+</html>
