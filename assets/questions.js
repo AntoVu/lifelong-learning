@@ -113,6 +113,7 @@
     'business/4-3-present-value.html': 'pvl-p1 pvl-q1 pvl-p2 pvl-p3 pvl-q2 pvl-q3 pvl-c1 pvl-c2',
     'business/4-4-loans.html': 'lon-p1 lon-p2 lon-q1 lon-p3 lon-q2 lon-p4 lon-c1 lon-c2',
     'business/5-1-cushion.html': 'cus-p1 cus-q1 cus-p2 cus-q2 cus-p3 cus-q3 cus-q4 cus-c1 cus-c2',
+    'business/5-2-accounts-and-credit.html': 'acc-p1 acc-q1 acc-p2 acc-q2 acc-p3 acc-q3 acc-q4 acc-c1 acc-c2',
     'business/7-1-what-a-bank-does.html': 'bkm-q1 bkm-p1 -bkm-p2 bkm-p3 bkm-q2 bkm-q3 -bkm-c1 -bkm-c2',
     'business/7-2-rates-and-bonds.html': 'bnd-p1 bnd-q1 bnd-p2 bnd-q2 bnd-p3 bnd-p4 bnd-q3 bnd-p5 bnd-c1 bnd-c2',
     'business/7-3-runs-and-capital.html': 'run-q1 run-p1 run-q2 -run-p2 run-p3 run-q3 run-q4 run-c1 run-c2',

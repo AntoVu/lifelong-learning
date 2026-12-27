@@ -58,7 +58,7 @@
       sources: ['CFPB', 'IRS', 'OpenStax'],
       lessons: [
         { id: 'biz-cushion', title: 'Cash flow and a cushion', href: 'business/5-1-cushion.html', minutes: 45 },
-        { id: 'biz-accounts', title: 'Accounts, cards, and credit', minutes: 45 },
+        { id: 'biz-accounts', title: 'Accounts, cards, and credit', href: 'business/5-2-accounts-and-credit.html', minutes: 45 },
         { id: 'biz-debt', title: 'Paying off debt', minutes: 45 },
         { id: 'biz-taxes', title: 'Taxes and your payslip', minutes: 45 },
         { id: 'biz-insurance', title: 'Insurance', minutes: 45 },
@@ -169,6 +169,7 @@
     'biz-present': ['pvl-c1', 'pvl-c2'],
     'biz-loans': ['lon-c1', 'lon-c2'],
     'biz-cushion': ['cus-c1', 'cus-c2'],
+    'biz-accounts': ['acc-c1', 'acc-c2'],
   };
 
   const COURSES = [
