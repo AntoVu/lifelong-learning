@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparing money at different times | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pv-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .pv-ctl input { width: 100%; accent-color: var(--ink); }
+  .pv-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .pv-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .pv-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .pv-ctl span { grid-column: 2; } }
+  .pv-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .pv-out strong { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 4: Money over time, lesson 3 of 4</div>
+    <h1>Comparing money at different times</h1>
+    <p class="lede">A lottery winner is offered $1 million today, or $50,000 a year for 30 years. That's $1.5 million, so why do most people who can count take the million? Because a dollar in year 30 is barely a quarter today. This lesson gives you the one tool that compares any two arrangements of money over time: loans, pensions, leases, job offers, whole companies. Bankers use it daily, and people who don't know it are regularly talked out of a great deal of money.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pv-title">
+    <h2 id="pv-title" style="margin-top:0">Now or later?</h2>
+    <div class="try">Someone offers you a yearly payment for a number of years. What is that worth as a single amount today? Set the rate you could earn elsewhere. Each bar is one payment, and the dark part is what it's worth now. Nothing is graded.</div>
+    <div class="pv-ctl">
+      <label for="pv-c">Paid each year, $</label><input type="range" id="pv-c" min="1000" max="100000" step="1000" value="50000"><span id="pv-c-v"></span>
+      <label for="pv-n">For how many years</label><input type="range" id="pv-n" min="1" max="40" step="1" value="30"><span id="pv-n-v"></span>
+      <label for="pv-r">You could earn</label><input type="range" id="pv-r" min="0" max="12" step="0.5" value="5"><span id="pv-r-v"></span>
+    </div>
+    <div id="pv-chart" style="margin-top:.8rem"></div>
+    <div class="pv-out" id="pv-out" aria-live="polite"></div>
+  </section>
+
+  <p>At 0%, a dollar is a dollar, whenever it comes. As the rate goes up, the late payments shrink to almost nothing. At 5%, half of what the 30 payments are worth comes from the first ten.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Find the present value of one future payment, and of a whole stream.</li>
+      <li>Choose a discount rate, and say what it stands for.</li>
+      <li>Compare a lump sum with payments, or two contracts with different timing.</li>
+      <li>Recognize offers that rely on you not doing this sum.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#one">Turning later into now</a></li>
+      <li><a href="#stream">A row of payments</a></li>
+      <li><a href="#choose">Comparing offers</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="one">Turning later into now</h2>
+  <p>If you can earn 5%, then $1,000 today becomes $1,050 in a year. So a promise of $1,050 in a year is worth exactly $1,000 to you now. Going backward like that is <span class="hl">discounting</span>, and the result is the <span class="hl">present value</span>:</p>
+  <p style="text-align:center" class="mono">present value = future amount / (1 + rate)<sup>years</sup></p>
+  <p>It's the formula from lesson 1, solved for the other end. $10,000 in 20 years, at 5%, is worth 10,000 / 2.653 = $3,769 today.</p>
+  <p>The rate is called the <span class="hl">discount rate</span>. It answers the question: <em>what else could I do with the money, at the same risk?</em> For a payment that's certain, use what a safe investment pays. For a shaky one, use more. If you owe money on a card at 22%, that's your rate, because paying it off is what you'd do with the cash.</p>
+
+  <div class="problem" data-id="pvl-p1" data-answer="2000|$2000|2k|$2k">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You'll receive $1,050 in one year and $1,102.50 in two years. You could earn 5% a year elsewhere. What are both together worth today, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Discount each one separately. The second goes back two years.</details>
+    <div class="solution" hidden><p><strong>$2,000.</strong> Each is worth exactly $1,000 today. Once they're all in today's money, you can add them. Before that, adding them is like adding dollars and euros.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pvl-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A friend wants to pay you back $1,000 next year instead of today. Which rate do you use to decide what that's worth to you?</p>
+    <div class="choices">
+      <button type="button" data-why="Then you're giving a present. That's fine, and it's good to know how large it is.">0%: it's a friend</button>
+      <button type="button">What you could have earned, or saved, with the money in that year</button>
+      <button type="button" data-why="It's a lowest reasonable value. But you could have done better than keep up with prices.">The rate of inflation</button>
+      <button type="button" data-why="Only if you'd have used the money to pay down a mortgage.">The rate your bank charges on mortgages</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What are you giving up by waiting?</details>
+    <div class="solution" hidden><p><strong>What you give up.</strong> Economists call it the <em>opportunity cost</em>. For someone with card debt it's 22%, and for someone with money in savings perhaps 4%. The same promise is worth different amounts to different people.</p></div>
+  </div>
+
+  <h2 id="stream">A row of payments</h2>
+  <p>A fixed payment every year for a number of years is called an <span class="hl">annuity</span>. Rents, leases, pensions, and loans all have this shape. You could discount every payment and add them up. There's also a shortcut, and every spreadsheet has it built in:</p>
+  <p style="text-align:center" class="mono">present value = payment × (1 − (1 + rate)<sup>−years</sup>) / rate</p>
+  <p>You needn't memorize it. In a spreadsheet, it's <code>=PV(5%, 30, -50000)</code>. The part after the payment is the <em>annuity factor</em>. For 30 years at 5%, it's 15.37. So the 30 payments of $50,000 are worth $768,623 today. The million is better.</p>
+  <p>If payments go on <em>forever</em>, the formula becomes surprisingly simple: payment / rate. $20,000 a year forever, at 5%, is worth $400,000. Forever costs less than people expect, because the far future is discounted to nearly nothing. You'll need this one in stage 9 to value a company.</p>
+
+  <div class="problem" data-id="pvl-p2" data-answer="7722|$7722|7721.70|$7721.70|7721.7">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You can lease a machine out for $1,000 a year for ten years. At 5%, the annuity factor for ten years is 7.7217. What are the payments worth today, to the nearest dollar?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Payment × factor.</details>
+    <div class="solution" hidden><p><strong>$7,722.</strong> You'd be wrong to refuse $8,000 for the lease "because it brings in $10,000".</p></div>
+  </div>
+
+  <div class="problem" data-id="pvl-p3" data-answer="400000|$400000|400k|$400k">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A scholarship should pay out $20,000 every year, forever, and the fund earns 5% a year. How large must the fund be, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much must there be, so that 5% of it is $20,000?</details>
+    <div class="solution" hidden><p><strong>$400,000.</strong> It pays out only what it earns, and never shrinks. (With inflation, it would have to earn 5% <em>above</em> inflation, or the scholarship would slowly fade.)</p></div>
+  </div>
+
+  <h2 id="choose">Comparing offers</h2>
+  <p>To compare any two arrangements, turn each into one amount today, with the same rate, and pick the larger. (For costs, the smaller.) It works for contracts as well as prizes.</p>
+  <p><strong>Worked example.</strong> A software vendor offers $30,000 a year for three years, paid at the start of each year, or $84,000 now. At 5%: 30,000 + 28,571 + 27,211 = $85,782. So paying now saves about $1,800, if you're sure that you'll use it for three years and that they'll still exist. When the difference is that small, the risk decides and not the math.</p>
+  <p>The answer can flip with the rate. That's worth checking: find the rate at which both are equal, called the <span class="hl">internal rate of return</span>. If someone offers you "$400 a month for 36 months" for a $12,000 laptop fleet, that rate is what the financing really costs you: about 12% a year.</p>
+
+  <div class="mcq" data-id="pvl-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You sell your old car. Buyer A offers $5,000 now. Buyer B offers $5,300 in a year, and signs a paper. What decides?</p>
+    <div class="choices">
+      <button type="button" data-why="More dollars, later, and only if B pays.">B, because $5,300 is more</button>
+      <button type="button" data-why="At a low enough rate, waiting is worth it.">A, always. Money now is best</button>
+      <button type="button">Whether you could earn 6% with the money, and how likely B is to pay</button>
+      <button type="button" data-why="The car is gone in both cases.">The present value of the car</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What return does waiting give you? What could go wrong?</details>
+    <div class="solution" hidden><p><strong>The rate, and the risk.</strong> B offers 6% for an unsecured loan to a stranger. Would you lend a stranger $5,000 at 6%? A bank wouldn't.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pvl-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Interest rates in the whole economy rise. What happens to the present value of a pension that pays a fixed $3,000 a month for life?</p>
+    <div class="choices">
+      <button type="button" data-why="You could earn more elsewhere, so a fixed promise looks worse.">It rises</button>
+      <button type="button">It falls</button>
+      <button type="button" data-why="The payments are. What it would cost to buy them isn't.">It stays the same, since the payments are the same</button>
+      <button type="button" data-why="Inflation matters too. But the question is about the discount rate.">It depends on inflation only</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What happens when you divide by a larger number?</details>
+    <div class="solution" hidden><p><strong>It falls.</strong> Every fixed promise is worth less when rates are higher. You'll meet it again for bonds, for houses, and for the shares of companies whose profits lie far in the future.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Rose's settlement</h3>
+    <p>As a small child in Baltimore, a woman whom the Washington Post called Rose was poisoned by lead paint in a rented home, and it damaged her brain for life. A lawsuit won her nearly $1,000 a month, rising each year, for 35 years. The payments were spread out for a reason: so that the money couldn't be lost all at once.</p>
+    <p>In 2013 to 2015 a company was looking for people like her. It offered cash now for the payments later. Rose, who could hardly read, signed. In all, the payments came to about $574,000. Their present value was about $338,000. She received less than $63,000: 19 cents for each dollar of what they were worth <em>that day</em>.</p>
+    <p>A judge had to approve every such sale, and nearly all were approved. After the story appeared in 2015, federal and state authorities sued the company. The trick needed no lie about the total. It only needed a person who had never been shown that "$63,000 now" and "$574,000 later" can be compared, with one line of arithmetic, and that someone else in the room had already done it.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Present value = future amount / (1 + rate)<sup>years</sup>. Only then can amounts from different years be added.</li>
+    <li>The discount rate is what you give up by waiting: your best alternative at the same risk.</li>
+    <li>Payments forever are worth payment / rate.</li>
+    <li>To compare two offers, turn both into today's money at the same rate.</li>
+    <li>When someone offers cash now for payments later, work out the present value before anything else.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="pvl-c1" data-answer="231377|$231377|231400|$231,400">
+    <span class="qtag">Challenge</span>
+    <p class="q">A lottery pays either $1,000,000 now, or $50,000 a year for 30 years. At 5%, the annuity factor for 30 years is 15.37246. By how many dollars is the lump sum worth more today? (Nearest dollar.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Turn the payments into one amount today.</details>
+    <div class="solution" hidden><p><strong>$231,377.</strong> 50,000 × 15.37246 = 768,623. At 5% the million wins. At 2.8% they'd be about equal, and below that the payments win. If you know that you'd spend a million in three years, the payments may still be the better choice, and that isn't a mathematical question.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="pvl-c2" data-answer="19|19%">
+    <span class="qtag">Challenge</span>
+    <p class="q">Payments have a present value of $338,000. The buyer pays $63,000. What percent of their present value does the seller receive? (Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide.</details>
+    <div class="solution" hidden><p><strong>19%.</strong> You'll sometimes see the comparison made with the total of $574,000, which gives 11%. That overstates it, since nobody would pay the full total today. The fair comparison is already bad enough. Using the right number when you're angry is part of being good at this.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-present">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>How a loan works</strong>, where the row of payments is one that you make.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://openstax.org/books/principles-finance/pages/8-introduction" target="_blank" rel="noopener">OpenStax: Principles of Finance, chapter 8</a><span>Streams of payments, step by step.</span></li>
+      <li><a href="https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/" target="_blank" rel="noopener">MIT 15.401: Finance Theory I</a><span>The first lectures are about exactly this.</span></li>
+      <li><a href="https://www.abajournal.com/news/article/lead_paint_victims_sell_structured_settlement_for_pennies_on_the_dollar" target="_blank" rel="noopener">ABA Journal: Lead paint victims sell structured settlements</a><span>A summary of the Washington Post's investigation.</span></li>
+      <li><a href="https://www.consumerfinance.gov/archive/newsroom/cfpb-takes-action-against-access-funding-and-its-leadership-for-misleading-consumers-with-structured-settlements/" target="_blank" rel="noopener">Consumer Financial Protection Bureau: action against Access Funding</a><span>How the case ended.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('pv', { c: v => usd(v), n: v => v, r: v => v + '%' }, ({ c, n, r }, el) => {
+      const q = r / 100, pv = t => c / (1 + q) ** t, total = Array.from({ length: n }, (_, i) => pv(i + 1)).reduce((a, b) => a + b, 0);
+      const W = wide(), step = (W - 76) / n, Y = v => 170 - v / c * 150;
+      el.innerHTML = `<svg viewBox="0 0 ${W} 214" role="img" aria-label="Each payment and its value today" style="width:100%;max-width:640px">
+        <text class="gsmall" x="52" y="${Y(c) + 4}" text-anchor="end">${short(c)}</text><text class="gsmall" x="52" y="174" text-anchor="end">$0</text>
+        ${Array.from({ length: n }, (_, i) => { const x = 58 + i * step, w = Math.max(1.5, step - 2); return `<rect x="${x}" y="${Y(c)}" width="${w}" height="${170 - Y(c)}" fill="${PALE}"/><rect x="${x}" y="${Y(pv(i + 1))}" width="${w}" height="${170 - Y(pv(i + 1))}" fill="${BLUE}"/>`; }).join('')}
+        <text class="gsmall" x="58" y="188">year 1</text><text class="gsmall" x="${W - 18}" y="188" text-anchor="end">year ${n}</text>
+        <rect x="58" y="198" width="12" height="12" fill="${BLUE}"/><text class="gsmall" x="75" y="208">worth today</text><rect x="170" y="198" width="12" height="12" fill="${PALE}"/><text class="gsmall" x="187" y="208">lost by waiting</text></svg>`;
+      return `You'd receive ${usd(c * n)} in all. Today it's worth <strong>${usd(total)}</strong>, or ${Math.round(total / (c * n) * 100)}% of that.<br>The last payment, in year ${n}, is worth ${usd(pv(n))} now.`;
+    });
+  })();
+</script>
+</body>
+</html>
