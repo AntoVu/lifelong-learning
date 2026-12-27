@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting into a bank, and being paid there | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .df-ctl { display: grid; grid-template-columns: 13rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .df-ctl input { width: 100%; accent-color: var(--ink); }
+  .df-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .df-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .df-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .df-ctl span { grid-column: 2; } }
+  .df-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .df-out strong { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 8: Getting ahead at work, lesson 6 of 7</div>
+    <h1>Getting into a bank, and being paid there</h1>
+    <p class="lede">Banks are among the largest employers of engineers in the world, and most engineers never think of applying. Those who do often prepare the wrong things: they learn finance words and forget to ask which part of the bank they're joining. This lesson is about choosing the door, getting through it, understanding a pay package that arrives partly in three years' time, and the rules that will apply to your phone, your savings, and your side project from the day you start.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="df-title">
+    <h2 id="df-title" style="margin-top:0">Golden handcuffs</h2>
+    <div class="try">A bank pays you a yearly bonus, but holds back part of it. The held-back part is paid in equal pieces over the next three years, and only if you're still there. Set the numbers, and see how much you'd leave behind by quitting. Nothing is graded.</div>
+    <div class="df-ctl">
+      <label for="df-b">Bonus each year, $ thousand</label><input type="range" id="df-b" min="10" max="300" step="10" value="90"><span id="df-b-v"></span>
+      <label for="df-d">Share held back</label><input type="range" id="df-d" min="0" max="60" step="5" value="40"><span id="df-d-v"></span>
+      <label for="df-y">You leave after year</label><input type="range" id="df-y" min="1" max="7" step="1" value="3"><span id="df-y-v"></span>
+    </div>
+    <div id="df-chart" style="margin-top:.8rem"></div>
+    <div class="df-out" id="df-out" aria-live="polite"></div>
+  </section>
+
+  <p>In the first years your bonus feels smaller than promised. After about three years the old pieces arrive as fast as new ones are held back, and it feels normal. But there's now a pile of money that's yours only if you stay. It was designed that way.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Choose between the engineering jobs in a bank by what they're close to.</li>
+      <li>Rewrite your experience so that a bank sees itself in it, and prepare for its interviews.</li>
+      <li>Read a bank's pay package, held-back parts included.</li>
+      <li>Know the personal rules: background checks, trading, messages, side projects, and code.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#doors">Which door?</a></li>
+      <li><a href="#in">Getting through it</a></li>
+      <li><a href="#pay">Being paid</a></li>
+      <li><a href="#strings">The strings attached</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="doors">Which door?</h2>
+  <p>"Working at a bank" covers very different jobs. Lesson 7 of the last stage had the map. For engineers, these are the main doors:</p>
+  <div class="table-scroll"><table class="bj1"><thead><tr><th>Door</th><th>You work on</th><th>They look for</th></tr></thead><tbody>
+    <tr><td>Trading technology</td><td>pricing, speed, live risk</td><td>strong coding, some math, calm under pressure</td></tr>
+    <tr><td>Payments and core banking</td><td>ledgers, reliability, scale</td><td>distributed systems, care with money</td></tr>
+    <tr><td>Risk and modeling</td><td>credit, markets, model checks</td><td>statistics, clear writing</td></tr>
+    <tr><td>Fraud and money laundering</td><td>alerts, matching, patterns</td><td>machine learning, data work</td></tr>
+    <tr><td>Data, cloud, and security</td><td>platforms for everyone else</td><td>what you probably do today</td></tr>
+  </tbody></table></div>
+  <p>Two questions sort them. <strong>How close is it to the money?</strong> Teams next to a business that earns revenue usually pay more, learn more about banking, and have more stress. <strong>Is it run as an engineering team, or as a cost?</strong> Ask how often they release, what they've built this year, and what share of the team are contractors.</p>
+  <p>The last door is the easiest to enter from a software company, because the skills are the same. After a year or two, you can move inside the bank with people who know you. And a bank isn't the only way in: payment companies, exchanges, market-data firms, and the regulators all hire engineers and teach the same subject.</p>
+
+  <div class="mcq" data-id="bjb-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You're a backend engineer with five years in online shops, and would like to work near trading one day. You don't know the field yet. Which route is most realistic?</p>
+    <div class="choices">
+      <button type="button" data-why="Possible, and you'd be compared with people who already do it.">Apply only to trading desks until one says yes</button>
+      <button type="button">Join the bank's payments or data platform, learn the business, and move inside after a year or two</button>
+      <button type="button" data-why="Expensive. Most of these jobs don't ask for one.">Take two years off for a finance degree</button>
+      <button type="button" data-why="You'd wait for a long time. It's mostly learned on the job.">Wait until you know enough finance</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where is your present experience already worth something?</details>
+    <div class="solution" hidden><p><strong>In through the door that fits, then move.</strong> Many banks prefer to fill jobs from inside, and by then people will have seen your work. (It's advice, not a law of nature. Some people do go straight in.)</p></div>
+  </div>
+
+  <h2 id="in">Getting through it</h2>
+  <p><strong>Your résumé.</strong> Translate it into what a bank worries about: money, correctness, evidence, scale. Not "built a REST service for orders", but "built the service that handles $2 million of orders a day; no lost or doubled orders in two years".</p>
+  <p><strong>The way in.</strong> As in lesson 4, moderately weak ties are gold. Someone who left your company for a bank can tell you which teams are good, and put your name forward. Banks usually pay bonuses early in the year, and many people wait for theirs before they leave, so a lot of positions open up in the spring. Students should look much earlier: large banks fill summer internships many months ahead, sometimes about a year.</p>
+  <p><strong>The interviews.</strong> Expect the same coding and design questions as elsewhere, and a few of these:</p>
+  <ul>
+    <li><em>"Why a bank?"</em> Have a real answer. "Because errors matter here, and I like that" is better than "I've always been passionate about finance."</li>
+    <li><em>"How does this bank make money?"</em> Read its latest annual report with stage 2 in mind: how much is interest, how much is fees, and which division is growing?</li>
+    <li><em>"Tell me about a mistake."</em> They want to hear that you said so quickly, and what you changed so that it couldn't happen again.</li>
+    <li><em>"Design a payment system."</em> Retries, ledger entries, reconciliation. You did it in stage 7.</li>
+  </ul>
+
+  <div class="mcq" data-id="bjb-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You're applying to a payments team. Which line from your résumé belongs at the top?</p>
+    <div class="choices">
+      <button type="button" data-why="It could be anybody, applying anywhere.">"Full-stack developer, passionate about clean code"</button>
+      <button type="button" data-why="Good work, and far from what they worry about at night.">"Rebuilt the company website in React"</button>
+      <button type="button">"Made order processing safe to retry; doubled charges fell from about 40 a month to zero"</button>
+      <button type="button" data-why="It tells them that you have only a basic knowledge.">"Basic knowledge of finance"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What keeps a payments team awake?</details>
+    <div class="solution" hidden><p><strong>Doubled charges.</strong> They'll recognize their own problem in it, and ask how you did it. That's the interview you'd like to have.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bjb-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">An interviewer asks, "Why do you want to work for a bank?" Which answer is strongest?</p>
+    <div class="choices">
+      <button type="button" data-why="Honest. Save it for the offer.">"I hear that the bonuses are good"</button>
+      <button type="button" data-why="The next question will be what you've read lately.">"I've always loved finance"</button>
+      <button type="button">"I like systems where being wrong is expensive. I read that you're moving your payments core this year, and that's the kind of work I've done"</button>
+      <button type="button" data-why="Understandable, and it says nothing about why you'd be good.">"I need a stable job"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one shows that you've looked at <em>this</em> bank?</details>
+    <div class="solution" hidden><p><strong>A real reason, and something specific about them.</strong> An hour with their annual report puts you ahead of most candidates.</p></div>
+  </div>
+
+  <h2 id="pay">Being paid</h2>
+  <p>A bank's pay has a salary, set by your title, and a bonus, decided once a year. The bonus comes from a <span class="hl">pool</span>, which depends on how the bank did, then on your division, then on you, in that order. "Discretionary" means just that: a good year for you in a bad year for the bank can bring little.</p>
+  <p>You'll read about enormous averages. For 2025, New York State's comptroller put the average bonus in New York City's securities industry at $246,900. Read that carefully. It covers brokerages and investment banks in one city, not retail banks, and it's an <em>average</em>, which a small number of huge bonuses pulls far upward. A technology job in a bank usually pays a much smaller bonus than a trader's.</p>
+  <p>Above a certain amount, part of the bonus is <span class="hl">deferred</span>: often paid in the bank's shares, in pieces over about three years. If you leave, you normally lose what's left. Firms that hire you away sometimes replace it, which is called a <span class="hl">buyout</span>. You have to ask, and prove the amount.</p>
+
+  <div class="problem" data-id="bjb-p1" data-answer="225000|$225000|225k|$225k">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Your salary is $180,000, and your first bonus is $60,000, of which 25% is held back for later years. How much do you receive in cash for this year, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much of the bonus is paid now?</details>
+    <div class="solution" hidden><p><strong>$225,000.</strong> 180,000 + 45,000. The letter says $240,000. When you compare it with an offer from a software company, remember that its stock is spread over years too.</p></div>
+  </div>
+
+  <div class="problem" data-id="bjb-p2" data-answer="199|199thousand|199000|199,000|199k|200">
+    <span class="qtag">Practice 2</span>
+    <p class="q">The comptroller's total for all those 2025 bonuses was $49.2 billion, with an average of $246,900. About how many people is that, in thousands? (Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide the total by the average.</details>
+    <div class="solution" hidden><p><strong>About 199 thousand.</strong> Checking a total against an average is a good habit. And it tells you nothing about the typical person: if one trader gets $5 million and 49 people get $50,000 each, the average is $149,000, and nobody in the room earned that.</p></div>
+  </div>
+
+  <h2 id="strings">The strings attached</h2>
+  <p>Working in a bank changes some things that elsewhere are private. The details differ by employer and job, so read your contract. These come up most:</p>
+  <ul>
+    <li><strong>Background checks.</strong> Expect fingerprints and a check of your history. U.S. law bars people with certain convictions for dishonesty from working at insured banks without permission. Be exact on the forms: an honest gap is fine, and a false date isn't.</li>
+    <li><strong>Your own investments.</strong> If you work for a broker or investment bank, you'll typically need permission to have a brokerage account elsewhere, and often for each trade. Day trading is usually over.</li>
+    <li><strong>Side projects and second jobs.</strong> You must usually report them and get approval first. For staff of brokers the national rule was narrowed in 2026, with effect from October 2027, but your employer can still ask for more.</li>
+    <li><strong>Messages.</strong> Business belongs on the bank's own systems, which keep a copy. Regulators have fined firms more than $2 billion because staff, senior bankers included, had discussed work on WhatsApp and private texts.</li>
+    <li><strong>Your code.</strong> What you write at work belongs to the bank. All of it, even the parts that you're proud of, even the tidy little script.</li>
+  </ul>
+  <p>People who sell or trade need licenses, and their exams are sponsored by the firm. Most engineers don't.</p>
+
+  <div class="mcq" data-id="bjb-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You work in a bank's technology department. In your free time you've built a small budgeting app, and now want to charge for it. What first?</p>
+    <div class="choices">
+      <button type="button" data-why="Your contract probably says something else. And it's about finance, which makes it worse.">Launch it. It's your own time</button>
+      <button type="button">Report it, and get written approval before you launch</button>
+      <button type="button" data-why="Now it's hidden as well.">Launch it under a friend's name</button>
+      <button type="button" data-why="Kind of them to help. They can't approve it.">Ask a colleague whether it's OK</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who could be harmed or embarrassed, and who gets to decide?</details>
+    <div class="solution" hidden><p><strong>Report it first.</strong> Often the answer is yes, with conditions. Building it is rarely the problem. Hiding it is. Stage 11 has a whole lesson on who owns what you make.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bjb-q5" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A client writes to you on WhatsApp: "Quick question about the trade file, can you check?" What do you do?</p>
+    <div class="choices">
+      <button type="button" data-why="That's how each of those cases started.">Answer quickly. It's only a small thing</button>
+      <button type="button" data-why="Deleting it is a second and worse problem.">Answer, then delete the message</button>
+      <button type="button">Don't discuss it there: reply from the bank's own system, and tell compliance if the rules ask for it</button>
+      <button type="button" data-why="Then the client has no answer, and it'll happen again tomorrow.">Ignore it</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where does the bank have to keep a copy?</details>
+    <div class="solution" hidden><p><strong>Move it to the bank's system.</strong> "Happy to help, I'll write to you from my work email." It takes ten seconds, and the client, who works under the same rules, will understand.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The programmer who took his code, 2009</h3>
+    <p>A programmer at Goldman Sachs had helped to build its high-speed trading software, and accepted a better offer from a new trading firm. In June 2009, on his last day, he uploaded a large amount of source code to a server in Germany. He later said that he'd mainly wanted the open-source parts he had worked on. A few weeks later the FBI arrested him at an airport.</p>
+    <p>What followed took nine years. He was convicted in a federal court in 2010, and spent a year in prison before an appeals court threw out the verdict: the law he'd been charged under didn't cover what he had done. Then New York State charged him under a different law. A jury convicted him, a judge set that aside, a higher court brought it back, and in 2018 the state's highest court upheld it. His lawyers said throughout that he had broken his employer's rules and not the law.</p>
+    <p>Legal experts still argue about the case. For you, it's simpler. Nobody disputes that copying the code was against the bank's rules, or that a few minutes on a last day cost him his job, his savings, and years of his life. When you leave, take what's in your head, and nothing else. If you'd like to keep something, ask, in writing, before you go.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Choose the door by how close it is to the money, and by whether engineers are respected there.</li>
+    <li>Rewrite your experience in terms of money, correctness, and evidence.</li>
+    <li>Bonuses depend on the bank, then the division, then you. An average bonus describes almost nobody.</li>
+    <li>Held-back pay is lost if you leave. Know the amount, and ask a new employer to replace it.</li>
+    <li>Ask before you trade, build, or sell anything. Keep work on work systems. Take no code with you.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="bjb-c1" data-answer="72000|$72000|72k|$72k|72">
+    <span class="qtag">Challenge</span>
+    <p class="q">Each year you get a $90,000 bonus. 40% of it is held back, and paid in three equal pieces over the next three years. You resign right after receiving your third bonus, when this year's pieces of the first two have been paid. How much held-back money do you lose, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each of the three bonuses, how many of its three pieces are still to come?</details>
+    <div class="solution" hidden><p><strong>$72,000.</strong> Each bonus holds back $36,000, in pieces of $12,000. The newest has three pieces left, the second two, the first one: six pieces. Before you resign, find this number. Then look at the calendar, because the next piece may be a few weeks away.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="bjb-c2" data-answer="8.8|8.8months|9">
+    <span class="qtag">Challenge</span>
+    <p class="q">You lose $72,000 by leaving. The new firm replaces $50,000 of it, and pays $30,000 a year more. After how many months are you ahead? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What are you still short, and how much do you gain each month?</details>
+    <div class="solution" hidden><p><strong>8.8 months.</strong> $22,000 short, at $2,500 more a month. So the move pays off within a year, and the handcuffs were made of something softer than gold. Without the buyout it would have taken more than two years. That one question to the recruiter was worth $50,000.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-bankjob">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Stay, move, or lead</strong>, for the largest decisions of all.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.osc.ny.gov/press/releases/2026/03/dinapoli-246900-average-bonus-on-wall-street-up-6-percent-in-2025" target="_blank" rel="noopener">New York State Comptroller: Wall Street bonuses in 2025</a><span>The yearly estimate, and what it includes.</span></li>
+      <li><a href="https://www.finra.org/rules-guidance/notices/26-20" target="_blank" rel="noopener">FINRA Regulatory Notice 26-20</a><span>The new rule on outside activities, from the source.</span></li>
+      <li><a href="https://www.finra.org/rules-guidance/rulebooks/finra-rules/3210" target="_blank" rel="noopener">FINRA Rule 3210: accounts at other firms</a><span>Why you need permission for your own brokerage account.</span></li>
+      <li><a href="https://www.americanbanker.com/news/judge-orders-sec-to-release-data-behind-2b-in-whatsapp-fines" target="_blank" rel="noopener">American Banker: $2 billion in WhatsApp fines</a><span>What private messages have cost the industry.</span></li>
+      <li><a href="https://www.klgates.com/thought-leadership/FinTech-Update-New-Yorks-Highest-Court-Upholds-Conviction-of-Programmer-Who-Misappropriated-Electronic-Data-07-02-2018" target="_blank" rel="noopener">K&amp;L Gates: New York's highest court upholds conviction</a><span>A law firm explains the end of the source code case.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Deferred bonus: what arrives each year, and what is still held back.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    function render() {
+      const b = +$('df-b').value, d = +$('df-d').value / 100, y = +$('df-y').value, held = b * d, piece = held / 3;
+      $('df-b-v').textContent = '$' + b + 'k'; $('df-d-v').textContent = Math.round(d * 100) + '%'; $('df-y-v').textContent = y;
+      const years = Array.from({ length: 7 }, (_, i) => { const n = i + 1; let left = 0; for (let k = 1; k <= n; k++) left += piece * Math.max(0, 3 - (n - k)); return { n, cash: b - held + piece * Math.min(3, n - 1), left }; });
+      const W = innerWidth < 600 ? 340 : 600, step = (W - 56) / 7, top = Math.max(...years.map(q => Math.max(q.cash, q.left)), 1), X = n => 48 + (n - 1) * step, Y = v => 172 - v / top * 145;
+      $('df-chart').innerHTML = `<svg viewBox="0 0 ${W} 236" role="img" aria-label="Bonus cash received and money still held back, by year" style="width:100%;max-width:640px">
+        <line x1="44" x2="${W - 6}" y1="172" y2="172" stroke="var(--pencil)"/>
+        ${[0, 1].map(f => `<text class="gsmall" x="40" y="${Y(top * f) + 4}" text-anchor="end">$${Math.round(top * f)}k</text>`).join('')}
+        ${years.map(q => { const w = step * .36, on = q.n === y, o = q.n > y ? .3 : 1; return `<g opacity="${o}"><rect x="${X(q.n) + step * .1}" y="${Y(q.cash)}" width="${w}" height="${172 - Y(q.cash)}" fill="#2f6fd6" stroke="var(--ink)"/><rect x="${X(q.n) + step * .1 + w}" y="${Y(q.left)}" width="${w}" height="${172 - Y(q.left)}" fill="${on ? 'var(--hl)' : '#ea9a6b'}" stroke="var(--ink)"/></g><text class="gsmall" x="${X(q.n) + step / 2}" y="189" text-anchor="middle"${on ? ' style="font-weight:700"' : ''}>${q.n}</text>`; }).join('')}
+        <text class="gsmall" x="${W / 2 + 20}" y="206" text-anchor="middle">year</text>
+        <rect x="48" y="218" width="12" height="12" fill="#2f6fd6" stroke="var(--ink)"/><text class="gsmall" x="65" y="228">paid to you</text><rect x="150" y="218" width="12" height="12" fill="#ea9a6b" stroke="var(--ink)"/><text class="gsmall" x="167" y="228">still held back</text></svg>`;
+      const q = years[y - 1];
+      $('df-out').innerHTML = `If you leave right after the bonus of year ${y}, you walk away from <strong>${usd(q.left * 1000)}</strong>. That year you received ${usd(q.cash * 1000)} of bonus money.${d === 0 ? ' With nothing held back, there\'s nothing to lose.' : y >= 3 ? ` From year 3 on, the pile stays at ${usd(held * 2000)}: twice what's held back each year.` : ' The pile is still growing.'}`;
+    }
+    ['df-b', 'df-d', 'df-y'].forEach(id => { $(id).oninput = render; });
+    render();
+  })();
+</script>
+</body>
+</html>

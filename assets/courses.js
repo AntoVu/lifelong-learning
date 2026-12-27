@@ -104,7 +104,7 @@
         { id: 'biz-manager', title: 'Working with your manager', href: 'business/8-3-your-manager.html', minutes: 45 },
         { id: 'biz-influence', title: 'Getting a yes without being in charge', href: 'business/8-4-influence.html', minutes: 45 },
         { id: 'biz-negotiate', title: 'Negotiating pay', href: 'business/8-5-negotiating-pay.html', minutes: 50 },
-        { id: 'biz-bankjob', title: 'Getting into a bank, and being paid there', minutes: 45 },
+        { id: 'biz-bankjob', title: 'Getting into a bank, and being paid there', href: 'business/8-6-getting-into-a-bank.html', minutes: 50 },
         { id: 'biz-moves', title: 'Stay, move, or lead', minutes: 45 },
       ],
     },
@@ -162,7 +162,7 @@
     'biz-markets': ['ibk-c1', 'ibk-c2'], 'biz-risk': ['rsk-c1', 'rsk-c2'],
     'biz-promotion': ['pro-c1', 'pro-c2'], 'biz-visible': ['vis-c1', 'vis-c2'],
     'biz-manager': ['mgr-c1', 'mgr-c2'], 'biz-influence': ['inf-c1', 'inf-c2'],
-    'biz-negotiate': ['neg-c1', 'neg-c2'],
+    'biz-negotiate': ['neg-c1', 'neg-c2'], 'biz-bankjob': ['bjb-c1', 'bjb-c2'],
   };
 
   const COURSES = [

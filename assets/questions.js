@@ -120,6 +120,7 @@
     'business/8-3-your-manager.html': 'mgr-q1 mgr-p1 mgr-q2 mgr-p2 mgr-q3 mgr-p3 mgr-q4 mgr-c1 mgr-c2',
     'business/8-4-influence.html': 'inf-q1 inf-p1 inf-q2 inf-p2 inf-q3 inf-q4 inf-q5 inf-c1 inf-c2',
     'business/8-5-negotiating-pay.html': 'neg-p1 neg-q1 neg-p2 neg-q2 neg-p3 neg-q3 neg-q4 neg-q5 neg-c1 neg-c2',
+    'business/8-6-getting-into-a-bank.html': 'bjb-q1 bjb-q2 bjb-q3 bjb-p1 bjb-p2 bjb-q4 bjb-q5 bjb-c1 bjb-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;
