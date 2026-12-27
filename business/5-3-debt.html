@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paying off debt | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .de-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .de-ctl input { width: 100%; accent-color: var(--ink); }
+  .de-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .de-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .de-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .de-ctl span { grid-column: 2; } }
+  .de-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 5: Your own money, lesson 3 of 7</div>
+    <h1>Paying off debt</h1>
+    <p class="lede">Three debts, one budget. Do you attack the smallest one, for the pleasure of crossing it off? Or the most expensive one, because the arithmetic says so? People argue about it with surprising heat. The arithmetic does have a clear answer. So does the research on what people really finish. This lesson lets you try both, on numbers you can change, and covers what to do when the numbers don't work at all.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="de-title">
+    <h2 id="de-title" style="margin-top:0">Two ways out</h2>
+    <div class="try">You owe $900 to a store at 9%, $5,000 on a card at 22%, and $9,000 on a car at 6%. The minimum payments come to $370 a month. Everything above that goes to one debt at a time. Choose which, and how much you can pay each month. Nothing is graded.</div>
+    <div class="seg" id="de-o" role="group" aria-label="Order"><button type="button" data-k="av" aria-pressed="true">Highest rate first</button><button type="button" data-k="sb" aria-pressed="false">Smallest balance first</button></div>
+    <div class="de-ctl">
+      <label for="de-b">You can pay per month, $</label><input type="range" id="de-b" min="380" max="1500" step="10" value="600"><span id="de-b-v"></span>
+      <label for="de-c">Card rate</label><input type="range" id="de-c" min="10" max="30" step="1" value="22"><span id="de-c-v"></span>
+      <label for="de-k">Card balance, $</label><input type="range" id="de-k" min="1000" max="15000" step="500" value="5000"><span id="de-k-v"></span>
+    </div>
+    <div id="de-chart" style="margin-top:.8rem"></div>
+    <div class="de-out" id="de-out" aria-live="polite"></div>
+  </section>
+
+  <p>With these debts the difference is small, because the smallest debt is also quickly gone. Make the card balance larger and its rate higher, and the order starts to cost real money. In both cases, the amount you pay each month matters far more than the order.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>List debts in a way that shows which one costs you most.</li>
+      <li>Compare the two popular payoff orders, in dollars and in months.</li>
+      <li>Judge a consolidation loan or a 0% offer by its total cost.</li>
+      <li>Know the options when the minimum payments are more than you can manage.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#list">The list</a></li>
+      <li><a href="#order">Avalanche or snowball</a></li>
+      <li><a href="#merge">One loan instead of five</a></li>
+      <li><a href="#student">Student loans are different</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="list">The list</h2>
+  <p>Write down every debt with four numbers: what you owe, the rate, the minimum payment, and what happens if you don't pay. The last one is easy to forget. A lender can take a car or a house, which is called <span class="hl">secured</span> debt. For a credit card they can only sue you, and ruin your score. So in an emergency, "which debt first?" has a different answer from the usual one: keep the roof and the car.</p>
+  <p>In normal times, the rate decides. The interest each debt costs you this month is:</p>
+  <p style="text-align:center" class="mono">balance × rate / 12</p>
+  <p>Do that for each, and you may be surprised by where the money goes. $5,000 at 22% costs more each month than $18,000 at 6%.</p>
+
+  <div class="problem" data-id="dbt-p1" data-answer="92|$92|91.67|$91.67">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You owe $5,000 on a card at 22% a year. How much interest does it add in one month, to the nearest dollar?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A twelfth of 22% of 5,000.</details>
+    <div class="solution" hidden><p><strong>$92.</strong> A car loan of $9,000 at 6% adds $45. The debt that looks smaller costs twice as much.</p></div>
+  </div>
+
+  <div class="mcq" data-id="dbt-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You lose your job, and can't pay everything this month. Which do you protect first?</p>
+    <div class="choices">
+      <button type="button" data-why="That's the rule for normal times. The card company can't take your home.">The credit card, since it has the highest rate</button>
+      <button type="button">Rent or mortgage, food, and the car you need to find work</button>
+      <button type="button" data-why="The loudest isn't the most dangerous.">Whichever company calls most often</button>
+      <button type="button" data-why="You may end up behind with everybody, including the landlord.">Pay a little to everyone</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What can each of them take away?</details>
+    <div class="solution" hidden><p><strong>The essentials.</strong> Then call the others <em>before</em> you miss a payment. Most have hardship programs, and nobody mentions them unless you ask.</p></div>
+  </div>
+
+  <h2 id="order">Avalanche or snowball</h2>
+  <p>Pay the minimum on everything, and put all the rest on one debt. When it's gone, its whole payment moves on to the next. Two orders have names:</p>
+  <ul>
+    <li>The <span class="hl">avalanche</span>: highest rate first. It always costs the least interest.</li>
+    <li>The <span class="hl">snowball</span>: smallest balance first. It gives you a finished debt soonest.</li>
+  </ul>
+  <p>The avalanche is what a calculator would do. But studies of real borrowers have found that people who concentrate on one account at a time, and see accounts closed, are more likely to keep going. If the snowball costs you $80 more and you finish, it beats a perfect plan that you drop in April.</p>
+  <p>So calculate both, and look at the difference. When it's small, choose the one you'll finish. When it's large, the arithmetic is telling you something.</p>
+
+  <div class="mcq" data-id="dbt-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You have a $400 medical bill at 0%, a $6,000 card at 24%, and a $2,000 personal loan at 10%. Which gets the extra money, by the avalanche?</p>
+    <div class="choices">
+      <button type="button" data-why="It's smallest. That's the snowball. It costs you nothing to wait.">The medical bill</button>
+      <button type="button">The card</button>
+      <button type="button" data-why="It costs $17 a month. The card costs $120.">The loan</button>
+      <button type="button" data-why="You'd pay for the slowest progress on the expensive one.">Split it between all three</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one charges the most per dollar?</details>
+    <div class="solution" hidden><p><strong>The card.</strong> Pay the medical bill by its deadline, though. 0% offers and payment plans often come with a condition.</p></div>
+  </div>
+
+  <div class="problem" data-id="dbt-p2" data-answer="120|$120">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You have $500 a month for debts. The minimum payments are $60, $110, and $210. How many dollars a month can go to the one you're attacking, on top of its minimum?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's left after all the minimums?</details>
+    <div class="solution" hidden><p><strong>$120.</strong> When a debt is gone, its minimum joins in. That's why the last debts disappear so quickly.</p></div>
+  </div>
+
+  <h2 id="merge">One loan instead of five</h2>
+  <p><span class="hl">Consolidation</span> means taking a new loan to pay off several old ones. It can help if the new rate is clearly lower. $8,000 at 22% costs $1,760 a year, and at 11% half that. Before you sign, check three things:</p>
+  <ul>
+    <li><strong>The total, not the payment.</strong> A lower payment may only mean more years.</li>
+    <li><strong>The fee.</strong> 5% of $8,000 is $400, usually added to what you owe.</li>
+    <li><strong>What happens to the empty cards.</strong> Many people fill them again, and then have both.</li>
+  </ul>
+  <p>A <span class="hl">balance transfer</span> to a card with 0% for, say, 18 months can be excellent. There's typically a fee of 3 to 5%, and after 18 months the normal rate applies. It works if you divide the debt by 18 and really pay that each month.</p>
+  <p>Be very careful with loans secured by your house. They turn a debt that can't cost you your home into one that can.</p>
+
+  <div class="problem" data-id="dbt-p3" data-answer="420|$420">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You move $7,200 to a card with 0% for 18 months, for a fee of 5%, which is added to the balance. How many dollars must you pay each month to be finished in time?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add the fee first.</details>
+    <div class="solution" hidden><p><strong>$420.</strong> $7,560 / 18. The fee was $360, and at 22% you'd have paid about $1,300 of interest on the way. If you can only manage $200, you'll still owe $3,960 when the real rate starts.</p></div>
+  </div>
+
+  <div class="mcq" data-id="dbt-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company offers to "settle your debts for half", if you stop paying your cards and pay into its account for two years. What's the danger?</p>
+    <div class="choices">
+      <button type="button" data-why="It's well known, partly from lawsuits.">None: it's a well-known method</button>
+      <button type="button">Your debts grow, you may be sued, your credit suffers, and creditors don't have to agree to anything</button>
+      <button type="button" data-why="Two years is short, for debt. The trouble is what happens during them.">It takes too long</button>
+      <button type="button" data-why="They'll happily take small ones.">It only works for large debts</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What do your lenders do while you're not paying them?</details>
+    <div class="solution" hidden><p><strong>Everything they're allowed to.</strong> If you need help, look for a <em>nonprofit credit counseling</em> agency. They can often arrange lower rates, and the first talk is usually free. For debts that can never be repaid, bankruptcy exists for a reason, and a first consultation with a lawyer is worth it.</p></div>
+  </div>
+
+  <h2 id="student">Student loans are different</h2>
+  <p>U.S. federal student loans have features that no bank would offer: payments tied to your income, pauses for hardship, and forgiveness in some cases. The rules changed a great deal on July 1, 2026. New borrowers now choose between a standard plan and one called the Repayment Assistance Plan, and several older plans are being closed by 2028. Public Service Loan Forgiveness still exists: after 120 qualifying monthly payments while working full time for a government or a nonprofit, the rest is canceled.</p>
+  <p>Two rules survive every reform. <strong>Don't refinance a federal loan with a private lender</strong> without thinking hard: the rate may be lower, and you give up all of the above, for good. And <strong>keep your own records</strong> of every payment, employer form, and message. The story below shows why.</p>
+
+  <div class="mcq" data-id="dbt-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You work for a public hospital and have made 60 qualifying payments toward forgiveness. A private lender offers to refinance your $80,000 federal loan at a rate one point lower. What does accepting cost you?</p>
+    <div class="choices">
+      <button type="button" data-why="The rate is only one of the terms.">Nothing: a lower rate is always better</button>
+      <button type="button">The chance of having the remaining balance forgiven after 60 more payments</button>
+      <button type="button" data-why="Perhaps lower, in fact.">A higher monthly payment</button>
+      <button type="button" data-why="The paperwork is the smallest part.">Only some paperwork</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What do you have now that a private loan can't offer?</details>
+    <div class="solution" hidden><p><strong>The forgiveness.</strong> Private loans don't qualify, and you can't turn a private loan back into a federal one. Saving $800 a year in interest isn't much, compared with tens of thousands canceled in five years.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Ninety-six people</h3>
+    <p>In 2007 Congress made a promise to teachers, nurses, and other public servants: ten years of payments, and the rest of your federal student loan is forgiven. The first people could apply in autumn 2017. A year later the government published the results. About 28,000 borrowers had applied. 96 had been approved.</p>
+    <p>Some had applied too early. But many had done what they'd been told, for ten years. It turned out that they'd had the wrong <em>type</em> of federal loan, or been in the wrong payment plan, or that their employer hadn't been certified, and the companies that managed their loans hadn't told them, or had told them the opposite. The rules were public. They were also spread over many documents that no normal person would read together.</p>
+    <p>Later the rules were loosened, the counts were corrected, and by the end of 2024 more than a million people had received forgiveness. If you're relying on a program like this, treat it like a contract with a careless partner. Read the actual rule, certify your employer every year, and keep every document. If you're told something by phone, ask for it in writing.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Balance × rate / 12 shows what each debt costs this month.</li>
+    <li>Highest rate first costs least. Smallest first gets finished most. Compare the two in dollars.</li>
+    <li>How much you pay matters more than the order you pay in.</li>
+    <li>Judge a new loan by its total cost, its fee, and what you'll do with the empty cards.</li>
+    <li>Don't turn unsecured debt into a loan on your house, or a federal loan into a private one, without thinking twice.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="dbt-c1" data-answer="480|$480">
+    <span class="qtag">Challenge</span>
+    <p class="q">You owe $8,000 on cards at 22%. A bank offers a loan at 11% with a 5% fee, added to the loan. To keep it simple, compare just the first year, as if you paid only interest. How many dollars do you save, after the fee? (Ignore interest on the fee.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Interest at each rate, and then the fee.</details>
+    <div class="solution" hidden><p><strong>$480.</strong> You save $880 of interest, and pay $400. From the second year on, it's the full $880. If the loan runs so long that you pay for eight years instead of three, though, it can still cost more in total. Rate, fee, and time: look at all three.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="dbt-c2" data-answer="6|6times|6 times">
+    <span class="qtag">Challenge</span>
+    <p class="q">Two people each owe $6,000 on a card at 24%. One pays $150 a month, and the other $300. In the first month, how many times as fast does the second person's debt fall?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much of each payment is eaten by interest?</details>
+    <div class="solution" hidden><p><strong>6 times.</strong> Interest is $120. So one debt falls by $30, and the other by $180. Twice the payment, six times the progress. Near the minimum, almost every extra dollar goes to the debt itself. If you can find $50 more a month anywhere, this is where it does the most.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-debt">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Taxes and your payslip</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.consumerfinance.gov/consumer-tools/debt-collection/" target="_blank" rel="noopener">Consumer Financial Protection Bureau: debt collection</a><span>Your rights when somebody demands payment.</span></li>
+      <li><a href="https://studentaid.gov/manage-loans/repayment" target="_blank" rel="noopener">Federal Student Aid: repayment</a><span>The official source for plans and forgiveness, after the 2026 changes.</span></li>
+      <li><a href="https://www.ncsl.org/news/details/new-rules-take-effect-for-student-loan-borrowers-and-universities" target="_blank" rel="noopener">National Conference of State Legislatures: new student loan rules</a><span>A neutral summary of what changed in July 2026.</span></li>
+      <li><a href="https://www.nfcc.org/" target="_blank" rel="noopener">National Foundation for Credit Counseling</a><span>Nonprofit counselors.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    const f = v => '$' + v.toLocaleString('en-US');
+    const run = (order, card, rate, budget) => {
+      const d = [{ n: 'store', b: 900, r: .09, m: 40 }, { n: 'card', b: card, r: rate / 100, m: 150 }, { n: 'car', b: 9000, r: .06, m: 180 }];
+      let interest = 0, month = 0; const done = {}, track = [[0, 9900 + card]];
+      while (d.some(x => x.b > .005) && month < 240) {
+        month++;
+        for (const x of d) { const i = x.b * x.r / 12; x.b += i; interest += i; }
+        let left = budget;
+        for (const x of d) { const p = Math.min(x.b, x.m); x.b -= p; left -= p; }
+        for (const x of [...d].filter(x => x.b > 0).sort((a, b) => order === 'av' ? b.r - a.r : a.b - b.b)) { const p = Math.min(x.b, left); x.b -= p; left -= p; }
+        for (const x of d) if (x.b <= .005 && !done[x.n]) done[x.n] = month;
+        track.push([month, d.reduce((s, x) => s + x.b, 0)]);
+      }
+      return { interest, month, done, track, stuck: d.some(x => x.b > .005) };
+    };
+    ui('de', { b: f, c: v => v + '%', k: f }, ({ b, c, k, o }, el) => {
+      const now = run(o, k, c, b), other = run(o === 'av' ? 'sb' : 'av', k, c, b);
+      line(el, { label: 'Total debt by month', x: [0, Math.max(now.month, other.month)], xl: 'months', series: [{ pts: now.track, name: 'this order' }, { pts: other.track, name: 'the other order', color: ORANGE, dash: true }] });
+      if (now.stuck) return 'At this rate you aren\'t finished after 20 years. The card\'s interest eats nearly everything you pay.';
+      const first = Object.entries(now.done).sort((a, b) => a[1] - b[1])[0], diff = now.interest - other.interest;
+      return `Free of debt after <strong>${now.month} months</strong>, having paid <strong>${usd(now.interest)}</strong> in interest. First one gone: the ${first[0]}, after ${first[1]} month${first[1] === 1 ? '' : 's'}.<br>${Math.abs(diff) < 1 ? 'Here, both orders cost the same.' : `The other order would cost ${usd(Math.abs(diff))} ${diff > 0 ? 'less' : 'more'}.`}`;
+    });
+  })();
+</script>
+</body>
+</html>
