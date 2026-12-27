@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stay, move, or lead | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .mv-ctl { display: grid; grid-template-columns: 13rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .mv-ctl input { width: 100%; accent-color: var(--ink); }
+  .mv-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .mv-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .mv-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .mv-ctl span { grid-column: 2; } }
+  .mv-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .mv-out strong { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 8: Getting ahead at work, lesson 7 of 7</div>
+    <h1>Stay, move, or lead</h1>
+    <p class="lede">A career is a small number of large decisions with a great deal of ordinary work in between. Should you leave? Would you like to manage people, or do you only think that you should? Most of us make these choices in a mood: after a bad week, or a flattering phone call. This lesson gives you a calmer way, with some arithmetic, some questions, and an experiment in which a famous company tried to do without managers altogether.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="mv-title">
+    <h2 id="mv-title" style="margin-top:0">Is it worth moving?</h2>
+    <div class="try">You earn $150,000. A new job pays more, but moving costs you something once, and there's a chance that it goes wrong and you spend four months looking again. Set your numbers, and see when you'd be ahead. Nothing is graded.</div>
+    <div class="mv-ctl">
+      <label for="mv-r">Raise for moving</label><input type="range" id="mv-r" min="0" max="40" step="1" value="12"><span id="mv-r-v"></span>
+      <label for="mv-c">Left behind (bonus, stock)</label><input type="range" id="mv-c" min="0" max="100" step="5" value="20"><span id="mv-c-v"></span>
+      <label for="mv-p">Chance that it goes wrong</label><input type="range" id="mv-p" min="0" max="50" step="5" value="15"><span id="mv-p-v"></span>
+    </div>
+    <div id="mv-chart" style="margin-top:.8rem"></div>
+    <div class="mv-out" id="mv-out" aria-live="polite"></div>
+  </section>
+
+  <p>Two things usually surprise people. A small raise barely covers the risk, so moving for 5% is rarely about money. And a large one pays for a lot of trouble. Neither tells you whether you'd be happier, which is what the next section is for.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Judge a job on five things, separately from how last week went.</li>
+      <li>Work out what a move is worth after what you leave behind and what could go wrong.</li>
+      <li>Leave well, and be ready in case somebody else decides for you.</li>
+      <li>Say what managers really do all day, and find out cheaply whether you'd like it.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#five">Five questions before the money</a></li>
+      <li><a href="#worth">What a move is worth</a></li>
+      <li><a href="#leave">Leaving well, and being told to leave</a></li>
+      <li><a href="#lead">Do you want to lead?</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="five">Five questions before the money</h2>
+  <p>This section is judgment. Many people find it useful to score their job from 1 to 5 on each of these, twice, a month apart:</p>
+  <ol>
+    <li><strong>Learning.</strong> Will I be better at something in a year?</li>
+    <li><strong>People.</strong> Do I respect my manager and the people around me?</li>
+    <li><strong>Path.</strong> Is there a next step here, and is somebody willing to help me take it?</li>
+    <li><strong>Pay.</strong> Is it near what the market pays?</li>
+    <li><strong>Life.</strong> Does it leave room for the rest of it?</li>
+  </ol>
+  <p>One low score is a conversation with your manager. Three low scores, twice, is a reason to look around. The month in between is there to separate a bad job from a bad week.</p>
+  <p>Looking isn't leaving. Two or three interviews a year tell you what you're worth, and what's being asked for. And they give you what lesson 5 called your alternative, which makes staying a choice instead of a habit.</p>
+
+  <div class="mcq" data-id="mov-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You've had two awful weeks: a failed release and an argument. A recruiter calls with something that sounds perfect. What's wise?</p>
+    <div class="choices">
+      <button type="button" data-why="The timing is why it sounds perfect.">Take it. The timing is a sign</button>
+      <button type="button" data-why="You'd be throwing away information. Talking costs nothing.">Say no, because you're upset</button>
+      <button type="button">Talk to them, and decide only after scoring both jobs on the same questions</button>
+      <button type="button" data-why="You have a phone call. You don't have an offer.">Tell your manager that you're leaving</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would you think of the same call in a good month?</details>
+    <div class="solution" hidden><p><strong>Talk now, decide later, with the same list for both.</strong> You know everything that's wrong with your present job. Of the new one, you know the advertisement.</p></div>
+  </div>
+
+  <h2 id="worth">What a move is worth</h2>
+  <p>People who change jobs tend to get larger raises than people who stay. The Federal Reserve Bank of Atlanta tracks it. In November 2026, pay had grown 4.6% in a year for the typical job switcher and 3.4% for the typical stayer. The gap changes a lot: it was several points wide in the hot market of 2022, and nearly disappeared in 2025. It also isn't proof that moving <em>causes</em> the raise. People mostly move when they've been offered more, so those who'd have gained nothing aren't in the numbers.</p>
+  <p>For your own decision, use your own numbers:</p>
+  <ul>
+    <li><strong>Gain:</strong> the difference in yearly value, from lesson 5.</li>
+    <li><strong>Left behind:</strong> held-back bonus, stock not yet yours, and a retirement match you haven't earned, minus whatever the new firm replaces.</li>
+    <li><strong>Risk:</strong> new jobs do go wrong. The team is reorganized, or the manager who hired you leaves.</li>
+  </ul>
+
+  <div class="problem" data-id="mov-p1" data-answer="1800|$1800">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You earn $150,000. If a switcher's pay grows 4.6% and a stayer's 3.4%, how much more is the switcher's raise worth in the first year, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the difference, in percentage points?</details>
+    <div class="solution" hidden><p><strong>$1,800.</strong> 1.2% of 150,000. At that price it isn't worth learning new colleagues' names. A typical gap says little about you, though. Someone who's 20% underpaid has a different sum to do.</p></div>
+  </div>
+
+  <div class="problem" data-id="mov-p2" data-answer="18|18months|1.5years">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A new job pays 12% more than your $150,000. You'd leave $27,000 of unearned bonus behind. After how many months are you ahead?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is 12% of 150,000, per month?</details>
+    <div class="solution" hidden><p><strong>18 months.</strong> $18,000 a year is $1,500 a month. If you expect to stay three years, it's worth it. If you tend to leave after one, it isn't.</p></div>
+  </div>
+
+  <div class="mcq" data-id="mov-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You resign. Your manager offers to match the new salary if you stay. What should you ask yourself first?</p>
+    <div class="choices">
+      <button type="button" data-why="Perhaps. But is money why you were leaving?">"Can I get even more?"</button>
+      <button type="button">"Would the reasons I wanted to leave still be there in six months?"</button>
+      <button type="button" data-why="They'll be disappointed, and hire someone else.">"Will the other company be angry?"</button>
+      <button type="button" data-why="A popular rule, and too simple. If pay really was the only problem, it has just been solved.">Nothing. Never accept a counteroffer</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which of your five scores did the counteroffer change?</details>
+    <div class="solution" hidden><p><strong>Look at the reasons.</strong> A counteroffer changes the fourth question on the list. If your low scores were in the first three, you'll be looking again by summer. You might also wonder why it took a resignation.</p></div>
+  </div>
+
+  <h2 id="leave">Leaving well, and being told to leave</h2>
+  <p><strong>If you go</strong>, be generous at the end. Give proper notice, write down what only you know, thank people by name. Your colleagues will be spread over a dozen companies in five years, and they'll remember the last two weeks better than the first two years. Take no files, as you know from lesson 6.</p>
+  <p><strong>If they decide</strong>, it's usually about money and not about you. Layoffs are planned from lists, often by people who've never met those on them. You can't prevent it, but you can be ready, and readiness is mostly a number: your <span class="hl">runway</span>, how many months you could live on what you have.</p>
+  <p>When it happens: take the papers home, and don't sign on the same day. You're usually given time, and in the United States people over 40 have a legal right to it. Ask about the severance amount, how long health insurance continues, unpaid bonus, and stock. Apply for unemployment insurance right away. If the sums are large or something seems unfair, an hour with an employment lawyer is money well spent.</p>
+
+  <div class="problem" data-id="mov-p3" data-answer="8|8months">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You've been laid off. You have $24,000 in savings and get $12,000 of severance after tax. You spend $4,500 a month. How many months is your runway?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add up what you have, and divide by what you spend.</details>
+    <div class="solution" hidden><p><strong>8 months.</strong> With unemployment insurance, more. Someone with eight months can turn down a bad offer. Someone with three weeks can't. Savings are also negotiating power. Stage 5 is about building them.</p></div>
+  </div>
+
+  <div class="mcq" data-id="mov-q3" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these most improves your position <em>before</em> any layoff?</p>
+    <div class="choices">
+      <button type="button" data-why="The list is often made by team, or by cost. Nobody checked who stayed late.">Working longer hours than your colleagues</button>
+      <button type="button" data-why="It's calming, and changes nothing.">Never talking about it</button>
+      <button type="button">A few months of savings, an up-to-date work log, and people outside who know your work</button>
+      <button type="button" data-why="That gives you a legal problem and no position.">Knowing the company's secrets</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one would you still have on the day after?</details>
+    <div class="solution" hidden><p><strong>Savings, a record, and people.</strong> All three are useful even if nothing ever happens, which makes them a bargain.</p></div>
+  </div>
+
+  <h2 id="lead">Do you want to lead?</h2>
+  <p>In many companies there are two ladders. One leads to managing people. The other lets an engineer grow without that, with titles such as staff or principal. On paper they're equal. In practice it differs, so ask: "How many people here have reached that level on the technical side?" In some banks the technical ladder is short, and a manager's title is still the main road to higher pay.</p>
+  <p>Managing isn't a promotion for good engineers. It's another job, in which your own work becomes other people's work. A week might look like this: 4 hours of one-to-ones, 6 of hiring, 12 of meetings with other teams, 4 of writing plans and reviews. The rest is whatever went wrong. You'll rarely finish anything. A good month is one in which somebody else did something they couldn't have done before.</p>
+  <p>Google once doubted that this was worth paying for. When it later measured the question properly, it found that its best-rated managers had teams that were happier, more productive, and more likely to stay. And technical skill came last among the qualities that made the difference. Coaching, and not controlling every detail, came first.</p>
+  <p>You can find out cheaply. Look after an intern. Lead a project with three people. Run the hiring for one position. If you go home tired and pleased, that's your answer. If you only go home tired, that's one too.</p>
+
+  <div class="problem" data-id="mov-p4" data-answer="65|65%">
+    <span class="qtag">Practice 4</span>
+    <p class="q">In a 40-hour week a manager spends 4 hours on one-to-ones, 6 on hiring, 12 in meetings with other teams, and 4 on writing. What percent of the week is that?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add the hours, and divide by 40.</details>
+    <div class="solution" hidden><p><strong>65%.</strong> And no code yet. New managers often try to keep their old job in the remaining 35%. They usually end up doing two jobs badly, and the team waits for their reviews.</p></div>
+  </div>
+
+  <div class="mcq" data-id="mov-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which is the best reason to become a manager?</p>
+    <div class="choices">
+      <button type="button" data-why="In some places it's nearly true. Then it's a reason to check whether other places are different.">"It's the only way to earn more"</button>
+      <button type="button" data-why="That's the Peter principle from lesson 1. The team would lose its best engineer, and might not gain a good manager.">"I'm the best engineer on the team"</button>
+      <button type="button">"I get more out of helping someone solve it than out of solving it myself"</button>
+      <button type="button" data-why="You'd decide less than you think, and explain more.">"Then I'd finally get to decide"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the job consist of, on an ordinary Tuesday?</details>
+    <div class="solution" hidden><p><strong>You enjoy the work itself.</strong> And it isn't for life. Many people manage for a few years, go back to engineering, and are better at both for it.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Google without managers, 2002</h3>
+    <p>In 2002 the founders of Google suspected that managers mostly got in the way. The company had a few hundred engineers. They were clever, they knew what to do, and layers of approval would only slow them down. So Larry Page and Sergey Brin removed the engineering managers altogether.</p>
+    <p>It lasted a few months. Without managers, the questions that managers answer didn't go away. They went to Page: expense reports, quarrels between colleagues, people wanting to know what to do next with their careers. The work had been invisible, and so the company had concluded that it wasn't there. You've met that mistake twice in this stage already.</p>
+    <p>Years later the doubt was still around, so Google did what it does best, and collected data. The project, called Oxygen, started in 2009, partly to see whether managers mattered at all. They did, and the company began to train them in the habits that the data had shown. The engineers who'd been most sceptical were won over by the evidence. No speech had managed that.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Score the job on learning, people, path, pay, and life. Do it twice, a month apart.</li>
+    <li>Gain, minus what you leave behind, minus what could go wrong. Small raises rarely survive it.</li>
+    <li>Leave generously. Sign nothing on the day you're told to go.</li>
+    <li>Savings, a work log, and people who know your work protect you better than long hours.</li>
+    <li>Managing is a different job and not a prize. Try it in small pieces first.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="mov-c1" data-answer="34.5|$34.5|34500|$34500|34.5k|$34.5k|34.5thousand">
+    <span class="qtag">Challenge</span>
+    <p class="q">A move would bring you $20,000 a year more for the next three years. But you think there's a 30% chance that it goes wrong and costs you $25,000 in all, with no gain. What is the move worth on average, in thousands of dollars? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>70% of the good result, minus 30% of the bad one.</details>
+    <div class="solution" hidden><p><strong>$34.5 thousand.</strong> 0.70 × 60 − 0.30 × 25 = 42 − 7.5. It's positive, so on average it pays. But you don't get the average. You get one of the two. So ask as well: "Could I live through the bad one?" With eight months of runway, yes. That's how savings let you take good risks.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="mov-c2" data-answer="7|7%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A great engineer, whose own work is worth $240,000 a year, becomes the manager of eight people whose work is worth $300,000 each. As a manager, she loses 70% of her own output. By what percent must she improve each of the eight, so that the company breaks even?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much is lost? How much are the eight worth together?</details>
+    <div class="solution" hidden><p><strong>7%.</strong> She gives up $168,000, and the eight are worth $2.4 million: 168 / 2,400. For a good manager that's easy: one wrong project stopped in time is worth more. For a bad one it can just as well be minus 7%. The numbers explain why companies pay managers well, and why choosing them by their code is such an expensive mistake.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 7</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-moves">Finish lesson</button>
+
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.atlantafed.org/chcs/wage-growth-tracker" target="_blank" rel="noopener">Atlanta Fed: Wage Growth Tracker</a><span>Pay growth of switchers and stayers, updated every month.</span></li>
+      <li><a href="https://hbr.org/2013/12/how-google-sold-its-engineers-on-management" target="_blank" rel="noopener">Harvard Business Review: How Google sold its engineers on management</a><span>The experiment of 2002, and what Project Oxygen found.</span></li>
+      <li><a href="https://noidea.dog/glue" target="_blank" rel="noopener">Tanya Reilly: Being Glue</a><span>Worth reading a second time if you're thinking about leading.</span></li>
+      <li><a href="https://www.dol.gov/general/topic/unemployment-insurance" target="_blank" rel="noopener">U.S. Department of Labor: unemployment insurance</a><span>Where to apply, state by state.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Expected position after moving, compared with staying, month by month.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const PAY = 150;
+    function render() {
+      const r = +$('mv-r').value / 100, c = +$('mv-c').value, p = +$('mv-p').value / 100;
+      $('mv-r-v').textContent = Math.round(r * 100) + '%'; $('mv-c-v').textContent = '$' + c + 'k'; $('mv-p-v').textContent = Math.round(p * 100) + '%';
+      // If it goes wrong: after 6 months the job ends, 4 months without pay follow, and then you're back at your old pay.
+      const good = m => PAY * r / 12 * m - c, bad = m => PAY * r / 12 * Math.min(m, 6) - PAY / 12 * Math.max(0, Math.min(m - 6, 4)) - c;
+      const avg = m => (1 - p) * good(m) + p * bad(m), M = Array.from({ length: 61 }, (_, i) => i);
+      const W = innerWidth < 600 ? 340 : 600, hi = Math.max(60, good(60)) * 1.05, lo = Math.min(-60, bad(60), bad(10)) * 1.05, X = m => 56 + m / 60 * (W - 76), Y = v => 14 + (hi - v) / (hi - lo) * 176;
+      const path = f => M.map((m, i) => `${i ? 'L' : 'M'}${X(m).toFixed(1)},${Y(f(m)).toFixed(1)}`).join('');
+      const lab = v => `${v < 0 ? '−' : ''}$${Math.abs(Math.round(v))}k`;
+      $('mv-chart').innerHTML = `<svg viewBox="0 0 ${W} 240" role="img" aria-label="Money ahead of staying, by month" style="width:100%;max-width:640px">
+        <line x1="56" x2="${W - 20}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--pencil)"/><text class="gsmall" x="50" y="${Y(0) + 4}" text-anchor="end">$0</text>
+        <text class="gsmall" x="50" y="${Y(hi / 1.05) + 6}" text-anchor="end">${lab(hi / 1.05)}</text><text class="gsmall" x="50" y="${Y(lo / 1.05) + 4}" text-anchor="end">${lab(lo / 1.05)}</text>
+        ${p > 0 ? `<path d="${path(good)}" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(bad)}" fill="none" stroke="#d9480f" stroke-width="2" stroke-dasharray="5 4"/>` : ''}
+        <path d="${path(avg)}" fill="none" stroke="#2f6fd6" stroke-width="3.5"/>
+        ${[0, 1, 2, 3, 4, 5].map(y => `<text class="gsmall" x="${X(y * 12)}" y="208" text-anchor="middle">${y}</text>`).join('')}<text class="gsmall" x="${W / 2 + 18}" y="228" text-anchor="middle">years after moving</text></svg>`;
+      const even = M.find(m => m > 0 && M.slice(m).every(k => avg(k) >= 0));
+      $('mv-out').innerHTML = `${r === 0 && c === 0 && p === 0 ? 'The same pay, no cost, no risk: money can\'t decide this one.' : even === undefined ? 'On average (blue), you\'re <strong>not ahead within five years</strong>.' : `On average (blue), you're ahead after <strong>${even} month${even === 1 ? '' : 's'}</strong>.`} After three years: <strong>${avg(36) > 0 ? '+' : ''}${usd(avg(36) * 1000)}</strong>.${p > 0 ? `<br>The dashed lines are what really happens: one or the other. If it goes well, ${usd(good(36) * 1000)} after three years. If it goes wrong, ${usd(bad(36) * 1000)}.` : ''}`;
+    }
+    ['mv-r', 'mv-c', 'mv-p'].forEach(id => { $(id).oninput = render; });
+    render();
+  })();
+</script>
+</body>
+</html>

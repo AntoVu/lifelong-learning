@@ -121,6 +121,7 @@
     'business/8-4-influence.html': 'inf-q1 inf-p1 inf-q2 inf-p2 inf-q3 inf-q4 inf-q5 inf-c1 inf-c2',
     'business/8-5-negotiating-pay.html': 'neg-p1 neg-q1 neg-p2 neg-q2 neg-p3 neg-q3 neg-q4 neg-q5 neg-c1 neg-c2',
     'business/8-6-getting-into-a-bank.html': 'bjb-q1 bjb-q2 bjb-q3 bjb-p1 bjb-p2 bjb-q4 bjb-q5 bjb-c1 bjb-c2',
+    'business/8-7-stay-move-or-lead.html': 'mov-q1 mov-p1 mov-p2 mov-q2 mov-p3 mov-q3 mov-p4 mov-q4 mov-c1 mov-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;
