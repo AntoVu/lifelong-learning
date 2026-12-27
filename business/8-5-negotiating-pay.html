@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negotiating pay | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .of-ctl { display: grid; grid-template-columns: 12rem 1fr 5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .of-ctl input { width: 100%; accent-color: var(--ink); }
+  .of-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .of-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .of-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .of-ctl span { grid-column: 2; } }
+  .of-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .of-out strong { white-space: nowrap; }
+  .say { font: .97rem/1.6 var(--sans); padding: .2rem 1rem; border-left: 4px solid var(--hl); background: var(--card, var(--paper)); margin: 1rem 0; max-width: 40rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 8: Getting ahead at work, lesson 5 of 7</div>
+    <h1>Negotiating pay</h1>
+    <p class="lede">You'll probably spend more time choosing a laptop this year than you'll spend on the conversation that sets your pay for the next five. It's uncomfortable, it's over in ten minutes, and it's worth more per minute than anything else you'll do at work. The good news is that most of a negotiation happens before it starts. This lesson covers what an offer is really worth, where your strength comes from, and what to say.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="of-title">
+    <h2 id="of-title" style="margin-top:0">Which offer is larger?</h2>
+    <div class="try">Offer A comes from a software company: $150,000 salary, a 10% bonus that's always paid, and $160,000 of stock over four years. Offer B is yours to set. Start with a bank's offer, and find out which part of it matters most. Then change how long you stay. Nothing is graded.</div>
+    <div class="of-ctl">
+      <label for="of-b">B: salary, $ thousand</label><input type="range" id="of-b" min="100" max="250" step="5" value="155"><span id="of-b-v"></span>
+      <label for="of-p">B: target bonus</label><input type="range" id="of-p" min="0" max="60" step="5" value="30"><span id="of-p-v"></span>
+      <label for="of-q">How much of it is paid</label><input type="range" id="of-q" min="0" max="150" step="10" value="100"><span id="of-q-v"></span>
+      <label for="of-s">B: stock over 4 years</label><input type="range" id="of-s" min="0" max="400" step="20" value="0"><span id="of-s-v"></span>
+      <label for="of-g">B: one-time signing bonus</label><input type="range" id="of-g" min="0" max="80" step="5" value="20"><span id="of-g-v"></span>
+      <label for="of-y">Years you stay</label><input type="range" id="of-y" min="1" max="6" step="1" value="2"><span id="of-y-v"></span>
+    </div>
+    <div id="of-chart" style="margin-top:.8rem"></div>
+    <div class="of-out" id="of-out" aria-live="polite"></div>
+  </section>
+
+  <p>With the starting numbers, B looks better. Then the bank has a bad year and pays half the bonus, and A is ahead. Or you stay for five years, and the signing bonus has faded to almost nothing. An offer isn't one number. It's a few promises of different strength.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Turn an offer into a yearly total, and say which parts are certain.</li>
+      <li>Find out what a job usually pays, and where in the range an offer falls.</li>
+      <li>Work out your best alternative, your limit, and whether a deal is possible.</li>
+      <li>Ask for more in words you'd be comfortable saying out loud.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#whole">The whole offer</a></li>
+      <li><a href="#market">What does this job pay?</a></li>
+      <li><a href="#batna">Your other choice</a></li>
+      <li><a href="#talk">The conversation</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="whole">The whole offer</h2>
+  <p>An offer usually has these parts, from most certain to least:</p>
+  <ul>
+    <li><strong>Salary.</strong> Paid whatever happens. Raises and bonuses are usually a percentage of it, so it pulls the rest along.</li>
+    <li><strong>Benefits.</strong> A retirement match is real money: if the company adds 4% of your salary, count it. Health insurance can differ by thousands a year.</li>
+    <li><strong>Signing bonus.</strong> Real, but only once. You often have to give it back if you leave within a year or two.</li>
+    <li><strong>Yearly bonus.</strong> A target, not a promise. Ask, "What share of the target was paid in each of the last three years?"</li>
+    <li><strong>Stock.</strong> Usually earned over four years, which is called <span class="hl">vesting</span>. In a public company it's nearly as good as cash, though its price moves. In a startup it may be worth a fortune or nothing.</li>
+  </ul>
+
+  <div class="problem" data-id="neg-p1" data-answer="196600|$196600">
+    <span class="qtag">Practice 1</span>
+    <p class="q">An offer has a salary of $140,000, a bonus of 15% that has always been paid in full, $120,000 of stock over four years, and a 4% retirement match. What is it worth per year, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Bonus and match are percentages of the salary. Divide the stock by four.</details>
+    <div class="solution" hidden><p><strong>$196,600.</strong> 140,000 + 21,000 + 30,000 + 5,600. The salary is 71% of it. If you'd compared salaries only, you'd have missed $56,600 a year.</p></div>
+  </div>
+
+  <div class="mcq" data-id="neg-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Two offers have the same yearly total. Offer X is nearly all salary. In offer Y, a third is a bonus "at the discretion of management". How do they compare?</p>
+    <div class="choices">
+      <button type="button" data-why="The totals are equal if all goes well. In a bad year, X still pays.">They're equal, since the totals are the same</button>
+      <button type="button">X is worth more, unless Y's bonus has been paid reliably</button>
+      <button type="button" data-why="It can, and that belongs in the comparison. But &quot;discretion&quot; means that it can also be zero.">Y is worth more, because bonuses can grow</button>
+      <button type="button" data-why="In the United States, salary and cash bonuses are taxed the same way in the end.">It depends only on taxes</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does each one pay in the worst year?</details>
+    <div class="solution" hidden><p><strong>X, usually.</strong> A certain dollar is worth more than a possible one, as with every loan in stage 7. Ask about past payments, and the uncertainty becomes something that you can judge.</p></div>
+  </div>
+
+  <h2 id="market">What does this job pay?</h2>
+  <p>Most companies have a <span class="hl">pay band</span> for each level: a lowest and a highest salary. The recruiter knows it. You should too, before you talk.</p>
+  <p>That has become much easier. By 2026, about 14 American states required a pay range in job ads, among them New York, California, Colorado, Washington, Illinois, and New Jersey. If a company advertises the same job in one of those places, there's your range. Sites where people report their pay help as well, especially for large companies. And you can ask colleagues: U.S. law protects most private-sector employees who talk to each other about pay, though supervisors aren't covered.</p>
+  <p>The most important question is often not the salary but the <strong>level</strong>. The band of the next level up can start near the top of yours. A senior engineer hired one level too low may need two or three years to get back to where they could have started.</p>
+
+  <div class="problem" data-id="neg-p2" data-answer="10|10%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">The band for a job runs from $130,000 to $190,000. You're offered $136,000. How far up the band is that, in percent? (The bottom is 0%, and the top is 100%.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How far is the offer above the bottom, compared with the whole width?</details>
+    <div class="solution" hidden><p><strong>10%.</strong> 6 / 60. So there's plenty of room, unless you're new to the level. You could say: "I understand that the range goes up to 190. With what I've done on payments, I'd expect to be around the middle."</p></div>
+  </div>
+
+  <div class="mcq" data-id="neg-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Early in the process, a recruiter asks what salary you're looking for. What's a good answer?</p>
+    <div class="choices">
+      <button type="button" data-why="Your present salary may be too low, and it has nothing to do with the new job. In some states they aren't even allowed to ask for it.">Your present salary plus 10%</button>
+      <button type="button" data-why="They'll believe you.">"I don't care about money"</button>
+      <button type="button">"I'd like to learn more about the job first. What range do you have in mind for it?"</button>
+      <button type="button" data-why="If it's far outside the band, the conversation may end there.">An enormous number, to leave room</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which answer gets you information instead of giving it away?</details>
+    <div class="solution" hidden><p><strong>Ask for their range.</strong> It's normal, and often the law is on your side. If you must name a number, use one that you can back up with data, near the top of what's realistic. First numbers tend to pull the final one toward themselves, which is called <em>anchoring</em>.</p></div>
+  </div>
+
+  <h2 id="batna">Your other choice</h2>
+  <p>What decides a negotiation isn't who talks best. It's what each side does if there's <em>no</em> deal. Negotiators call this your <span class="hl">BATNA</span>, for "best alternative to a negotiated agreement". It might be another offer, your present job, or three months of savings and more applications.</p>
+  <p>It tells you your limit: the lowest offer that's still better than your alternative. The company has a limit too, the most it would pay before choosing someone else. If its limit is above yours, a deal is possible, and the space between is what you're really negotiating about.</p>
+  <p>So the best way to negotiate better is to improve your alternative. One more interview is worth more than ten clever sentences. The company's alternative matters as well: it may have spent months finding you, and now has to start again if you say no. By the time you hold an offer, you're in a stronger position than you feel.</p>
+
+  <div class="problem" data-id="neg-p3" data-answer="15000|$15000|15k|$15k|15">
+    <span class="qtag">Practice 3</span>
+    <p class="q">The lowest salary you'd accept is $165,000. The company would go up to $180,000, though you don't know that. How large is the range in which a deal is possible, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>From your limit to theirs.</details>
+    <div class="solution" hidden><p><strong>$15,000.</strong> If they open with $165,000 and you say yes at once, all of it stays with them. That isn't a trick on their part. They made an offer, and you accepted it.</p></div>
+  </div>
+
+  <div class="mcq" data-id="neg-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You have no other offer. The recruiter asks if you do. What do you say?</p>
+    <div class="choices">
+      <button type="button" data-why="If they ask for details, or say &quot;Then take it&quot;, you've lost the job and your good name. Industries are small.">"Yes, for $190,000"</button>
+      <button type="button">"I'm in other conversations" if it's true; if not, "This is the one I want, and here's what would let me say yes today"</button>
+      <button type="button" data-why="Honest, and more than they asked for.">"No, you're my only chance"</button>
+      <button type="button" data-why="You can, but it sounds like a no.">Refuse to answer</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which answer is true, and still leaves you room?</details>
+    <div class="solution" hidden><p><strong>True, and about the future.</strong> You never have to lie, and you don't have to volunteer your weakest point. "What would let me say yes today" is worth something to a recruiter, who would like to be finished.</p></div>
+  </div>
+
+  <h2 id="talk">The conversation</h2>
+  <p>When the offer comes, thank them, say that you're excited, and ask for a day or two and for everything in writing. Hardly any serious employer takes back an offer because of one polite request. Then ask, once, with a reason:</p>
+  <div class="say">
+    <p>"Thank you, I'd really like to do this job. Based on the range for this level and my four years in payments, I was hoping for $172,000. Is there room for that?"</p>
+  </div>
+  <p>Then stop talking. The silence feels endless, and it lasts five seconds. If the salary can't move, something else often can: the signing bonus, stock, the level, the start date, days at home, an early pay review. When you agree, stop there, and get it in writing.</p>
+  <p>Does asking help? In one survey of 149 newly hired people, those who negotiated started about $5,000 higher than they would have. It wasn't an experiment, and the people who asked may have had better reasons to. But the possible loss is small, so the sum is easy. There's one caution from research: women who ask are sometimes judged more harshly than men who say the same thing. That's unfair, and giving a reason that also serves the company seems to reduce it.</p>
+  <p>For a <strong>raise in your present job</strong>, all of this applies, with one addition: timing. Ask before the budget is set, with the work log from lesson 2 in your hand. And be careful with an outside offer as a lever. Use one only if you're really prepared to leave.</p>
+
+  <div class="mcq" data-id="neg-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You asked for $172,000. The recruiter says, "I can do $168,000, and that's the top of what I'm allowed." You'd be happy with that. What now?</p>
+    <div class="choices">
+      <button type="button" data-why="You've got what you want. A delay now only creates doubt.">"Then I'll have to think about it for a week"</button>
+      <button type="button" data-why="You'd risk a job you want for $4,000 that they've just said they don't have.">"172 or nothing"</button>
+      <button type="button">"That works for me. Could we add a pay review after six months? If you send it in writing, I'll sign today"</button>
+      <button type="button" data-why="A good result. One more small question would have cost you nothing.">"OK" and hang up</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What else has value to you and costs them little?</details>
+    <div class="solution" hidden><p><strong>Accept, with one small request that's easy to grant.</strong> Both sides leave content. You'll work with these people, so how it ends matters too.</p></div>
+  </div>
+
+  <div class="mcq" data-id="neg-q5" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Why does a higher starting salary matter more than a signing bonus of the same size?</p>
+    <div class="choices">
+      <button type="button" data-why="In the end, both are taxed as wages.">It's taxed less</button>
+      <button type="button">It's paid every year, and raises and bonuses are calculated on top of it</button>
+      <button type="button" data-why="They're paid. Just once.">Signing bonuses are rarely paid</button>
+      <button type="button" data-why="Over one year, no. How long do you expect to stay?">It doesn't</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What happens to each of them in year two?</details>
+    <div class="solution" hidden><p><strong>It repeats, and it grows.</strong> The first challenge below puts a number on it.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The hiring pact, 2005 to 2009</h3>
+    <p>In the 2000s, engineers in Silicon Valley should have had wonderful alternatives. Apple, Google, Intel, Adobe, and others all needed the same people. But for years, several of these companies had a secret understanding: we won't call your employees, if you don't call ours. Emails from chief executives, later made public, showed them complaining to one another when a recruiter had broken it.</p>
+    <p>For the engineers, a phone call simply never came. They couldn't have known that an offer had been withheld, and they went into their salary talks with a weaker alternative than they really had. The U.S. Justice Department stepped in, and employees sued. In 2015 a judge approved a settlement of $415 million for more than 64,000 people, about $5,800 each after costs. She had rejected an earlier one of $324.5 million as too small.</p>
+    <p>Look at what the companies thought was worth breaking the law for. They didn't agree on salaries, or on what to say in negotiations. They agreed to take away the other offer. They knew where the strength in a negotiation comes from.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Compare yearly totals, and mark which parts are certain.</li>
+    <li>Learn the range and the level before you name a number. Ask for theirs first.</li>
+    <li>Your strength is what you'll do if there's no deal. Improve that before you practice sentences.</li>
+    <li>Ask once, politely, with a number and a reason. Then be quiet.</li>
+    <li>Never invent an offer. Get the final one in writing.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="neg-c1" data-answer="57320|$57320|57319|$57319|57319.40">
+    <span class="qtag">Challenge</span>
+    <p class="q">You negotiate $5,000 more at the start. From then on you get the same 3% yearly raises as you would have anyway. How many dollars more have you earned in total after ten years? (Use this: $1 a year, growing by 3% each year, adds up to $11.464 over ten years.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply the first year's difference by the factor.</details>
+    <div class="solution" hidden><p><strong>$57,320.</strong> For ten minutes of discomfort. It would be $50,000 without the raises. And it leaves out bonuses and a retirement match, which are percentages of the same salary.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="neg-c2" data-answer="5000|$5000|5k|$5k">
+    <span class="qtag">Challenge</span>
+    <p class="q">Offer A pays $200,000 a year in cash. Offer B pays $160,000 in cash plus $240,000 of stock over four years. You think there's a 50% chance that the stock ends up worth half as much, and a 50% chance that it stays the same. You'll stay all four years. How many dollars a year is B ahead, on average?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the average value of $60,000 a year of stock?</details>
+    <div class="solution" hidden><p><strong>$5,000.</strong> The stock is worth 0.5 × 60,000 + 0.5 × 30,000 = $45,000 a year on average, so B is worth $205,000. That's a small reward for carrying the risk, and you'd get nothing for the unearned part if you left early. Many people would sensibly take A. The larger expected number isn't always the better choice, and you're allowed to prefer sleeping well.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-negotiate">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Getting into a bank, and being paid there</strong>, where the strings attached to pay are longer.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.pon.harvard.edu/daily/salary-negotiations/salary-negotiation-how-to-ask-for-a-higher-salary/" target="_blank" rel="noopener">Harvard Program on Negotiation: How to ask for a higher salary</a><span>Which approaches worked in the survey of 149 new employees.</span></li>
+      <li><a href="https://fortune.com/2015/09/03/koh-anti-poach-order/" target="_blank" rel="noopener">Fortune: Tech workers will get average of $5,770</a><span>How the hiring pact ended.</span></li>
+      <li><a href="https://natlawreview.com/article/show-and-tell-new-state-salary-disclosure-laws-go-effect" target="_blank" rel="noopener">National Law Review: New state salary disclosure laws</a><span>Which states require a pay range, as of July 2026.</span></li>
+      <li><a href="https://ocw.mit.edu/courses/15-667-negotiation-and-conflict-management-spring-2001/" target="_blank" rel="noopener">MIT 15.667: Negotiation and Conflict Management</a><span>A free course, for going deeper.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+  // Two offers, averaged over the years you stay.
+  (function () {
+    const $ = id => document.getElementById(id), num = n => Math.round(n).toLocaleString('en-US'), usd = n => (n < 0 ? '−$' : '$') + num(Math.abs(n));
+    const seg = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.k); }; });
+    const parts = [['salary', '#2f6fd6', '#fff'], ['bonus', '#ea9a6b', '#1b2a41'], ['stock', '#b9d0f5', '#1b2a41'], ['signing', 'var(--hl)', '#1b2a41']];
+    function render() {
+      const g = id => +$('of-' + id).value, y = g('y');
+      const value = o => [o.b, o.b * o.p / 100 * o.q / 100, o.s / 4 * Math.min(y, 4) / y, o.g / y];
+      const A = value({ b: 150, p: 10, q: 100, s: 160, g: 0 }), B = value({ b: g('b'), p: g('p'), q: g('q'), s: g('s'), g: g('g') });
+      $('of-b-v').textContent = g('b'); $('of-p-v').textContent = g('p') + '%'; $('of-q-v').textContent = g('q') + '%'; $('of-s-v').textContent = '$' + g('s') + 'k'; $('of-g-v').textContent = '$' + g('g') + 'k'; $('of-y-v').textContent = y;
+      const a = A.reduce((s, v) => s + v, 0), b = B.reduce((s, v) => s + v, 0), W = innerWidth < 600 ? 340 : 600, k = (W - 80) / Math.max(260, a, b);
+      const row = (t, yy, v, sum) => { let x = 26; return `<text class="glabel" x="4" y="${yy + 23}">${t}</text>` + v.map((n, i) => { const w = n * k, r = w > .5 ? `<rect x="${x}" y="${yy}" width="${w}" height="36" fill="${parts[i][1]}" stroke="var(--ink)"/>${w > 46 ? `<text class="gsmall" x="${x + w / 2}" y="${yy + 22}" text-anchor="middle" style="fill:${parts[i][2]}">${parts[i][0]}</text>` : ''}` : ''; x += w; return r; }).join('') + `<text class="gsmall" x="${x + 6}" y="${yy + 22}">$${Math.round(sum)}k</text>`; };
+      $('of-chart').innerHTML = `<svg viewBox="0 0 ${W} 128" role="img" aria-label="Offer A is worth ${Math.round(a)} thousand dollars a year, offer B ${Math.round(b)} thousand" style="width:100%;max-width:640px">${row('A', 8, A, a)}${row('B', 54, B, b)}
+        ${parts.map((p, i) => `<rect x="${26 + i * 76}" y="106" width="12" height="12" fill="${p[1]}" stroke="var(--ink)"/><text class="gsmall" x="${42 + i * 76}" y="116">${p[0]}</text>`).join('')}</svg>`;
+      const d = Math.round((b - a) * 1000), sure = g('b') + g('g') / y, soft = Math.round((b - sure) / b * 100);
+      $('of-out').innerHTML = `Per year, if you stay ${y} year${y > 1 ? 's' : ''}: A is worth <strong>${usd(a * 1000)}</strong>, B <strong>${usd(b * 1000)}</strong>. ${Math.abs(d) < 1000 ? 'It\'s a tie, so other things should decide.' : `${d > 0 ? 'B' : 'A'} is ahead by ${usd(Math.abs(d))}.`}<br>${soft}% of B depends on a bonus decision or a share price.${y > 4 && g('s') + 160 > 0 ? ' After year 4 the stock runs out, unless the company gives you more. Ask about that.' : ''}`;
+    }
+    ['b', 'p', 'q', 's', 'g', 'y'].forEach(id => { $('of-' + id).oninput = render; });
+    render();
+  })();
+</script>
+</body>
+</html>
