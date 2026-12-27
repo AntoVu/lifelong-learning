@@ -85,6 +85,7 @@ A plain static site with no build step and no dependencies: HTML, CSS, and JavaS
 - `review.html` and `trace.html`: the daily review and the daily trace.
 - `assets/shell.js`: the in-browser practice terminal (a simulated shell and Git) used by stages 0 and 8.
 - `assets/alice.js`: the text of *Alice's Adventures in Wonderland*, for the word predictor in lesson 89.
+- `assets/charts.js`: sliders, lines, and bars for the widgets in the business lessons.
 - `assets/courses.js`: the course tabs, and the business course's stages and challenges.
 - `lessons/`: one HTML file per software lesson; `business/`: the same for the business course.
 - `tests/`: run with `node --test`.
