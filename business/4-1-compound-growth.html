@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compound growth | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .cg-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .cg-ctl input { width: 100%; accent-color: var(--ink); }
+  .cg-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .cg-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .cg-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .cg-ctl span { grid-column: 2; } }
+  .cg-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .cg-out strong { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 4: Money over time, lesson 1 of 4</div>
+    <h1>Compound growth</h1>
+    <p class="lede">Put $200 a month into something that grows 7% a year, and after 30 years you've paid in $72,000 and own $244,000. Nobody gave you the rest. It's growth on earlier growth, and it's the most powerful and least intuitive idea in finance. It works for you when you save, and against you, much faster, when you borrow on a credit card. This lesson makes the curve something you can feel, and gives you a way to do it in your head.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cg-title">
+    <h2 id="cg-title" style="margin-top:0">Wait ten years, and see</h2>
+    <div class="try">You save a fixed amount every month until you're 65. The growth rate is made up and perfectly steady, which real investments never are. Set when you start, then find out how much more you'd have to save each month to make up for starting ten years later. Nothing is graded.</div>
+    <div class="cg-ctl">
+      <label for="cg-m">Saved each month, $</label><input type="range" id="cg-m" min="50" max="1000" step="50" value="200"><span id="cg-m-v"></span>
+      <label for="cg-r">Growth per year</label><input type="range" id="cg-r" min="0" max="12" step="0.5" value="7"><span id="cg-r-v"></span>
+      <label for="cg-s">Age you start</label><input type="range" id="cg-s" min="20" max="55" step="1" value="35"><span id="cg-s-v"></span>
+    </div>
+    <div id="cg-chart" style="margin-top:.8rem"></div>
+    <div class="cg-out" id="cg-out" aria-live="polite"></div>
+  </section>
+
+  <p>Starting at 25 instead of 35 costs you $24,000 more and gives you about $281,000 more. The last ten years do most of the work, and starting early is how you get more of those.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Work out growth over many years, for one amount and for monthly saving.</li>
+      <li>Use the rule of 72 to estimate how long doubling takes.</li>
+      <li>Turn a monthly rate into a yearly one, and tell APR from APY.</li>
+      <li>Explain why the same arithmetic makes some debts nearly impossible to escape.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#growth">Growth on growth</a></li>
+      <li><a href="#seventytwo">The rule of 72</a></li>
+      <li><a href="#rates">Monthly and yearly: APR and APY</a></li>
+      <li><a href="#against">When it works against you</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="growth">Growth on growth</h2>
+  <p>You put $1,000 somewhere that earns 7%. After a year you have $1,070. In the second year you earn 7% on $1,070, which is $74.90. It's only $4.90 more, and hardly worth mentioning. But every year the amount you earn on grows, and the effect grows with it. This is <span class="hl">compounding</span>:</p>
+  <p style="text-align:center" class="mono">future amount = amount now × (1 + rate)<sup>years</sup></p>
+  <p>After 10 years, $1,967. After 20, $3,870. After 30, $7,612. In the first ten years it gained $967. In the last ten, $3,742. <span class="hl">Simple interest</span>, paid only on the original amount, would have reached $3,100.</p>
+  <p>If you know algorithms, it's exponential growth, with a small base and a long time. People are bad at imagining it. That's true of engineers too, as anyone who has seen a retry storm can confirm.</p>
+
+  <div class="problem" data-id="cmp-p1" data-answer="1210|$1210">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You put $1,000 into an account that pays 10% a year, and touch nothing. How much is there after two years, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work out the first year. Then take 10% of the new amount.</details>
+    <div class="solution" hidden><p><strong>$1,210.</strong> 1,100 after the first year, and 10% of that is 110. The extra $10 is interest on interest.</p></div>
+  </div>
+
+  <div class="mcq" data-id="cmp-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">An account grows by 7% every year. In which ten years does it gain the most dollars?</p>
+    <div class="choices">
+      <button type="button" data-why="It has the least money then, so 7% of it is the smallest amount.">The first ten, when it's fresh</button>
+      <button type="button">The last ten, when it's largest</button>
+      <button type="button" data-why="The percentage is the same. The dollars aren't.">The same in each</button>
+      <button type="button" data-why="Growth doesn't peak. It only speeds up.">The middle ten</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>7% of what?</details>
+    <div class="solution" hidden><p><strong>The last ten.</strong> For most savers the largest gains come at the end, so interrupting early is more expensive than it looks at the time.</p></div>
+  </div>
+
+  <h2 id="seventytwo">The rule of 72</h2>
+  <p>To see how long money takes to double, divide 72 by the yearly percentage:</p>
+  <p style="text-align:center" class="mono">years to double ≈ 72 / rate</p>
+  <p>At 6%, 12 years. At 9%, 8. It's an approximation, good between about 4% and 12%, and it turns long-term questions into counting. At 7.2% money doubles every 10 years. So over 40 years it doubles four times: 2, 4, 8, 16. $5,000 becomes about $80,000.</p>
+  <p>It works for anything that grows. If your cloud bill rises 24% a year, it doubles in three years. If prices rise 3% a year, they double in 24, which is what the next lesson is about.</p>
+
+  <div class="problem" data-id="cmp-p2" data-answer="12|12years|12 years">
+    <span class="qtag">Practice 2</span>
+    <p class="q">About how many years does it take for money to double at 6% a year?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>72 divided by the rate.</details>
+    <div class="solution" hidden><p><strong>12 years.</strong> The exact answer is 11.9.</p></div>
+  </div>
+
+  <div class="problem" data-id="cmp-p3" data-answer="8">
+    <span class="qtag">Practice 3</span>
+    <p class="q">At 9% a year, how many times as large is an amount after 24 years, by the rule of 72?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How often does it double in 24 years?</details>
+    <div class="solution" hidden><p><strong>8 times.</strong> It doubles every 8 years, so three times: 2 × 2 × 2. The exact answer is 7.9.</p></div>
+  </div>
+
+  <h2 id="rates">Monthly and yearly: APR and APY</h2>
+  <p>A credit card says 24%. Does that mean that $1,000 becomes $1,240 in a year? Not quite. The bank charges a twelfth of it, 2%, each month (usually it's calculated daily, which comes to nearly the same). And it charges it on last month's interest too: 1.02<sup>12</sup> = 1.268. So it's $1,268.</p>
+  <ul>
+    <li><span class="hl">APR</span>, annual percentage rate, is the simple version: the rate per period times the number of periods. Lenders advertise it.</li>
+    <li><span class="hl">APY</span>, annual percentage yield, includes compounding. Banks advertise it for savings.</li>
+  </ul>
+  <p>Notice who chooses which. Each is the more flattering number for the person selling. When you compare two offers, turn both into the same one.</p>
+
+  <div class="problem" data-id="cmp-p4" data-answer="12.7|12.7%|12.68|12.68%|13|13%">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A loan charges 1% a month, and unpaid interest is added to the debt. What is the true yearly rate, in percent? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is 1.01 to the twelfth power?</details>
+    <div class="solution" hidden><p><strong>12.7%.</strong> 1.01<sup>12</sup> = 1.1268. For one year, the gap from 12% is small. At higher rates and over more years it becomes large.</p></div>
+  </div>
+
+  <div class="mcq" data-id="cmp-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A savings account offers "4.00% APY". Another offers "4.00% APR, compounded monthly". Which pays more?</p>
+    <div class="choices">
+      <button type="button" data-why="Its 4.00% already includes the compounding.">The first</button>
+      <button type="button">The second, slightly</button>
+      <button type="button" data-why="They would be if the second said APY.">They're the same</button>
+      <button type="button" data-why="The percentages apply to any amount.">It depends on how much you put in</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is the second one's APY?</details>
+    <div class="solution" hidden><p><strong>The second, slightly.</strong> 4% paid monthly comes to 4.07% over a year. It's 7 cents per $100, so it's worth knowing and not worth moving for.</p></div>
+  </div>
+
+  <h2 id="against">When it works against you</h2>
+  <p>All of this runs backward for debt, at much higher rates. Money in shares might grow 7% a year on average over a long time. A typical credit card charged about 22% at the end of 2026. By the rule of 72, an untouched card debt doubles in a little over three years.</p>
+  <p>That gives you a simple way to rank what to do with spare money. Paying off a debt at 22% is like earning 22%, with no risk at all. No honest investment offers that.</p>
+  <p>It also tells you what matters when you save: the <strong>time</strong>, then the <strong>amount</strong>, then the <strong>rate</strong>. You control the first two. The third is mostly decided by how much risk you take, which is the subject of stage 6. Anyone who promises you a high and certain rate is wrong about one of the two.</p>
+
+  <div class="mcq" data-id="cmp-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You have $3,000 to spare, a card debt of $3,000 at 22%, and a savings account that pays 4%. You have some other savings for emergencies. What does the arithmetic favor?</p>
+    <div class="choices">
+      <button type="button" data-why="You'd earn $120 and pay $660.">Put it into savings: it's safer</button>
+      <button type="button">Pay off the card</button>
+      <button type="button" data-why="It feels balanced, and costs you $270 a year compared with paying it all.">Half and half</button>
+      <button type="button" data-why="They'd have to return over 22% a year just to break even.">Invest it, since shares return more in the long run</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does each choice earn or save in a year?</details>
+    <div class="solution" hidden><p><strong>Pay off the card.</strong> $660 a year of interest saved, against $120 earned. The one thing to keep back is a small cushion, so that the next surprise doesn't go straight back onto the card. Stage 5 starts there.</p></div>
+  </div>
+
+  <div class="problem" data-id="cmp-p5" data-answer="110|$110">
+    <span class="qtag">Practice 5</span>
+    <p class="q">Someone owes $500 on a card at 22% a year and pays nothing for a year. Ignoring compounding, how much interest is added, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>22% of 500.</details>
+    <div class="solution" hidden><p><strong>$110.</strong> With monthly compounding, $122. That's the price of doing nothing, and next year it's charged on the larger amount.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Two weeks at a time</h3>
+    <p>In many American states you can walk into a payday lender, borrow $300, and leave a check dated for your next payday. A common fee is $15 for every $100. It sounds like 15%, and people compare it with a credit card's 22%. But the loan lasts two weeks. There are 26 fortnights in a year, so the yearly rate is about 390%.</p>
+    <p>For a true two-week emergency, $45 may be a fair price. The trouble is what happens on payday, when $345 is due and the rent is as well. When the U.S. consumer bureau studied millions of these loans, it found that about four out of five were rolled over, or followed by another loan within two weeks. Someone who does this for five months pays about $450 in fees, and still owes the $300.</p>
+    <p>Many states now cap or ban such loans, and others don't. Wherever you are, the defense is the same: before you compare two prices for money, turn both into a yearly rate.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Amount × (1 + rate)<sup>years</sup>. The years sit in the exponent, so they matter most.</li>
+    <li>72 divided by the rate gives the years to double.</li>
+    <li>APR leaves out compounding, and APY includes it. Compare like with like.</li>
+    <li>Paying off a 22% debt is a safe 22% return.</li>
+    <li>A fee for two weeks has to be multiplied by 26 before you compare it with anything.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="cmp-c1" data-answer="36811|$36811|36812">
+    <span class="qtag">Challenge</span>
+    <p class="q">You put away $5,000 once and leave it at 7% a year. How many dollars more will you have if you leave it for 40 years instead of 30? (Use 1.07<sup>30</sup> = 7.6123 and 1.07<sup>40</sup> = 14.9745.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Find both amounts, and subtract.</details>
+    <div class="solution" hidden><p><strong>$36,811.</strong> $74,873 against $38,062. The last ten years add nearly as much as the first thirty together, because at 7% money doubles in about ten years. In that sense the last decade is always worth everything that came before.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="cmp-c2" data-answer="391|391%|390|390%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A lender charges $15 to borrow $100 for 14 days. What is the yearly rate (APR), in percent? Use a 365-day year. (Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many 14-day periods are in a year?</details>
+    <div class="solution" hidden><p><strong>391%.</strong> 15% × 365 / 14. With compounding, it's far worse: 1.15<sup>26</sup> is about 38, so $100 rolled over for a year would grow to nearly $3,800. In practice, borrowers pay the fee each time instead, and stay where they were.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-compound">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Inflation and real returns</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://openstax.org/books/principles-finance/pages/7-introduction" target="_blank" rel="noopener">OpenStax: Principles of Finance, chapter 7</a><span>Time value of money, with worked examples. Free.</span></li>
+      <li><a href="https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" target="_blank" rel="noopener">SEC Investor.gov: compound interest calculator</a><span>Try your own numbers.</span></li>
+      <li><a href="https://www.consumerfinance.gov/data-research/research-reports/cfpb-data-point-payday-lending/" target="_blank" rel="noopener">Consumer Financial Protection Bureau: payday lending</a><span>The study of how often these loans are renewed.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    const grow = (m, r, months) => { const i = r / 1200; return i ? m * ((1 + i) ** months - 1) / i : m * months; };
+    ui('cg', { m: v => '$' + v, r: v => v + '%', s: v => v }, ({ m, r, s }, el) => {
+      const end = grow(m, r, (65 - s) * 12), paid = m * 12 * (65 - s), later = Math.min(64, s + 10), need = m * end / grow(m, r, (65 - later) * 12);
+      line(el, { label: 'Savings by age', x: [s, 65], xl: 'age', xt: [s, Math.round((s + 65) / 2), 65].map(v => [v, String(v)]), dots: [[65, end]], series: [{ f: x => grow(m, r, (x - s) * 12), name: 'what you have' }, { f: x => m * 12 * (x - s), name: 'what you paid in', color: ORANGE, dash: true }] });
+      return `At 65 you'd have <strong>${usd(end)}</strong>. You paid in ${usd(paid)}, and growth added ${usd(end - paid)}.<br>To reach the same amount starting at ${later}, you'd have to save <strong>${usd(need)}</strong> a month.`;
+    });
+  })();
+</script>
+</body>
+</html>

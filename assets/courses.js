@@ -46,7 +46,7 @@
       summary: 'Interest, inflation, present value, and the few ideas behind every loan, bond, and investment.',
       sources: ['MIT 15.401', 'OpenStax'],
       lessons: [
-        { id: 'biz-compound', title: 'Compound growth', minutes: 45 },
+        { id: 'biz-compound', title: 'Compound growth', href: 'business/4-1-compound-growth.html', minutes: 45 },
         { id: 'biz-inflation', title: 'Inflation and real returns', minutes: 45 },
         { id: 'biz-present', title: 'Comparing money at different times', minutes: 45 },
         { id: 'biz-loans', title: 'How a loan works', minutes: 45 },
@@ -164,6 +164,7 @@
     'biz-manager': ['mgr-c1', 'mgr-c2'], 'biz-influence': ['inf-c1', 'inf-c2'],
     'biz-negotiate': ['neg-c1', 'neg-c2'], 'biz-bankjob': ['bjb-c1', 'bjb-c2'],
     'biz-moves': ['mov-c1', 'mov-c2'],
+    'biz-compound': ['cmp-c1', 'cmp-c2'],
   };
 
   const COURSES = [
