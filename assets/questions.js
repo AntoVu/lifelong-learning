@@ -118,6 +118,7 @@
     'business/8-1-promotions.html': 'pro-q1 pro-p1 pro-p2 pro-q2 pro-p3 -pro-q3 pro-q4 pro-c1 pro-c2',
     'business/8-2-visible-work.html': 'vis-q1 vis-p1 vis-p2 vis-q2 vis-q3 vis-q4 vis-p3 vis-q5 vis-c1 vis-c2',
     'business/8-3-your-manager.html': 'mgr-q1 mgr-p1 mgr-q2 mgr-p2 mgr-q3 mgr-p3 mgr-q4 mgr-c1 mgr-c2',
+    'business/8-4-influence.html': 'inf-q1 inf-p1 inf-q2 inf-p2 inf-q3 inf-q4 inf-q5 inf-c1 inf-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;

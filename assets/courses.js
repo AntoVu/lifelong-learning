@@ -102,7 +102,7 @@
         { id: 'biz-promotion', title: 'How promotions are decided', href: 'business/8-1-promotions.html', minutes: 45 },
         { id: 'biz-visible', title: 'Making your work visible', href: 'business/8-2-visible-work.html', minutes: 45 },
         { id: 'biz-manager', title: 'Working with your manager', href: 'business/8-3-your-manager.html', minutes: 45 },
-        { id: 'biz-influence', title: 'Getting a yes without being in charge', minutes: 45 },
+        { id: 'biz-influence', title: 'Getting a yes without being in charge', href: 'business/8-4-influence.html', minutes: 45 },
         { id: 'biz-negotiate', title: 'Negotiating pay', minutes: 45 },
         { id: 'biz-bankjob', title: 'Getting into a bank, and being paid there', minutes: 45 },
         { id: 'biz-moves', title: 'Stay, move, or lead', minutes: 45 },
@@ -161,7 +161,7 @@
     'biz-credit': ['crd-c1', 'crd-c2'], 'biz-payments': ['pay-c1', 'pay-c2'],
     'biz-markets': ['ibk-c1', 'ibk-c2'], 'biz-risk': ['rsk-c1', 'rsk-c2'],
     'biz-promotion': ['pro-c1', 'pro-c2'], 'biz-visible': ['vis-c1', 'vis-c2'],
-    'biz-manager': ['mgr-c1', 'mgr-c2'],
+    'biz-manager': ['mgr-c1', 'mgr-c2'], 'biz-influence': ['inf-c1', 'inf-c2'],
   };
 
   const COURSES = [
