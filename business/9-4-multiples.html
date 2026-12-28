@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valuing by comparison | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ml-ctl { display: grid; grid-template-columns: 13rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .ml-ctl input { width: 100%; accent-color: var(--ink); }
+  .ml-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .ml-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .ml-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .ml-ctl span { grid-column: 2; } }
+  .ml-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  #ml-w { margin-top: .5rem; }
+  @media (max-width: 600px) { #ml-table { font-size: .82rem; } #ml-table th, #ml-table td { padding: .3rem .3rem; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 9: What a company is worth, lesson 4 of 6</div>
+    <h1>Valuing by comparison</h1>
+    <p class="lede">Nobody values a house by forecasting its rent for 80 years. You look at what the neighbors' houses sold for, divide by the floor area, and adjust for the kitchen. Companies are priced the same way, every day, by people who learned the last lesson's method and mostly don't use it. It's fast, it's useful, and it carries one hidden danger: if the whole street is overpriced, so are you.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="ml-title">
+    <h2 id="ml-title" style="margin-top:0">Price it like the neighbors</h2>
+    <div class="try">Your company, Lantern, has $12 million of revenue and $2 million of operating profit. Five similar companies have been sold. Pick what to compare by, choose the typical or the best neighbor, and see how far apart the answers are. Nothing is graded.</div>
+    <div class="seg" id="ml-k" role="group" aria-label="Compare by"><button type="button" data-k="rev" aria-pressed="true">Price / revenue</button><button type="button" data-k="op" aria-pressed="false">Price / operating profit</button></div>
+    <div class="seg" id="ml-w" role="group" aria-label="Use"><button type="button" data-k="mid" aria-pressed="true">The middle one</button><button type="button" data-k="top" aria-pressed="false">The most expensive one</button></div>
+    <div class="ml-ctl">
+      <label for="ml-g">Lantern grows per year</label><input type="range" id="ml-g" min="0" max="60" step="5" value="20"><span id="ml-g-v"></span>
+    </div>
+    <div class="table-scroll"><table class="tx" id="ml-table"></table></div>
+    <div id="ml-chart" style="margin-top:.8rem"></div>
+    <div class="ml-out" id="ml-out" aria-live="polite"></div>
+  </section>
+
+  <p>Four choices, four values, all "based on comparable companies". The seller will bring the highest, and the buyer the lowest. Neither has made a mistake in the arithmetic.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Work out enterprise value, and say why it's fairer than the share price.</li>
+      <li>Use price to earnings, revenue, and operating profit, and know when each one misleads.</li>
+      <li>Choose a fair group to compare with.</li>
+      <li>Connect a multiple to growth, margin, and risk.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#ev">What is the price?</a></li>
+      <li><a href="#which">Which multiple?</a></li>
+      <li><a href="#peers">Which neighbors?</a></li>
+      <li><a href="#trap">The hidden danger</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="ev">What is the price?</h2>
+  <p>To compare companies, first agree on what "the price" is. The <span class="hl">market capitalization</span> is the share price times the number of shares: what the owners' part costs. But a buyer also takes over the debts, and gets the cash:</p>
+  <p style="text-align:center" class="mono">enterprise value = market capitalization + debt − cash</p>
+  <p>It's like buying a house for $500,000 with a $20,000 bill for the roof still unpaid, and $5,000 in a drawer. The real price is $515,000.</p>
+  <p>Enterprise value is the price of the <em>business</em>, however it's financed. So compare it with numbers that belong to lenders and owners together, such as revenue or operating profit. Compare the market capitalization with what belongs to the owners alone, which is net income. Mixing the two is the most common mistake in this field.</p>
+
+  <div class="problem" data-id="mlt-p1" data-answer="1400|$1400|1400m|$1400m|1400million|$1400million|1400000000|$1400000000|1.4b|$1.4billion">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A company's shares are worth $1,200 million in all. It has $300 million of debt and $100 million of cash. What is its enterprise value, in millions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add what the buyer takes over. Subtract what the buyer finds.</details>
+    <div class="solution" hidden><p><strong>$1,400 million.</strong></p></div>
+  </div>
+
+  <div class="mcq" data-id="mlt-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Two identical shops earn the same operating profit. One has no debt, and the other a large loan. Which number should be about the same for both?</p>
+    <div class="choices">
+      <button type="button" data-why="The one with the loan is worth less to its owners, by about the amount of the loan.">The value of their shares</button>
+      <button type="button">Their enterprise value</button>
+      <button type="button" data-why="One of them pays interest.">Their net income</button>
+      <button type="button" data-why="Leverage changes it a lot, as you saw in stage 2.">Their return on equity</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which number describes the shop, and not how it was paid for?</details>
+    <div class="solution" hidden><p><strong>Enterprise value.</strong> The ovens don't know who lent the money.</p></div>
+  </div>
+
+  <h2 id="which">Which multiple?</h2>
+  <p>A <span class="hl">multiple</span> is the price divided by something the company has. The usual ones:</p>
+  <div class="table-scroll"><table class="tx"><thead><tr><th>Multiple</th><th>Good for</th><th>Misleads when</th></tr></thead><tbody>
+    <tr><td>Price / earnings (P/E)</td><td>steady, profitable companies</td><td>profit is unusual this year, or debt differs a lot</td></tr>
+    <tr><td>Enterprise value / EBITDA</td><td>comparing across debt levels and tax</td><td>equipment wears out quickly, as in data centers</td></tr>
+    <tr><td>Enterprise value / revenue</td><td>young companies without profit</td><td>margins differ, which they nearly always do</td></tr>
+    <tr><td>Price / book value</td><td>banks and insurers</td><td>most of the value is people and software</td></tr>
+  </tbody></table></div>
+  <p><span class="hl">EBITDA</span> is earnings before interest, taxes, depreciation, and amortization: roughly, operating profit with depreciation added back. It's popular because it's close to cash and is easy to compare. But machines really do wear out. For a company that buys billions of dollars of chips every year, leaving out depreciation is leaving out the main cost.</p>
+  <p>Revenue multiples are the most dangerous. Someone always says, "Software trades at 8 times revenue." Software that keeps 80 cents of each dollar, perhaps. A reseller that keeps 15 cents and calls itself a platform isn't software.</p>
+
+  <div class="problem" data-id="mlt-p2" data-answer="15|15times|15 times|15x">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A company has an enterprise value of $900 million. Its operating profit is $45 million, and its depreciation $15 million. What is its EV/EBITDA?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>EBITDA adds the depreciation back.</details>
+    <div class="solution" hidden><p><strong>15 times.</strong> 900 / 60. On operating profit it'd be 20 times. Always ask which one is meant.</p></div>
+  </div>
+
+  <div class="mcq" data-id="mlt-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">An online shop that resells other firms' products says that it should be valued like software, at 8 times revenue. What's the best objection?</p>
+    <div class="choices">
+      <button type="button" data-why="It can be right for a fast-growing company with high margins.">8 is too high for anyone</button>
+      <button type="button">It keeps only a small part of each dollar of revenue, so a dollar of its revenue is worth far less</button>
+      <button type="button" data-why="Revenue multiples are used exactly for young companies.">It's too young</button>
+      <button type="button" data-why="They can: by profit.">Shops can't be valued by multiples</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does each dollar of revenue leave behind?</details>
+    <div class="solution" hidden><p><strong>The margin.</strong> MoviePass, in stage 1, had plenty of revenue. If you sell dollars for 90 cents, you can have as much as you like.</p></div>
+  </div>
+
+  <h2 id="peers">Which neighbors?</h2>
+  <p>The choice of the comparison group decides the result. A good neighbor has similar growth, margins, risk, and size, and not merely the same industry label. Five to ten are enough. Use the <strong>median</strong>, the middle value, so that one crazy price doesn't pull the average.</p>
+  <p>Then ask what <em>should</em> make this company differ from the middle. The last lesson gives you the answer. A multiple is a DCF in disguise:</p>
+  <ul>
+    <li>faster growth → higher multiple;</li>
+    <li>more of each dollar left as cash → higher;</li>
+    <li>more risk, or higher interest rates → lower.</li>
+  </ul>
+  <p>For a steady company, the price should be about cash × 1 / (rate − growth). At 9% and 3%, that's 16.7 times cash. So a P/E of 17 for a mature firm isn't magic, and neither is one of 40 for one that'll grow quickly for ten years. Both are shorthand for a forecast.</p>
+
+  <div class="problem" data-id="mlt-p3" data-answer="20|20times|20 times|20x">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A steady company's cash flow grows by 4% a year forever, and investors want 9%. What multiple of next year's cash flow should it trade at?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>1 / (0.09 − 0.04).</details>
+    <div class="solution" hidden><p><strong>20 times.</strong> If interest rates rise and investors want 11%, it's 14.3 times, and the price falls by 29% with no change in the business. In 2022 people wrote that "multiples compressed". This is the machine behind the phrase.</p></div>
+  </div>
+
+  <div class="mcq" data-id="mlt-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company trades at a P/E of 9, and its neighbors at 18. What's the most careful first thought?</p>
+    <div class="choices">
+      <button type="button" data-why="Perhaps. Everybody else can see that number too.">It's half price: buy it</button>
+      <button type="button">What does the market expect that makes its profit worth half as much?</button>
+      <button type="button" data-why="It's often right, and it's worth finding out why.">The market is always right</button>
+      <button type="button" data-why="Rarely the first reason.">Its accounts must be wrong</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What could make $1 of today's profit less valuable?</details>
+    <div class="solution" hidden><p><strong>Ask why.</strong> Usually the profit is expected to shrink, or this year was unusually good, or there's a large lawsuit. A few times, there's no good reason, and that's when investors earn their money. Cheap things that deserve to be cheap are called <em>value traps</em>.</p></div>
+  </div>
+
+  <h2 id="trap">The hidden danger</h2>
+  <p>A multiple tells you what something is worth <em>compared with other prices</em>. It can't tell you whether those are sensible. In 1999 every internet company was fairly priced compared with the others. In 2021 the same was said about electric car makers without cars.</p>
+  <p>So use both. The multiple is quick, and tells you what somebody would pay today. The DCF is slow, and tells you what you'd have to believe. If they disagree by a lot, you've found the interesting question.</p>
+  <p>Watch out for adjusted denominators, too: "EV to adjusted EBITDA", "price to 2030 revenue". Each adjective makes the multiple look smaller. You met community-adjusted EBITDA in stage 2.</p>
+
+  <div class="mcq" data-id="mlt-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A startup with no revenue says it's cheap, "at only 3 times our 2030 revenue". What are you really being asked to pay for?</p>
+    <div class="choices">
+      <button type="button" data-why="Only if 2030 goes as planned.">A bargain</button>
+      <button type="button">A forecast, with nothing taken off for time or for the chance of failure</button>
+      <button type="button" data-why="Perhaps. The number doesn't say so.">Its technology</button>
+      <button type="button" data-why="No.">Its employees</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would you have to do to a payment in 2030, before you compare it with money today?</details>
+    <div class="solution" hidden><p><strong>A forecast at face value.</strong> At a required return of 25%, a dollar five years from now is worth 33 cents. And that's if you're sure that it comes. 3 times 2030 revenue can easily be 15 times anything real.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Blank checks, 2021</h3>
+    <p>A SPAC is a company with no business at all. It sells shares for $10 each, puts the money in an account, and looks for a private firm to merge with, which then becomes public without the usual scrutiny of an IPO. In 2021 more than 600 of them raised over $160 billion in the United States. They needed something to buy, within two years, or they'd have to give the money back.</p>
+    <p>Companies in ordinary IPOs hardly dared to publish forecasts. In a SPAC merger they did, and freely. So firms with no revenue, making air taxis, batteries, and electric vans, were priced at "a few times" what they hoped to sell in 2025 or 2026. Compared with one another, the prices looked consistent. Compared with anything that existed, they didn't.</p>
+    <p>The people who set up the SPAC usually got a fifth of its shares for almost nothing. Law professors who studied these deals found that, after such costs, there was often less than $7 of cash behind each $10 share when the merger happened. By the end of 2022 most of the merged companies traded far below $10, and dozens later went bankrupt. A multiple of a made-up number is a made-up number.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Enterprise value = market capitalization + debt − cash. Compare like with like.</li>
+    <li>P/E for steady firms, EV/EBITDA across debt levels, EV/revenue only with an eye on the margin.</li>
+    <li>Choose neighbors by growth, margin, and risk. Use the median.</li>
+    <li>A multiple is a hidden forecast: 1 / (rate − growth) for a steady firm.</li>
+    <li>Comparison tells you what's usual, and not what's sensible.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="mlt-c1" data-answer="17|$17">
+    <span class="qtag">Challenge</span>
+    <p class="q">Similar companies trade at an EV/EBITDA of 12. Yours has $50 million of EBITDA, $120 million of debt, and $30 million of cash, and there are 30 million shares. What is a fair price per share by this method, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Enterprise value first. Then the owners' part.</details>
+    <div class="solution" hidden><p><strong>$17.</strong> 600 − 120 + 30 = 510, divided by 30. If you forget the debt you get $21, and overpay by almost a quarter. With 40 million shares after options, it'd be $12.75. Three easy steps, and each is regularly forgotten.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="mlt-c2" data-answer="6|6times|6 times|6x|6.0">
+    <span class="qtag">Challenge</span>
+    <p class="q">Two software companies each have $100 million of revenue. The first keeps 25% of its revenue as cash flow, and is valued at 10 times revenue. The second keeps 15%, with the same growth and risk. If the market values their <em>cash</em> equally, at what multiple of revenue should the second trade? (One digit.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What multiple of cash is 10 times revenue, at a margin of 25%?</details>
+    <div class="solution" hidden><p><strong>6 times.</strong> 10 / 0.25 = 40 times cash. 40 × 0.15 = 6. "Software trades at 10 times revenue" would have overvalued it by two thirds. Whenever you hear a revenue multiple, divide it by the margin in your head.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-multiples">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Debt, dividends, and buybacks</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datacurrent.html" target="_blank" rel="noopener">Aswath Damodaran: current data</a><span>Multiples for every industry, updated each January.</span></li>
+      <li><a href="https://www.investor.gov/introduction-investing/investing-basics/glossary/enterprise-value" target="_blank" rel="noopener">SEC Investor.gov glossary</a><span>Short official definitions.</span></li>
+      <li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3720919" target="_blank" rel="noopener">Klausner, Ohlrogge, and Ruan: A sober look at SPACs</a><span>The study of what was left behind each $10 share.</span></li>
+      <li><a href="https://www.sec.gov/newsroom/whats-new/spacs-ipos-liability-risk-under-securities-laws" target="_blank" rel="noopener">SEC: SPACs, IPOs, and liability risk</a><span>The regulator on forecasts in these deals, April 2021.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    const peers = [['Beacon', 60, 10, 2, 15], ['Harbor', 200, 25, 6, 25], ['Tidewater', 45, 15, 3, 8], ['Northstar', 390, 26, 4, 45], ['Quayside', 104, 16, 4, 12]];
+    ui('ml', { g: v => v + '%' }, ({ g, k, w }, el) => {
+      const i = k === 'rev' ? 2 : 3, mult = peers.map(p => p[1] / p[i]), order = [...mult].sort((a, b) => a - b), use = w === 'mid' ? order[2] : order[4], base = k === 'rev' ? 12 : 2, value = use * base;
+      $('ml-table').innerHTML = `<thead><tr><th>Sold</th><th>Price</th><th>${k === 'rev' ? 'Revenue' : 'Op. profit'}</th><th>Multiple</th><th>Growth</th></tr></thead><tbody>${peers.map((p, j) => `<tr${Math.abs(mult[j] - use) < 1e-9 ? ' style="background:var(--hl);color:var(--hl-ink)"' : ''}><td>${p[0]}</td><td>$${p[1]}m</td><td>$${p[i]}m</td><td>${mult[j].toFixed(1)}</td><td>${p[4]}%</td></tr>`).join('')}</tbody>`;
+      const all = [['rev', 2, 12], ['op', 3, 2]].flatMap(([n, c, b]) => { const s = peers.map(p => p[1] / p[c]).sort((x, y) => x - y); return [[(n === 'rev' ? 'Revenue' : 'Profit') + ', middle', s[2] * b * 1e6, n === k && w === 'mid' ? 'var(--hl)' : BLUE], [(n === 'rev' ? 'Revenue' : 'Profit') + ', top', s[4] * b * 1e6, n === k && w === 'top' ? 'var(--hl)' : PALE]]; });
+      bars(el, { label: 'Four values for the same company', items: all, left: 118 });
+      const near = peers.reduce((a, p) => Math.abs(p[4] - g) < Math.abs(a[4] - g) ? p : a);
+      return `Lantern is worth <strong>$${value.toFixed(0)} million</strong> by this choice.<br>The company that grows most like Lantern (${g}%) is ${near[0]}, at ${near[4]}%. Its multiple gives $${(near[1] / near[i] * base).toFixed(0)} million.`;
+    });
+  })();
+</script>
+</body>
+</html>
