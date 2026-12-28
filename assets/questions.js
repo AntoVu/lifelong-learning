@@ -121,6 +121,7 @@
     'business/5-7-rent-or-buy.html': 'hou-p1 hou-q1 hou-p2 hou-q2 hou-p3 hou-p4 hou-q3 hou-c1 hou-c2',
     'business/6-1-what-you-own.html': 'own-q1 own-q2 own-p1 own-p2 own-p3 own-q3 own-c1 own-c2',
     'business/6-2-risk-and-time.html': 'vlt-p1 vlt-p2 vlt-q1 vlt-p3 vlt-q2 vlt-q3 vlt-c1 -vlt-c2',
+    'business/6-3-spreading-risk.html': 'div-q1 div-p1 div-q2 div-p2 div-q3 div-p3 div-c1 div-c2',
     'business/7-1-what-a-bank-does.html': 'bkm-q1 bkm-p1 -bkm-p2 bkm-p3 bkm-q2 bkm-q3 -bkm-c1 -bkm-c2',
     'business/7-2-rates-and-bonds.html': 'bnd-p1 bnd-q1 bnd-p2 bnd-q2 bnd-p3 bnd-p4 bnd-q3 bnd-p5 bnd-c1 bnd-c2',
     'business/7-3-runs-and-capital.html': 'run-q1 run-p1 run-q2 -run-p2 run-p3 run-q3 run-q4 run-c1 run-c2',

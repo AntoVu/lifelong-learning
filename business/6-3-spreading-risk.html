@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spreading risk | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .dv-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .dv-ctl input { width: 100%; accent-color: var(--ink); }
+  .dv-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .dv-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .dv-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .dv-ctl span { grid-column: 2; } }
+  .dv-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 6: Investing, lesson 3 of 7</div>
+    <h1>Spreading risk</h1>
+    <p class="lede">An umbrella shop does well in the rain. An ice cream shop does well in the sun. Own either one, and your income depends on the weather. Own both, and it doesn't. You've removed a risk without giving up any income. A Nobel Prize was given for working this out properly, and it has been called the only free lunch in finance. This lesson shows how it works, and when the lunch turns out not to be free.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="dv-title">
+    <h2 id="dv-title" style="margin-top:0">Mix two risky things</h2>
+    <div class="try">Two investments, each with a volatility of 20%. The curve shows the volatility of a mix. Move the correlation: +1 means they always rise and fall together, 0 means they have nothing to do with each other, and −1 means they're opposites. Nothing is graded.</div>
+    <div class="dv-ctl">
+      <label for="dv-c">Correlation</label><input type="range" id="dv-c" min="-1" max="1" step="0.1" value="0.2"><span id="dv-c-v"></span>
+      <label for="dv-w">Share of the second one</label><input type="range" id="dv-w" min="0" max="100" step="5" value="50"><span id="dv-w-v"></span>
+      <label for="dv-b">Volatility of the second</label><input type="range" id="dv-b" min="5" max="40" step="1" value="20"><span id="dv-b-v"></span>
+    </div>
+    <div id="dv-chart" style="margin-top:.8rem"></div>
+    <div class="dv-out" id="dv-out" aria-live="polite"></div>
+  </section>
+
+  <p>At +1, mixing does nothing: the line is straight. Everywhere else it sags, and the sag is the free part. Notice that they don't have to be opposites. It's enough that they aren't the same.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain how mixing risky things lowers risk.</li>
+      <li>Tell the risk that you can spread away from the one you can't.</li>
+      <li>Judge whether a portfolio is really diversified.</li>
+      <li>Say what happens to correlation in a crisis.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#mix">Why mixing works</a></li>
+      <li><a href="#two">The risk that goes away, and the one that stays</a></li>
+      <li><a href="#real">Are you really diversified?</a></li>
+      <li><a href="#fail">When it stops working</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="mix">Why mixing works</h2>
+  <p>From the credit lesson you know that correlated losses are the dangerous kind. Now use the same idea the other way round. <span class="hl">Correlation</span> runs from −1 to +1, and measures how closely two things move together.</p>
+  <p>If two investments have the same volatility and a correlation of zero, a half-and-half mix has about 71% of the volatility of each. The average <em>return</em> of the mix is simply the average of both returns. So the return stays and the risk shrinks. Harry Markowitz put this into mathematics in 1952, and changed the question from "Is this a good share?" to "What does it do to the rest?"</p>
+  <p>Bonds have often moved differently from shares, which is why people mix them. Not always, though. In 2022 both fell together, because rising rates hurt both. Correlations are measured in the past, and nobody has promised to keep them.</p>
+
+  <div class="mcq" data-id="div-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You own shares in a large airline. Which addition lowers your risk most?</p>
+    <div class="choices">
+      <button type="button" data-why="They fly in the same weather, and burn the same fuel.">Shares in another airline</button>
+      <button type="button" data-why="When airlines suffer, they stop buying planes.">Shares in an aircraft maker</button>
+      <button type="button">Shares in an oil producer</button>
+      <button type="button" data-why="That's the opposite of spreading.">More shares in the first airline</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's bad for an airline, and good for one of the others?</details>
+    <div class="solution" hidden><p><strong>The oil producer.</strong> When fuel gets expensive, one loses and the other gains. The oil shares may be just as risky by themselves. What counts is what they do <em>together</em>.</p></div>
+  </div>
+
+  <div class="problem" data-id="div-p1" data-answer="8|8%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Two investments return 9% and 7% a year on average. You put half your money into each. Their correlation is low, so the volatility falls. What average return should you expect from the mix, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Does mixing change the average return?</details>
+    <div class="solution" hidden><p><strong>8%.</strong> Just the average. The lunch is free because only the risk gets smaller.</p></div>
+  </div>
+
+  <h2 id="two">The risk that goes away, and the one that stays</h2>
+  <p>Every share carries two kinds of risk. A fire in the factory, a failed drug, or a dishonest manager hits <em>one</em> company. A recession or a jump in interest rates hits <em>all</em> of them.</p>
+  <ul>
+    <li><span class="hl">Specific risk</span> can be spread away. With 20 to 30 companies in different industries, most of it is gone. With a thousand, all of it.</li>
+    <li><span class="hl">Market risk</span> can't. However many shares you own, a recession still finds you.</li>
+  </ul>
+  <p>A typical single American share has a volatility of 30 to 40% or more, and the whole market around 17%. So more than half of a single share's wobble is specific.</p>
+  <p>Now an important consequence. Since anyone can get rid of specific risk for nothing, <strong>nobody pays you for carrying it</strong>. Only market risk earns a reward on average. Someone with one share carries twice the risk, and shouldn't expect more return.</p>
+
+  <div class="mcq" data-id="div-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A friend holds shares in one excellent company and says, "High risk, high return." What's wrong with that?</p>
+    <div class="choices">
+      <button type="button" data-why="The saying is about risk that can't be avoided.">Nothing</button>
+      <button type="button">Most of that risk could be spread away for free, so markets don't pay for it on average</button>
+      <button type="button" data-why="Kodak and Nokia were excellent companies.">Excellent companies have no risk</button>
+      <button type="button" data-why="Time doesn't remove the chance that one company fails.">He should hold it for longer</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which kind of risk is he carrying?</details>
+    <div class="solution" hidden><p><strong>Unpaid risk.</strong> He might do wonderfully. On average, though, he gets the market's return with twice the wobble, and a real chance of zero. Over the last century, more than half of all American shares did <em>worse</em> than government bills over their whole life. A small number of giants made nearly all the gains, and few people held only those.</p></div>
+  </div>
+
+  <div class="problem" data-id="div-p2" data-answer="5|5%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You own equal amounts of 20 companies. One of them goes bankrupt, and its shares become worthless. By how much does your portfolio fall, in percent, if nothing else moves?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What share of your money was in it?</details>
+    <div class="solution" hidden><p><strong>5%.</strong> With 500 companies, 0.2%. You'd read about it in the newspaper, and not in your statement.</p></div>
+  </div>
+
+  <h2 id="real">Are you really diversified?</h2>
+  <p>Counting names isn't enough. Eight technology funds are one bet, held eight times. Ask instead: <em>what single event would hurt all of this at once?</em> Then check these:</p>
+  <ul>
+    <li><strong>Across companies and industries.</strong> A broad index fund does it with one purchase. Even there, look at the weights: in the middle of the 2020s, the ten largest companies made up over a third of the S&amp;P 500, and most of them were in technology.</li>
+    <li><strong>Across countries.</strong> The United States is roughly 60% of the value of the world's shares. The story of Japan is the argument for the rest.</li>
+    <li><strong>Across kinds of investments.</strong> Shares, bonds, cash, perhaps property.</li>
+    <li><strong>Across your own life.</strong> Your salary is probably your largest asset. If you work in tech, live in a tech city, and hold tech shares, you've bet on the same thing three times.</li>
+  </ul>
+
+  <div class="mcq" data-id="div-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A software engineer in San Francisco owns a house there, her employer's shares, and a technology fund. What would help most?</p>
+    <div class="choices">
+      <button type="button" data-why="The same bet, again.">A second technology fund, for balance</button>
+      <button type="button">A fund that holds the whole world's shares, and some bonds</button>
+      <button type="button" data-why="More names, and the same weather.">Shares in five more software companies</button>
+      <button type="button" data-why="It may be sensible. It puts even more into the one city.">Paying off the house faster</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would hurt everything she has at the same time?</details>
+    <div class="solution" hidden><p><strong>Something that isn't tech or San Francisco.</strong> She doesn't have to believe that tech will do badly. She only has to admit that it could.</p></div>
+  </div>
+
+  <h2 id="fail">When it stops working</h2>
+  <p>In calm times, investments go their own ways. In a panic, people sell whatever they can, and correlations jump toward +1. Spreading protects you least just when you need it most. It's like a fire door that opens in a fire.</p>
+  <p>It still helps, for two reasons. Government bonds and cash have usually held up in panics, since people run toward them. And in the years <em>after</em> a crisis, different countries and industries recover very differently.</p>
+  <p>But never build a plan that <em>needs</em> the correlations to stay as they were, and above all, not with borrowed money. The story below is about the cleverest people in the world, who did.</p>
+
+  <div class="problem" data-id="div-p3" data-answer="20|20%">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You hold half your savings in shares from all over the world, and half in cash. In a crisis all the shares, in every country, fall together by 40%. By how much do your savings fall, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What part of your money fell?</details>
+    <div class="solution" hidden><p><strong>20%.</strong> Spreading the shares around the world didn't help this time. The cash did. If you'd been 100% in shares, it would be 40%. If you had borrowed as much again to buy more, it would be 80%, and your lender would have sold you out before the recovery.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The experts, 1998</h3>
+    <p>Long-Term Capital Management was a hedge fund run by star traders and two economists who won the Nobel Prize in 1997. It looked for pairs of nearly identical bonds with slightly different prices, bet that the gap would close, and held thousands of such bets, in many countries. Each earned a tiny amount, so the fund borrowed over $25 for every dollar of its own. It earned more than 40% in 1995, and again in 1996.</p>
+    <p>By its models, the bets had little to do with one another. Losing on many at once was supposed to be nearly impossible. In August 1998 Russia stopped paying its debts, and investors everywhere wanted only the safest, easiest things to sell. Every one of the fund's bets was, underneath, a bet that people would <em>not</em> do that. The gaps all widened together.</p>
+    <p>In under four months it lost $4.6 billion, almost everything. It owed so much to so many that the Federal Reserve brought fourteen banks together, and they put in $3.6 billion to wind it down slowly. The fund had been spread over many markets, and all of them were one bet. And it had borrowed so much that it couldn't wait to be right. Many of the gaps did close, later.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Mixing things that don't move together lowers risk, and keeps the average return.</li>
+    <li>Risk that you could spread away for free earns nothing. Market risk earns the reward.</li>
+    <li>Don't count names. Ask what single event would hurt everything.</li>
+    <li>Your job is part of your portfolio.</li>
+    <li>In a panic, correlations rise. Don't borrow against the hope that they won't.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="div-c1" data-answer="14.1|14.1%|14.14|14|14%">
+    <span class="qtag">Challenge</span>
+    <p class="q">Two investments each have a volatility of 20%, and a correlation of 0. What is the volatility of a half-and-half mix, in percent? (With zero correlation, square each part's contribution, add them, and take the square root. One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Each contributes half of 20%.</details>
+    <div class="solution" hidden><p><strong>14.1%.</strong> √(10² + 10²) = √200. With four such investments it would be 10%, and with a hundred, 2%. In reality shares have a correlation of perhaps 0.3 with each other, so the volatility stops falling at around 11%, however many you add. What remains is the market.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="div-c2" data-answer="4">
+    <span class="qtag">Challenge</span>
+    <p class="q">A fund has $1 of its own for every $25 it borrows, so it owns $26 of investments. By roughly what percent must those investments fall to wipe out all of its own money? (Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much can the $26 lose, before the $1 is gone?</details>
+    <div class="solution" hidden><p><strong>4%.</strong> 1 / 26 = 3.8%. Compare it with Lehman in stage 2, at about the same leverage. With no borrowed money, a fall of 4% is a bad week. The same bet, at the same odds, is either a bad week or the end, depending only on the loan.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-diversify">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Funds and fees</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.investor.gov/introduction-investing/getting-started/asset-allocation" target="_blank" rel="noopener">SEC Investor.gov: Beginners' guide to asset allocation, diversification, and rebalancing</a><span>The basics, from the regulator.</span></li>
+      <li><a href="https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/" target="_blank" rel="noopener">MIT 15.401: Finance Theory I</a><span>The lectures on portfolio theory have the mathematics.</span></li>
+      <li><a href="https://www.federalreservehistory.org/essays/ltcm-near-failure" target="_blank" rel="noopener">Federal Reserve History: Near failure of Long-Term Capital Management</a><span>What happened, day by day.</span></li>
+      <li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2900447" target="_blank" rel="noopener">Hendrik Bessembinder: Do stocks outperform Treasury bills?</a><span>The study behind "most shares do worse than bills".</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('dv', { c: v => (v < 0 ? '−' + -v : v), w: v => v + '%', b: v => v + '%' }, ({ c, w, b }, el) => {
+      const vol = x => Math.sqrt(Math.max(0, ((1 - x) * 20) ** 2 + (x * b) ** 2 + 2 * x * (1 - x) * 20 * b * c)), x = w / 100, plain = (1 - x) * 20 + x * b;
+      line(el, { label: 'Volatility of the mix', x: [0, 1], xl: 'share of the second investment', xt: [0, .25, .5, .75, 1].map(v => [v, v * 100 + '%']), yf: v => v + '%', lo: 0, hi: Math.max(20, b), dots: [[x, vol(x)]], series: [{ f: vol, name: 'the mix' }, { f: q => (1 - q) * 20 + q * b, name: 'without the benefit', color: ORANGE, dash: true }] });
+      let best = 0; for (let q = 0; q <= 100; q++) if (vol(q / 100) < vol(best / 100) - 1e-9) best = q;
+      return `Volatility of your mix: <strong>${vol(x).toFixed(1)}%</strong>. Without the benefit of mixing it'd be ${plain.toFixed(1)}%, so <strong>${(plain - vol(x)).toFixed(1)} points</strong> of risk disappeared for free.<br>${best ? `The calmest mix has ${best}% in the second one.` : 'Here, adding the second one never makes it calmer.'}`;
+    });
+  })();
+</script>
+</body>
+</html>
