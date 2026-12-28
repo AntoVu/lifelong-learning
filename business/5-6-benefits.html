@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benefits, retirement accounts, and equity | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .be-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .be-ctl input { width: 100%; accent-color: var(--ink); }
+  .be-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .be-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .be-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .be-ctl span { grid-column: 2; } }
+  .be-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .say { font: .97rem/1.6 var(--sans); padding: .2rem 1rem; border-left: 4px solid var(--hl); background: var(--card, var(--paper)); margin: 1rem 0; max-width: 40rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 5: Your own money, lesson 6 of 7</div>
+    <h1>Benefits, retirement accounts, and equity</h1>
+    <p class="lede">Your offer letter has a salary on the first page, and on page nine a sentence like "50% match up to 6%, vesting over four years". That sentence can be worth more than your first car. Nearly a third of what American employers spend on their people never appears as salary, and part of it is only yours if you ask for it. This lesson translates page nine.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="be-title">
+    <h2 id="be-title" style="margin-top:0">Take the match, and see</h2>
+    <div class="try">You earn a salary and put a share of it into the retirement plan. Your employer adds 50 cents per dollar, up to 6% of your salary. See what the match alone becomes. Then leave before it's fully yours, and see what you lose. Nothing is graded.</div>
+    <div class="be-ctl">
+      <label for="be-s">Salary, $ thousand</label><input type="range" id="be-s" min="30" max="250" step="5" value="80"><span id="be-s-v"></span>
+      <label for="be-c">You put in</label><input type="range" id="be-c" min="0" max="15" step="1" value="3"><span id="be-c-v"></span>
+      <label for="be-y">Years you stay</label><input type="range" id="be-y" min="1" max="35" step="1" value="3"><span id="be-y-v"></span>
+      <label for="be-r">Growth per year</label><input type="range" id="be-r" min="0" max="10" step="0.5" value="7"><span id="be-r-v"></span>
+    </div>
+    <div id="be-chart" style="margin-top:.8rem"></div>
+    <div class="be-out" id="be-out" aria-live="polite"></div>
+  </section>
+
+  <p>Below 6%, each dollar you don't put in costs you 50 cents on the spot. Above 6%, you're on your own, though the tax advantage goes on.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Work out an employer match, and how much you must put in to get all of it.</li>
+      <li>Read a vesting schedule, and time a departure.</li>
+      <li>Compare traditional and Roth accounts, IRAs, and HSAs by what each does with tax.</li>
+      <li>Put a careful value on equity, and see the danger in owning too much of your employer.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#match">The match</a></li>
+      <li><a href="#vest">Whose money is it, and when?</a></li>
+      <li><a href="#accounts">The other accounts</a></li>
+      <li><a href="#equity">Shares as pay</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="match">The match</h2>
+  <p>Most large American employers offer a <span class="hl">401(k)</span>, a retirement account that you pay into directly from your salary. (Nonprofits and governments have close relatives called 403(b) and 457.) Many employers add money, which is the <span class="hl">match</span>. The wording takes practice:</p>
+  <p><em>"50% of your contributions, up to 6% of salary"</em> means: for each dollar you put in, they add 50 cents, until you've put in 6% of your salary. On $80,000, you put in $4,800, and they add $2,400.</p>
+  <p>That's a return of 50% on the first day. Nothing else in finance does that. So for nearly everyone, taking the full match comes before anything except a small cushion. If you put in 3%, you get half of it, and nobody will send you a letter about the rest.</p>
+  <p>You decide how the money is invested, from a short list. Often there's a <span class="hl">target-date fund</span>, which holds more shares when you're young and fewer as the date comes closer. Stage 6 explains what's inside. If you never choose, find out what was chosen for you.</p>
+
+  <div class="problem" data-id="ben-p1" data-answer="2400|$2400">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You earn $80,000. Your employer matches 50% of what you put in, up to 6% of salary. You put in 10%. How much does the employer add per year, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The match stops at 6%.</details>
+    <div class="solution" hidden><p><strong>$2,400.</strong> Half of 6% of 80,000. Your last 4% earns no match, but it still has the tax advantage.</p></div>
+  </div>
+
+  <div class="problem" data-id="ben-p2" data-answer="1200|$1200">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Same employer, same salary, but you put in only 3%. How much match do you leave behind each year, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would you get at 6%?</details>
+    <div class="solution" hidden><p><strong>$1,200.</strong> To get it, you'd have to put in another $2,400, which at a 22% tax rate lowers your take-home pay by $1,872 a year. For $156 a month less, you own $3,600 a year more.</p></div>
+  </div>
+
+  <h2 id="vest">Whose money is it, and when?</h2>
+  <p>What you put in is always yours. The employer's part may become yours only over time, which is called <span class="hl">vesting</span>. Two common patterns:</p>
+  <ul>
+    <li><strong>Graded</strong>: a part each year, for example 25% a year over four years.</li>
+    <li><strong>Cliff</strong>: nothing at first, then all of it (or a large part) on one day.</li>
+  </ul>
+  <p>Shares in a company typically follow "four years with a one-year cliff": nothing if you leave in the first 12 months, a quarter on your first anniversary, then a little each month or quarter. If you're thinking of leaving in month 11, wait a month.</p>
+  <p>When you change jobs, don't cash out the retirement account. You'd owe income tax plus, usually, a 10% penalty if you're under 59½. You can leave it where it is, move it into the new plan, or move it to an account of your own, called a <span class="hl">rollover</span>. Ask for a <em>direct</em> one, from institution to institution.</p>
+
+  <div class="problem" data-id="ben-p3" data-answer="18000|$18000|18k|$18k">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Your employer has put $24,000 of matching money into your account. It vests 25% a year over four years. You leave after three full years. How much of it do you keep, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What share is yours after three years?</details>
+    <div class="solution" hidden><p><strong>$18,000.</strong> Leaving 12 months later would be worth $6,000 more. Ask a new employer to make up for it. As you saw in stage 8, they often do.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ben-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You leave a job with $15,000 in the plan, and need money for moving. You're 30, with a marginal tax rate of 22%. What does cashing it out cost you?</p>
+    <div class="choices">
+      <button type="button" data-why="It is, and taking it out now has a price.">Nothing: it's your money</button>
+      <button type="button">About $4,800 right away, and all of its growth until you retire</button>
+      <button type="button" data-why="That's the penalty. Income tax comes on top.">10%, or $1,500</button>
+      <button type="button" data-why="The tax and penalty come first.">Only the growth</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add the tax and the penalty.</details>
+    <div class="solution" hidden><p><strong>About a third at once.</strong> 32% of 15,000. And at 7% a year, the $15,000 would have become about $160,000 by 65. It's one of the most expensive ways there is to pay for a moving van.</p></div>
+  </div>
+
+  <h2 id="accounts">The other accounts</h2>
+  <p>Each account is only a wrapper with tax rules. What you put inside, such as funds or shares, is a separate choice.</p>
+  <div class="table-scroll"><table class="tx"><thead><tr><th>Account</th><th>Going in</th><th>Growing</th><th>Coming out</th></tr></thead><tbody>
+    <tr><td>Traditional 401(k), IRA</td><td>before tax</td><td>no tax</td><td>taxed as income</td></tr>
+    <tr><td>Roth 401(k), IRA</td><td>after tax</td><td>no tax</td><td>no tax</td></tr>
+    <tr><td>Health savings account (HSA)</td><td>before tax</td><td>no tax</td><td>no tax, for medical costs</td></tr>
+    <tr><td>Ordinary brokerage account</td><td>after tax</td><td>dividends taxed</td><td>gains taxed, at a lower rate</td></tr>
+  </tbody></table></div>
+  <p>An <span class="hl">IRA</span> is a retirement account that you open yourself, with any broker. The <span class="hl">HSA</span> is the only one untaxed at all three points. You can only pay into it while you have a health plan with a high deductible. If you can afford to pay medical bills from your cushion, it's a very good place for long-term savings.</p>
+  <div class="say"><p><strong>Limits for 2027:</strong> $25,500 into a 401(k), $7,500 into an IRA, $4,500 into an HSA ($9,000 for a family). People over 50 may add more, and Roth IRAs have an income limit. All of these change nearly every year.</p></div>
+
+  <div class="mcq" data-id="ben-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You're 26, earn $58,000, and expect to earn much more in ten years. For the same take-home cost, which side of the "tax now or later" question looks better, by the reasoning in the tax lesson?</p>
+    <div class="choices">
+      <button type="button" data-why="They're worth your marginal rate, and yours is probably as low now as it will ever be.">Traditional, because deductions are always good</button>
+      <button type="button">Roth, because you're likely to be in a higher bracket later</button>
+      <button type="button" data-why="It would, if your rate stayed the same.">It makes no difference</button>
+      <button type="button" data-why="You'd lose the ten most valuable years of growth, and the match.">Neither: wait until you earn more</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>When will your tax rate be higher?</details>
+    <div class="solution" hidden><p><strong>Roth.</strong> Pay the tax while it's cheap. It's a guess about the future, so it's fine to split. What matters far more than the choice is that you put something in.</p></div>
+  </div>
+
+  <h2 id="equity">Shares as pay</h2>
+  <p>In a public company, RSUs are nearly as good as cash on the day they vest. A useful question: <em>if they'd paid me this in cash, would I have bought our shares with it?</em> If not, sell them the day they vest. You pay no extra tax by selling at once, because the tax is on the vesting.</p>
+  <p>In a private company, equity is a lottery ticket with better odds, and it can't be sold. Before you count it, ask for four numbers: how many shares there are in total (what percent do you have?), the price at the last funding round, what the option costs to use, and how much money investors get back before you do. Stage 11 has a whole lesson on it. Most people sensibly value it far below what the recruiter's slide says, and accept an offer only if the cash part is enough on its own.</p>
+  <p>Many public companies also have an <span class="hl">ESPP</span>, a plan for buying shares at a discount, commonly 15%. If you may sell right away, a 15% discount is a return of about 17.6%, before tax, for little risk.</p>
+
+  <div class="problem" data-id="ben-p4" data-answer="17.6|17.6%|17.65|18">
+    <span class="qtag">Practice 4</span>
+    <p class="q">You buy shares worth $100 for $85 through your employer's plan, and sell them the same day for $100. What's your return on the money you put in, in percent? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The gain, divided by what you paid.</details>
+    <div class="solution" hidden><p><strong>17.6%.</strong> 15 / 85. You pay tax on the discount. Few people sign up, mostly because the email looked boring.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ben-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Half of your savings are now shares of your employer, and they've done very well. What's the special danger?</p>
+    <div class="choices">
+      <button type="button" data-why="Perhaps. Any share might.">They might grow more slowly than before</button>
+      <button type="button">If the company fails, you lose your job and your savings on the same day</button>
+      <button type="button" data-why="When you sell with a gain, yes. It's a good problem to have.">You'll have to pay tax</button>
+      <button type="button" data-why="They can't.">Your boss can see them</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What else in your life depends on this company?</details>
+    <div class="solution" hidden><p><strong>Everything at once.</strong> Your pay, your health insurance, and perhaps the value of your house, if it's a company town. A common rule is to keep no more than 5 to 10% of your savings in it. The people in the story had far more.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Enron, 2001</h3>
+    <p>Enron was one of America's most admired companies, and many of its employees kept their retirement savings in its shares. The company paid its match in Enron stock, and workers couldn't sell that part before they were 50. Executives told them in meetings that the shares were cheap. At the end of 2000, about 60% of the money in the plan was Enron stock.</p>
+    <p>In August 2000 a share cost about $90. During 2001 it slid, as questions about the accounts grew. In October, just as the bad news broke, the plan was changing administrators, and for several weeks nobody could sell anything. On December 2 Enron went bankrupt, and the shares were worth pennies. Thousands lost their jobs that week, and with them about a billion dollars of retirement savings. Some top executives had sold their own shares in time.</p>
+    <p>A law in 2006 gave workers the right to move out of employer stock they'd received as a match after three years. But no law stops you from choosing it. Loyalty to a company is a fine thing. It doesn't need to be expressed in your pension.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Take the whole match. It's an immediate return that nothing else offers.</li>
+    <li>Look up the vesting dates before you choose a last day.</li>
+    <li>Accounts are wrappers with tax rules. HSA, Roth, and traditional each skip tax at different points.</li>
+    <li>Would you have bought these shares with cash? If not, sell them when they vest.</li>
+    <li>Keep your savings and your salary from depending on the same company.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="ben-c1" data-answer="226706|$226706|226700">
+    <span class="qtag">Challenge</span>
+    <p class="q">You get a match of $2,400 at the end of each year for 30 years, and it grows by 7% a year. What is the match alone worth at the end, in dollars? (Use this: $1 a year for 30 years at 7% grows to $94.4608.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Multiply.</details>
+    <div class="solution" hidden><p><strong>$226,706.</strong> Your employer put in $72,000 of it. This is what "I'll sign up for the plan later" costs, and it doesn't count your own contributions or their tax advantage.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="ben-c2" data-answer="11000|$11000|11k|$11k">
+    <span class="qtag">Challenge</span>
+    <p class="q">You could leave in March or in July. If you stay until July, $16,000 of RSUs vest, and $4,000 of match becomes yours. The new job pays $2,250 a month more than your present one, and won't replace anything. By how many dollars are you better off leaving in July, four months later?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What do you gain by staying, and what do you miss?</details>
+    <div class="solution" hidden><p><strong>$11,000.</strong> $20,000, minus four months × $2,250 = $9,000. Before deciding, there's a better option than either: tell the new employer about the $20,000. If they want you in March, they may pay for it.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-benefits">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Renting or buying</strong>, usually the largest decision of all.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.irs.gov/retirement-plans/plan-participant-employee/401k-resource-guide-plan-participants-401k-plan-overview" target="_blank" rel="noopener">IRS: 401(k) plan overview</a><span>The rules, from the source.</span></li>
+      <li><a href="https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/resource-center/publications/what-you-should-know-about-your-retirement-plan" target="_blank" rel="noopener">U.S. Department of Labor: What you should know about your retirement plan</a><span>Your rights, including vesting.</span></li>
+      <li><a href="https://www.irs.gov/publications/p969" target="_blank" rel="noopener">IRS Publication 969: Health savings accounts</a><span>Who can have one, and what it covers.</span></li>
+      <li><a href="https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500" target="_blank" rel="noopener">IRS: limits for 2027</a><span>This year's announcement.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('be', { s: v => '$' + v + 'k', c: v => v + '%', y: v => v, r: v => v + '%' }, ({ s, c, y, r }, el) => {
+      const match = Math.min(c, 6) / 100 * .5 * s * 1000, full = .03 * s * 1000, own = c / 100 * s * 1000, q = r / 100, sum = (p, n) => q ? p * ((1 + q) ** n - 1) / q : p * n;
+      const vested = Math.min(1, y / 4);
+      bars(el, { label: 'What the plan is worth when you leave', left: 124, items: [['Your own money', sum(own, y), BLUE], ['Match, yours', sum(match, y) * vested, 'var(--good)'], ['Match, lost', sum(match, y) * (1 - vested), ORANGE], ['Match not taken', sum(full - match, y), PEACH]] });
+      return `You put in ${usd(own)} a year, and your employer adds <strong>${usd(match)}</strong>.${c < 6 ? ` You're leaving <strong>${usd(full - match)}</strong> a year on the table.` : ' That\'s the whole match.'}<br>${vested < 1 ? `After ${y} year${y > 1 ? 's' : ''}, ${Math.round(vested * 100)}% of the match is yours (25% a year). Leaving now costs ${usd(sum(match, y) * (1 - vested))}.` : `After ${y} years, all of it is yours.`}`;
+    });
+  })();
+</script>
+</body>
+</html>
