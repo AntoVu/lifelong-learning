@@ -108,7 +108,7 @@ banking, and careers. It teaches how things work; it isn't personal financial, t
 | 3 | Marketing and sales | 6 lessons planned |
 | 4 | Money over time | 4 lessons |
 | 5 | Your own money | 7 lessons |
-| 6 | Investing | 3 of 7 lessons |
+| 6 | Investing | 4 of 7 lessons |
 | 7 | How banks work | 7 lessons |
 | 8 | Getting ahead at work | 7 lessons |
 | 9 | What a company is worth | 6 lessons planned |

@@ -74,7 +74,7 @@
         { id: 'biz-assets', title: 'What you own when you invest', href: 'business/6-1-what-you-own.html', minutes: 45 },
         { id: 'biz-volatility', title: 'Risk and time', href: 'business/6-2-risk-and-time.html', minutes: 45 },
         { id: 'biz-diversify', title: 'Spreading risk', href: 'business/6-3-spreading-risk.html', minutes: 45 },
-        { id: 'biz-funds', title: 'Funds and fees', minutes: 45 },
+        { id: 'biz-funds', title: 'Funds and fees', href: 'business/6-4-funds-and-fees.html', minutes: 45 },
         { id: 'biz-beating', title: 'Why beating the market is hard', minutes: 45 },
         { id: 'biz-behavior', title: 'Your own worst enemy', minutes: 45 },
         { id: 'biz-portfolio', title: 'Building a portfolio and leaving it alone', minutes: 45 },
@@ -178,6 +178,7 @@
     'biz-assets': ['own-c1', 'own-c2'],
     'biz-volatility': ['vlt-c1', 'vlt-c2'],
     'biz-diversify': ['div-c1', 'div-c2'],
+    'biz-funds': ['fnd-c1', 'fnd-c2'],
   };
 
   const COURSES = [
