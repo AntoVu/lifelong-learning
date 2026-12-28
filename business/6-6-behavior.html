@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your own worst enemy | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .bh-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .bh-ctl input { width: 100%; accent-color: var(--ink); }
+  .bh-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .bh-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .bh-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .bh-ctl span { grid-column: 2; } }
+  .bh-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 6: Investing, lesson 6 of 7</div>
+    <h1>Your own worst enemy</h1>
+    <p class="lede">The most dangerous person in your financial life has your fingerprints and knows your passwords. Study after study finds that investors earn less than the funds they invest in, because they arrive after the good years and leave after the bad ones. This isn't stupidity. It's how a brain works that was built to run from lions. This lesson shows the traps, one by one, and the simple fences that people put around them, and then the people who make a living from the same weaknesses.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bh-title">
+    <h2 id="bh-title" style="margin-top:0">Sell now, buy back later</h2>
+    <div class="try">A market falls by a third, and recovers over a year and a half. You decide to sell once it has fallen by a certain amount, "until things calm down". Then you buy back when it has recovered to a certain point. Try to beat the person who does nothing. Nothing is graded.</div>
+    <div class="bh-ctl">
+      <label for="bh-s">You sell after a fall of</label><input type="range" id="bh-s" min="5" max="34" step="1" value="25"><span id="bh-s-v"></span>
+      <label for="bh-b">You buy back when it's only down</label><input type="range" id="bh-b" min="0" max="33" step="1" value="10"><span id="bh-b-v"></span>
+    </div>
+    <div id="bh-chart" style="margin-top:.8rem"></div>
+    <div class="bh-out" id="bh-out" aria-live="polite"></div>
+  </section>
+
+  <p>To win, you must buy back <em>lower</em> than you sold. That means buying while the news is at its worst, when everything you feel says that it will fall further. People who can't bear to hold on almost never manage it.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Name the habits of mind that cost investors most.</li>
+      <li>Compare what a fund earned with what its investors earned.</li>
+      <li>Put up fences: automatic, written down, and rarely looked at.</li>
+      <li>Recognize the signs of an investment fraud.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#traps">Four expensive habits</a></li>
+      <li><a href="#gap">The gap</a></li>
+      <li><a href="#fences">Fences</a></li>
+      <li><a href="#fraud">People who use it</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="traps">Four expensive habits</h2>
+  <p><strong>Loss aversion.</strong> Losing $100 hurts about twice as much as gaining $100 pleases. Psychologists Daniel Kahneman and Amos Tversky measured it in the 1970s. So people sell in a crash, to stop the pain. They also hold on to losers, because selling would make the loss real.</p>
+  <p><strong>Chasing.</strong> We expect what has just happened to go on. Money floods into whatever did well over the last three years, which is when it's expensive.</p>
+  <p><strong>Overconfidence.</strong> Two researchers studied 66,000 households with accounts at a large American broker, from 1991 to 1996. Those who traded most earned 11.4% a year, while the market earned 17.9%. They weren't worse at choosing. They paid for trading, over and over, because each time they felt sure.</p>
+  <p><strong>Anchoring.</strong> "I'll sell when it's back at what I paid." The share doesn't know what you paid. The only useful question is: <em>if I had this amount in cash today, would I buy this?</em></p>
+
+  <div class="mcq" data-id="bhv-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You bought a share at $80, and now it's $50. Which question should decide whether you keep it?</p>
+    <div class="choices">
+      <button type="button" data-why="The $80 is only in your head, and in your tax records.">"When will it get back to $80?"</button>
+      <button type="button">"With $50 in cash today, would I buy it?"</button>
+      <button type="button" data-why="An honest question, and it's about you and not the share.">"How bad will I feel if I sell?"</button>
+      <button type="button" data-why="They have the same trouble admitting it as you.">"What did the person who recommended it say?"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the past price know about the future?</details>
+    <div class="solution" hidden><p><strong>Would you buy it today?</strong> If not, you're keeping it out of pride. In an ordinary account, selling even has a benefit, since losses can be set against gains for tax.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bhv-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Why do people who trade more tend to earn less?</p>
+    <div class="choices">
+      <button type="button" data-why="On average, about the same ones as everybody else.">They choose worse companies</button>
+      <button type="button">Every trade has costs, and on average the new choice isn't better than the old one</button>
+      <button type="button" data-why="They're happy to help. That's the problem.">Brokers work against them</button>
+      <button type="button" data-why="Tax is a part. The effect was there before tax as well.">They're punished by tax only</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does each trade certainly have, and what does it only perhaps have?</details>
+    <div class="solution" hidden><p><strong>The cost is certain, and the advantage isn't.</strong> Free trading has made the cost less visible. It hasn't made the second part any truer.</p></div>
+  </div>
+
+  <h2 id="gap">The gap</h2>
+  <p>If a fund returns 10% a year, do its investors earn 10%? Only if they all came at the start and stayed. If most of the money arrives after a great year, more dollars live through the next bad one.</p>
+  <p>Morningstar compares the two every year. In its 2026 study, American funds earned 9.9% a year over ten years, and the average dollar invested in them earned 8.7%. That's 1.2 points lost to timing, on this measure. For broad share funds the gap was small, and for narrow and exciting ones it was large. In the new bitcoin funds, investors <em>lost</em> about 6% a year, while the funds gained over 8%.</p>
+  <p>Not everybody agrees with this. A study in the <em>Financial Analysts Journal</em>, also from 2026, argued that much of the gap comes from how it's calculated, and that bad timing itself costs closer to 0.1%. So the size is disputed. The direction, and the pattern that wilder funds lead to wilder behavior, are less so.</p>
+
+  <div class="problem" data-id="bhv-p1" data-answer="-15000|-$15000|15k|$15k|$-15000|15000|$15000">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A fund gains 50% in its first year, with $10,000 of investors' money in it at the start. After this success, new investors add $85,000. In the second year the fund loses 20%. How many dollars have its investors gained or lost in total? (Use a minus sign for a loss.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Year one: gain on 10,000. Year two: loss on everything that's in it.</details>
+    <div class="solution" hidden><p><strong>−$15,000.</strong> They gained $5,000 on the first 10,000, and then lost 20% of $100,000. The fund itself is up 20% over the two years.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bhv-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">That fund's advertisement says: "+20% in two years." Is that a lie?</p>
+    <div class="choices">
+      <button type="button" data-why="They did. But the claim is about the fund.">Yes: investors lost money</button>
+      <button type="button">No: 1.5 × 0.8 = 1.2. The fund gained 20%, and most of its investors arrived too late for it</button>
+      <button type="button" data-why="The simple average, (50 − 20) / 2 per year, means nothing here.">Yes: it should say +15%</button>
+      <button type="button" data-why="You have all the numbers.">It can't be known</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What happened to a dollar that was there from the first day?</details>
+    <div class="solution" hidden><p><strong>It's true, and not useful.</strong> Look at the fund's return to judge the fund, and at your own to judge yourself.</p></div>
+  </div>
+
+  <h2 id="fences">Fences</h2>
+  <p>You can't remove these feelings. You can arrange things so that they have nothing to do.</p>
+  <ul>
+    <li><strong>Automate.</strong> The same amount, on the same day, whatever the news. Buying a fixed amount regularly is called <span class="hl">dollar-cost averaging</span>. Its main strength isn't mathematical. It's that you don't have to decide.</li>
+    <li><strong>Write it down in advance.</strong> One page: what I own, why, and what I'll do if it falls by 30%. Sign it. It's a letter from a calm person to a frightened one.</li>
+    <li><strong>Look less often.</strong> The market falls on nearly half of all days, and in about a quarter of all years. Someone who checks daily sees a loss about every other day, and feels each one twice.</li>
+    <li><strong>Make it slow.</strong> Wait 72 hours before any trade that isn't in the plan. Remove the app from your phone.</li>
+  </ul>
+
+  <div class="mcq" data-id="bhv-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You've just inherited $60,000, and are afraid to invest it all the day before a crash. What's a reasonable reading of this lesson?</p>
+    <div class="choices">
+      <button type="button" data-why="People have waited for years, while it doubled.">Wait until the market has fallen</button>
+      <button type="button">Decide on a schedule now, such as $10,000 a month for six months, and follow it whatever happens</button>
+      <button type="button" data-why="You'd be building the trap with your own hands.">Invest it all, and check every hour</button>
+      <button type="button" data-why="You'd avoid regret and lose to inflation.">Keep it in cash forever</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one takes the decision out of the hands of your future, frightened self?</details>
+    <div class="solution" hidden><p><strong>A schedule.</strong> By the numbers, investing all at once has done better about two times out of three, because markets rise more often than they fall. But if the schedule is what gets you to do it, and to keep it, it's worth the small expected cost.</p></div>
+  </div>
+
+  <h2 id="fraud">People who use it</h2>
+  <p>Fraudsters know this list better than you. They offer relief from fear (guaranteed returns), an exciting story (you're early), and company (your friends are in it). Watch for:</p>
+  <ul>
+    <li><strong>High returns with no risk</strong>, or results that never wobble.</li>
+    <li><strong>Pressure</strong>: only today, only for you, don't tell anyone.</li>
+    <li><strong>Someone you met online</strong>, who soon has investing advice. These scams, often with cryptocurrency, now take billions of dollars a year from Americans. At first, the app shows wonderful gains. You can even take a little out. Then you put in everything.</li>
+    <li><strong>You don't understand it</strong>, and questions are answered with "It's complicated" or "Trust me".</li>
+    <li><strong>The same person holds the money and reports on it.</strong> At an honest firm, an independent bank or broker keeps the assets. It's the segregation of duties from stage 7.</li>
+  </ul>
+  <p>A <span class="hl">Ponzi scheme</span> pays old investors with new investors' money. It works for as long as more comes in than goes out, sometimes for decades.</p>
+
+  <div class="problem" data-id="bhv-p2" data-answer="120|$120|120k|$120k|120thousand|$120thousand|120000|$120000">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A Ponzi scheme has taken in $1,000 thousand, and promises 12% a year. There are no investments at all. If nobody takes out any capital, how many thousand dollars of new money does it need each year just to pay the promised returns?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>12% of what it owes returns on.</details>
+    <div class="solution" hidden><p><strong>$120 thousand</strong>, and more each year as it grows. And if a tenth of the investors want their capital back at the same time, it needs another $100 thousand. That's why such schemes collapse in recessions, when people need their money. The recession doesn't cause the fraud. It uncovers it.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bhv-q5" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">An investment from a friend's cousin has paid 1% every month for six years, "in all markets". Which question is most revealing?</p>
+    <div class="choices">
+      <button type="button" data-why="You'll get a fluent answer.">"What's your strategy?"</button>
+      <button type="button" data-why="For a while, yes. It's how trust is built.">"Can I get my money out?"</button>
+      <button type="button">"Which independent bank or broker holds the assets, and may I call them?"</button>
+      <button type="button" data-why="You'll hear respectable names. They've all been fooled.">"Who else has invested?"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would be hardest to invent?</details>
+    <div class="solution" hidden><p><strong>Who holds the assets.</strong> Then find the number yourself, and call. And look up the seller at <code>investor.gov</code>. Many frauds end with that one search.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Bernard Madoff, 2008</h3>
+    <p>Bernard Madoff was a former chairman of the Nasdaq exchange, generous, modest, and hard to get to. His clients earned around 10 to 12% a year, in good markets and bad, and almost never had a losing month. Charities, banks, and film stars were grateful to be let in. They had statements that listed every trade.</p>
+    <p>There were no trades. For well over a decade, he had simply put the money in a bank account, and paid it out to whoever asked. In December 2008, as frightened clients asked for $7 billion at once, he told his sons, and they told the authorities. The statements added up to about $65 billion, and the real money that people had lost was around $19 billion. He was sentenced to 150 years. A trustee later recovered over two thirds of the lost principal, mostly from those who'd taken out more than they put in.</p>
+    <p>It could have been known. An analyst named Harry Markopolos had tried to reproduce the results in 2000, and said that it took him minutes to see that they were impossible: a line that smooth doesn't exist. He wrote to the regulator several times over the years, once under the title "The World's Largest Hedge Fund is a Fraud". The people who did notice were professionals. Most of the victims had noticed only that everyone they respected was already in.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Losses hurt twice as much as gains please. Plan for how you'll feel.</li>
+    <li>"Would I buy it today?" is a better question than "What did I pay?"</li>
+    <li>A fund's return and its investors' return can differ. The wilder the fund, the wider the gap.</li>
+    <li>Automate, write a plan while calm, and look rarely.</li>
+    <li>Smooth, high, guaranteed, urgent, secret: walk away. Ask who independently holds the assets.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="bhv-c1" data-answer="-16.7|-16.7%|16.7|16.7%|-17">
+    <span class="qtag">Challenge</span>
+    <p class="q">You sell when the market has fallen by 25%, and buy back when it's down by only 10%. By what percent is your money less than that of someone who did nothing? (Use a minus sign, one decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>You sold at 75. You bought back at 90. How many shares can you afford now, compared with before?</details>
+    <div class="solution" hidden><p><strong>−16.7%.</strong> 75 / 90 = 0.833. The market will reach its old peak, and you'll still be 16.7% below yours, for good. The odd thing is that it felt careful both times.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="bhv-c2" data-answer="6.5|6.5%|6.5points">
+    <span class="qtag">Challenge</span>
+    <p class="q">In the study of 66,000 households, the most active traders earned 11.4% a year, and the market 17.9%. How many percentage points a year did all that activity cost them? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Subtract.</details>
+    <div class="solution" hidden><p><strong>6.5 points</strong> a year. Over 20 years, someone with 11.4% ends with 8.7 times their money, and with 17.9%, 26.9 times. These were unusually good years for shares, and trading was expensive then. The lesson has aged well, though: the households that did nothing at all came close to the market.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-behavior">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Building a portfolio and leaving it alone</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.morningstar.com/en-us/business/insights/research/mind-the-gap" target="_blank" rel="noopener">Morningstar: Mind the Gap</a><span>The yearly comparison of funds and their investors.</span></li>
+      <li><a href="https://rpc.cfainstitute.org/research/financial-analysts-journal/2026/bad-timing-does-not-cost-investors-funds-returns" target="_blank" rel="noopener">Financial Analysts Journal: Bad timing does not cost investors their fund's returns</a><span>The case against, from 2026.</span></li>
+      <li><a href="https://faculty.haas.berkeley.edu/odean/papers/returns/Individual_Investor_Performance_Final.pdf" target="_blank" rel="noopener">Barber and Odean: Trading is hazardous to your wealth</a><span>The study of 66,000 households.</span></li>
+      <li><a href="https://www.investor.gov/protect-your-investments/fraud" target="_blank" rel="noopener">SEC Investor.gov: Protect your investments</a><span>Types of fraud, and how to check a seller.</span></li>
+      <li><a href="https://www.sec.gov/files/oig-509.pdf" target="_blank" rel="noopener">SEC Inspector General: failure to uncover Madoff's Ponzi scheme</a><span>The regulator's report on itself.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('bh', { s: v => v + '%', b: v => v + '%' }, ({ s, b }, el) => {
+      const path = t => t < 5 ? 100 - 34 * Math.sin(t / 5 * Math.PI / 2) : 66 + 34 * (1 - Math.cos((t - 5) / 13 * Math.PI)) / 2;
+      const T = Array.from({ length: 181 }, (_, i) => i / 10), out = T.find(t => t <= 5 && path(t) <= 100 - s + 1e-6) ?? 5, back = T.find(t => t >= Math.max(5, out) && path(t) >= 100 - b - 1e-6);
+      const sold = Math.max(66, 100 - s), bought = 100 - b, mine = t => t <= out ? path(t) : t < back ? sold : sold * path(t) / bought;
+      line(el, { label: 'Doing nothing against selling and buying back', x: [0, 18], xl: 'months', xt: [0, 6, 12, 18].map(v => [v, String(v)]), yf: v => num(v), lo: 40, hi: 120, yt: [40, 60, 80, 100, 120], dots: [[out, sold], [back, sold]], series: [{ pts: T.map(t => [t, path(t)]), name: 'did nothing' }, { pts: T.map(t => [t, mine(t)]), name: 'you', color: ORANGE }] });
+      const end = mine(18), d = end - 100;
+      return `You sold at ${num(sold)} and bought back at ${num(bought)}. When the market is back at 100, you have <strong>${end.toFixed(1)}</strong>.<br>${d > .5 ? '<strong>You beat it</strong>, by buying close to the bottom. Would you have dared?' : d > -.5 ? 'A tie. All that fear for nothing.' : `<strong>You're ${Math.abs(d).toFixed(1)}% behind</strong>, and you'll stay behind.`}`;
+    });
+  })();
+</script>
+</body>
+</html>
