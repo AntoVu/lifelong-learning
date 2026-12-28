@@ -9,13 +9,12 @@ Finished, the course has 11 stages and 67 lessons, about 45 minutes each: roughl
 
 | | Stage | Lessons | Why now |
 |---|---|---|---|
-| Written | 1, 2, 4, 7, 8 | 27 | |
-| 1st | 5, Your own money | 7 | |
-| 2nd | 6, Investing | 7 | |
-| 3rd | 9, What a company is worth | 6 | Stages 2 and 4 combined, and the core of finance interviews |
-| 4th | 3, Marketing and sales | 6 | |
-| 5th | 10, The wider economy | 7 | |
-| 6th | 11, Strategy and starting something | 7 | Uses everything, and ends with the final project |
+| Written | 1, 2, 4, 5, 7, 8 | 34 | |
+| 1st | 6, Investing | 7 | |
+| 2nd | 9, What a company is worth | 6 | Stages 2 and 4 combined, and the core of finance interviews |
+| 3rd | 3, Marketing and sales | 6 | |
+| 4th | 10, The wider economy | 7 | |
+| 5th | 11, Strategy and starting something | 7 | Uses everything, and ends with the final project |
 
 ## Ways through it
 
@@ -54,7 +53,7 @@ One idea, a dollar today isn't a dollar later, used for saving, borrowing, and p
 | 3 | Comparing money at different times | A lump sum now, or payments for years? | The present value of a stream of payments | Settlement payments sold for cents, Baltimore, 2015 |
 | 4 | How a loan works | Where does the first year of payments go? | A payment schedule, the total interest, and when refinancing pays off | Loans where the debt grew, 2004 to 2008 |
 
-### Stage 5: Your own money
+### Stage 5: Your own money (written)
 
 A working system for a household: a cushion first, then debt, taxes, insurance, and large choices. Needs: Stage 4.
 

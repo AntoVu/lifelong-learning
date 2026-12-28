@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renting or buying | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ho-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .ho-ctl input { width: 100%; accent-color: var(--ink); }
+  .ho-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .ho-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .ho-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .ho-ctl span { grid-column: 2; } }
+  .ho-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 5: Your own money, lesson 7 of 7</div>
+    <h1>Renting or buying</h1>
+    <p class="lede">"Rent is money thrown away." Most people have heard it from someone who loves them. So let's look at what an owner throws away: mortgage interest, property tax, insurance, a new roof every 25 years, and 6% of the price to sell. On an expensive house that can easily be more than the rent. Sometimes buying wins, and sometimes renting does. It depends on a few numbers, and "thrown away" isn't one of them.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="ho-title">
+    <h2 id="ho-title" style="margin-top:0">Rent or buy?</h2>
+    <div class="try">The buyer puts 20% down, at 7% for 30 years, and pays 2.2% of the house's value a year for tax, insurance, and repairs. The renter invests the down payment, and whatever is cheaper each month, at 5% a year. The line shows who is richer after each year. Nothing is graded.</div>
+    <div class="ho-ctl">
+      <label for="ho-p">Price of the house, $ thousand</label><input type="range" id="ho-p" min="150" max="1200" step="10" value="450"><span id="ho-p-v"></span>
+      <label for="ho-r">Rent for a similar one</label><input type="range" id="ho-r" min="800" max="6000" step="50" value="2400"><span id="ho-r-v"></span>
+      <label for="ho-g">House prices rise, per year</label><input type="range" id="ho-g" min="-3" max="8" step="0.5" value="3"><span id="ho-g-v"></span>
+      <label for="ho-i">Mortgage rate</label><input type="range" id="ho-i" min="2" max="10" step="0.25" value="7"><span id="ho-i-v"></span>
+    </div>
+    <div id="ho-chart" style="margin-top:.8rem"></div>
+    <div class="ho-out" id="ho-out" aria-live="polite"></div>
+  </section>
+
+  <p>Buying starts far behind, because of the costs of buying and selling. If you stay long enough, and the house isn't too expensive compared with the rent, it catches up. If not, it never does, and that's fine: the renter has the money somewhere else.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>List what owning really costs each year, and compare it with rent.</li>
+      <li>Use the price-to-rent ratio as a quick test.</li>
+      <li>Work out how long you have to stay for buying to pay off.</li>
+      <li>Say what lenders check, and what you should check yourself.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#cost">What owning costs</a></li>
+      <li><a href="#ratio">A quick test</a></li>
+      <li><a href="#time">How long will you stay?</a></li>
+      <li><a href="#ready">Before you sign</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="cost">What owning costs</h2>
+  <p>Compare rent with the costs of owning that <em>never come back</em>:</p>
+  <ul>
+    <li><strong>Interest</strong> on the mortgage. (The part of the payment that reduces the loan isn't a cost. It's saving.)</li>
+    <li><strong>Property tax and insurance</strong>: often 1 to 2% of the price a year, and very different from place to place.</li>
+    <li><strong>Repairs</strong>: about 1% a year on average. Nothing for years, then a roof.</li>
+    <li><strong>What your down payment could have earned</strong> elsewhere. People forget this one, because nobody sends a bill.</li>
+  </ul>
+  <p><strong>Worked example.</strong> A $400,000 house with 20% down, at 7%. In the first year: interest about $22,400, tax, insurance, and repairs $8,800, and $80,000 that could have earned 5%, $4,000. That's $35,200, or $2,933 a month, without a dollar of it building ownership. If a similar home rents for $2,000, the renter is $900 a month ahead. Set against this is one thing: the house may rise in value. At 3% a year that's $12,000.</p>
+
+  <div class="problem" data-id="hou-p1" data-answer="2600|$2600">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A year of owning costs $19,200 in interest, $7,200 in tax, insurance, and repairs, and $4,800 of lost earnings on the down payment. What monthly rent would cost the same, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add them up, and divide by 12.</details>
+    <div class="solution" hidden><p><strong>$2,600.</strong> If you can rent the same place for less, renting is cheaper <em>before</em> any change in the house's price.</p></div>
+  </div>
+
+  <div class="mcq" data-id="hou-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which part of an owner's monthly payment is <em>not</em> a cost?</p>
+    <div class="choices">
+      <button type="button" data-why="That goes to the lender, and stays there.">Interest</button>
+      <button type="button" data-why="Gone, like rent. You get streets and schools for it, and so does the renter.">Property tax</button>
+      <button type="button">Principal, the part that pays down the loan</button>
+      <button type="button" data-why="Also gone, if all goes well.">Insurance</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which part do you still own afterward?</details>
+    <div class="solution" hidden><p><strong>The principal.</strong> You're moving money from your bank account into your walls. It's forced saving, which is a real advantage of owning for people who wouldn't save otherwise.</p></div>
+  </div>
+
+  <h2 id="ratio">A quick test</h2>
+  <p>The <span class="hl">price-to-rent ratio</span> compares the price with a year's rent for a similar home:</p>
+  <p style="text-align:center" class="mono">price-to-rent = price / (monthly rent × 12)</p>
+  <p>Under about 15, buying is usually attractive. Over about 20, renting usually is. In between, it depends on how long you stay. These borders move with interest rates: at a 3% mortgage a ratio of 25 can be fine, and at 7% it's expensive. In many large coastal cities the ratio is well over 20, and in much of the Midwest under 15. So "renting or buying" has a different answer in San Francisco and in Cleveland, and people from both give each other bad advice.</p>
+
+  <div class="problem" data-id="hou-p2" data-answer="20">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A condo costs $480,000. A similar one next door rents for $2,000 a month. What is the price-to-rent ratio?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>A year's rent first.</details>
+    <div class="solution" hidden><p><strong>20.</strong> 480,000 / 24,000. At a mortgage rate of 7%, that leans toward renting, unless you'll stay for a long time or prices rise quickly.</p></div>
+  </div>
+
+  <div class="mcq" data-id="hou-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A home's price-to-rent ratio is 28. What does that suggest?</p>
+    <div class="choices">
+      <button type="button" data-why="High prices have already happened. You'd be paying them.">It's a good investment, because prices are high</button>
+      <button type="button">Buyers are paying for something besides the use of the home: expected price rises, or the joy of owning</button>
+      <button type="button" data-why="It might rise. But something has to give, and it can also be the price.">The rent is about to double</button>
+      <button type="button" data-why="More often it's a very popular one.">The neighborhood is bad</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What are you getting for the extra money?</details>
+    <div class="solution" hidden><p><strong>Something other than shelter.</strong> That can be all right. Just know that you're buying a home plus a bet, and how large the bet is.</p></div>
+  </div>
+
+  <h2 id="time">How long will you stay?</h2>
+  <p>Buying and selling are expensive. Closing costs take perhaps 2 to 4% when you buy, and agents, taxes, and repairs around 6% when you sell. On $400,000 that's about $36,000, spread over the years you live there. For two years it's $18,000 a year. For ten, $3,600.</p>
+  <p>So the usual rule: if you'll probably move within about five years, rent. That includes people who are early in their career, or unsure about the city, the job, or the relationship. Being able to move for a better job is worth something too, and it doesn't show up in the calculator.</p>
+  <p>On the other side are things that the numbers don't capture. An owner can't be told to leave, can paint the walls purple, and has a fixed payment while rents rise. You may value these highly. The honest way to decide is to work out what buying costs extra, and ask whether you'd pay that much for them.</p>
+
+  <div class="problem" data-id="hou-p3" data-answer="9000|$9000|9k|$9k">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You buy for $400,000 and sell for the same price. Buying cost you 3%, and selling 6%. You stayed four years. How much did these costs come to per year, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add the two percentages.</details>
+    <div class="solution" hidden><p><strong>$9,000 a year</strong>, or $750 a month on top of everything else. And that's with a price that didn't fall.</p></div>
+  </div>
+
+  <h2 id="ready">Before you sign</h2>
+  <p>Lenders look at your credit score, your income, and your <span class="hl">debt-to-income ratio</span>: all monthly debt payments, including the new one, divided by gross income. Many want it below about 43%. That's a limit for <em>them</em>. It says when you're likely to default, not when you're likely to be miserable. Many people who feel comfortable spend under 30% of gross income on housing.</p>
+  <p>With less than 20% down you'll usually pay for <span class="hl">private mortgage insurance</span>, which protects the lender and not you. You can have it removed later.</p>
+  <p>Three checks of your own: after the down payment, do you still have three months of cushion? Could you make the payment if one income stopped? And if prices fell by 20%, could you simply stay? If all three are yes, a fall in prices is only a number in a newspaper.</p>
+
+  <div class="problem" data-id="hou-p4" data-answer="36|36%">
+    <span class="qtag">Practice 4</span>
+    <p class="q">You earn $10,000 a month before tax. The new mortgage payment, with tax and insurance, would be $2,900. You also pay $450 for a car and $250 for student loans. What is your debt-to-income ratio, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>All debt payments together, divided by gross income.</details>
+    <div class="solution" hidden><p><strong>36%.</strong> The lender will probably say yes. If the car were paid off first, it'd be 31.5%, and you'd have $450 a month of breathing room.</p></div>
+  </div>
+
+  <div class="mcq" data-id="hou-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Your purchase would use up every dollar of savings for the 20% down payment. What's the risk?</p>
+    <div class="choices">
+      <button type="button" data-why="It does. It also leaves you with no cushion in a house full of things that break.">None: 20% down avoids mortgage insurance</button>
+      <button type="button">The first broken boiler goes on a credit card, or you miss a payment</button>
+      <button type="button" data-why="Not after closing.">The bank may change its mind</button>
+      <button type="button" data-why="No.">You'll pay more tax</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What happens in the first cold week?</details>
+    <div class="solution" hidden><p><strong>House-rich and cash-poor.</strong> Putting 15% down and keeping a cushion, or waiting another year, is often wiser than reaching a round number.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Homes that only went up</h3>
+    <p>Between 1997 and 2006, American house prices rose faster than ever before. People had grown up believing that they couldn't fall across the whole country, because they hadn't in living memory. So buying at any price seemed safe, and waiting seemed foolish. Lenders asked for less and less money down, sometimes nothing.</p>
+    <p>From the middle of 2006 prices fell for almost six years, by about 27% on the national index, and by more than half in Las Vegas. Around a quarter of owners with a mortgage at one point owed more than their home was worth. For those who could stay and pay, it was unpleasant and harmless. In most places prices recovered within about ten years. It was a disaster for those who <em>had</em> to move, for a job, a divorce, or a payment that had jumped. Millions lost their homes.</p>
+    <p>What separated the two groups wasn't who had predicted the crash. Hardly anyone had. It was how long they were able to hold on. Ask that question about your own plan, and you needn't know where prices are going.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Compare rent with interest, tax, insurance, repairs, and what the down payment could earn.</li>
+    <li>Price divided by a year's rent: under 15 leans to buying, over 20 to renting, depending on interest rates.</li>
+    <li>Under about five years, the costs of buying and selling usually decide against it.</li>
+    <li>The lender's limit isn't your limit.</li>
+    <li>A fall in prices only hurts if you're forced to sell.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="hou-c1" data-answer="-54800|-$54800|$-54800|54800|$54800">
+    <span class="qtag">Challenge</span>
+    <p class="q">You buy for $400,000 with $80,000 down. Buying costs 3%. Two years later you must move. The price has fallen by 5%, selling costs 6% of the new price, and you've paid off $6,800 of the loan. How much have you gained or lost on the house itself, in dollars, counting only the costs of buying, the change in price, and the costs of selling? (Use a minus sign for a loss.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Buying: 3% of 400,000. The fall: 5%. Selling: 6% of 380,000.</details>
+    <div class="solution" hidden><p><strong>−$54,800.</strong> 12,000 + 20,000 + 22,800. A fall of only 5% has cost over two thirds of the down payment, because the costs of getting in and out come on top. The $6,800 isn't lost: you've moved it into the house, and get it back at the sale. Over the two years, that's about $2,280 a month, before interest, taxes, or repairs.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="hou-c2" data-answer="7|7years|7 years">
+    <span class="qtag">Challenge</span>
+    <p class="q">Compared with renting, owning costs you $36,000 once, for buying and selling. After that, owning is cheaper than renting by $5,400 a year, counting the rise in the house's price. After how many full years are you ahead?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many years of $5,400 does it take to pass $36,000?</details>
+    <div class="solution" hidden><p><strong>7 years.</strong> 36,000 / 5,400 = 6.7. If the yearly advantage were $3,600, it'd be ten years. Everything in the panel comes down to these two numbers: what it costs to get in and out, and what you gain each year in between.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 7</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-housing">Finish lesson</button>
+
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.consumerfinance.gov/owning-a-home/" target="_blank" rel="noopener">Consumer Financial Protection Bureau: Buying a house</a><span>Step by step, with worksheets.</span></li>
+      <li><a href="https://fred.stlouisfed.org/series/CSUSHPINSA" target="_blank" rel="noopener">FRED: U.S. national home price index</a><span>See 2006 to 2012, and what came after.</span></li>
+      <li><a href="https://www.huduser.gov/portal/datasets/fmr.html" target="_blank" rel="noopener">HUD: Fair market rents</a><span>What homes rent for in every American county.</span></li>
+      <li><a href="https://oyc.yale.edu/economics/econ-252" target="_blank" rel="noopener">Yale ECON 252: Financial Markets</a><span>Robert Shiller, who built the price index, has a lecture on real estate.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('ho', { p: v => '$' + v + 'k', r: v => '$' + v.toLocaleString('en-US'), g: v => (v < 0 ? '−' + -v : v) + '%', i: v => v + '%' }, ({ p, r, g, i }, el) => {
+      const P = p * 1000, m = i / 1200, loan = P * .8, pay = loan * m / (1 - (1 + m) ** -360);
+      let owe = loan, pot = P * .23; const pts = [[0, P * .94 - loan - P * .23]];
+      for (let k = 1; k <= 360; k++) {
+        const y = Math.floor((k - 1) / 12), own = pay + P * (1 + g / 100) ** y * .022 / 12;
+        pot = pot * (1 + .05 / 12) + own - r * 1.03 ** y; owe = owe * (1 + m) - pay;
+        if (k % 12 === 0) pts.push([k / 12, P * (1 + g / 100) ** (k / 12) * .94 - owe - pot]);
+      }
+      const show = pts.filter(q => q[0] <= 20), even = pts.find((q, k) => k && pts.slice(k).every(z => z[1] >= 0));
+      line(el, { label: 'How much richer the buyer is than the renter', x: [0, 20], xl: 'years you stay', xt: [0, 5, 10, 15, 20].map(v => [v, String(v)]), series: [{ pts: show, name: 'buyer minus renter' }] });
+      const first = (loan * i / 100 + P * .022 + P * .23 * .05) / 12, ratio = P / (r * 12);
+      return `Price-to-rent ratio: <strong>${ratio.toFixed(1)}</strong>. In the first year, owning costs about ${usd(first)} a month that never comes back. Rent is ${usd(r)}.<br>${!even ? 'With these numbers, buying <strong>doesn\'t catch up</strong> within 30 years.' : `Buying is ahead if you stay at least <strong>${even[0]} year${even[0] === 1 ? '' : 's'}</strong>.`} (Rent is assumed to rise 3% a year.)`;
+    });
+  })();
+</script>
+</body>
+</html>

@@ -63,7 +63,7 @@
         { id: 'biz-taxes', title: 'Taxes and your payslip', href: 'business/5-4-taxes.html', minutes: 50 },
         { id: 'biz-insurance', title: 'Insurance', href: 'business/5-5-insurance.html', minutes: 45 },
         { id: 'biz-benefits', title: 'Benefits, retirement accounts, and equity', href: 'business/5-6-benefits.html', minutes: 50 },
-        { id: 'biz-housing', title: 'Renting or buying', minutes: 45 },
+        { id: 'biz-housing', title: 'Renting or buying', href: 'business/5-7-rent-or-buy.html', minutes: 45 },
       ],
     },
     {
@@ -174,6 +174,7 @@
     'biz-taxes': ['txs-c1', 'txs-c2'],
     'biz-insurance': ['ins-c1', 'ins-c2'],
     'biz-benefits': ['ben-c1', 'ben-c2'],
+    'biz-housing': ['hou-c1', 'hou-c2'],
   };
 
   const COURSES = [
