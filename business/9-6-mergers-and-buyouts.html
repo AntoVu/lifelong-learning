@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mergers and buyouts | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .mg-ctl { display: grid; grid-template-columns: 14rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .mg-ctl input { width: 100%; accent-color: var(--ink); }
+  .mg-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .mg-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .mg-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .mg-ctl span { grid-column: 2; } }
+  .mg-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 9: What a company is worth, lesson 6 of 6</div>
+    <h1>Mergers and buyouts</h1>
+    <p class="lede">Buying another company is the largest decision most executives ever make, and by most studies it's about as good as a coin toss, for the buyer. The seller's shareholders do well: they're typically paid 20 to 40% more than the market price. So why does it go on? Some deals are excellent. Many are about something other than arithmetic. This lesson gives you the arithmetic, and then the way to buy a company with mostly somebody else's money.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="mg-title">
+    <h2 id="mg-title" style="margin-top:0">Buy it with borrowed money</h2>
+    <div class="try">A fund buys a company for $100 million, partly with debt. For five years the company's cash pays that debt down. Then the fund sells. See what the debt does to the result, in a good case and in a bad one. Nothing is graded.</div>
+    <div class="mg-ctl">
+      <label for="mg-d">Debt used</label><input type="range" id="mg-d" min="0" max="80" step="5" value="60"><span id="mg-d-v"></span>
+      <label for="mg-g">The company's value grows, per year</label><input type="range" id="mg-g" min="-10" max="15" step="1" value="4"><span id="mg-g-v"></span>
+      <label for="mg-i">Interest on the debt</label><input type="range" id="mg-i" min="3" max="14" step="0.5" value="8"><span id="mg-i-v"></span>
+      <label for="mg-c">Cash it produces a year, $ million</label><input type="range" id="mg-c" min="2" max="14" step="1" value="9"><span id="mg-c-v"></span>
+    </div>
+    <div id="mg-chart" style="margin-top:.8rem"></div>
+    <div class="mg-out" id="mg-out" aria-live="polite"></div>
+  </section>
+
+  <p>With no debt, the fund earns what the company earns. With 70%, a small improvement becomes a splendid return, and a small disappointment wipes the fund out. The company's employees are inside that experiment.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say why companies buy each other, and which reasons hold up.</li>
+      <li>Compare the premium paid with what the savings are worth.</li>
+      <li>Explain how a leveraged buyout makes money.</li>
+      <li>Read the news of a deal, including as an employee of either side.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#why">Why buy a company?</a></li>
+      <li><a href="#price">The premium has to be earned</a></li>
+      <li><a href="#people">What happens inside</a></li>
+      <li><a href="#lbo">Buying with borrowed money</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="why">Why buy a company?</h2>
+  <p>The good reasons all have the same form: <em>the two together produce more cash than they would apart</em>. The extra is called <span class="hl">synergy</span>.</p>
+  <ul>
+    <li><strong>Costs</strong>: one head office, one data center, better prices from suppliers. Easiest to estimate, and most likely to come true.</li>
+    <li><strong>Revenue</strong>: selling each other's products to each other's customers. Promised often, and delivered less often.</li>
+    <li><strong>Something you can't build in time</strong>: a team, a patent, a license, a market.</li>
+    <li><strong>Better management</strong> of a neglected company.</li>
+  </ul>
+  <p>Weak reasons: "to grow" (size by itself is worth nothing), "to diversify" (shareholders can do that themselves, in an afternoon, for free), "because our rival is buying". And there's one that nobody writes down: running a larger company is better paid and more fun.</p>
+
+  <div class="mcq" data-id="mna-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which reason for buying a rival is most likely to be worth something to the buyer's shareholders?</p>
+    <div class="choices">
+      <button type="button" data-why="A title, and not a cash flow.">"We'll be the largest in the industry"</button>
+      <button type="button" data-why="They can hold shares in both.">"It spreads our risk over two industries"</button>
+      <button type="button">"We can close one of two half-empty data centers, and save $40 million a year"</button>
+      <button type="button" data-why="Which ones, and how much more will they pay?">"Our customers will love it"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one can be turned into cash per year?</details>
+    <div class="solution" hidden><p><strong>The data center.</strong> It's specific, it's a cost, and the buyer controls it. In a good announcement, you'll find a sentence like this. In a bad one you'll find "transformational".</p></div>
+  </div>
+
+  <h2 id="price">The premium has to be earned</h2>
+  <p>To persuade the target's shareholders, the buyer pays more than the market price: the <span class="hl">premium</span>. That's a gift, unless the synergies are worth more:</p>
+  <p style="text-align:center" class="mono">value to the buyer = today's value of synergies − premium − costs of the deal</p>
+  <p><strong>Worked example.</strong> A target is worth $1,200 million on the market. The buyer pays 30% more: a premium of $360 million. The savings are $25 million a year after tax, forever, and at 10% that's worth $250 million. The buyer has just given $110 million to strangers.</p>
+  <p>You can turn it round: to pay for a premium of $360 million at 10%, savings of $36 million a year are needed, starting tomorrow, and forever. Then compare with the target's total costs. If those are $200 million, somebody will have to cut 18% of them. That's what "synergies" means, for the people who are the costs.</p>
+
+  <div class="problem" data-id="mna-p1" data-answer="-110|$-110|-110m|$-110m|-110million|$-110million|-110000000|$-110000000|-$110|110|$110">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A buyer pays a premium of $360 million. The synergies are worth $250 million in today's money. How much value does the deal create for the buyer, in millions of dollars? (Use a minus sign for a loss.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Synergies minus premium.</details>
+    <div class="solution" hidden><p><strong>−$110 million.</strong> The market usually does this sum within the hour. When the buyer's shares fall on the day of the announcement, that's the answer coming in.</p></div>
+  </div>
+
+  <div class="problem" data-id="mna-p2" data-answer="50|$50|50m|$50m|50million|$50million|50000000|$50000000">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A buyer pays a premium of $500 million. At a discount rate of 10%, how many millions of dollars must it save every year, forever, to break even?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What yearly amount, divided by 0.10, gives 500?</details>
+    <div class="solution" hidden><p><strong>$50 million.</strong> If the savings only start in year three, they must be larger. Announcements always give the yearly number after everything is done, and rarely say what it costs to get there.</p></div>
+  </div>
+
+  <h2 id="people">What happens inside</h2>
+  <p>Before signing, the buyer examines the target: accounts, contracts, lawsuits, code. It's called <span class="hl">due diligence</span>. For software, engineers are part of it: How old is this system? Who really understands it? Which licenses does it use? If you're ever asked to help, be honest and be quick. It's one of the few times when a week of an engineer's work can save a hundred million dollars.</p>
+  <p>Most deals that fail, fail afterward, in the <span class="hl">integration</span>. Two email systems, two ladders of titles, two ways to make decisions. The best people leave first, because they can. TSB, in the bank stage, was a merger undone.</p>
+  <p><strong>If your own company is bought</strong>: read what happens to your unvested shares, which is written in your grant. Some vest at once, most carry over, and some are replaced by a new promise. Key people are often offered a <em>retention bonus</em> for staying a year or two. If you're one of them, you're negotiating, whether they say so or not. Use stage 8. And if there will be two of every department, assume that there'll soon be one.</p>
+
+  <div class="mcq" data-id="mna-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Your company is being bought by a larger rival with a similar product. Your manager says, "Nothing will change." What's the most sensible thing to do?</p>
+    <div class="choices">
+      <button type="button" data-why="It's what they've been told to say. It may even be true, for a few months.">Relax</button>
+      <button type="button">Read your share agreement, update your work log and contacts, and ask which product will be kept</button>
+      <button type="button" data-why="You'd give up any retention bonus and severance.">Resign at once</button>
+      <button type="button" data-why="That's not yours to tell, and could be a breach of contract.">Tell customers what's happening</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which synergy is easiest to find between two similar companies?</details>
+    <div class="solution" hidden><p><strong>Prepare quietly.</strong> It isn't disloyal. Two similar products usually become one within two years. You'd like to know early which one.</p></div>
+  </div>
+
+  <h2 id="lbo">Buying with borrowed money</h2>
+  <p><span class="hl">Private equity</span> funds collect money from pension funds and rich families, buy whole companies, and try to sell them for more after about five years. Often they use a <span class="hl">leveraged buyout</span> (LBO): most of the price is borrowed, and the debt is put on the <em>company</em>, not on the fund.</p>
+  <p><strong>Worked example.</strong> Price: $100 million, with $70 million of debt and $30 million from the fund. In five years the company's cash pays the debt down to $50 million, and the company is sold for $130 million. The fund gets $80 million for its 30: 2.67 times its money, or 21.7% a year. Without debt, 130 for 100 would have been 5.4% a year, plus the cash.</p>
+  <p>The return comes from three sources: a more valuable business, a higher multiple at the sale, and debt paid off with the company's own cash. Good funds do the first. They bring discipline and expertise, and studies do find improvements in many of the firms they buy. Bad ones rely on the third, load the company with debt, charge it fees, and leave. With 70% debt, one bad year is enough.</p>
+
+  <div class="problem" data-id="mna-p3" data-answer="3|3times|3 times|3x">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A fund buys a company for $200 million, using $140 million of debt. Four years later it sells for $260 million, and by then only $80 million of debt is left. How many times its own money does the fund get back?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did it put in? What's left after the debt?</details>
+    <div class="solution" hidden><p><strong>3 times.</strong> 180 / 60. The company's value rose by 30%. The rest was done by the loan, which the company's own customers paid off.</p></div>
+  </div>
+
+  <div class="mcq" data-id="mna-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Why do buyout funds prefer steady, slightly dull companies to exciting ones?</p>
+    <div class="choices">
+      <button type="button" data-why="No.">They're cheaper to visit</button>
+      <button type="button">Their cash arrives reliably, and it has to pay the interest every month</button>
+      <button type="button" data-why="They grow more slowly.">They grow faster</button>
+      <button type="button" data-why="They have many.">They have no employees</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What happens if the cash doesn't come for six months?</details>
+    <div class="solution" hidden><p><strong>The interest is due either way.</strong> It's the question from the last lesson about who can carry debt. A maker of window frames is a wonderful target, and a biotech startup isn't.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>HP and Autonomy, 2011</h3>
+    <p>In August 2011 Hewlett-Packard, a giant of computers and printers, wanted to become a software company. It announced that it would buy Autonomy, a British firm whose programs searched through documents, for about $11 billion. That was a premium of over 60%. HP's shares fell by 20% in a day. Its own finance chief had argued against it. The chief executive was replaced within weeks, and the deal went ahead anyway.</p>
+    <p>A year later HP wrote off $8.8 billion, nearly all of the price, and accused Autonomy of having inflated its revenue. Autonomy's founder, Mike Lynch, said that HP had simply overpaid and mismanaged it. The courts took 14 years. A British judge found in 2022 that Autonomy had misled HP. An American jury acquitted Lynch of all criminal charges in June 2024. Two months later he died when his yacht sank. In 2025 the British judge set the damages at over £700 million, well under a billion dollars, and far below the 5 billion that HP had first asked for.</p>
+    <p>So even if you take the court's view of the fraud, it explains less than a tenth of the $11 billion. The rest was the price. HP had looked at the books for only a few weeks before it agreed. No due diligence can save a buyer who's in love.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A deal creates value only if the two together earn more than they would apart.</li>
+    <li>Synergies in today's money, minus the premium. Most of the gain usually goes to the seller.</li>
+    <li>Cost savings are likelier than revenue promises, and they're made of people.</li>
+    <li>An LBO multiplies results with debt that the company itself pays off, in both directions.</li>
+    <li>In a merger, read your share agreement, and find out which product stays.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="mna-c1" data-answer="17|17%|16.7|16.67|16.7%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A target's shares are worth $900 million. Synergies will be $30 million a year, forever, starting at the end of year one. Reaching them costs $150 million now. At a discount rate of 10%, what is the largest premium, in percent of the $900 million, that the buyer can pay without losing money? (Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What are the synergies worth, minus the cost of getting them?</details>
+    <div class="solution" hidden><p><strong>17%.</strong> 300 − 150 = $150 million, and 150 / 900 = 16.7%. The usual premium is 20 to 40%. So with these perfectly respectable synergies the right answer is to walk away. Being able to do that is what separates the good buyers from the others.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="mna-c2" data-answer="-100|-100%|100|100%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A fund buys a company for $100 million with $75 million of debt. Over three years the company earns just enough to pay the interest, and none of the debt. Then a recession lowers its value by 25%, and the lenders want their money. By what percent has the fund's own investment changed? (With a minus sign.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is the company worth, and what does it owe?</details>
+    <div class="solution" hidden><p><strong>−100%.</strong> Worth $75 million, owes $75 million. An owner without debt would have lost a quarter, and waited for better days. The company itself may be perfectly healthy. In bankruptcy it gets new owners, usually the lenders, and often fewer employees.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-mergers">Finish lesson</button>
+
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://pages.stern.nyu.edu/~adamodar/pdfiles/eqnotes/valpacket3spr20.pdf" target="_blank" rel="noopener">Aswath Damodaran: Acquirer's anonymous</a><span>Seven steps back to sobriety, for people who like to buy companies. Slides, and funny.</span></li>
+      <li><a href="https://www.theregister.com/2025/07/22/mike_lynch_hpe_damages/" target="_blank" rel="noopener">The Register: Autonomy damages, 2025</a><span>How the longest-running case in tech was settled.</span></li>
+      <li><a href="https://ocw.mit.edu/courses/15-402-finance-theory-ii-spring-2003/" target="_blank" rel="noopener">MIT 15.402: Finance Theory II</a><span>Includes sessions on mergers and buyouts.</span></li>
+      <li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/private-investment-funds/private-equity" target="_blank" rel="noopener">SEC Investor.gov: Private equity funds</a><span>What they are, and how they're paid.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('mg', { d: v => v + '%', g: v => (v < 0 ? '−' + -v : v) + '%', i: v => v + '%', c: v => '$' + v + 'm' }, ({ d, g, i, c }, el) => {
+      const run = share => { let debt = share, cash = 0; for (let y = 1; y <= 5; y++) { const free = c * (1 + g / 100) ** (y - 1) - debt * i / 100; if (debt > 0) { debt -= free; if (debt < 0) { cash -= debt; debt = 0; } } else cash += free; } const value = 100 * (1 + g / 100) ** 5, own = value - debt + cash; return { debt, value, own: Math.max(0, own), times: Math.max(0, own) / (100 - share) }; };
+      const now = run(d), none = run(0), rate = t => t <= 0 ? -100 : (t ** .2 - 1) * 100, p = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(0) + '%';
+      bars(el, { label: 'What the fund put in and got back', left: 128, f: v => '$' + v.toFixed(0) + 'm', items: [['Fund put in', 100 - d, PALE], ['Company sold for', now.value, BLUE], ['Debt still owed', Math.max(0, now.debt), ORANGE], ['Fund gets back', now.own, 'var(--hl)']] });
+      return `The fund gets <strong>${now.times.toFixed(1)} times</strong> its money, or ${p(rate(now.times))} a year. Without debt it'd be ${none.times.toFixed(1)} times, or ${p(rate(none.times))} a year.<br>${now.own <= 0 ? '<strong>Wiped out.</strong> The company now belongs to its lenders.' : now.debt > d ? 'The company couldn\'t even pay the interest, and its debt has grown.' : now.times < none.times ? 'Here, borrowing made it worse.' : 'The debt did part of the work.'}`;
+    });
+  })();
+</script>
+</body>
+</html>

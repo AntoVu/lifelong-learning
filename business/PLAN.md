@@ -9,11 +9,10 @@ Finished, the course has 11 stages and 67 lessons, about 45 minutes each: roughl
 
 | | Stage | Lessons | Why now |
 |---|---|---|---|
-| Written | 1, 2, 4, 5, 6, 7, 8 | 41 | |
-| 1st | 9, What a company is worth | 6 | Stages 2 and 4 combined, and the core of finance interviews |
-| 2nd | 3, Marketing and sales | 6 | |
-| 3rd | 10, The wider economy | 7 | |
-| 4th | 11, Strategy and starting something | 7 | Uses everything, and ends with the final project |
+| Written | 1, 2, 4, 5, 6, 7, 8, 9 | 47 | |
+| 1st | 3, Marketing and sales | 6 | |
+| 2nd | 10, The wider economy | 7 | |
+| 3rd | 11, Strategy and starting something | 7 | Uses everything, and ends with the final project |
 
 ## Ways through it
 
@@ -94,7 +93,7 @@ How decisions about people are really made, and what you can do about the ones t
 | 6 | Getting into a bank, and being paid there | Which seat, how do you get it, and what are the strings? | Salary, bonus, and what you'd forfeit by leaving | The Goldman Sachs programmer, 2009 |
 | 7 | Stay, move, or lead | Is it time to go, and do you want to manage? | The value of a switch after its costs; months of runway | Google without managers, 2002 |
 
-### Stage 9: What a company is worth
+### Stage 9: What a company is worth (written)
 
 Turn a stream of future cash into a price, and see how sensitive the answer is. Needs: Stages 2 and 4.
 
