@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taxes and your payslip | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tx-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .tx-ctl input { width: 100%; accent-color: var(--ink); }
+  .tx-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .tx-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .tx-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .tx-ctl span { grid-column: 2; } }
+  .tx-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .say { font: .97rem/1.6 var(--sans); padding: .2rem 1rem; border-left: 4px solid var(--hl); background: var(--card, var(--paper)); margin: 1rem 0; max-width: 40rem; }
+  .fs { max-width: 34rem; }
+  .fs .sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 5: Your own money, lesson 4 of 7</div>
+    <h1>Taxes and your payslip</h1>
+    <p class="lede">"I turned down the raise, because it would have put me in a higher bracket." Somebody says this in every office, and it's never true. No raise can lower your pay through income tax brackets. The belief costs people real money, and it survives because nobody ever showed them how the brackets work. This lesson does, with round made-up numbers, because the real ones change every year. Then it reads a payslip, line by line.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="tx-title">
+    <h2 id="tx-title" style="margin-top:0">Fill the buckets</h2>
+    <div class="try">Income tax fills buckets from the bottom, and each bucket has its own rate. Move your salary, and watch which bucket the last dollar falls into. Then put money into a retirement account before tax, and see what it really costs you. (Made-up brackets, close to the American ones. No state tax.) Nothing is graded.</div>
+    <div class="tx-ctl">
+      <label for="tx-s">Salary, $ thousand</label><input type="range" id="tx-s" min="20" max="300" step="5" value="75"><span id="tx-s-v"></span>
+      <label for="tx-k">Into a 401(k), before tax</label><input type="range" id="tx-k" min="0" max="25" step="1" value="0"><span id="tx-k-v"></span>
+      <label for="tx-b">Bonus or raise, $ thousand</label><input type="range" id="tx-b" min="0" max="50" step="1" value="0"><span id="tx-b-v"></span>
+    </div>
+    <div id="tx-chart" style="margin-top:.8rem"></div>
+    <div class="tx-out" id="tx-out" aria-live="polite"></div>
+  </section>
+
+  <p>Crossing into a new bucket never touches what's in the lower ones. Only the dollars above the line pay the higher rate. So a raise always leaves you with more.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Work out income tax with brackets, and tell the marginal rate from the average rate.</li>
+      <li>Read every line on a payslip.</li>
+      <li>Say what a deduction and a credit are each worth.</li>
+      <li>Explain why a tax refund isn't a gift, and what makes shares from an employer tricky.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#brackets">Brackets are buckets</a></li>
+      <li><a href="#payslip">Reading a payslip</a></li>
+      <li><a href="#deduct">Deductions, credits, and accounts</a></li>
+      <li><a href="#shares">Shares from your employer</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="brackets">Brackets are buckets</h2>
+  <p>First, part of your income isn't taxed at all: the <span class="hl">standard deduction</span>. What's left is your <em>taxable income</em>, and it fills the buckets from the bottom. For this lesson, a single person gets a deduction of $15,000, and pays:</p>
+  <div class="table-scroll"><table class="fs"><thead><tr><th>Taxable income</th><th class="num">Rate</th></tr></thead><tbody>
+    <tr><td>the first $12,000</td><td class="num">10%</td></tr>
+    <tr><td>$12,000 to $50,000</td><td class="num">12%</td></tr>
+    <tr><td>$50,000 to $100,000</td><td class="num">22%</td></tr>
+    <tr><td>$100,000 to $200,000</td><td class="num">24%</td></tr>
+    <tr><td>above that</td><td class="num">32% and more</td></tr>
+  </tbody></table></div>
+  <p><strong>Worked example.</strong> Salary $75,000. Taxable: $60,000. Tax: 1,200 + 4,560 + 2,200 = <strong>$7,960</strong>. People say, "I'm in the 22% bracket", and it sounds as if 22% of their salary is gone. In fact it's 10.6%.</p>
+  <ul>
+    <li>The <span class="hl">marginal rate</span> is what the <em>next</em> dollar pays: 22%. Use it for decisions: a raise, a bonus, a deduction.</li>
+    <li>The <span class="hl">average</span> (or effective) <span class="hl">rate</span> is the total tax divided by income: 10.6%. Use it to describe where you stand.</li>
+  </ul>
+  <div class="say"><p><strong>The real ones for 2027</strong> (single): a deduction of $16,600, then 10% up to $12,800, 12% to $52,025, 22% to $109,125, 24% to $208,325, and up to 37%. Couples who file together get about double. They're adjusted for inflation every autumn, so look them up. Most states add their own tax.</p></div>
+
+  <div class="problem" data-id="txs-p1" data-answer="1100|$1100">
+    <span class="qtag">Practice 1</span>
+    <p class="q">With these made-up brackets, someone with $60,000 of taxable income gets a raise of $5,000. How much more income tax do they pay, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which bucket do the new dollars fall into?</details>
+    <div class="solution" hidden><p><strong>$1,100.</strong> All of it falls into the 22% bucket. They keep $3,900, less payroll taxes. A raise is always worth taking.</p></div>
+  </div>
+
+  <div class="mcq" data-id="txs-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Taxable income rises from $49,000 to $51,000, across the line from 12% to 22%. What happens?</p>
+    <div class="choices">
+      <button type="button" data-why="This is the myth. It would mean $5,000 more tax for $2,000 more income.">All $51,000 is now taxed at 22%</button>
+      <button type="button">$1,000 is taxed at 12%, and $1,000 at 22%</button>
+      <button type="button" data-why="The first thousand still fits into the lower bucket.">All $2,000 is taxed at 22%</button>
+      <button type="button" data-why="Brackets apply to the whole year's income.">Nothing until the next year</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much room was left in the 12% bucket?</details>
+    <div class="solution" hidden><p><strong>$1,000 at each rate</strong>: $340 of tax on $2,000. (Some <em>benefits</em>, such as help with health insurance, really can shrink as income rises. That's a separate matter, and worth checking on a low income.)</p></div>
+  </div>
+
+  <h2 id="payslip">Reading a payslip</h2>
+  <p>From top to bottom, on an American payslip:</p>
+  <ul>
+    <li><strong>Gross pay</strong>: your salary for the period.</li>
+    <li><strong>Before-tax deductions</strong>: a traditional 401(k), health insurance, a health savings account. They lower your taxable income.</li>
+    <li><strong>Payroll taxes</strong>, labeled FICA: 6.2% for Social Security, up to a yearly limit ($192,300 in 2027), and 1.45% for Medicare on everything. Your employer pays the same again. A 401(k) doesn't lower these.</li>
+    <li><strong>Income tax withheld</strong>, federal and state: an estimate, paid in advance.</li>
+    <li><strong>After-tax deductions</strong>: a Roth 401(k), or shares bought through the company's plan.</li>
+    <li><strong>Net pay</strong>: what arrives.</li>
+  </ul>
+  <p>The tax withheld is only a guess, based on a form called W-4. In spring you work out the real amount. If too much was taken, you get a <span class="hl">refund</span>. It feels like a present, and it's your own money, lent to the government for a year at 0%. A large refund means that you could have had more each month.</p>
+
+  <div class="problem" data-id="txs-p2" data-answer="7.65|7.65%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Social Security takes 6.2%, and Medicare 1.45%. What percent of a $4,000 paycheck goes to both, for someone below the yearly limit?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add them.</details>
+    <div class="solution" hidden><p><strong>7.65%</strong>, or $306. For most Americans with modest incomes, that's more than their income tax. It starts at the first dollar, with no deduction.</p></div>
+  </div>
+
+  <div class="mcq" data-id="txs-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You get a refund of $3,600 every spring, and pay interest on a credit card all year. What's the smartest change?</p>
+    <div class="choices">
+      <button type="button" data-why="It's pleasant, and it costs you about $400 a year of card interest.">None: refunds are nice</button>
+      <button type="button">Adjust your W-4, so that about $300 more arrives each month, and put it on the card</button>
+      <button type="button" data-why="Then you'd lend them even more.">Ask for a larger refund</button>
+      <button type="button" data-why="You'd get it a few weeks sooner. It was yours all along.">File your taxes earlier</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who had the money during the year, and at what rate?</details>
+    <div class="solution" hidden><p><strong>Take it monthly.</strong> Unless you know that you'd spend it. For some people, the refund is the only saving that works, and an automatic transfer would do the same job better.</p></div>
+  </div>
+
+  <h2 id="deduct">Deductions, credits, and accounts</h2>
+  <p>Two words that sound alike are worth very different amounts:</p>
+  <ul>
+    <li>A <span class="hl">deduction</span> lowers taxable income. It's worth your marginal rate: $1,000 saves $220 for someone at 22%.</li>
+    <li>A <span class="hl">credit</span> lowers the tax itself. $1,000 saves $1,000.</li>
+  </ul>
+  <p>So nobody gets rich by spending money "because it's deductible". You spend a dollar to save 22 cents.</p>
+  <p>Retirement accounts use this. In a <strong>traditional</strong> account you deduct now and pay tax when you take the money out. In a <strong>Roth</strong> you pay now, and take it out tax-free. If your rate is the same at both ends, they come out exactly equal. So the question is only: will your rate be higher now, or later? Early in a career, often later, which favors Roth. In your best-paid years, often now, which favors traditional. Nobody knows future tax law, so some people split it.</p>
+  <p>Investments outside such accounts are taxed too: dividends each year, and gains when you sell. If you've held something for over a year, the rate is lower.</p>
+
+  <div class="problem" data-id="txs-p3" data-answer="7800|$7800">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You put $10,000 into a traditional 401(k). Your marginal rate is 22%. By how many dollars does your take-home pay fall? (Income tax only.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would you have kept of that $10,000?</details>
+    <div class="solution" hidden><p><strong>$7,800.</strong> The other $2,200 would have gone in tax. It isn't forgiven, only delayed until you take the money out, when your rate may be lower.</p></div>
+  </div>
+
+  <div class="mcq" data-id="txs-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which saves more, for someone at a marginal rate of 22%?</p>
+    <div class="choices">
+      <button type="button" data-why="It saves $440.">A deduction of $2,000</button>
+      <button type="button">A credit of $500</button>
+      <button type="button" data-why="The labels are similar. The amounts aren't.">They're the same</button>
+      <button type="button" data-why="Only through the marginal rate, and that's given.">It depends on the salary</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is each worth in tax?</details>
+    <div class="solution" hidden><p><strong>The credit.</strong> When you read "worth up to $2,000", find out which of the two it is.</p></div>
+  </div>
+
+  <h2 id="shares">Shares from your employer</h2>
+  <p>Tech and banks pay partly in shares, and they're taxed in a way that surprises people every year.</p>
+  <p><strong>RSUs</strong>, restricted stock units, are simply pay. On the day they <span class="hl">vest</span>, their full value counts as salary, whether you sell or not. The company usually holds back 22% for tax. If your marginal rate is 32%, you'll owe the rest in spring. Put it aside.</p>
+  <p><strong>Stock options</strong> give you the right to buy at a fixed price. When you use that right and <em>keep</em> the shares, you can owe tax on a gain that exists only on paper. The story below is about people who learned that at the worst time. If you hold options worth more than a car, talk to a tax professional <em>before</em> you exercise them.</p>
+
+  <div class="problem" data-id="txs-p4" data-answer="4000|$4000|4k|$4k">
+    <span class="qtag">Practice 4</span>
+    <p class="q">$40,000 of RSUs vest. The company withholds 22% for federal income tax, and your marginal rate is 32%. How many dollars more will you owe in spring?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What should have been withheld, and what was?</details>
+    <div class="solution" hidden><p><strong>$4,000.</strong> 10% of 40,000. It's not a penalty, only a bill that came late. If you kept all the shares and they've halved by April, you still owe it.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Taxed on paper</h3>
+    <p>In 2000, thousands of employees at young technology companies used their stock options. Someone might pay $20,000 for shares that were worth a million that day, and keep them, because the shares were rising and because holding for a year promised a lower tax rate. Selling felt like disloyalty, or like a lack of nerve.</p>
+    <p>A little-known part of the law, the alternative minimum tax, counted the paper gain as income in the year they exercised. Then the market crashed. By April 2001, some of these people held shares worth $30,000 and a tax bill of $250,000. They owed tax on a million dollars that they'd never had. Families lost homes and savings, and some spent years arguing with the tax office. In 2008 Congress finally let most of them off what remained.</p>
+    <p>Nothing they'd done was foolish by the standards of their office. What they'd missed was one question to ask before any deal with shares: "What will I owe if the price falls to zero tomorrow?" If you can't pay that, sell enough on the first day to cover it.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Brackets are buckets. A higher one only touches the dollars inside it.</li>
+    <li>Marginal rate for decisions, average rate for description.</li>
+    <li>A deduction is worth your marginal rate. A credit is worth its full amount.</li>
+    <li>A refund is your own money coming back late.</li>
+    <li>Shares from work are taxed as pay when they vest. Set the tax aside the same day.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="txs-c1" data-answer="14560|$14560">
+    <span class="qtag">Challenge</span>
+    <p class="q">With the made-up brackets above, someone has a salary of $105,000 and a deduction of $15,000. How much income tax do they pay, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Taxable income first. Then fill the buckets.</details>
+    <div class="solution" hidden><p><strong>$14,560.</strong> Taxable income is $90,000: 1,200 + 4,560 + 22% of 40,000 = 8,800. That's 13.9% of the salary, for someone "in the 22% bracket".</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="txs-c2" data-answer="0|$0">
+    <span class="qtag">Challenge</span>
+    <p class="q">You can put $10,000 of salary into a traditional account or a Roth. Your tax rate is 22% now and will be 22% when you retire. The investments triple. After all taxes, how many dollars more does the better one leave you?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Traditional: invest 10,000, triple it, pay 22%. Roth: pay 22%, invest the rest, triple it.</details>
+    <div class="solution" hidden><p><strong>$0.</strong> Traditional: 30,000 × 0.78 = 23,400. Roth: 7,800 × 3 = 23,400. It doesn't matter in which order you multiply. All the arguments about Roth come down to one unknown, which is your tax rate later. (There's a small bonus for Roth if you fill the account to its legal limit, because the limit counts after-tax dollars.)</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-taxes">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Insurance</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.irs.gov/filing/federal-income-tax-rates-and-brackets" target="_blank" rel="noopener">IRS: Federal income tax rates and brackets</a><span>The real numbers, for the current year.</span></li>
+      <li><a href="https://apps.irs.gov/app/tax-withholding-estimator" target="_blank" rel="noopener">IRS: Tax withholding estimator</a><span>Tells you how to fill in the W-4.</span></li>
+      <li><a href="https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500" target="_blank" rel="noopener">IRS: retirement account limits for 2027</a><span>The yearly announcement.</span></li>
+      <li><a href="https://www.irs.gov/taxtopics/tc427" target="_blank" rel="noopener">IRS Topic 427: Stock options</a><span>How each kind is taxed.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('tx', { s: v => '$' + v + 'k', k: v => '$' + v + 'k', b: v => '$' + v + 'k' }, ({ s, k, b }, el) => {
+      const B = [[12000, .10], [50000, .12], [100000, .22], [200000, .24], [Infinity, .32]];
+      const tax = x => { let t = 0, lo = 0; for (const [hi, r] of B) { t += Math.max(0, Math.min(x, hi) - lo) * r; lo = hi; } return t; };
+      const gross = (s + b) * 1000, taxable = Math.max(0, gross - 15000 - k * 1000), t = tax(taxable), without = tax(Math.max(0, gross - 15000)), before = tax(Math.max(0, s * 1000 - 15000 - k * 1000));
+      let lo = 0; const rows = B.map(([hi, r], i) => { const inside = Math.max(0, Math.min(taxable, hi) - lo); lo = hi; return [`${r * 100}% bucket`, inside, [PALE, '#7aa5e8', BLUE, PEACH, ORANGE][i], `${short(inside)}, tax ${short(inside * r)}`]; });
+      const W = wide(); bars(el, { label: 'Income in each bracket', items: [['not taxed', Math.min(gross, 15000 + k * 1000), 'var(--paper)', short(Math.min(gross, 15000 + k * 1000))], ...rows], max: Math.max(120000, taxable) * (W < 400 ? 1.7 : 1.25) });
+      const top = B.find(([hi]) => taxable <= hi)[1];
+      return `Income tax: <strong>${usd(t)}</strong>. Marginal rate ${Math.round(top * 100)}%, average rate <strong>${(t / gross * 100).toFixed(1)}%</strong>.${b ? `<br>The extra ${usd(b * 1000)} costs ${usd(t - before)} of tax. You keep ${usd(b * 1000 - (t - before))}.` : ''}${k ? `<br>Putting ${usd(k * 1000)} aside lowers this year's tax by ${usd(without - t)}, so it costs you ${usd(k * 1000 - (without - t))} of take-home pay.` : ''}`;
+    });
+  })();
+</script>
+</body>
+</html>
