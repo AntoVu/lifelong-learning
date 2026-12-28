@@ -72,7 +72,7 @@
       sources: ['Yale ECON 252', 'MIT 15.401', 'SEC Investor.gov'],
       lessons: [
         { id: 'biz-assets', title: 'What you own when you invest', href: 'business/6-1-what-you-own.html', minutes: 45 },
-        { id: 'biz-volatility', title: 'Risk and time', minutes: 45 },
+        { id: 'biz-volatility', title: 'Risk and time', href: 'business/6-2-risk-and-time.html', minutes: 45 },
         { id: 'biz-diversify', title: 'Spreading risk', minutes: 45 },
         { id: 'biz-funds', title: 'Funds and fees', minutes: 45 },
         { id: 'biz-beating', title: 'Why beating the market is hard', minutes: 45 },
@@ -176,6 +176,7 @@
     'biz-benefits': ['ben-c1', 'ben-c2'],
     'biz-housing': ['hou-c1', 'hou-c2'],
     'biz-assets': ['own-c1', 'own-c2'],
+    'biz-volatility': ['vlt-c1', 'vlt-c2'],
   };
 
   const COURSES = [
