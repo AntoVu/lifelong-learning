@@ -125,6 +125,7 @@
     'business/6-4-funds-and-fees.html': 'fnd-q1 fnd-p1 fnd-p2 fnd-q2 fnd-p3 fnd-q3 fnd-c1 fnd-c2',
     'business/6-5-beating-the-market.html': 'bmk-q1 bmk-q2 bmk-p1 bmk-q3 bmk-p2 bmk-q4 bmk-q5 bmk-c1 bmk-c2',
     'business/6-6-behavior.html': 'bhv-q1 bhv-q2 bhv-p1 bhv-q3 bhv-q4 bhv-p2 bhv-q5 bhv-c1 bhv-c2',
+    'business/6-7-portfolio.html': 'prt-p1 prt-q1 prt-q2 prt-p2 prt-q3 prt-p3 prt-q4 prt-c1 prt-c2',
     'business/7-1-what-a-bank-does.html': 'bkm-q1 bkm-p1 -bkm-p2 bkm-p3 bkm-q2 bkm-q3 -bkm-c1 -bkm-c2',
     'business/7-2-rates-and-bonds.html': 'bnd-p1 bnd-q1 bnd-p2 bnd-q2 bnd-p3 bnd-p4 bnd-q3 bnd-p5 bnd-c1 bnd-c2',
     'business/7-3-runs-and-capital.html': 'run-q1 run-p1 run-q2 -run-p2 run-p3 run-q3 run-q4 run-c1 run-c2',

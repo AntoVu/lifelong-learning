@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a portfolio and leaving it alone | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pf-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .pf-ctl input { width: 100%; accent-color: var(--ink); }
+  .pf-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .pf-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .pf-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .pf-ctl span { grid-column: 2; } }
+  .pf-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .say { font: .97rem/1.6 var(--sans); padding: .2rem 1rem; border-left: 4px solid var(--hl); background: var(--card, var(--paper)); margin: 1rem 0; max-width: 40rem; }
+  .fs { max-width: 34rem; }
+  .fs .sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 6: Investing, lesson 7 of 7</div>
+    <h1>Building a portfolio and leaving it alone</h1>
+    <p class="lede">You now know what shares and bonds are, why to spread them, what fees do, and what your own nerves are likely to do. All that's left is to put it together and then, which is the hard part, to leave it alone. A good portfolio is boring. It fits on an index card, takes an hour a year, and would embarrass you at a dinner party. This lesson builds one, and tells you what to do on an ordinary Tuesday: nothing.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="pf-title">
+    <h2 id="pf-title" style="margin-top:0">A mix you can live with</h2>
+    <div class="try">Choose how much goes into shares. The rest goes into high-quality bonds. Then let a crash happen, and look at the loss in dollars and in months of your own pay, because nobody feels percentages. Nothing is graded.</div>
+    <div class="pf-ctl">
+      <label for="pf-w">In shares</label><input type="range" id="pf-w" min="0" max="100" step="5" value="70"><span id="pf-w-v"></span>
+      <label for="pf-s">Savings, $ thousand</label><input type="range" id="pf-s" min="5" max="1000" step="5" value="150"><span id="pf-s-v"></span>
+      <label for="pf-p">Your pay after tax, per month</label><input type="range" id="pf-p" min="2000" max="15000" step="250" value="5000"><span id="pf-p-v"></span>
+      <label for="pf-c">Shares fall by</label><input type="range" id="pf-c" min="10" max="60" step="5" value="50"><span id="pf-c-v"></span>
+    </div>
+    <div id="pf-chart" style="margin-top:.8rem"></div>
+    <div class="pf-out" id="pf-out" aria-live="polite"></div>
+  </section>
+
+  <p>Find the largest loss, in dollars, after which you'd still sleep and wouldn't sell. That number chooses your mix better than any formula about your age.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Choose a mix of shares and bonds from time and temperament.</li>
+      <li>Build it from one, two, or three funds.</li>
+      <li>Rebalance, and explain what it does.</li>
+      <li>Say which account holds what, and what to do in a crash.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#mix">The one decision that matters</a></li>
+      <li><a href="#build">Building it</a></li>
+      <li><a href="#balance">Rebalancing</a></li>
+      <li><a href="#tuesday">Your plan for an ordinary Tuesday</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="mix">The one decision that matters</h2>
+  <p>How much goes into shares and how much into bonds and cash is called your <span class="hl">asset allocation</span>. It explains most of the ups and downs of a broad portfolio. Which particular funds you choose matters far less, provided that they're broad and cheap.</p>
+  <p>Two things set it. <strong>How long until you need the money?</strong> And <strong>how much can you lose without selling?</strong> Take the more careful answer of the two. Some people start from a rule of thumb, such as "110 minus your age in shares". It's crude, and it isn't insane: a 30-year-old gets 80%, and a 65-year-old 45%.</p>
+  <p>Roughly, for a very bad year in which shares halve and good bonds hold still:</p>
+  <div class="table-scroll"><table class="fs"><thead><tr><th>Shares / bonds</th><th class="num">Loss in such a year</th><th class="num">$200,000 becomes</th></tr></thead><tbody>
+    <tr><td>100 / 0</td><td class="num">50%</td><td class="num">$100,000</td></tr>
+    <tr><td>80 / 20</td><td class="num">40%</td><td class="num">$120,000</td></tr>
+    <tr><td>60 / 40</td><td class="num">30%</td><td class="num">$140,000</td></tr>
+    <tr><td>30 / 70</td><td class="num">15%</td><td class="num">$170,000</td></tr>
+  </tbody></table></div>
+  <p>None of these is right or wrong. A person who holds 60/40 through three crashes ends up richer than one who chose 100/0 and sold in the first.</p>
+
+  <div class="problem" data-id="prt-p1" data-answer="45000|$45000|45k|$45k">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You have $150,000, with 60% in shares. Shares fall by 50%, and the bonds don't change. How many dollars do you lose?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much is in shares?</details>
+    <div class="solution" hidden><p><strong>$45,000.</strong> 90,000 × 0.5. If you take home $5,000 a month, that's nine months of work, on paper, in perhaps a few weeks. Would you leave it alone?</p></div>
+  </div>
+
+  <div class="mcq" data-id="prt-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these people can best afford to hold mostly shares?</p>
+    <div class="choices">
+      <button type="button" data-why="A crash now would hit just when the withdrawals start.">A 63-year-old who retires in two years and will live from the money</button>
+      <button type="button">A 30-year-old with a secure job and six months of cushion, saving for retirement</button>
+      <button type="button" data-why="The date is much too close.">Someone who'll buy a house next year</button>
+      <button type="button" data-why="They may have to sell at the worst moment to pay the rent.">A 30-year-old with no cushion and an unstable job</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who has time, and who won't be forced to sell?</details>
+    <div class="solution" hidden><p><strong>Time and a cushion.</strong> Age alone isn't enough. The cushion is what turns a crash into a number on a screen.</p></div>
+  </div>
+
+  <h2 id="build">Building it</h2>
+  <p>You can do all of it with very few parts:</p>
+  <ul>
+    <li><strong>One fund.</strong> A <span class="hl">target-date fund</span> for the year you turn 65 or so. It holds shares and bonds from around the world, and moves toward bonds by itself. Check the fee: from under 0.10% to over 0.70%, for nearly the same thing.</li>
+    <li><strong>Two funds.</strong> A world share index fund, and a broad bond index fund.</li>
+    <li><strong>Three funds.</strong> U.S. shares, shares from the rest of the world, and bonds. It's so well known that it's simply called the <em>three-fund portfolio</em>.</li>
+  </ul>
+  <p>If you add a fourth, a tenth, or a fifteenth, ask what it adds that you don't have. Many people own six funds that all hold the same ten companies at the top.</p>
+  <p><strong>Which account holds what?</strong> Look at all of your accounts as <em>one</em> portfolio. Bonds pay interest that's taxed every year, so they often do better inside a retirement account. Broad share index funds are gentle on tax, and fit well in an ordinary one. It's fine if one account looks lopsided. Only the total counts.</p>
+
+  <div class="mcq" data-id="prt-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A friend proudly owns eight funds: three large-company index funds from different firms, three technology funds, and two "growth" funds. What's the most useful remark?</p>
+    <div class="choices">
+      <button type="button" data-why="Eight names, and largely the same companies.">"Impressive. You're very diversified"</button>
+      <button type="button">"Look at the ten largest holdings of each. I think you own the same thing eight times"</button>
+      <button type="button" data-why="More of the same wouldn't help.">"You should have at least twelve"</button>
+      <button type="button" data-why="Perhaps not in a hurry, and there may be tax to think of.">"Sell everything today"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did the last lessons say about counting names?</details>
+    <div class="solution" hidden><p><strong>Look inside.</strong> What's missing is easy to see then: other countries, smaller companies, and bonds.</p></div>
+  </div>
+
+  <h2 id="balance">Rebalancing</h2>
+  <p>Suppose you start with 60% in shares. After ten years in which shares grow 8% a year and bonds 3%, you have 71%. You never decided to take more risk. It crept in. <span class="hl">Rebalancing</span> means going back to your mix: sell some of what has grown, and buy what hasn't.</p>
+  <p>It's an odd feeling, because you're always selling the winner. That's the point. It makes you sell a little when things are expensive, and buy a little when they're cheap, without having an opinion. Its main purpose is to keep the risk where you wanted it. Don't expect it to raise your return; in a long good period, it lowers it.</p>
+  <p>Once a year is enough, or whenever you're more than five percentage points off. The cheapest way is with new money: send this month's savings to whatever is behind. Do the rest inside retirement accounts, where selling isn't taxed.</p>
+
+  <div class="problem" data-id="prt-p2" data-answer="12000|$12000|12k|$12k">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You want 60% shares and 40% bonds. After a good year you have $72,000 in shares and $28,000 in bonds. How many dollars do you move from shares to bonds?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What should each be, out of the total?</details>
+    <div class="solution" hidden><p><strong>$12,000.</strong> The total is $100,000, so shares should be $60,000. If you save $1,500 a month, you could instead put the next months' savings into bonds, and sell nothing.</p></div>
+  </div>
+
+  <div class="mcq" data-id="prt-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Shares have just fallen by 35%, and your mix is now 48/52 instead of 60/40. What does rebalancing ask of you?</p>
+    <div class="choices">
+      <button type="button" data-why="It's what your stomach asks.">Sell the rest of the shares</button>
+      <button type="button">Sell some bonds, and buy shares</button>
+      <button type="button" data-why="By then the prices will be too.">Wait until things are clear again</button>
+      <button type="button" data-why="Then you'd have let the crash choose your plan.">Change the target to 48/52</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which side is below its target?</details>
+    <div class="solution" hidden><p><strong>Buy shares, with bonds.</strong> It's the hardest trade there is, and the reason to write the rule down while the sun is shining. If you can't do it, at least don't do the opposite.</p></div>
+  </div>
+
+  <h2 id="tuesday">Your plan for an ordinary Tuesday</h2>
+  <p>Write one page. It might say:</p>
+  <div class="say"><p><strong>Goal:</strong> retirement in about 30 years. <strong>Mix:</strong> 80% world shares, 20% bonds. <strong>Every month:</strong> $900, automatically, on the 2nd. <strong>Every January:</strong> rebalance if I'm off by more than five points, check the fees, raise the monthly amount. <strong>In a crash:</strong> nothing, except the January rule. <strong>I'll change the plan only if</strong> my life changes, and never because of the news.</p></div>
+  <p>Then the rest of your financial life goes back to being about your work and your spending, which have far more effect in the first ten or fifteen years. If you have $20,000, a brilliant extra 2% a year earns you $400. Saving another $100 a month is worth three times as much, and it's certain.</p>
+  <p>All of this describes how things work, and isn't advice for your case. If your situation is complicated, or if large sums are involved, pay an independent fiduciary by the hour once to check your page. That's money well spent.</p>
+
+  <div class="problem" data-id="prt-p3" data-answer="800|$800">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You have $20,000 invested. Choice one: you find a way to earn 2 percentage points more this year. Choice two: you save $100 more each month. How many dollars more does the second choice add this year?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does each one add?</details>
+    <div class="solution" hidden><p><strong>$800.</strong> $1,200 against $400. With $20,000, your savings rate is everything. With $1,000,000, 2% is $20,000, and the mix is what counts. The balance shifts somewhere in between, usually in your forties.</p></div>
+  </div>
+
+  <div class="mcq" data-id="prt-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">It's a Tuesday. The market has fallen by 4%, and every headline is red. What does the plan say?</p>
+    <div class="choices">
+      <button type="button" data-why="That's a feeling, and not a rule on the page.">Sell half, just to be safe</button>
+      <button type="button" data-why="It isn't on the page either.">Buy more, with borrowed money</button>
+      <button type="button">Nothing. The automatic transfer goes out on the 2nd, as always</button>
+      <button type="button" data-why="You'll get five feelings.">Call five friends for their opinion</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did you write when you were calm?</details>
+    <div class="solution" hidden><p><strong>Nothing.</strong> Close the app. It's surprisingly hard, and it's most of the skill.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Thirty-three days</h3>
+    <p>On February 19, 2020, American shares stood at a record. Then the pandemic arrived. By March 23, thirty-three days later, they had lost 34%, the fastest fall of that size ever. Whole countries were closed. Sensible people said that it would take years to recover, and it was a perfectly reasonable thing to believe.</p>
+    <p>Many got out. The broker Fidelity reported that between February and May, about 18% of its investors had sold all of their shares at some point, and among those over 65, nearly a third. The bottom had been March 23, a day with no good news at all. By August 18 the market was back at its record, while the pandemic was still getting worse.</p>
+    <p>Anyone who'd sold in March and waited for the news to improve bought back higher, if at all. Those who did best weren't the ones who had predicted the virus, or the recovery. They were the ones with a cushion, a mix that they could stand, and an automatic transfer on the first of April that nobody remembered to cancel.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>The split between shares and bonds decides most of what you'll experience.</li>
+    <li>Choose it from the time you have, and from the largest loss you could leave alone.</li>
+    <li>One to three broad, cheap funds are enough. Look inside before you add another.</li>
+    <li>Rebalance once a year, back to your mix. It keeps the risk where you put it.</li>
+    <li>Write the plan while calm. In a crash, read it, and do what it says.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="prt-c1" data-answer="71|71%|70.7|70.7%">
+    <span class="qtag">Challenge</span>
+    <p class="q">You start with 60% in shares and 40% in bonds, and never rebalance. Over ten years, shares grow by 8% a year and bonds by 3%. What percent of your money is then in shares? (Use 1.08<sup>10</sup> = 2.159 and 1.03<sup>10</sup> = 1.344. Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Follow $60 and $40 separately.</details>
+    <div class="solution" hidden><p><strong>71%.</strong> $60 becomes $129.5, and $40 becomes $53.8: 129.5 / 183.3. After 25 years it's 83%. Without a decision, a careful mix turns into a daring one just as you're getting older.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="prt-c2" data-answer="40|40%">
+    <span class="qtag">Challenge</span>
+    <p class="q">You have $250,000, take home $6,000 a month, and know that you couldn't bear to see more than ten months' pay disappear. You want to be ready for shares to fall by half, with bonds unchanged. At most, what percent should be in shares? (Round down to a multiple of 10.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the largest loss in dollars? Then how much may be in shares?</details>
+    <div class="solution" hidden><p><strong>40%.</strong> $60,000 is the largest loss, so at most $120,000 in shares: 48%, rounded down. If you're 30, you might decide to stretch your nerves, because 40% in shares will probably grow more slowly over 35 years. It's a trade between two regrets, and now you can see both of them in dollars.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 7</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-portfolio">Finish lesson</button>
+
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset" target="_blank" rel="noopener">SEC Investor.gov: Beginners' guide to asset allocation</a><span>The official introduction, including rebalancing.</span></li>
+      <li><a href="https://www.bogleheads.org/wiki/Three-fund_portfolio" target="_blank" rel="noopener">Bogleheads: Three-fund portfolio</a><span>The simple version, explained by a community of small investors.</span></li>
+      <li><a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-3" target="_blank" rel="noopener">SEC Investor.gov: Target-date funds</a><span>What to check before you choose one.</span></li>
+      <li><a href="https://fred.stlouisfed.org/series/SP500" target="_blank" rel="noopener">FRED: S&amp;P 500</a><span>Look at spring 2020, and then zoom out.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('pf', { w: v => v + '%', s: v => '$' + v + 'k', p: v => '$' + v.toLocaleString('en-US'), c: v => '−' + v + '%' }, ({ w, s, p, c }, el) => {
+      const all = s * 1000, shares = all * w / 100, loss = shares * c / 100, months = loss / p;
+      bars(el, { label: 'Before and after a crash', max: all, items: [['Before', all, BLUE], ['After', all - loss, 'var(--good)'], ['Lost', loss, ORANGE]] });
+      const mean = w / 100 * 7 + (1 - w / 100) * 2;
+      return `You'd lose <strong>${usd(loss)}</strong>, or ${Math.round(loss / all * 100)}%. That's <strong>${months.toFixed(1)} months</strong> of your pay.<br>By past averages, this mix would earn about ${mean.toFixed(1)}% a year after inflation. ${w >= 80 ? 'High, with a hard ride.' : w >= 50 ? 'A middle road.' : 'Calmer, and slower.'} Would you leave it alone?`;
+    });
+  })();
+</script>
+</body>
+</html>
