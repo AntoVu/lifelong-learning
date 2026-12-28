@@ -117,7 +117,7 @@
         { id: 'biz-capital', title: 'What money costs a company', href: 'business/9-2-cost-of-capital.html', minutes: 45 },
         { id: 'biz-dcf', title: 'Valuing a business from its cash', href: 'business/9-3-valuing-cash.html', minutes: 55 },
         { id: 'biz-multiples', title: 'Valuing by comparison', href: 'business/9-4-multiples.html', minutes: 45 },
-        { id: 'biz-payout', title: 'Debt, dividends, and buybacks', minutes: 45 },
+        { id: 'biz-payout', title: 'Debt, dividends, and buybacks', href: 'business/9-5-debt-and-buybacks.html', minutes: 45 },
         { id: 'biz-mergers', title: 'Mergers and buyouts', minutes: 45 },
       ],
     },
@@ -186,6 +186,7 @@
     'biz-capital': ['coc-c1', 'coc-c2'],
     'biz-dcf': ['dcv-c1', 'dcv-c2'],
     'biz-multiples': ['mlt-c1', 'mlt-c2'],
+    'biz-payout': ['pay2-c1', 'pay2-c2'],
   };
 
   const COURSES = [

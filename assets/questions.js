@@ -144,6 +144,7 @@
     'business/9-2-cost-of-capital.html': 'coc-p1 coc-q1 coc-p2 coc-q2 coc-p3 coc-q3 coc-q4 coc-c1 coc-c2',
     'business/9-3-valuing-cash.html': 'dcv-p1 dcv-q1 -dcv-p2 -dcv-q2 dcv-p3 dcv-q3 dcv-q4 dcv-c1 dcv-c2',
     'business/9-4-multiples.html': 'mlt-p1 mlt-q1 mlt-p2 mlt-q2 mlt-p3 mlt-q3 mlt-q4 mlt-c1 mlt-c2',
+    'business/9-5-debt-and-buybacks.html': 'pay2-p1 pay2-q1 pay2-p2 pay2-q2 pay2-p3 pay2-q3 pay2-q4 pay2-c1 pay2-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;
