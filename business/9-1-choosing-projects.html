@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing projects | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .np-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .np-ctl input { width: 100%; accent-color: var(--ink); }
+  .np-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .np-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .np-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .np-ctl span { grid-column: 2; } }
+  .np-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 9: What a company is worth, lesson 1 of 6</div>
+    <h1>Choosing projects</h1>
+    <p class="lede">Your company can build a new checkout, move to a cheaper cloud, or open an office in Berlin. There's money for one. Everyone has a slide with a big number on it. This lesson is about turning those three slides into three amounts of today's money, so that they can be compared. It's the arithmetic behind nearly every large decision in a company, and engineers who can do it are listened to in a different way.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="np-title">
+    <h2 id="np-title" style="margin-top:0">Is it worth doing?</h2>
+    <div class="try">A project costs money now, and brings in money for some years. The bars show each year's cash in today's money. The project is worth doing if they add up to more than zero. Find the rate at which it only just isn't. Nothing is graded.</div>
+    <div class="np-ctl">
+      <label for="np-c">Cost now, $ thousand</label><input type="range" id="np-c" min="50" max="2000" step="10" value="500"><span id="np-c-v"></span>
+      <label for="np-i">Brings in, per year</label><input type="range" id="np-i" min="10" max="800" step="10" value="150"><span id="np-i-v"></span>
+      <label for="np-n">For how many years</label><input type="range" id="np-n" min="1" max="12" step="1" value="5"><span id="np-n-v"></span>
+      <label for="np-w">Starts after years</label><input type="range" id="np-w" min="0" max="4" step="1" value="0"><span id="np-w-v"></span>
+      <label for="np-r">Required return</label><input type="range" id="np-r" min="0" max="30" step="1" value="10"><span id="np-r-v"></span>
+    </div>
+    <div id="np-chart" style="margin-top:.8rem"></div>
+    <div class="np-out" id="np-out" aria-live="polite"></div>
+  </section>
+
+  <p>A delay of two years often does more harm than a cost overrun. Every dollar comes later, and is worth less.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Work out the net present value of a project, and use it to decide.</li>
+      <li>Compare it with payback and with the internal rate of return.</li>
+      <li>Leave out money that's already spent, and put in what you give up.</li>
+      <li>Ask the questions that find the weak spot in a business case.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#npv">Net present value</a></li>
+      <li><a href="#others">Payback and IRR</a></li>
+      <li><a href="#what">Which money counts</a></li>
+      <li><a href="#ask">Taking a business case apart</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="npv">Net present value</h2>
+  <p>In stage 4 you turned payments into today's money. Do the same for a project: discount each year's cash, add it all up, and subtract the cost. The result is the <span class="hl">net present value</span>, or NPV.</p>
+  <p style="text-align:center" class="mono">NPV = −cost + cash<sub>1</sub>/(1+r) + cash<sub>2</sub>/(1+r)² + …</p>
+  <p>If it's above zero, the project earns more than the money could have earned elsewhere at the same risk. The company becomes richer by exactly that amount. If it's below zero, you'd do better to give the money back to the owners.</p>
+  <p>The rate <em>r</em> is the <span class="hl">required return</span>, or hurdle rate. The next lesson shows where it comes from. For a typical company it's around 8 to 12%.</p>
+  <p><strong>Worked example.</strong> A tool costs $100,000 and saves $40,000 a year for three years. At 10%: 36,364 + 33,058 + 30,053 = 99,474. The NPV is −$526. It "makes $20,000", and still isn't quite worth doing.</p>
+
+  <div class="problem" data-id="npv-p1" data-answer="4132|$4132">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A project costs $100,000 today, and brings in $60,000 at the end of each of the next two years. At a required return of 10%, the two payments are worth $54,545 and $49,587 today. What is the NPV, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add them, and subtract the cost.</details>
+    <div class="solution" hidden><p><strong>$4,132.</strong> It's above zero, so do it, if you believe the $60,000. That "if" is where the real discussion should be.</p></div>
+  </div>
+
+  <div class="mcq" data-id="npv-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A project has an NPV of zero. What does that mean?</p>
+    <div class="choices">
+      <button type="button" data-why="It earns exactly the required return, say 10% a year.">It earns nothing</button>
+      <button type="button">It earns exactly as much as the money would elsewhere at the same risk</button>
+      <button type="button" data-why="That would be a negative NPV.">It loses money</button>
+      <button type="button" data-why="It can happen, though it's rare.">The numbers must be wrong</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's already inside the discount rate?</details>
+    <div class="solution" hidden><p><strong>Exactly the required return.</strong> The investors get their 10%, and nothing is left over. You could do it or leave it.</p></div>
+  </div>
+
+  <h2 id="others">Payback and IRR</h2>
+  <p>Two other numbers are common, because they're easier to say:</p>
+  <ul>
+    <li><span class="hl">Payback</span>: how long until the money is back. Quick, and useful as a first filter. It ignores everything that comes after. A project that pays back in two years and then dies looks better than one that pays back in three and runs for twenty.</li>
+    <li><span class="hl">Internal rate of return</span> (IRR): the rate at which the NPV is zero, or "what this project earns per year". If it's above your hurdle, do it.</li>
+  </ul>
+  <p>IRR has a trap: it says nothing about <em>size</em>. 100% on $1,000 is worse than 20% on $10 million, if you can only do one. When projects compete, choose the highest NPV and not the highest IRR.</p>
+
+  <div class="problem" data-id="npv-p2" data-answer="2.5|2.5years|2.5 years">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A project costs $500,000 and brings in $200,000 a year. What is its payback, in years? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many years of $200,000 make $500,000?</details>
+    <div class="solution" hidden><p><strong>2.5 years.</strong> You can't say yet whether it's good. If the income stops after year three, its NPV at 10% is slightly below zero. If it goes on for ten years, it's excellent.</p></div>
+  </div>
+
+  <div class="mcq" data-id="npv-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You can do only one. A: costs $10,000, NPV $9,000, IRR 60%. B: costs $1 million, NPV $300,000, IRR 18%. The hurdle rate is 10%. Which one?</p>
+    <div class="choices">
+      <button type="button" data-why="On a very small amount. You'd turn down $291,000.">A: its return is far higher</button>
+      <button type="button">B: it adds the most value</button>
+      <button type="button" data-why="It's well above the hurdle.">Neither: 18% is too low</button>
+      <button type="button" data-why="That isn't even in the question.">Whichever has the shorter payback</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one leaves the company richer?</details>
+    <div class="solution" hidden><p><strong>B.</strong> Percentages don't pay salaries. (If the money is limited, do B, and find $10,000 somewhere for A.)</p></div>
+  </div>
+
+  <h2 id="what">Which money counts</h2>
+  <p>Only <strong>cash that changes because of the decision</strong> belongs in the sum. Three rules follow, and people break them daily.</p>
+  <p><strong>Ignore <span class="hl">sunk costs</span>.</strong> You've spent $4 million, and it takes $2 million more to finish. The result will be worth $1.5 million. Stop. The $4 million is gone either way. It feels like waste to stop, and it's waste to go on.</p>
+  <p><strong>Count <span class="hl">opportunity costs</span>.</strong> "We'll use our own engineers, so it's free." It isn't, if they'd otherwise build something worth $600,000. What you give up is a cost, though no invoice comes.</p>
+  <p><strong>Count side effects.</strong> If the new product takes customers away from the old one, only the <em>extra</em> money counts. If it makes them stay longer, count that too.</p>
+  <p>Leave out depreciation, because it isn't cash. But do count the tax that it saves.</p>
+
+  <div class="problem" data-id="npv-p3" data-answer="0.8|$0.8|0.8m|$0.8m|0.8million|$0.8million|.8|$800,000|800000">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A platform has cost $6 million so far. Finishing it would cost another $1.2 million, and it would then be worth $2 million in today's money. How much value does finishing it add from today's point of view, in millions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which numbers can still change?</details>
+    <div class="solution" hidden><p><strong>$0.8 million.</strong> 2 − 1.2. Finish it. Looking back, the whole project lost $5.2 million, and it was a mistake to start. Both statements are true, and only the first one is a decision.</p></div>
+  </div>
+
+  <div class="mcq" data-id="npv-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A team wants to go on with a failing project "because we've already put two years into it". What's the best question?</p>
+    <div class="choices">
+      <button type="button" data-why="It makes everyone defend it harder.">"Whose idea was it?"</button>
+      <button type="button">"If we started today with nothing, would we choose this for our next $2 million?"</button>
+      <button type="button" data-why="It assumes that finishing is right.">"Can't we finish it faster?"</button>
+      <button type="button" data-why="That's the number that's pulling them.">"How much have we spent?"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which question leaves out the past?</details>
+    <div class="solution" hidden><p><strong>Starting from today.</strong> It gives people a dignified way out: nobody has to say that the last two years were stupid.</p></div>
+  </div>
+
+  <h2 id="ask">Taking a business case apart</h2>
+  <p>The arithmetic of a business case is usually right. The assumptions are where it breaks. Four questions find most of the trouble:</p>
+  <ol>
+    <li><strong>What must be true?</strong> List the two or three numbers that the result hangs on.</li>
+    <li><strong>What if it's a year late, and sales are 20% lower?</strong> Do the sum again. This is <span class="hl">sensitivity analysis</span>. If the NPV turns negative at the first push, it's a gamble, whatever the slide says.</li>
+    <li><strong>What happens if we do nothing?</strong> The right comparison is often not "everything stays the same", as Kodak found out.</li>
+    <li><strong>Who made the estimate, and what do they get if we say yes?</strong></li>
+  </ol>
+  <p>Large projects are late and over budget with great regularity. If the last five took twice as long as planned, use that, and not the hope that this one is different. Planning from the record of similar projects is called <span class="hl">reference class forecasting</span>.</p>
+
+  <div class="problem" data-id="npv-p4" data-answer="-27|$-27|-27k|$-27k|-27thousand|$-27thousand|-27000|$-27000|-$27|27|$27">
+    <span class="qtag">Practice 4</span>
+    <p class="q">A project costs $400 thousand and should bring in $150 thousand a year for four years. At 10%, $1 a year for four years is worth $3.1699 today, and for three years $2.4869. It turns out that the income stops after three years. What is the NPV, in thousands of dollars? (Whole number, with a minus sign if it's negative.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>150 × 2.4869 − 400. Compare with the original plan.</details>
+    <div class="solution" hidden><p><strong>−$27 thousand.</strong> 373 − 400. With the fourth year it would have been +$75 thousand. The whole case hung on one year at the far end, the year that everybody knows least about.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Iridium, 1998</h3>
+    <p>In the late 1980s, engineers at Motorola had a beautiful idea: a phone that works everywhere on Earth, connected through 66 satellites in low orbit. The business case was approved in 1991. It assumed that business travelers would pay for it, because ordinary mobile phones worked only in a few cities, and not at all abroad.</p>
+    <p>Building it took until November 1998 and about $5 billion. The technology worked, and still does. But during those years ordinary mobile networks had spread over the whole rich world, for a fraction of the price. The satellite phone cost about $3,000, was the size of a brick, needed a clear view of the sky, and didn't work indoors, or in a car, where business travelers are. It needed over half a million customers to pay its debts. In the spring of 1999 it had about 10,000. It filed for bankruptcy in August, nine months after it opened.</p>
+    <p>Investors bought the whole system for about $25 million, and made a decent business out of it, with ships, soldiers, and explorers as customers. At $25 million, the same satellites had a positive NPV. People inside had seen the trouble coming for years. But each year so much had already been spent, and there was only a little more to go.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>NPV: today's value of all future cash, minus the cost. Above zero, it makes the company richer.</li>
+    <li>Payback is a first filter. IRR ignores size. When projects compete, NPV decides.</li>
+    <li>Leave out what's already spent. Put in what you give up.</li>
+    <li>Ask what must be true, and what happens if it's late and 20% worse.</li>
+    <li>Use the record of similar projects, and not the plan's own hopes.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="npv-c1" data-answer="44.6|$44.6|44.6k|$44.6k|44.6thousand|$44.6thousand|45|44600">
+    <span class="qtag">Challenge</span>
+    <p class="q">A project costs $300 thousand now, and brings in $100 thousand at the end of each of the next five years. At 10%, that's worth $379.1 thousand today, so the NPV is $79.1 thousand. Then you learn that everything will start a year later, at the same cost now. What is the NPV, in thousands of dollars? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Every payment is discounted by one more year.</details>
+    <div class="solution" hidden><p><strong>$44.6 thousand.</strong> 379.1 / 1.1 = 344.6. One year of delay took 44% of the value, though not a single dollar of income was lost. When a team asks whether shipping earlier is worth paying for, this is the sum to do.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="npv-c2" data-answer="-300|$-300|-300k|$-300k|-300thousand|$-300thousand|-300000|$-300000|-$300|300|$300">
+    <span class="qtag">Challenge</span>
+    <p class="q">Four engineers cost $800 thousand for a year. In that time they could build a tool that will save $1.1 million in today's money, or a feature that will bring in $1.4 million. They can't do both, and nobody else is free. A manager writes: "The tool has an NPV of +$300 thousand, so let's do it." Compared with the best alternative, how many thousands of dollars is choosing the tool worth? (Use a minus sign for a loss.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the NPV of the feature?</details>
+    <div class="solution" hidden><p><strong>−$300 thousand.</strong> The feature has an NPV of $600 thousand. The tool isn't bad. It's only worse than what you'd give up. With scarce people, a positive NPV isn't enough: it has to beat the next best use of the same people, and that's true of nearly every plan in software.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-projects">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>What money costs a company</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://openstax.org/books/principles-finance/pages/16-introduction" target="_blank" rel="noopener">OpenStax: Principles of Finance, chapter 16</a><span>How companies think about investing, with NPV, IRR, and payback.</span></li>
+      <li><a href="https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/" target="_blank" rel="noopener">MIT 15.401: Finance Theory I</a><span>The lectures on capital budgeting.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Iridium_satellite_constellation" target="_blank" rel="noopener">Wikipedia: Iridium satellite constellation</a><span>The technology, the bankruptcy, and the second life.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('np', { c: v => '$' + v + 'k', i: v => '$' + v + 'k', n: v => v, w: v => v, r: v => v + '%' }, ({ c, i, n, w, r }, el) => {
+      const pv = q => Array.from({ length: n }, (_, k) => i / (1 + q) ** (w + k + 1)), npv = q => pv(q).reduce((a, b) => a + b, 0) - c, now = pv(r / 100), net = npv(r / 100);
+      const items = [['now', -c * 1000, ORANGE], ...Array.from({ length: w }, (_, k) => [k + 1, 0, BLUE]), ...now.map((v, k) => [w + k + 1, v * 1000, BLUE])];
+      columns(el, { label: 'Cash of each year in today\'s money', xl: 'year', items });
+      let lo = 0, hi = 5; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; npv(m) > 0 ? lo = m : hi = m; }
+      const total = i * n;
+      return `Net present value: <strong>${usd(net * 1000)}</strong>. ${net > 0 ? 'Do it, if you believe the numbers.' : 'Not worth it at this rate.'}<br>${total <= c ? 'It never earns back what it cost.' : `The money is back after ${(w + c / i).toFixed(1)} years. IRR: about ${(lo * 100).toFixed(0)}%.`}`;
+    });
+  })();
+</script>
+</body>
+</html>

@@ -113,7 +113,7 @@
       summary: 'Choosing projects, the cost of capital, valuing a company, and why firms buy each other.',
       sources: ['MIT 15.401', 'NYU Stern (Damodaran)'],
       lessons: [
-        { id: 'biz-projects', title: 'Choosing projects', minutes: 45 },
+        { id: 'biz-projects', title: 'Choosing projects', href: 'business/9-1-choosing-projects.html', minutes: 45 },
         { id: 'biz-capital', title: 'What money costs a company', minutes: 45 },
         { id: 'biz-dcf', title: 'Valuing a business from its cash', minutes: 50 },
         { id: 'biz-multiples', title: 'Valuing by comparison', minutes: 45 },
@@ -182,6 +182,7 @@
     'biz-beating': ['bmk-c1', 'bmk-c2'],
     'biz-behavior': ['bhv-c1', 'bhv-c2'],
     'biz-portfolio': ['prt-c1', 'prt-c2'],
+    'biz-projects': ['npv-c1', 'npv-c2'],
   };
 
   const COURSES = [

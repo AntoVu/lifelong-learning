@@ -140,6 +140,7 @@
     'business/8-5-negotiating-pay.html': 'neg-p1 neg-q1 neg-p2 neg-q2 neg-p3 neg-q3 neg-q4 neg-q5 neg-c1 neg-c2',
     'business/8-6-getting-into-a-bank.html': 'bjb-q1 bjb-q2 bjb-q3 bjb-p1 bjb-p2 bjb-q4 bjb-q5 bjb-c1 bjb-c2',
     'business/8-7-stay-move-or-lead.html': 'mov-q1 mov-p1 mov-p2 mov-q2 mov-p3 mov-q3 mov-p4 mov-q4 mov-c1 mov-c2',
+    'business/9-1-choosing-projects.html': 'npv-p1 npv-q1 npv-p2 npv-q2 npv-p3 npv-q3 npv-p4 npv-c1 npv-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;
