@@ -116,6 +116,7 @@
     'business/5-2-accounts-and-credit.html': 'acc-p1 acc-q1 acc-p2 acc-q2 acc-p3 acc-q3 acc-q4 acc-c1 acc-c2',
     'business/5-3-debt.html': 'dbt-p1 dbt-q1 dbt-q2 dbt-p2 dbt-p3 dbt-q3 dbt-q4 dbt-c1 dbt-c2',
     'business/5-4-taxes.html': 'txs-p1 txs-q1 -txs-p2 txs-q2 txs-p3 txs-q3 txs-p4 -txs-c1 txs-c2',
+    'business/5-5-insurance.html': 'ins-p1 ins-q1 ins-p2 ins-p3 ins-q2 ins-q3 ins-c1 ins-c2',
     'business/7-1-what-a-bank-does.html': 'bkm-q1 bkm-p1 -bkm-p2 bkm-p3 bkm-q2 bkm-q3 -bkm-c1 -bkm-c2',
     'business/7-2-rates-and-bonds.html': 'bnd-p1 bnd-q1 bnd-p2 bnd-q2 bnd-p3 bnd-p4 bnd-q3 bnd-p5 bnd-c1 bnd-c2',
     'business/7-3-runs-and-capital.html': 'run-q1 run-p1 run-q2 -run-p2 run-p3 run-q3 run-q4 run-c1 run-c2',

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insurance | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .is-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .is-ctl input { width: 100%; accent-color: var(--ink); }
+  .is-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .is-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .is-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .is-ctl span { grid-column: 2; } }
+  .is-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 5: Your own money, lesson 5 of 7</div>
+    <h1>Insurance</h1>
+    <p class="lede">Your house will probably never burn down. If you pay for insurance for 40 years and nothing happens, you'll have spent perhaps $80,000 for nothing. And it will have been one of the best purchases you ever made. Meanwhile the $129 protection plan for your new headphones is almost certainly a bad one. The difference between the two has nothing to do with likelihood. It's about which loss you could carry yourself.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="is-title">
+    <h2 id="is-title" style="margin-top:0">Carry it, or pay someone to?</h2>
+    <div class="try">A loss might happen this year. You can carry the risk, or pay a premium. The average outcome tells you what the insurer earns. The worst outcome tells you whether you should care. Try it with a phone ($900, 10%), then with a house ($400,000, 0.3%). Nothing is graded.</div>
+    <div class="is-ctl">
+      <label for="is-l">Loss, $ thousand</label><input type="range" id="is-l" min="1" max="500" step="1" value="400"><span id="is-l-v"></span>
+      <label for="is-p">Chance per year, %</label><input type="range" id="is-p" min="0.1" max="20" step="0.1" value="0.3"><span id="is-p-v"></span>
+      <label for="is-c">Premium per year, $</label><input type="range" id="is-c" min="50" max="5000" step="50" value="1500"><span id="is-c-v"></span>
+      <label for="is-w">What you own, $ thousand</label><input type="range" id="is-w" min="5" max="1000" step="5" value="150"><span id="is-w-v"></span>
+    </div>
+    <div id="is-chart" style="margin-top:.8rem"></div>
+    <div class="is-out" id="is-out" aria-live="polite"></div>
+  </section>
+
+  <p>On average, insurance loses you money. It has to, or insurers would go bankrupt. You buy it for the times when the average is no comfort.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Decide which risks to insure, by asking what a loss would do to you.</li>
+      <li>Read the parts of a policy: premium, deductible, limit, and exclusions.</li>
+      <li>Work out whether a higher deductible pays off.</li>
+      <li>Say what kind of life insurance does what.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#why">Why pay more than it's worth?</a></li>
+      <li><a href="#policy">What a policy says</a></li>
+      <li><a href="#kinds">The ones that matter</a></li>
+      <li><a href="#insurer">How insurers think</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="why">Why pay more than it's worth?</h2>
+  <p>You know the insurer's arithmetic from the lesson on credit: chance × loss. A house worth $400,000, with a 0.3% yearly chance of being destroyed, has an expected loss of $1,200. The insurer charges perhaps $1,500, because it has offices, salaries, and shareholders. So on average you lose $300 a year.</p>
+  <p>You pay because <strong>your loss isn't average</strong>. It's either zero or everything. The insurer has 100,000 houses, and about 300 burn each year, as regularly as a clock. You have one. This is <span class="hl">pooling</span>: a risk that would ruin one person becomes a routine expense for a crowd.</p>
+  <p>That gives you a simple rule:</p>
+  <ul>
+    <li><strong>Insure what would ruin you</strong>, even if it's unlikely: your home, your health, your ability to earn, a lawsuit after a car accident.</li>
+    <li><strong>Carry what would only annoy you</strong>: phones, appliances, flight delays, scratches. Your cushion is the insurance, at no charge.</li>
+  </ul>
+
+  <div class="problem" data-id="ins-p1" data-answer="90|$90">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A phone costs $900, and there's a 10% chance that it breaks this year. What's the expected loss, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Chance × loss.</details>
+    <div class="solution" hidden><p><strong>$90.</strong> If the protection plan costs $15 a month, plus $100 when you use it, you pay $180 a year to avoid an expected $90. Plans like this are among the most profitable things that shops sell.</p></div>
+  </div>
+
+  <div class="mcq" data-id="ins-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You can afford only one of these. Which is most worth paying for?</p>
+    <div class="choices">
+      <button type="button" data-why="It would be annoying. You'd survive it.">An extended warranty for a $1,500 television</button>
+      <button type="button" data-why="Same.">Insurance against a canceled $600 trip</button>
+      <button type="button">Disability insurance that replaces 60% of your pay if you can't work</button>
+      <button type="button" data-why="Fixing one costs about what the plan does.">A plan that covers cracked screens</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which loss could you not make good out of savings?</details>
+    <div class="solution" hidden><p><strong>Disability insurance.</strong> For most working people, future pay is by far the largest thing they own. Someone who earns $80,000 for 30 years "owns" $2.4 million. Many have insured the phone and not that.</p></div>
+  </div>
+
+  <h2 id="policy">What a policy says</h2>
+  <ul>
+    <li><span class="hl">Premium</span>: what you pay, whatever happens.</li>
+    <li><span class="hl">Deductible</span>: the first part of a loss, which you carry yourself.</li>
+    <li><span class="hl">Limit</span>: the most they'll pay.</li>
+    <li><span class="hl">Exclusions</span>: what isn't covered at all. Read these first. Ordinary home insurance in the United States doesn't cover floods or earthquakes.</li>
+  </ul>
+  <p>Health plans add two. <span class="hl">Coinsurance</span> is your share after the deductible, for example 20%. And the <span class="hl">out-of-pocket maximum</span> is the most you can pay in a year for covered care. That last number is the one that protects you from ruin. Compare it before you compare premiums.</p>
+  <p><strong>Choosing the deductible.</strong> A higher one lowers the premium. Suppose raising it from $500 to $2,000 saves $300 a year. You'd carry $1,500 more when something happens. 1,500 / 300 = 5: if you claim less often than once in five years, you win. This only works if you really have the $2,000, which is one more job for your cushion.</p>
+
+  <div class="problem" data-id="ins-p2" data-answer="5|5years|5 years">
+    <span class="qtag">Practice 2</span>
+    <p class="q">Raising a deductible from $1,000 to $3,000 lowers the premium by $400 a year. How many years without a claim do you need to break even on one claim?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much more would you pay in a claim? How much do you save each year?</details>
+    <div class="solution" hidden><p><strong>5 years.</strong> 2,000 / 400. It also saves you from making small claims, which can raise your premium for years.</p></div>
+  </div>
+
+  <div class="problem" data-id="ins-p3" data-answer="2600|$2600">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Your health plan has a $1,000 deductible, then 20% coinsurance, and an out-of-pocket maximum of $5,000. You have an operation that costs $9,000. How much do you pay, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The deductible first. Then 20% of the rest.</details>
+    <div class="solution" hidden><p><strong>$2,600.</strong> 1,000 + 20% of 8,000. For an operation that costs $90,000, the formula would give $18,800, but you'd pay $5,000, because the maximum stops it.</p></div>
+  </div>
+
+  <h2 id="kinds">The ones that matter</h2>
+  <p><strong>Health.</strong> In the United States, medical bills are among the most common reasons for serious debt. Even a plan with a high deductible protects you from the worst case.</p>
+  <p><strong>Liability.</strong> If you injure somebody with your car, the damages can reach any size. State minimums are far too low to protect someone who owns anything. Raising the limits costs surprisingly little. An <span class="hl">umbrella policy</span> adds a million dollars or so on top, often for a few hundred a year.</p>
+  <p><strong>Life insurance</strong> is for people who depend on your pay. No dependents, usually no need. <span class="hl">Term life</span> covers you for a set period, say 20 years, and is cheap. <span class="hl">Whole life</span> mixes insurance with a savings plan, costs many times more for the same cover, and pays the seller a large commission. For most families the simple kind does the job, and the difference can go into the accounts from the next lesson. There are special cases, in estates and businesses. If someone says that you're one, ask how they're paid.</p>
+
+  <div class="mcq" data-id="ins-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A 30-year-old with two small children and a mortgage wants protection if she dies early. What fits, by the reasoning in this lesson?</p>
+    <div class="choices">
+      <button type="button" data-why="That makes it cheap. It doesn't make it unnecessary.">No insurance: she's young and healthy</button>
+      <button type="button">A 20- to 25-year term policy large enough to replace her income</button>
+      <button type="button" data-why="For the same money she'd get far less cover, just when the family needs most.">A whole life policy that also builds savings</button>
+      <button type="button" data-why="Terrible as it is to think about, nobody depends on their income.">A policy for each of the children</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who would lose what, and for how long?</details>
+    <div class="solution" hidden><p><strong>Term life.</strong> When the children are grown and the house is paid for, the need is gone, and so is the policy.</p></div>
+  </div>
+
+  <h2 id="insurer">How insurers think</h2>
+  <p>Two ideas from stage 7 explain most of what seems odd about insurance. <strong>Adverse selection</strong>: the people who most want a policy are the ones most likely to need it. So insurers ask questions, or sell to whole groups at once, which is why coverage through an employer needs no medical exam. <strong>Moral hazard</strong>: people who are covered may take less care. So they leave you a share of the loss, which is the deductible.</p>
+  <p>They also hate losses that happen <em>together</em>. A burned house is one claim. A hurricane is 50,000 on the same day, and the pool doesn't help, because everyone in it is wet. That's correlation, and it's why flood cover in the United States comes mostly from a government program, and why home insurance has become expensive or hard to get in parts of Florida and California.</p>
+
+  <div class="mcq" data-id="ins-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Why do insurers hesitate to sell flood insurance to only those people who ask for it?</p>
+    <div class="choices">
+      <button type="button" data-why="They're calculated all the time.">Floods are too rare to calculate</button>
+      <button type="button">Those who ask mostly live where floods are likely, and they all flood at once</button>
+      <button type="button" data-why="It's hard to fake one.">People lie about floods</button>
+      <button type="button" data-why="It is. That's a matter of price.">Water damage is hard to repair</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which two problems from the credit lesson are these?</details>
+    <div class="solution" hidden><p><strong>Adverse selection, and correlation.</strong> A lender and an insurer face the same two enemies, and so does anyone who sells a promise.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Houston, 2017</h3>
+    <p>In August 2017 Hurricane Harvey stopped over Houston and rained for four days, in places more than a meter. Well over 100,000 homes were flooded. By most estimates, around 80% of them had no flood insurance.</p>
+    <p>Many owners found out from their insurer, on the phone, standing in the mud. They had insurance. They'd paid it for decades. But like nearly all American home policies, theirs excluded floods. That was in the document, and flood cover had to be bought separately. Banks require it only inside the official high-risk zones, and a large share of the flooded homes lay outside them. People had taken "not required" to mean "not needed".</p>
+    <p>Government grants for those without insurance came to a few thousand dollars for a typical household. Flood policies paid over $100,000 on average. The premium outside the risk zones had been around $500 a year. If you own or rent a home, take twenty minutes this week and read only the page called "Exclusions".</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Insure what would ruin you. Carry what would only annoy you.</li>
+    <li>On average insurance costs you money. You're buying off the worst case.</li>
+    <li>Read the exclusions and the maximum before the price.</li>
+    <li>Deductible: extra loss divided by yearly saving gives the years to break even.</li>
+    <li>Your ability to earn is probably your largest possession.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="ins-c1" data-answer="1050|$1050">
+    <span class="qtag">Challenge</span>
+    <p class="q">Plan A costs $200 a month and has an out-of-pocket maximum of $3,000. Plan B costs $100 a month and has a maximum of $6,250, and your employer puts $1,000 a year into an account for you to use on medical costs. In a terrible year, when you reach the maximum, how many dollars more does plan B cost you?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>For each plan: a year of premiums, plus the maximum, minus what you're given.</details>
+    <div class="solution" hidden><p><strong>$1,050.</strong> A: 2,400 + 3,000 = 5,400. B: 1,200 + 6,250 − 1,000 = 6,450.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="ins-c2" data-answer="360|$360">
+    <span class="qtag">Challenge</span>
+    <p class="q">A $30,000 car has a 2% chance each year of being destroyed. Insurance against it costs $960 a year. On average, how many dollars a year do you lose by insuring it?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the expected loss?</details>
+    <div class="solution" hidden><p><strong>$360.</strong> 960 − 600. Whether that's worth it depends on you and not on the car. If losing $30,000 would leave you unable to get to work, it's cheap. If you could buy another tomorrow, you'd save $360 a year by carrying the risk. As people get wealthier, they should need <em>less</em> of this kind of insurance, and most forget to cancel it.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-insurance">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Benefits, retirement accounts, and equity</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://content.naic.org/consumer" target="_blank" rel="noopener">National Association of Insurance Commissioners: consumers</a><span>Neutral guides to each type, from the state regulators.</span></li>
+      <li><a href="https://www.floodsmart.gov/" target="_blank" rel="noopener">FloodSmart.gov</a><span>The government's flood insurance program.</span></li>
+      <li><a href="https://www.healthcare.gov/glossary/" target="_blank" rel="noopener">HealthCare.gov: glossary</a><span>Deductible, coinsurance, and the rest, in plain words.</span></li>
+      <li><a href="https://openstax.org/books/principles-economics-3e/pages/16-2-insurance-and-imperfect-information" target="_blank" rel="noopener">OpenStax: Insurance and imperfect information</a><span>Why insurance markets work the way they do.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('is', { l: v => '$' + v + 'k', p: v => v + '%', c: v => '$' + v.toLocaleString('en-US'), w: v => '$' + v + 'k' }, ({ l, p, c, w }, el) => {
+      const expected = l * 1000 * p / 100, worst = Math.min(l * 1000, 1e9), share = l / w;
+      bars(el, { label: 'Yearly cost on average and at worst', left: 124, items: [['Average, carried', expected, BLUE], ['Average, insured', c, PEACH], ['Worst, carried', worst, ORANGE], ['Worst, insured', c, PEACH]] });
+      return `On average a year costs ${usd(expected)} if you carry the risk, and ${usd(c)} insured. Insurance costs you ${usd(c - expected)} a year ${c >= expected ? 'more' : 'less, which no insurer would offer for long'}.<br>${share >= 1 ? '<strong>But this loss is larger than everything you own.</strong> Insure it.' : share > .25 ? `The loss would take ${Math.round(share * 100)}% of what you own. Most people would insure that.` : share > .05 ? `It would take ${Math.round(share * 100)}% of what you own. A close call.` : `It would take ${Math.max(1, Math.round(share * 100))}% of what you own. <strong>Carry it yourself</strong>, and keep the difference.`}`;
+    });
+  })();
+</script>
+</body>
+</html>
