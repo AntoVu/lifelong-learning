@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why beating the market is hard | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .bt-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .bt-ctl input { width: 100%; accent-color: var(--ink); }
+  .bt-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .bt-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .bt-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .bt-ctl span { grid-column: 2; } }
+  .bt-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 6: Investing, lesson 5 of 7</div>
+    <h1>Why beating the market is hard</h1>
+    <p class="lede">A magazine cover shows a fund manager who has beaten the market ten years in a row. He must know something. Now imagine 1,024 people flipping coins, once a year. After ten years, about one of them has flipped heads every time, and a magazine would put him on the cover. The question isn't whether winners exist. It's whether there are more of them than luck would give us. People have been counting for 25 years, and the answer is quite clear.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bt-title">
+    <h2 id="bt-title" style="margin-top:0">Coin-flipping managers</h2>
+    <div class="try">Every manager has the same chance of beating the market each year. At 50% it's pure luck. See how many "stars" appear with no skill at all. Then subtract their fees, or give them a little real skill. Nothing is graded.</div>
+    <div class="bt-ctl">
+      <label for="bt-n">Number of managers</label><input type="range" id="bt-n" min="100" max="5000" step="100" value="1000"><span id="bt-n-v"></span>
+      <label for="bt-p">Chance to win a year, %</label><input type="range" id="bt-p" min="35" max="65" step="1" value="50"><span id="bt-p-v"></span>
+      <label for="bt-y">Years in a row</label><input type="range" id="bt-y" min="1" max="15" step="1" value="10"><span id="bt-y-v"></span>
+    </div>
+    <div id="bt-chart" style="margin-top:.8rem"></div>
+    <div class="bt-out" id="bt-out" aria-live="polite"></div>
+  </section>
+
+  <p>With enough managers, luck alone produces heroes. And from outside, you can't tell a hero from a lucky one. After ten years, neither can they.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain why prices usually contain what's publicly known.</li>
+      <li>Estimate how many winners luck alone would produce.</li>
+      <li>Spot survivorship bias in a list of results.</li>
+      <li>Say what the evidence shows about professional managers, and what follows from it.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#price">What a price knows</a></li>
+      <li><a href="#luck">Counting the lucky ones</a></li>
+      <li><a href="#dead">The ones that vanished</a></li>
+      <li><a href="#so">So what?</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="price">What a price knows</h2>
+  <p>You read that a company has invented a wonderful battery. You buy its shares at once. Who sold them to you? Very likely a computer belonging to a firm that read the same news 0.2 seconds after it was published. The price had already moved.</p>
+  <p>The idea that prices quickly take in all public information is called the <span class="hl">efficient market hypothesis</span>. It doesn't say that prices are <em>right</em>. The story of the year 2000 shows that they can be wildly wrong. It says that they're <em>hard to beat</em>, because thousands of clever, well-equipped people are already trying, and each mistake they find disappears as they trade on it.</p>
+  <p>So for every trade, ask: <em>what do I know that the person selling to me doesn't?</em> "It's a great company" isn't an answer. Everyone knows that it's great, and it's priced accordingly. To gain, you have to be right about something that the market has <em>wrong</em>.</p>
+
+  <div class="mcq" data-id="bmk-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A company announces that its profit rose by 30%, and its shares <em>fall</em> by 8%. What's the most likely reason?</p>
+    <div class="choices">
+      <button type="button" data-why="Possible. It isn't the first explanation to try.">Investors made a mistake</button>
+      <button type="button">People had expected more than 30%, and that was already in the price</button>
+      <button type="button" data-why="It's nearly all that matters, in the long run.">Profit doesn't matter for shares</button>
+      <button type="button" data-why="Rarely.">Somebody is cheating</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did the price already assume, the day before?</details>
+    <div class="solution" hidden><p><strong>They'd expected more.</strong> Prices move on <em>surprises</em>, and not on news. It's why "good company" and "good investment" are two questions.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bmk-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A colleague bought a share on a tip, and it doubled. What does that tell you about his skill?</p>
+    <div class="choices">
+      <button type="button" data-why="With one try, you can't know.">He has a talent for it</button>
+      <button type="button">Hardly anything: one result can't separate skill from luck</button>
+      <button type="button" data-why="Then it would be a crime, and still not a skill.">The tip came from an insider</button>
+      <button type="button" data-why="You'd be paying for the last one.">You should ask him for the next one</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many of his other tips has he told you about?</details>
+    <div class="solution" hidden><p><strong>Hardly anything.</strong> And people mention the ones that worked. You'd need to see all his trades, over many years, compared with an index.</p></div>
+  </div>
+
+  <h2 id="luck">Counting the lucky ones</h2>
+  <p>If each year is a coin toss, then the chance of ten wins in a row is 1 in 1,024. There are several thousand funds in the United States. So we should <em>expect</em> a handful of perfect ten-year records from nothing at all.</p>
+  <p>You know this from testing software and from statistics. It's the <span class="hl">multiple comparisons</span> problem: try enough things, and something will look significant. The right question isn't "Is this record impressive?" It's "How many records like it would there be with no skill anywhere?"</p>
+  <p>One way to check is to see whether the winners go on winning. If it's skill, this year's top quarter should be near the top again. S&amp;P has published this count for years, and it's close to what chance would give, often less. The best funds of one five-year period are nearly a random selection in the next.</p>
+
+  <div class="problem" data-id="bmk-p1" data-answer="4">
+    <span class="qtag">Practice 1</span>
+    <p class="q">There are 4,000 funds. Suppose that each has a 50% chance of beating the market each year, by pure luck. How many would you expect to win ten years in a row? (Whole number. A chance of 1 in 1,024.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>4,000 / 1,024.</details>
+    <div class="solution" hidden><p><strong>4.</strong> You'd read interviews with all four. Each would have a theory of why it worked, and would believe it.</p></div>
+  </div>
+
+  <div class="mcq" data-id="bmk-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A newsletter shows you that it has predicted the market's direction correctly six weeks in a row. What's a possible trick?</p>
+    <div class="choices">
+      <button type="button" data-why="That's what they'd like you to think.">It has a very good computer model</button>
+      <button type="button">They sent different predictions to 6,400 people, and you're one of the 100 who got only correct ones</button>
+      <button type="button" data-why="Six in a row is 1 in 64. It happens all the time.">They got lucky, and that's impossible</button>
+      <button type="button" data-why="It never is, in advance.">The market was easy to predict</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What did the other people receive?</details>
+    <div class="solution" hidden><p><strong>The classic mailing scam.</strong> Half get "up", half "down", and only those who got a correct one hear from them again. Fund companies do a gentle version of it: they start many small funds, close the bad ones, and advertise the one that worked.</p></div>
+  </div>
+
+  <h2 id="dead">The ones that vanished</h2>
+  <p>Suppose you look up all the share funds that exist today, and find that their average 20-year return beats the index. It's true, and worthless. Where are the funds that started 20 years ago and did badly? Closed, or merged into better ones, with their records deleted. This is <span class="hl">survivorship bias</span>: you only see the ones who came back.</p>
+  <p>You've met it before: a lender who only sees approved loans, and successful founders who all "dropped out and believed in themselves". When you see any list of winners, ask who isn't on it.</p>
+  <p>S&amp;P's <span class="hl">SPIVA</span> reports count the dead as well. Of the American large-company funds that existed 20 years earlier, only about a third were still there at the end. In any one year, a majority usually trails the index: 65% in 2024, and 79% in 2025. Over 20 years, it's about nine in ten.</p>
+
+  <div class="problem" data-id="bmk-p2" data-answer="5|5%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">100 funds start. 60 are closed within 15 years, all of them after poor results. Of the 40 that remain, 5 beat the index. A brochure says, "One in eight of our funds beats the index." What is the true percentage, of all the funds that started?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>5 out of how many?</details>
+    <div class="solution" hidden><p><strong>5%.</strong> The brochure divides by the survivors: 5 / 40 = 12.5%. Both numbers are correct. Only one answers your question, which is: if I pick one now, what are my chances?</p></div>
+  </div>
+
+  <div class="mcq" data-id="bmk-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Why does the share of funds that trail the index get <em>larger</em> over longer periods?</p>
+    <div class="choices">
+      <button type="button" data-why="It isn't about people getting worse.">Managers get worse with age</button>
+      <button type="button">Luck evens out over time, while the fee is charged every year</button>
+      <button type="button" data-why="It doesn't choose.">The index gets better at choosing</button>
+      <button type="button" data-why="It plays a small part.">Older funds are larger</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What averages out, and what adds up?</details>
+    <div class="solution" hidden><p><strong>Luck cancels, and costs add up.</strong> Before costs, all investors together <em>are</em> the market, so the average active dollar must earn the market's return. After costs, it must earn less. That isn't a study. It's arithmetic.</p></div>
+  </div>
+
+  <h2 id="so">So what?</h2>
+  <p>None of this says that skill doesn't exist. Some people have clearly beaten the market for decades. But you can hardly recognize them in advance, their best funds are usually closed to you, and they charge for it.</p>
+  <p>What follows, for most people: buy the whole market, cheaply, and spend the saved time on something that you can influence, such as your work. If you'd like to pick shares because it's interesting, do it with a small part, say 5%, and write down <em>beforehand</em> why, and what would prove you wrong. After five years, compare it honestly with an index fund, including the hours.</p>
+  <p>One worry you'll hear is that if everybody bought index funds, nobody would check prices. True, in the extreme. We're far from that: a small number of active traders is enough to keep prices honest, and they get paid for it whenever they're right.</p>
+
+  <div class="mcq" data-id="bmk-q5" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which statement does the evidence support?</p>
+    <div class="choices">
+      <button type="button" data-why="Some do, and a few of them probably through skill.">Nobody can beat the market</button>
+      <button type="button" data-why="In 2024 about a third of large-company funds beat the index.">Active funds are always worse in every year</button>
+      <button type="button">Most active funds trail the index over long periods, and it's very hard to pick the exceptions in advance</button>
+      <button type="button" data-why="They fall exactly as much as the market does.">Index funds can't lose money</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one is neither too strong nor too weak?</details>
+    <div class="solution" hidden><p><strong>Most trail, and the exceptions are hard to find beforehand.</strong> The last part matters most. Finding them afterward is easy, and it's what every advertisement does.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The fund that beat the market for fifteen years</h3>
+    <p>From 1991 to 2005 a fund run by a manager named Bill Miller at Legg Mason beat the S&amp;P 500 every calendar year: fifteen in a row, longer than anyone else. Magazines called him the greatest money manager of the age. Billions of dollars flowed into the fund, most of them near the end.</p>
+    <p>He was open about how much luck it took. He pointed out himself that the streak depended on the calendar. Measured from any other month, it would have been broken several times. Then, in the crisis, he bought the shares of falling banks. In 2008 the fund lost 55%, much more than the index. So much was lost, on so much money, that the fund gave back much of what it had gained over the market in all those years.</p>
+    <p>Because most investors had arrived late, the average dollar in the fund did far worse than the average <em>year</em>. A physicist later calculated how likely it was that somebody, among the thousands of managers and over a few decades, would have such a streak through luck alone. It came out at about three in four.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A price already contains what everybody knows. You gain only by being right where the market is wrong.</li>
+    <li>Among thousands of tries, luck alone makes heroes. Ask how many you'd expect.</li>
+    <li>Ask who is missing from every list of winners.</li>
+    <li>Costs add up, and luck doesn't. So the longer the period, the fewer active funds win.</li>
+    <li>It's not that nobody can. It's that you can't tell who, in advance.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="bmk-c1" data-answer="99|99%|98.6|98.6%">
+    <span class="qtag">Challenge</span>
+    <p class="q">There are 4,400 funds, and each has a chance of 1 in 1,024 of ten straight wins by pure luck. The chance that <em>none</em> of them does it is about 1.4%. What is the chance that at least one does, in percent? (Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>It's everything else.</details>
+    <div class="solution" hidden><p><strong>99%.</strong> 100 − 1.4 = 98.6. So a perfect ten-year record <em>somewhere</em> is almost certain without any skill in the world. Seeing one tells you nothing. If you'd named the fund ten years ago, it would be another matter.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="bmk-c2" data-answer="1600|$1600">
+    <span class="qtag">Challenge</span>
+    <p class="q">All investors together earn the market's return before costs. Half of the money is in index funds that charge 0.05%, and half is run actively at 0.85%. By how many dollars a year does the average active investor with $200,000 trail the average index investor?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Before costs, what must the average active dollar earn?</details>
+    <div class="solution" hidden><p><strong>$1,600.</strong> Together they are the market, and the index half earns the market's return, so the active half must too, before costs. After costs, the difference is 0.80%. No data was needed. Every active investor who does better than that is paid for by another who does worse.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-beating">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Your own worst enemy</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.spglobal.com/spdji/en/research-insights/spiva/" target="_blank" rel="noopener">S&amp;P: SPIVA reports</a><span>The counts, updated twice a year, dead funds included.</span></li>
+      <li><a href="https://www.nobelprize.org/prizes/economic-sciences/2013/popular-information/" target="_blank" rel="noopener">Nobel Prize 2013: Trendspotting in asset markets</a><span>Eugene Fama and Robert Shiller shared a prize for opposite halves of this lesson.</span></li>
+      <li><a href="https://web.stanford.edu/~wfsharpe/art/active/active.htm" target="_blank" rel="noopener">William Sharpe: The arithmetic of active management</a><span>Two pages. The argument that the average must lose.</span></li>
+      <li><a href="https://oyc.yale.edu/economics/econ-252" target="_blank" rel="noopener">Yale ECON 252: Financial Markets</a><span>The lectures on efficient markets, by someone who doubts them.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('bt', { n: v => num(v), p: v => v + '%', y: v => v }, ({ n, p, y }, el) => {
+      const left = Array.from({ length: y + 1 }, (_, k) => n * (p / 100) ** k), last = left[y], some = 1 - (1 - (p / 100) ** y) ** n;
+      columns(el, { label: 'Managers with a perfect record', xl: 'years in a row', f: v => num(v), items: left.map((v, k) => [k, v, k === y ? 'var(--hl)' : BLUE]) });
+      return `After ${y} year${y > 1 ? 's' : ''}, about <strong>${last >= 10 ? num(last) : last >= .1 ? last.toFixed(1) : 'none'}</strong> of ${num(n)} still ha${last >= .95 && last < 1.05 ? 's' : 've'} a perfect record.<br>Chance that at least one does: <strong>${some > .995 ? 'over 99' : some < .01 ? 'under 1' : Math.round(some * 100)}%</strong>.${p === 50 ? ' With no skill anywhere.' : p < 50 ? ' And they\'re worse than a coin, as after high fees.' : ' With a real edge, there are more. Look how many you\'d have to track, to notice.'}`;
+    });
+  })();
+</script>
+</body>
+</html>
