@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valuing a business from its cash | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .dc-ctl { display: grid; grid-template-columns: 12rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .dc-ctl input { width: 100%; accent-color: var(--ink); }
+  .dc-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .dc-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .dc-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .dc-ctl span { grid-column: 2; } }
+  .dc-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 9: What a company is worth, lesson 3 of 6</div>
+    <h1>Valuing a business from its cash</h1>
+    <p class="lede">What's a company worth? There's one honest answer: all the cash it will ever give its owners, in today's money. That answer needs a forecast of the entire future, which nobody has. So every valuation is a story with numbers in it. The method in this lesson doesn't remove the story. It makes you write it down, one assumption at a time, where other people can see which one is doing the work.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="dc-title">
+    <h2 id="dc-title" style="margin-top:0">Value a company</h2>
+    <div class="try">It produces $100 million of free cash flow this year. Growth lasts ten years, and after that it slows down forever. The last bar is everything after year ten. Change one thing by one point, and see how much the value moves. Nothing is graded.</div>
+    <div class="dc-ctl">
+      <label for="dc-g">Growth for ten years</label><input type="range" id="dc-g" min="-5" max="30" step="1" value="10"><span id="dc-g-v"></span>
+      <label for="dc-r">Discount rate</label><input type="range" id="dc-r" min="6" max="16" step="0.5" value="9"><span id="dc-r-v"></span>
+      <label for="dc-t">Growth after that, forever</label><input type="range" id="dc-t" min="0" max="4.5" step="0.5" value="3"><span id="dc-t-v"></span>
+    </div>
+    <div id="dc-chart" style="margin-top:.8rem"></div>
+    <div class="dc-out" id="dc-out" aria-live="polite"></div>
+  </section>
+
+  <p>More than half of the value lies beyond year ten, in years about which nobody knows anything. And one point on the discount rate moves the answer by 15 to 20%. Keep that in mind when somebody shows you a value with a decimal place.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Build a discounted cash flow valuation from its four parts.</li>
+      <li>Work out a terminal value, and say why it matters so much.</li>
+      <li>Get from the value of the business to the value of a share.</li>
+      <li>Read a valuation by asking what story it tells.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#parts">Four parts</a></li>
+      <li><a href="#terminal">Everything after</a></li>
+      <li><a href="#share">From the business to a share</a></li>
+      <li><a href="#honest">How to use it honestly</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="parts">Four parts</h2>
+  <p>A <span class="hl">discounted cash flow</span> valuation, or DCF, is the NPV of a whole company:</p>
+  <ol>
+    <li><strong>Free cash flow today</strong>, from stage 2: cash from operations, minus investment.</li>
+    <li><strong>Growth</strong> over the next five to ten years. This is the story.</li>
+    <li><strong>The discount rate</strong>, from the last lesson.</li>
+    <li><strong>The terminal value</strong>: everything after the forecast ends.</li>
+  </ol>
+  <p>Growth deserves the most suspicion. Hardly any company grows by more than 20% a year for ten years. One with $1 billion of revenue that did would have $6.2 billion at the end. That has to come from somewhere: how large is the market, and who loses what this company gains? A growth rate without such a story is only a number that somebody liked.</p>
+
+  <div class="problem" data-id="dcv-p1" data-answer="200|$200|200m|$200m|200million|$200million|200000000|$200000000">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A company will pay its owners $110 million in one year and $121 million in two years, and then close. At a discount rate of 10%, what is it worth today, in millions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Discount each one.</details>
+    <div class="solution" hidden><p><strong>$200 million.</strong> 100 + 100. That's a whole DCF. The rest is longer lists and harder guesses.</p></div>
+  </div>
+
+  <div class="mcq" data-id="dcv-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A banker's model has a company growing 25% a year for ten years, "in line with last year". What do you ask first?</p>
+    <div class="choices">
+      <button type="button" data-why="It probably is.">"Is the spreadsheet correct?"</button>
+      <button type="button">"That's over nine times as large. Which customers is it, and who loses them?"</button>
+      <button type="button" data-why="Then you're arguing about a digit.">"Can we use 24%?"</button>
+      <button type="button" data-why="That it should be 30%.">"What does the chief executive think?"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does 1.25 to the tenth power come to?</details>
+    <div class="solution" hidden><p><strong>Turn the rate into a world.</strong> 1.25<sup>10</sup> = 9.3. Say it in customers and in market share, and everyone in the room can judge it.</p></div>
+  </div>
+
+  <h2 id="terminal">Everything after</h2>
+  <p>You can't forecast every year forever. After year ten, assume that cash grows slowly and steadily for good. From stage 4 you know the formula for payments forever. With growth it becomes:</p>
+  <p style="text-align:center" class="mono">terminal value = next year's cash / (discount rate − growth)</p>
+  <p>That's the value <em>at the end of year ten</em>. Discount it back to today like anything else.</p>
+  <p>Look at the denominator. At 9% minus 3% it's 6%. If you change the growth to 4%, it's 5%, and the value rises by a fifth. And the long-term growth can't be higher than the growth of the whole economy, or the company would one day <em>be</em> the economy. 2 to 3% is a normal ceiling. If you see 5%, someone needed a higher number.</p>
+
+  <div class="problem" data-id="dcv-p2" data-answer="10000|$10000|10000m|$10000m|10000million|$10000million|10000000000|$10000000000|10b|$10b|10billion|$10billion">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In year 11 a company is expected to produce $500 million of cash, growing by 3% a year after that. At a discount rate of 8%, what is the terminal value at the end of year ten, in millions of dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>500 / (0.08 − 0.03).</details>
+    <div class="solution" hidden><p><strong>$10,000 million</strong>, or $10 billion. With a discount rate of 9% it'd be $8.3 billion. That still has to be divided by 1.08<sup>10</sup> = 2.16 to get today's value.</p></div>
+  </div>
+
+  <div class="mcq" data-id="dcv-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A model says that 85% of a company's value is terminal value. What does it tell you?</p>
+    <div class="choices">
+      <button type="button" data-why="It's normal for a fast-growing company.">The model is broken</button>
+      <button type="button">Almost everything depends on what happens after the detailed forecast ends</button>
+      <button type="button" data-why="It may be wonderful. It's uncertain, though.">The company is a bad investment</button>
+      <button type="button" data-why="They hardly matter, either way.">The first ten years were forecast badly</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which part of the spreadsheet deserves your time?</details>
+    <div class="solution" hidden><p><strong>Look after year ten.</strong> People polish the first five years, because they feel that they know something about them. The value is somewhere else.</p></div>
+  </div>
+
+  <h2 id="share">From the business to a share</h2>
+  <p>The DCF gives the value of the whole business, to lenders and owners together. It's called <span class="hl">enterprise value</span>. For the owners' part:</p>
+  <p style="text-align:center" class="mono">equity value = enterprise value − debt + cash</p>
+  <p>Then divide by the number of shares, and count the options and RSUs that will become shares, too. Companies that pay heavily in stock have many of those.</p>
+  <p>Now compare with the market price. If your value is $60 and the share costs $40, there are two possibilities. The market is wrong, or you are. Start with the second. A useful trick is to run the model <em>backward</em>: which growth rate would make the value equal to today's price? Then ask whether you believe that. It turns "Is it worth $40?" into "Will it grow 12% a year for ten years?", and that's a question you can think about.</p>
+
+  <div class="problem" data-id="dcv-p3" data-answer="36|$36">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A business is worth $4 billion. It has $700 million of debt and $300 million of cash. There are 90 million shares, and 10 million more will come from options and RSUs. What is the value per share, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Owners' part first. Then all the shares.</details>
+    <div class="solution" hidden><p><strong>$36.</strong> 3,600 / 100. If you'd forgotten the 10 million, you'd have said $40, and paid 11% too much.</p></div>
+  </div>
+
+  <div class="mcq" data-id="dcv-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Running the model backward, you find that today's price needs 30% growth a year for ten years. What have you learned?</p>
+    <div class="choices">
+      <button type="button" data-why="It's what the price assumes, and not what will happen.">The share will grow by 30% a year</button>
+      <button type="button">What you'd have to believe in order to buy it</button>
+      <button type="button" data-why="It has answered a different and better question.">The model is wrong</button>
+      <button type="button" data-why="Only if you expect <em>more</em> than 30%.">It's a good time to buy</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>If everything goes exactly as the price expects, what do you earn?</details>
+    <div class="solution" hidden><p><strong>What you'd have to believe.</strong> And if it happens, you earn just the discount rate. For more than that, it has to do even better.</p></div>
+  </div>
+
+  <h2 id="honest">How to use it honestly</h2>
+  <p>Because a small change moves everything, a DCF can be made to say nearly anything. In a bank, the price is sometimes agreed first, and the model second. Three habits help:</p>
+  <ul>
+    <li><strong>Give a range.</strong> A table of values for different growth and discount rates says "somewhere between 30 and 55", which is honest.</li>
+    <li><strong>Tell the story first</strong>, in words, and then turn each sentence into a number.</li>
+    <li><strong>Demand a <span class="hl">margin of safety</span>.</strong> If you think it's worth 60, buy at 40. The gap is there for everything that you got wrong.</li>
+  </ul>
+  <p>If you interview at a bank, you'll be asked: "Walk me through a DCF." You now have the answer in four sentences: forecast free cash flow, add a terminal value, discount both at the WACC, then subtract debt, add cash, and divide by the shares.</p>
+
+  <div class="mcq" data-id="dcv-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Two analysts value the same company at $25 and $70 a share. Both models are free of errors. What's the best next step?</p>
+    <div class="choices">
+      <button type="button" data-why="It's the average of two stories, and it's nobody's story.">Take the average, $47.50</button>
+      <button type="button">Compare the assumptions, and find the one or two that cause the difference</button>
+      <button type="button" data-why="Perhaps they're only more experienced in telling it.">Trust the more experienced one</button>
+      <button type="button" data-why="The disagreement is the useful part.">Give up on models</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What do the models force each of them to write down?</details>
+    <div class="solution" hidden><p><strong>Find the assumption.</strong> It'll turn out that one believes in 20% growth and the other in 8%. Now you have something to investigate. That's what the method is for.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Two values for Uber, 2014</h3>
+    <p>In June 2014 private investors put money into Uber at a price that valued it at about $17 billion. Aswath Damodaran, a professor in New York and perhaps the best-known teacher of valuation, published his own estimate the same month: $5.9 billion. He wrote down every step. The world market for taxis and cars for hire was about $100 billion a year, and he gave Uber 10% of it.</p>
+    <p>Bill Gurley, one of Uber's early investors, replied in public. The spreadsheet was fine, he said, and the story was too small. If it's cheap and easy enough, people who never take taxis will use it, and some will give up their car. Then the market isn't $100 billion. It might be ten times that. Damodaran thanked him, put the larger story into the same model, and showed that it gave a value of over $50 billion.</p>
+    <p>Both used the same arithmetic. In May 2019 Uber sold shares to the public at a value of about $80 billion, so the larger story had been closer. It then took until 2023 to earn its first yearly profit from its own operations. Notice how the two of them argued: over the size of a market, in public and politely, and not over a decimal place.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>A company is worth its future cash in today's money. The rest is assumptions.</li>
+    <li>Growth needs a story: which customers, and who loses them?</li>
+    <li>Terminal value = next year's cash / (rate − growth), and it's usually most of the total.</li>
+    <li>Enterprise value − debt + cash = the owners' part. Count all the shares.</li>
+    <li>Run it backward, to see what a price wants you to believe.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="dcv-c1" data-answer="25|25%">
+    <span class="qtag">Challenge</span>
+    <p class="q">Next year's cash is $300 million, and grows by 3% a year forever. The discount rate falls from 9% to 7.8%. By what percent does the value rise? (Whole number.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>300 / 0.06, and then?</details>
+    <div class="solution" hidden><p><strong>25%.</strong> $5,000 million becomes $6,250 million. A change of 1.2 points, on a number that two careful people could easily disagree about, is worth $1.25 billion.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="dcv-c2" data-answer="20|$20|20b|$20b|20billion|$20billion|20000000000|$20000000000">
+    <span class="qtag">Challenge</span>
+    <p class="q">A startup's investors say it's worth $5 billion today. They want a return of 20% a year, and will sell in about 7.6 years, when mature companies like it are valued at 5 times revenue. The company needs no more money. How many billions of dollars must it be worth when they sell? (By then, 1.2 to that power is 4.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does $5 billion have to become?</details>
+    <div class="solution" hidden><p><strong>$20 billion</strong>, which at 5 times revenue means $4 billion of revenue a year. Now you can ask a real question: how many customers, at what price, is $4 billion? For $1,000 a year each, four million. This is the quickest way there is to test a startup's valuation, and it's how you'll look at an offer of shares in one.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-dcf">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Valuing by comparison</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://aswathdamodaran.blogspot.com/2014/06/a-disruptive-cab-ride-to-riches-uber.html" target="_blank" rel="noopener">Aswath Damodaran: A disruptive cab ride to riches</a><span>The original valuation of Uber, with every assumption.</span></li>
+      <li><a href="https://abovethecrowd.com/2014/07/11/how-to-miss-by-a-mile-an-alternative-look-at-ubers-potential-market-size/" target="_blank" rel="noopener">Bill Gurley: How to miss by a mile</a><span>The reply. One of the best business arguments ever published.</span></li>
+      <li><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/webcastvalonline.htm" target="_blank" rel="noopener">Aswath Damodaran: Valuation, online</a><span>A complete university course, for free.</span></li>
+      <li><a href="https://openstax.org/details/books/principles-finance" target="_blank" rel="noopener">OpenStax: Principles of Finance</a><span>For the basics behind it.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('dc', { g: v => (v < 0 ? '−' + -v : v) + '%', r: v => v + '%', t: v => v + '%' }, ({ g, r, t }, el) => {
+      const value = (g, r, t) => { let c = 100, sum = 0; const each = []; for (let k = 1; k <= 10; k++) { c *= 1 + g / 100; const pv = c / (1 + r / 100) ** k; each.push(pv); sum += pv; } const rest = c * (1 + t / 100) / ((r - t) / 100) / (1 + r / 100) ** 10; return { each, rest, total: sum + rest }; };
+      const v = value(g, r, t), up = r - t > 1.01 ? value(g, r - 1, t).total : null, down = value(g, r + 1, t).total;
+      columns(el, { label: 'Value today of each year\'s cash', f: x => short(x * 1e6), xl: 'year', items: [...v.each.map((x, i) => [i + 1, x, BLUE]), ['after', v.rest, 'var(--hl)']] });
+      return `Value today: <strong>${short(v.total * 1e6)}</strong>, or ${(v.total / 100).toFixed(1)} times this year's cash. <strong>${Math.round(v.rest / v.total * 100)}%</strong> of it comes after year ten.<br>With a discount rate one point higher: ${short(down * 1e6)}.${up ? ` One point lower: ${short(up * 1e6)}.` : ''}`;
+    });
+  })();
+</script>
+</body>
+</html>

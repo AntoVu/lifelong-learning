@@ -142,6 +142,7 @@
     'business/8-7-stay-move-or-lead.html': 'mov-q1 mov-p1 mov-p2 mov-q2 mov-p3 mov-q3 mov-p4 mov-q4 mov-c1 mov-c2',
     'business/9-1-choosing-projects.html': 'npv-p1 npv-q1 npv-p2 npv-q2 npv-p3 npv-q3 npv-p4 npv-c1 npv-c2',
     'business/9-2-cost-of-capital.html': 'coc-p1 coc-q1 coc-p2 coc-q2 coc-p3 coc-q3 coc-q4 coc-c1 coc-c2',
+    'business/9-3-valuing-cash.html': 'dcv-p1 dcv-q1 -dcv-p2 -dcv-q2 dcv-p3 dcv-q3 dcv-q4 dcv-c1 dcv-c2',
   };
   if (typeof module !== 'undefined') module.exports = QUESTIONS;
   else root.QUESTIONS = QUESTIONS;
