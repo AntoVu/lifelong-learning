@@ -36,7 +36,7 @@
         { id: 'biz-customers', title: 'Who has the problem', href: 'business/3-1-customers.html', minutes: 45 },
         { id: 'biz-positioning', title: 'Positioning and the message', href: 'business/3-2-positioning.html', minutes: 45 },
         { id: 'biz-funnels', title: 'Channels and funnels', href: 'business/3-3-funnels.html', minutes: 45 },
-        { id: 'biz-experiments', title: 'Did the ad work?', minutes: 45 },
+        { id: 'biz-experiments', title: 'Did the ad work?', href: 'business/3-4-did-the-ad-work.html', minutes: 45 },
         { id: 'biz-sales', title: 'How large deals are sold', minutes: 45 },
         { id: 'biz-growth', title: 'Growth that feeds itself', minutes: 45 },
       ],
@@ -191,6 +191,7 @@
     'biz-customers': ['who-c1', 'who-c2'],
     'biz-positioning': ['pos-c1', 'pos-c2'],
     'biz-funnels': ['fun-c1', 'fun-c2'],
+    'biz-experiments': ['exp-c1', 'exp-c2'],
   };
 
   const COURSES = [

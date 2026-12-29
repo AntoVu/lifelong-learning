@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did the ad work? | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .xp-ctl { display: grid; grid-template-columns: 13rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .xp-ctl input { width: 100%; accent-color: var(--ink); }
+  .xp-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .xp-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .xp-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .xp-ctl span { grid-column: 2; } }
+  .xp-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 3: Marketing and sales, lesson 4 of 6</div>
+    <h1>Did the ad work?</h1>
+    <p class="lede">Sales went up 12% in the week of the campaign. The agency sends a slide with an arrow on it. But it was also the week before Christmas, a competitor's site was down, and most of those who clicked were regular customers who would have come anyway. How much of the 12% did the advertising do? There's one honest way to find out, and one company found that the answer, for tens of millions of dollars a year, was close to nothing.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="xp-title">
+    <h2 id="xp-title" style="margin-top:0">How long must the test run?</h2>
+    <div class="try">You want to know whether a new page sells better. Half of the visitors see the old one, and half the new one. Set how often people buy now, and how small an improvement you'd like to be able to see. Nothing is graded.</div>
+    <div class="xp-ctl">
+      <label for="xp-p">They buy now, %</label><input type="range" id="xp-p" min="0.5" max="20" step="0.5" value="4"><span id="xp-p-v"></span>
+      <label for="xp-l">Improvement you want to detect</label><input type="range" id="xp-l" min="2" max="50" step="1" value="10"><span id="xp-l-v"></span>
+      <label for="xp-n">Visitors per day</label><input type="range" id="xp-n" min="100" max="50000" step="100" value="2000"><span id="xp-n-v"></span>
+    </div>
+    <div id="xp-chart" style="margin-top:.8rem"></div>
+    <div class="xp-out" id="xp-out" aria-live="polite"></div>
+  </section>
+
+  <p>Halve the effect that you're looking for, and you need four times as many people. That's why small companies should test large changes, and leave the color of the button to those with a hundred million visitors.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain why "after" isn't the same as "because of".</li>
+      <li>Use a control group to find what an ad really added.</li>
+      <li>Estimate how many people a test needs.</li>
+      <li>Avoid the usual ways of fooling yourself with a test.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#after">After isn't because</a></li>
+      <li><a href="#cost">What did it really cost?</a></li>
+      <li><a href="#size">How many people?</a></li>
+      <li><a href="#fool">How tests go wrong</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="after">After isn't because</h2>
+  <p>Two things make advertising look better than it is.</p>
+  <p><strong>Something else changed.</strong> Season, weather, news, a competitor. Sales would have moved without you.</p>
+  <p><strong>The ad finds those who were going to buy.</strong> This is <span class="hl">selection</span>. Advertising systems are built to show ads to people who are likely to buy. So of course those who saw the ad buy more. It's like handing out umbrellas to people who are already walking into an umbrella shop, and taking credit for the sales.</p>
+  <p>The question that matters is: <em>what would have happened without it?</em> You can't see that for one person. But you can see it for a group, if you leave some people out <strong>at random</strong>. Those are the <span class="hl">control group</span>. The difference between the two groups is the <span class="hl">incremental</span> effect, or <span class="hl">lift</span>.</p>
+
+  <div class="mcq" data-id="exp-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">People who saw your ad bought three times as often as people who didn't. What can you conclude?</p>
+    <div class="choices">
+      <button type="button" data-why="Only if the two groups were alike to begin with.">The ad tripled sales</button>
+      <button type="button">Not much, until you know how it was decided who saw it</button>
+      <button type="button" data-why="That doesn't follow either.">The ad doesn't work</button>
+      <button type="button" data-why="It might be expensive proof that they weren't interested.">You should show it to everybody</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who gets to see an ad for running shoes?</details>
+    <div class="solution" hidden><p><strong>Not much.</strong> Those who saw it were probably already looking at running shoes. If a coin had decided, it would be a different matter.</p></div>
+  </div>
+
+  <div class="problem" data-id="exp-p1" data-answer="20|20%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You show ads to 90% of a list of people, and keep back a random 10%. Among those who saw them, 2.4% buy. In the group that was held back, 2.0% buy. By what percent did the ads raise the buying rate?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the increase, compared with 2.0?</details>
+    <div class="solution" hidden><p><strong>20%.</strong> 0.4 points on 2.0. The advertising platform will claim credit for all 2.4%. In fact five of every six buyers would have come without it.</p></div>
+  </div>
+
+  <h2 id="cost">What did it really cost?</h2>
+  <p>Take a campaign that cost $50,000, shown to 1,000,000 people. 2.4% buy: 24,000 orders. The report says, "$2.08 per order!" But without ads there would have been 20,000. So the campaign brought 4,000 extra orders, at $12.50 each. If an order leaves you $10, you lost money on the best campaign of the year.</p>
+  <p style="text-align:center" class="mono">true cost per customer = spending / (customers − customers you'd have had anyway)</p>
+  <p>It's most extreme for ads on your own name. Someone who types "Lantern login" into a search engine is on the way to you. You can pay for the first link, and it'll look like the best ad in the world.</p>
+
+  <div class="problem" data-id="exp-p2" data-answer="12.5|$12.5|12.50">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A campaign costs $50,000. 24,000 people buy, and a control group shows that 20,000 would have bought without it. What does each <em>extra</em> order cost, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many extra orders are there?</details>
+    <div class="solution" hidden><p><strong>$12.50.</strong> Six times what the report says. Both use the same data. Only one of them asked about the people who saw nothing.</p></div>
+  </div>
+
+  <div class="mcq" data-id="exp-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which ad is most likely to get credit for sales it didn't cause?</p>
+    <div class="choices">
+      <button type="button" data-why="Nobody would have come without hearing about it.">A radio ad for a new product nobody knows</button>
+      <button type="button">A search ad that appears when people type your company's name</button>
+      <button type="button" data-why="Some would have found you there anyway. But not most.">A poster at a trade fair</button>
+      <button type="button" data-why="If they buy, something must have told them.">A video shown to people who've never heard of you</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where was the person already going?</details>
+    <div class="solution" hidden><p><strong>The one on your own name.</strong> The story below is about that one.</p></div>
+  </div>
+
+  <h2 id="size">How many people?</h2>
+  <p>A test compares two rates that both wobble by chance. If 4 out of 100 buy on the old page and 6 out of 100 on the new one, it means nothing: it might be the other way round tomorrow. A useful rule of thumb for each group, for the usual standards of certainty:</p>
+  <p style="text-align:center" class="mono">people per group ≈ 16 × p × (1 − p) / d²</p>
+  <p>Here <em>p</em> is the present rate, and <em>d</em> is the difference that you want to be able to see, both as fractions. At a rate of 5%, to see an improvement of one point (to 6%): 16 × 0.05 × 0.95 / 0.0001 = 7,600 people in each group.</p>
+  <p>To see half a point, it's 30,400. The difference is squared, and squares are merciless. If you have 300 visitors a week, don't run A/B tests. Talk to five customers, and make a large change.</p>
+  <p>For the statistics behind it, see the software course's lessons on <a href="../lessons/74-probability.html">probability</a> and <a href="../lessons/78-evaluation.html">evaluation</a>.</p>
+
+  <div class="problem" data-id="exp-p3" data-answer="14400">
+    <span class="qtag">Practice 3</span>
+    <p class="q">10% of your visitors buy now. You'd like to be able to see an improvement of one percentage point. By the rule of thumb, how many people does each group need?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>16 × 0.1 × 0.9 / 0.01².</details>
+    <div class="solution" hidden><p><strong>14,400</strong> in each group, 28,800 in all. At 1,000 visitors a day, a month. Work this out <em>before</em> you start. If it takes a year, you've saved yourself a year.</p></div>
+  </div>
+
+  <h2 id="fool">How tests go wrong</h2>
+  <ul>
+    <li><strong>Peeking.</strong> You look every day, and stop when it says "significant". Chance wanders. If you look often enough, it will cross the line sooner or later. Decide on the size first, and look at the end.</li>
+    <li><strong>Many tries.</strong> With 20 variations, one will "win" at the 5% level by luck. It's the coin-flipping managers again.</li>
+    <li><strong>The wrong measure.</strong> A louder button gets more clicks, and more refunds. Measure what you really want, even if it's slower.</li>
+    <li><strong>Novelty.</strong> Regular users click on anything new for a week.</li>
+    <li><strong>Leaking groups.</strong> If a seller in group A gets more sales because a buyer in group B got fewer, nothing was gained overall.</li>
+  </ul>
+  <p>Most ideas don't work. At companies that test everything, between a third and nine tenths of changes turn out to have no effect or a bad one, though clever people were sure of each. It's the best argument for testing, and also for being gentle with colleagues whose idea lost.</p>
+
+  <div class="mcq" data-id="exp-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A test was planned for four weeks. After five days, the new version is ahead, and the tool says "95% confident". What should you do?</p>
+    <div class="choices">
+      <button type="button" data-why="That figure is only right if you look once, at the planned time.">Stop, and launch it. 95% is plenty</button>
+      <button type="button">Let it run to the end, as planned</button>
+      <button type="button" data-why="People will read the first part.">Stop, and write that it won, with a footnote</button>
+      <button type="button" data-why="You'd spoil the comparison.">Double the traffic to the winner</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What would you have done on day 5 if it had been behind?</details>
+    <div class="solution" hidden><p><strong>Let it run.</strong> If you'd only stop when you like the result, you aren't testing. (There are methods that allow you to look early. They have to be chosen beforehand.)</p></div>
+  </div>
+
+  <div class="mcq" data-id="exp-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A test shows that a pop-up raises newsletter sign-ups by 40%. What would you check before launching it?</p>
+    <div class="choices">
+      <button type="button" data-why="Later, if at all.">Whether the color can be improved</button>
+      <button type="button">Whether people who saw it buy, or come back, less often</button>
+      <button type="button" data-why="Worth checking. But suppose that it is.">Whether 40% is significant</button>
+      <button type="button" data-why="They may be making the same mistake.">Whether competitors do it too</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Is a sign-up what you want in the end?</details>
+    <div class="solution" hidden><p><strong>What it did to everything else.</strong> A pop-up is an easy way to get addresses from people who want you to go away.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>eBay turns off its ads, 2012</h3>
+    <p>eBay spent tens of millions of dollars a year on search ads, and every report said that they paid off splendidly. Three economists who worked for the company weren't sure. In March 2012 they stopped paying for ads on the word "eBay" itself on two search engines, and left them running on another. Almost nobody was lost. Someone who'd searched for "eBay" and didn't find an ad clicked on the ordinary link just below it.</p>
+    <p>Then they switched off all search ads in about a third of the United States, chosen at random, for two months, and compared. Sales hardly moved. The ads did bring in some <em>new</em> customers, and people who hadn't bought for a long time. But most of the money had gone to people who bought regularly and would have come anyway. On average, each dollar of advertising brought back far less than a dollar.</p>
+    <p>The old reports hadn't been faked. They had compared people who clicked with people who didn't, and found that those who clicked bought more. They'd been measuring the customers, and not the ads. Smaller, unknown companies may see quite different results, because nobody types in a name they've never heard. The conclusion isn't that ads don't work. It's that you don't know until you've turned them off for somebody.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>"What would have happened without it?" is the only question. A random control group answers it.</li>
+    <li>True cost = spending divided by the <em>extra</em> customers.</li>
+    <li>People per group ≈ 16 × p × (1 − p) / d². Half the effect needs four times the people.</li>
+    <li>Decide on the size before you start, look once, and measure what you really want.</li>
+    <li>Ads find people who were going to buy anyway, most of all ads on your own name.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="exp-c1" data-answer="-20000|-$20000|20k|$20k|$-20000|20000|$20000">
+    <span class="qtag">Challenge</span>
+    <p class="q">You spend $60,000 on ads, shown to 500,000 people. 3.0% of them buy, and in a control group of equal quality 2.6% do. Each order leaves you $20 after costs. What did the campaign gain or lose, in dollars? (Use a minus sign for a loss.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many extra orders? What are they worth?</details>
+    <div class="solution" hidden><p><strong>−$20,000.</strong> 0.4% of 500,000 = 2,000 extra orders, worth $40,000. The platform's report would have shown 15,000 orders worth $300,000 for $60,000, a "return of five to one". Before you argue about budgets, ask for a holdout group.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="exp-c2" data-answer="4|4times|4 times|4x">
+    <span class="qtag">Challenge</span>
+    <p class="q">Your test needs 7,600 people per group to see an improvement of one point. Your boss wants to be able to see half a point. How many times as many people does that take?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The difference is squared, in the denominator.</details>
+    <div class="solution" hidden><p><strong>4 times.</strong> 30,400 per group. A tenth of a point would take 100 times as many: 760,000 per group. When someone asks for a test of a tiny change, this multiplication is a polite way to say no.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-experiments">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>How large deals are sold</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.nber.org/papers/w20171" target="_blank" rel="noopener">Blake, Nosko, and Tadelis: Consumer heterogeneity and paid search effectiveness</a><span>The eBay study. The first pages are easy to read.</span></li>
+      <li><a href="https://experimentguide.com/" target="_blank" rel="noopener">Kohavi, Tang, and Xu: Trustworthy online controlled experiments</a><span>The standard book, by people who ran the tests at Microsoft, Google, and LinkedIn. Sample chapters are free.</span></li>
+      <li><a href="https://www.evanmiller.org/how-not-to-run-an-ab-test.html" target="_blank" rel="noopener">Evan Miller: How not to run an A/B test</a><span>Why peeking ruins a test, with numbers. And a calculator.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('xp', { p: v => v + '%', l: v => '+' + v + '%', n: v => num(v) }, ({ p, l, n }, el) => {
+      const q = p / 100, need = x => { const d = q * x / 100; return 16 * q * (1 - q) / d ** 2; }, each = need(l), days = 2 * each / n;
+      const xs = [5, 10, 15, 20, 30, 40, 50];
+      columns(el, { label: 'People needed per group', f: v => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'm' : v >= 1e4 ? num(v / 1e3) + 'k' : num(v), xl: 'improvement you want to see', items: xs.map(x => ['+' + x + '%', need(x), Math.abs(x - l) === Math.min(...xs.map(y => Math.abs(y - l))) ? 'var(--hl)' : BLUE]) });
+      return `From ${p}% to ${(p * (1 + l / 100)).toFixed(2)}%: you need about <strong>${num(Math.ceil(each / 100) * 100)} people in each group</strong>. With ${num(n)} visitors a day, that takes <strong>${days < 1 ? 'less than a day' : days > 730 ? num(days / 365) + ' years' : num(Math.ceil(days)) + ' days'}</strong>.<br>${days > 90 ? 'Too long. Test something bolder, or talk to customers.' : days < 7 ? 'Run it for at least a full week anyway. Mondays aren\'t Saturdays.' : 'Reasonable. Write down the end date now.'}`;
+    });
+  })();
+</script>
+</body>
+</html>
