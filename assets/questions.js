@@ -113,6 +113,7 @@
     'business/11-1-lasting-advantages.html': 'moa-q1 moa-p1 moa-p2 moa-q2 moa-c1 moa-c2',
     'business/11-2-testing-an-idea.html': 'tst-q1 tst-p1 tst-q2 tst-q3 tst-p2 -tst-c1 tst-c2',
     'business/11-3-plan-in-numbers.html': 'stp-q1 stp-p1 stp-p2 stp-q2 stp-p3 stp-c1 stp-c2',
+    'business/11-4-equity-and-dilution.html': 'equ-p1 equ-p2 equ-q1 equ-q2 equ-p3 -equ-c1 equ-c2',
     'business/2-1-income-statement.html': 'inc-p1 inc-q1 inc-p2 inc-q2 inc-p3 inc-p4 inc-q3 inc-q4 inc-c1 -inc-c2',
     'business/2-2-balance-sheet.html': 'bal-p1 bal-q1 bal-p2 bal-q2 bal-p3 bal-p4 bal-q3 bal-p5 bal-q4 bal-c1 -bal-c2',
     'business/2-3-cash-flow.html': 'cfs-q1 cfs-q2 cfs-p1 cfs-q3 cfs-p2 cfs-p3 cfs-q4 cfs-c1 cfs-c2',

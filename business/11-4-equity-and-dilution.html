@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funding, equity, and dilution | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .eq-ctl { display: grid; grid-template-columns: 15rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .eq-ctl input { width: 100%; accent-color: var(--ink); }
+  .eq-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .eq-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .eq-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .eq-ctl span { grid-column: 2; } }
+  .eq-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .fs { max-width: 34rem; }
+  .fs .sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 11: Strategy and starting something, lesson 4 of 7</div>
+    <h1>Funding, equity, and dilution</h1>
+    <p class="lede">"We'll give you 20,000 shares." It sounds like a lot. Is it? You can't know, and the person who said it may not know either. Of how many? What do they cost you? Who gets paid before you if the company is sold? Shares in startups have made a few employees rich, and cost many others years of lower pay. The rules aren't secret. They're only boring, so hardly anyone reads them.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="eq-title">
+    <h2 id="eq-title" style="margin-top:0">Who gets what in a sale?</h2>
+    <div class="try">Investors put money in over several rounds, and each round sells a part of the company. In a sale they may choose: their money back first, or their share of the price. Everyone else (founders and employees) divides what's left. Nothing is graded.</div>
+    <div class="eq-ctl">
+      <label for="eq-n">Rounds of investment</label><input type="range" id="eq-n" min="0" max="5" step="1" value="3"><span id="eq-n-v"></span>
+      <label for="eq-d">Sold in each round, %</label><input type="range" id="eq-d" min="5" max="35" step="1" value="20"><span id="eq-d-v"></span>
+      <label for="eq-m">Money raised in all, $ million</label><input type="range" id="eq-m" min="1" max="300" step="1" value="60"><span id="eq-m-v"></span>
+      <label for="eq-x">Sale price, $ million</label><input type="range" id="eq-x" min="1" max="1000" step="1" value="80"><span id="eq-x-v"></span>
+    </div>
+    <div id="eq-chart" style="margin-top:.8rem"></div>
+    <div class="eq-out" id="eq-out" aria-live="polite"></div>
+  </section>
+
+  <p>Look for the flat part of the line. There, the company is sold for many millions, the press congratulates, and the people who built it get nothing. It's exactly as wide as the amount raised.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Tell pre-money from post-money.</li>
+      <li>Follow a share through several rounds.</li>
+      <li>Work out who gets what in a sale.</li>
+      <li>Ask the right questions about an offer with shares or options.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#round">Selling a piece</a></li>
+      <li><a href="#stack">Who gets paid first</a></li>
+      <li><a href="#offer">Reading an offer</a></li>
+      <li><a href="#should">Should you take the money?</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="round">Selling a piece</h2>
+  <p>An investor puts in $2 million, and you agree that the company is worth $8 million <em>before</em> that. That's the <span class="hl">pre-money valuation</span>. Afterward it's worth $10 million, the <span class="hl">post-money</span>. The investor owns 2 / 10, or 20%.</p>
+  <p style="text-align:center" class="mono">investor's share = money put in / post-money valuation</p>
+  <p>How does he get them? The company creates new shares. Yours aren't taken away, but they're now a smaller part of the whole. That's <span class="hl">dilution</span>. If you had 50%, you now have 50% × 0.8 = 40%. It isn't bad in itself. 40% of $10 million is worth the same as 50% of $8 million, and now there's money to grow with.</p>
+  <p>Very early, there's often no valuation. The investor gets a <span class="hl">SAFE</span>, a promise of shares in the next round, usually with a cap on the valuation. At a post-money cap of $5 million, $500,000 become 10%. Several SAFEs add up, and many founders only notice how much they've sold when the next round comes.</p>
+
+  <div class="problem" data-id="equ-p1" data-answer="20|20%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">An investor puts in $3 million at a <em>pre-money</em> valuation of $12 million. What percentage does he own afterward?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is the company worth after the money arrives?</details>
+    <div class="solution" hidden><p><strong>20%.</strong> 3 / 15. If you'd calculated 3 / 12 = 25%, you'd have given away five points through a word. "We offer you three million at twelve" can mean either. Ask: pre or post?</p></div>
+  </div>
+
+  <div class="problem" data-id="equ-p2" data-answer="0.68|0.68%|.68|.68%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You own 1% of a startup. Two more rounds follow, which sell 20% and 15% of the company. What percentage do you own then?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Keep 80%, and then 85% of that.</details>
+    <div class="solution" hidden><p><strong>0.68%.</strong> 1 × 0.8 × 0.85. Before a sale there are often three or four more rounds. As a rough guide, expect to keep about half of your percentage from an early stage to the end.</p></div>
+  </div>
+
+  <h2 id="stack">Who gets paid first</h2>
+  <p>Investors usually hold <span class="hl">preferred shares</span>. Founders and employees have <span class="hl">common shares</span>. The most important difference is the <span class="hl">liquidation preference</span>. In a sale, holders of preferred shares may choose:</p>
+  <ul>
+    <li>get their money back first, usually 1×; <em>or</em></li>
+    <li>convert to common shares, and take their percentage like everyone else.</li>
+  </ul>
+  <p>They take whichever is more. Suppose they've put in $60 million and own half:</p>
+  <div class="table-scroll"><table class="fs"><thead><tr><th>Sold for</th><th class="num">Investors take</th><th class="num">Left for the others</th></tr></thead><tbody>
+    <tr><td>$50 million</td><td class="num">$50 million, all of it</td><td class="num">$0</td></tr>
+    <tr><td>$80 million</td><td class="num">$60 million back</td><td class="num">$20 million (25%, not 50%)</td></tr>
+    <tr><td>$120 million</td><td class="num">$60 million, either way</td><td class="num">$60 million</td></tr>
+    <tr><td>$300 million</td><td class="num">convert: $150 million</td><td class="num">$150 million</td></tr>
+  </tbody></table></div>
+  <p>It isn't a trick. Without it, a founder could take $60 million from investors for half of the company, and sell it the next day for $60 million. But it means that a high valuation with a lot of money raised isn't only good news for employees. Some contracts go further: 2× back, or money back <em>and</em> a share of the rest (<em>participating</em>). If you hear of either, ask for numbers.</p>
+
+  <div class="mcq" data-id="equ-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Company A raised $10 million, and is worth $50 million. Company B raised $200 million, and is worth $400 million. Both may be sold for $60 million if things go badly. Where would an employee's shares still be worth something?</p>
+    <div class="choices">
+      <button type="button" data-why="At $60 million, its investors take all of it.">At B: it's worth more</button>
+      <button type="button">At A: investors take $10 million or their share, and the rest is left</button>
+      <button type="button" data-why="Look at who's first in line.">At both, the same amount</button>
+      <button type="button" data-why="At A there's quite a lot left.">At neither</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who stands in front of you, and with how much?</details>
+    <div class="solution" hidden><p><strong>At A.</strong> Raising a lot also raises the bar for you. "How much has the company raised, and is it all 1× non-participating?" is a perfectly normal question.</p></div>
+  </div>
+
+  <h2 id="offer">Reading an offer</h2>
+  <p>Startups usually give employees <span class="hl">options</span>: the right to buy shares later at a price fixed today, the <span class="hl">strike price</span>. If the shares are worth more later, you keep the difference. If not, you just don't use them.</p>
+  <p>They <span class="hl">vest</span>, typically over four years, and nothing in the first (the <em>cliff</em>). If you leave after 11 months, you have none. After 24 months, you have half. Then comes the detail that costs people the most: in many contracts, you must buy within 90 days after leaving, with your own money, and perhaps with a tax bill, for shares you can't sell.</p>
+  <p>Ask for these in writing:</p>
+  <ul>
+    <li>What <strong>percentage</strong> is it, of all shares, including options (<em>fully diluted</em>)?</li>
+    <li>What's the strike price, and what did investors last pay for a share?</li>
+    <li>How much has been raised, and with what preferences?</li>
+    <li>How long do I have to buy after I leave?</li>
+    <li>How many months of money are left?</li>
+  </ul>
+  <p>In the United States, those who buy shares before they've vested have 30 days to send a form to the tax office (an <em>83(b) election</em>), and no second chance. If it could concern you, talk to a tax adviser <em>before</em> you sign, and not after.</p>
+
+  <div class="mcq" data-id="equ-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A startup offers you 20,000 options. Which answer from the recruiter helps you the most?</p>
+    <div class="choices">
+      <button type="button" data-why="Pleasant. What's the percentage?">"The founders are very generous."</button>
+      <button type="button">"There are 40 million shares fully diluted, the strike is $1, and investors last paid $4."</button>
+      <button type="button" data-why="Everything could.">"They could be worth millions."</button>
+      <button type="button" data-why="The same what?">"Everyone gets the same."</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What do you need in order to calculate?</details>
+    <div class="solution" hidden><p><strong>The three numbers.</strong> 0.05% of the company. If common shares were worth as much as preferred ones, it'd be $60,000 on paper, before dilution, before preferences, and before you know whether there'll ever be a sale. Most startups don't return anything to common shares. So treat it as a lottery ticket with better odds than most, and don't count on it for your rent.</p></div>
+  </div>
+
+  <h2 id="should">Should you take the money?</h2>
+  <p>Venture investors need a few enormous successes to make up for many failures. So once you take their money, a business that earns $2 million a year for its owners isn't a success anymore. It's a problem. They aren't bad people. It's their model, and theirs has customers too, with a deadline of about ten years.</p>
+  <p>The other ways are slower, and some are underrated: paying customers, a bank loan once there's revenue, a grant, or keeping your job for a while. A founder who sells for $5 million with 100% has more than one who sells for $50 million with 8% behind the investors.</p>
+
+  <div class="problem" data-id="equ-p3" data-answer="10|$10|10m|$10m|10million|$10million|10000000|$10000000">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Investors have put in $60 million. They own half of the company, in preferred shares with a 1× preference. The other half are common shares, and you own a quarter of those. It's sold for $100 million. How many million dollars do you get?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Investors compare 60 with 50. What's left, and what's your part of it?</details>
+    <div class="solution" hidden><p><strong>$10 million.</strong> Investors take 60, 40 is left, and you get a quarter. By percentage of the whole company (12.5%), you'd have expected 12.5 million. In this case it still ends well.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>FanDuel's founders</h3>
+    <p>FanDuel was started in Edinburgh in 2009 by five friends. People put together a team of real athletes, and won money if theirs did best that weekend. It grew into one of the best-known names in American sports. To grow, it raised more and more money, about $416 million in all, and in 2015 it was called a "unicorn", worth more than a billion.</p>
+    <p>Then came an expensive advertising war with a rival, and trouble with regulators. In 2018 the bookmaker Paddy Power Betfair took over FanDuel. The deal papers valued it at $465 million. But holders of preferred shares had the right to about the first $559 million. So nothing was left for common shares. The founders, who no longer worked there, got nothing, and neither did many employees with options.</p>
+    <p>A few weeks earlier, the Supreme Court had allowed states to legalize sports betting. Within a few years, FanDuel was worth many billions. The founders sued. They said that the board, on which the investors sat, had known that the price was far too low, and had sold to itself. The case has been going on for years, and at the time of writing it isn't decided. Whatever the courts say, the arithmetic was in the contracts from the day on which they were signed.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Share = money in / post-money. Always ask: pre or post?</li>
+    <li>Each round multiplies your percentage by (1 − what's sold).</li>
+    <li>Preferred shares choose: money back first, or their percentage.</li>
+    <li>Raised a lot, sold for less: common shares get nothing.</li>
+    <li>Ask for the percentage, the strike, the preferences, and the time to buy after leaving.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="equ-c1" data-answer="75|$75|75m|$75m|75million|$75million|75000000|$75000000">
+    <span class="qtag">Challenge</span>
+    <p class="q">Investors put in $30 million for 40% of a company, with a 1× preference. Above which sale price, in millions of dollars, is it better for them to convert to common shares?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>When is 40% of the price more than 30?</details>
+    <div class="solution" hidden><p><strong>$75 million.</strong> Between 30 and 75, they get 30 whatever happens, and each further dollar goes to the common shares. So in this range, founders and investors want different things: the investors have little reason to hold out for a better price. It's good to know that when you're sitting at the same table.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="equ-c2" data-answer="20000|$20000|20k|$20k">
+    <span class="qtag">Challenge</span>
+    <p class="q">You have 10,000 options at a strike of $2. The company has 20 million shares, half of them preferred. Investors put in $60 million, with a 1× preference. It's sold for $100 million. The press writes "$5 a share". How many dollars do you really gain? (Leave out taxes, and the small sum that options pay in.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What do the investors choose? What's left for each of the 10 million common shares?</details>
+    <div class="solution" hidden><p><strong>$20,000.</strong> The investors take 60, and 40 million is left for 10 million shares: $4. You gain $2 on each. The headline had promised $30,000. At a price of $80 million, it'd be exactly zero.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-equity">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Negotiating deals</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.holloway.com/g/equity-compensation" target="_blank" rel="noopener">The Holloway guide to equity compensation</a><span>Long, careful, and written for employees.</span></li>
+      <li><a href="https://www.ycombinator.com/documents" target="_blank" rel="noopener">Y Combinator: SAFE documents</a><span>The contracts themselves, with an explanation.</span></li>
+      <li><a href="https://www.legalsportsreport.com/21742/fanduel-founders-common-shareholders-get-nothing-in-ppb-deal/" target="_blank" rel="noopener">Legal Sports Report: FanDuel's founders get nothing</a><span>The numbers of the 2018 deal.</span></li>
+      <li><a href="https://www.investor.gov/introduction-investing/investing-basics/glossary/employee-stock-options-esos" target="_blank" rel="noopener">Investor.gov: Employee stock options</a><span>A short official definition.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('eq', { n: v => v, d: v => v + '%', m: v => '$' + v + 'M', x: v => '$' + v + 'M' }, ({ n, d, m, x }, el) => {
+      const own = 1 - (1 - d / 100) ** n, inv = p => n ? Math.max(Math.min(m, p), own * p) : 0, rest = p => p - inv(p), M = v => '$' + (v < 10 ? Math.round(v * 10) / 10 : num(Math.round(v))) + 'M', hi = Math.max(200, nice(x * 1.2));
+      line(el, { label: 'What founders and employees get', x: [0, hi], xl: 'sale price', xt: [0, hi / 2, hi].map(v => [v, '$' + num(v) + 'M']), yf: v => '$' + num(v) + 'M', lo: 0, dots: [[x, rest(x)]], series: [{ f: rest, name: 'founders and employees' }, { f: p => (1 - own) * p, name: 'by percentage alone', color: ORANGE, dash: true }] });
+      if (!n) return `Nobody invested. The whole ${M(x)} goes to founders and employees.`;
+      return `After ${n} round${n > 1 ? 's' : ''}, investors own <strong>${Math.round(own * 100)}%</strong>, and founders and employees ${Math.round((1 - own) * 100)}%.<br>Sold for ${M(x)}: investors ${x <= m ? 'take all of it' : own * x > m ? 'convert, and take ' + M(own * x) : 'take their ' + M(m) + ' first'}. Left for the others: <strong>${M(rest(x))}</strong>.`;
+    });
+  })();
+</script>
+</body>
+</html>
