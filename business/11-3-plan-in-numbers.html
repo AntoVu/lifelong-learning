@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A plan in numbers | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sp-ctl { display: grid; grid-template-columns: 15rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .sp-ctl input { width: 100%; accent-color: var(--ink); }
+  .sp-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .sp-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .sp-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .sp-ctl span { grid-column: 2; } }
+  .sp-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 11: Strategy and starting something, lesson 3 of 7</div>
+    <h1>A plan in numbers</h1>
+    <p class="lede">A business plan of 40 pages is mostly fiction. A plan in numbers on one page is fiction as well, but it's <em>useful</em> fiction. It tells you which three things must go right, how long you have, and on which day you'll need to decide. Most startups don't die because of a competitor. They run out of money, usually in the middle of a sentence, and nearly always the date could have been read off a table a year earlier.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sp-title">
+    <h2 id="sp-title" style="margin-top:0">When does the money run out?</h2>
+    <div class="try">You have money in the bank, costs, and some sales, of which 80% is gross profit. The plan says how fast sales grow each month. See what happens if they grow at that speed, at half of it, or not at all. Nothing is graded.</div>
+    <div class="sp-ctl">
+      <label for="sp-c">Money in the bank, $ thousand</label><input type="range" id="sp-c" min="100" max="5000" step="100" value="1200"><span id="sp-c-v"></span>
+      <label for="sp-f">Costs a month, $ thousand</label><input type="range" id="sp-f" min="10" max="300" step="5" value="100"><span id="sp-f-v"></span>
+      <label for="sp-r">Sales a month now, $ thousand</label><input type="range" id="sp-r" min="0" max="200" step="5" value="25"><span id="sp-r-v"></span>
+      <label for="sp-g">Growth of sales a month, %</label><input type="range" id="sp-g" min="0" max="25" step="1" value="10"><span id="sp-g-v"></span>
+    </div>
+    <div id="sp-chart" style="margin-top:.8rem"></div>
+    <div class="sp-out" id="sp-out" aria-live="polite"></div>
+  </section>
+
+  <p>Look at the middle line. It's the one that will happen, more or less. If it reaches zero, you don't have a plan. You have a hope with a date on it.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Build a forecast from customers up, not from the market down.</li>
+      <li>Work out break-even, burn, and runway.</li>
+      <li>Make three scenarios that differ in the thing that matters.</li>
+      <li>Know the date on which you must decide.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#bottom">From the bottom up</a></li>
+      <li><a href="#be">Break-even, burn, and runway</a></li>
+      <li><a href="#scen">Three scenarios</a></li>
+      <li><a href="#burn">Is the growth worth it?</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="bottom">From the bottom up</h2>
+  <p>There are two ways to forecast sales. From the top: "The market is $50 billion. If we get just 1%, that's $500 million." It sounds modest. But nobody ever got 1% of a market by asking for it. Each customer has to be won, and the sentence doesn't say by whom.</p>
+  <p>From the bottom:</p>
+  <div class="table-scroll"><table class="tx"><thead><tr><th>Line</th><th>A month</th></tr></thead><tbody>
+    <tr><td>One founder can call 200 clinics</td><td></td></tr>
+    <tr><td>10% agree to a demo</td><td>20</td></tr>
+    <tr><td>25% of those buy</td><td>5 new customers</td></tr>
+    <tr><td>each pays $200 a month</td><td>+$1,000 in monthly sales</td></tr>
+  </tbody></table></div>
+  <p>After a year, you have 60 customers and $12,000 a month. It isn't $500 million. But each line is something you can check next week, and improve. And you see at once what the business depends on: how many calls are possible. If you want ten times as much, you need another channel, and not more optimism.</p>
+
+  <div class="mcq" data-id="stp-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A founder says, "We only need 1% of the market." What's the best question?</p>
+    <div class="choices">
+      <button type="button" data-why="You'd get the same sentence with another number.">Why not 5%?</button>
+      <button type="button">How will you win the first 50 customers, and what will each cost?</button>
+      <button type="button" data-why="It could be. It doesn't matter yet.">Is the market really $50 billion?</button>
+      <button type="button" data-why="No.">Can I see the logo?</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does the 1% leave out?</details>
+    <div class="solution" hidden><p><strong>How.</strong> Investors have heard the 1% so often that some stop listening at that point.</p></div>
+  </div>
+
+  <h2 id="be">Break-even, burn, and runway</h2>
+  <p>You know these from stages 1 and 2. Here they are together:</p>
+  <p style="text-align:center" class="mono">customers to break even = fixed costs / gross profit per customer</p>
+  <p style="text-align:center" class="mono">runway in months = cash / net burn</p>
+  <p><span class="hl">Net burn</span> is what goes out minus what comes in, each month. Some rules for the costs, from the experience of many founders:</p>
+  <ul>
+    <li>People are most of it. Calculate an employee at 1.25 to 1.4 times the salary, with taxes, insurance, and equipment.</li>
+    <li>Everything takes longer. Add half.</li>
+    <li>You'll forget something: a lawyer, the accountant, refunds, your own rent. Put 10% on top.</li>
+    <li>Annual bills arrive in one month. A plan by the year hides the month in which you can't pay salaries.</li>
+  </ul>
+
+  <div class="problem" data-id="stp-p1" data-answer="1500|1500customers|1500 customers">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Your costs are $60,000 a month. Each customer pays $50 a month, with a gross margin of 80%. How many customers do you need to break even?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does each customer leave you?</details>
+    <div class="solution" hidden><p><strong>1,500.</strong> 60,000 / 40. If your best channel brings 30 a month, that's 50 months, before anyone leaves. So the price is wrong, the costs are too high, or you need another channel. You've just learned that in a minute.</p></div>
+  </div>
+
+  <div class="problem" data-id="stp-p2" data-answer="20|20months|20 months">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You have $900,000 in the bank. Each month $60,000 goes out, and $15,000 comes in. How many months do you have?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Net burn.</details>
+    <div class="solution" hidden><p><strong>20 months.</strong> 900 / 45. But raising money usually takes three to six months, and nobody likes to invest in a company that has two left. So the real decision is due in about month 12.</p></div>
+  </div>
+
+  <h2 id="scen">Three scenarios</h2>
+  <p>A single forecast is wrong. Three are wrong as well, but they show how much depends on what. Don't make them "good, better, and best". Do it like this:</p>
+  <ul>
+    <li><strong>Plan</strong>: what you believe on a sober morning.</li>
+    <li><strong>Half</strong>: growth is half of it, and it starts three months later. This is the most common one.</li>
+    <li><strong>Stuck</strong>: nothing more grows. When do you notice, and what do you do?</li>
+  </ul>
+  <p>Then change one number at a time by 20% and see what the lowest point of your cash does. Usually two or three numbers decide everything, and the other thirty lines are decoration. Those two or three belong on the wall, updated every Monday.</p>
+  <p>Paul Graham of Y Combinator asks founders one thing: at your present growth and with your present costs, do you become profitable before the money is gone? He calls it <span class="hl">default alive</span> or default dead. He says that half of the founders he asks don't know.</p>
+
+  <div class="mcq" data-id="stp-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">At your current growth, you'd run out of money three months before you'd break even. You have 14 months left. What's the most sensible thing to do?</p>
+    <div class="choices">
+      <button type="button" data-why="It could work. It also moves the end closer. Do it only with a date for checking.">Hire two salespeople, to grow faster</button>
+      <button type="button">Decide now between lower costs and raising money, while both are still possible</button>
+      <button type="button" data-why="In a year you'll have two months left, and no choice.">Wait: in a year you'll know more</button>
+      <button type="button" data-why="They notice. And they could have helped.">Hide it from the team</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>When are your options the largest?</details>
+    <div class="solution" hidden><p><strong>Now.</strong> A small cut today does the work of a large one in ten months. You know the reason from stage 4: it adds up over all the months in between.</p></div>
+  </div>
+
+  <h2 id="burn">Is the growth worth it?</h2>
+  <p>Growth that's bought looks just like growth that's earned, until the money stops. One simple test is the <span class="hl">burn multiple</span>:</p>
+  <p style="text-align:center" class="mono">burn multiple = net burn in a year / new yearly recurring revenue</p>
+  <p>If you burned $3 million, and your yearly revenue rose by $1.5 million, it's 2: two dollars for each new dollar of yearly sales. As a rule of thumb among software investors, below 1 is excellent, around 2 acceptable, and above 3 a warning. Very young companies are worse, and that's normal.</p>
+
+  <div class="problem" data-id="stp-p3" data-answer="2">
+    <span class="qtag">Practice 3</span>
+    <p class="q">A company burned $3 million in a year. Its yearly recurring revenue went from $2 million to $3.5 million. What's its burn multiple?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide by what was <em>added</em>.</details>
+    <div class="solution" hidden><p><strong>2.</strong> It's a good question for a job interview at a startup as well, in a friendly tone: "How much did you burn last year, and how much revenue did it add?" If nobody knows, that's also an answer.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Fast</h3>
+    <p>Buying something online takes a minute of typing in addresses and card numbers. A startup called Fast wanted to turn it into one click, in every shop. The idea was good, and the founder was a gifted salesman. In January 2021, Stripe led a round of $102 million. There were hoodies, a race car with the logo on it, and soon more than 400 employees.</p>
+    <p>In April 2022, journalists published the numbers. In all of 2021, Fast had taken in about $600,000. Its costs were around $10 million <em>a month</em>. Put it into a formula from this lesson, and it falls apart: at that rate, one day of costs ate more than half a year's revenue. The company needed a new round at once. But interest rates were rising, and investors had started to look at just this kind of number.</p>
+    <p>On April 5, 2022, a few days after the report, Fast closed. Employees learned that there was no money left. Many had taken the job for its shares. Nobody had needed inside knowledge to see the danger, only two numbers. If you're ever offered a job at a company that's growing beautifully, ask for them: what comes in each month, and what goes out.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Forecast from calls, visits, and conversion. Never from 1% of a market.</li>
+    <li>Runway = cash / net burn. The decision is due about eight months before zero.</li>
+    <li>Plan, half, and stuck. Half is the likely one.</li>
+    <li>Find the two or three numbers that decide it, and look at them weekly.</li>
+    <li>Burn multiple: dollars burned for each new dollar of yearly revenue.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="stp-c1" data-answer="680|$680|680k|$680k|680thousand|$680thousand|680000|$680000">
+    <span class="qtag">Challenge</span>
+    <p class="q">Your costs are $100,000 a month. In the first month you have $20,000 of gross profit, and it grows by $5,000 every month. How many thousand dollars do you burn before you break even?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>80 in the first month, then 75, 70, and so on down to 5.</details>
+    <div class="solution" hidden><p><strong>$680,000.</strong> 16 months, and on average 42.5 each. With $1.2 million in the bank, you'd have more than half a million left over at the lowest point. That's comfortable. Remember it for the next question.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="stp-c2" data-answer="65|$65|65k|$65k|65thousand|$65thousand|65000|$65000">
+    <span class="qtag">Challenge</span>
+    <p class="q">In the same company, with $1,200,000 in the bank, you hire two engineers in the first month, at $15,000 a month each with everything. Growth stays the same. How many thousand dollars will you be <em>short</em> before you break even?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Now it's 110 in the first month, then 105, down to 5.</details>
+    <div class="solution" hidden><p><strong>$65,000.</strong> 1,265 − 1,200. Two people, and a comfortable company is dead in its 22nd month. They don't just cost $30,000 a month. They also move break-even by six months, and all of these months must be paid. If they raise growth as well, it can still be right. But that must be in the plan, with a date.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 3</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-startupplan">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Funding, equity, and dilution</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://paulgraham.com/aord.html" target="_blank" rel="noopener">Paul Graham: Default alive or default dead?</a><span>The question, and why nobody asks it.</span></li>
+      <li><a href="https://www.sba.gov/business-guide/plan-your-business/calculate-your-startup-costs" target="_blank" rel="noopener">U.S. Small Business Administration: Calculate your startup costs</a><span>A plain list of what gets forgotten.</span></li>
+      <li><a href="https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200" target="_blank" rel="noopener">David Sacks: The burn multiple</a><span>Where the measure comes from.</span></li>
+      <li><a href="https://www.theinformation.com/articles/stripe-backed-fast-grew-too-fast" target="_blank" rel="noopener">The Information: The report on Fast</a><span>Needs a subscription. Many papers summarized it.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('sp', { c: v => short(v * 1000), f: v => short(v * 1000), r: v => short(v * 1000), g: v => v + '%' }, ({ c, f, r, g }, el) => {
+      const run = q => { let cash = c, s = r, dead = null, low = c, even = null; const pts = [[0, c]]; for (let m = 1; m <= 48; m++) { const d = .8 * s - f; cash += d; if (d >= 0 && even === null) even = m; low = Math.min(low, cash); if (cash < 0 && dead === null) dead = m; pts.push([m, Math.max(-c * .25, Math.min(cash, c * 2))]); s *= 1 + q / 100; } return { pts, dead, low, even }; };
+      const A = run(g), B = run(g / 2), Z = run(0), say = q => q.dead ? `money gone in <strong>month ${q.dead}</strong>` : q.even ? `<strong>alive</strong>, breaks even in month ${q.even}, lowest point ${short(q.low * 1000)}` : `lasts more than <strong>four years</strong>`;
+      line(el, { label: 'Cash over 48 months', x: [0, 48], xl: 'month', xt: [0, 12, 24, 36, 48].map(v => [v, String(v)]), yf: v => short(v * 1000), lo: -c * .25, hi: c * 2, yt: [0, c, 2 * c], series: [{ pts: A.pts, name: 'plan' }, { pts: B.pts, name: 'half the growth', color: ORANGE }, { pts: Z.pts, name: 'no growth', color: PEACH, dash: true }] });
+      return `Plan: ${say(A)}.<br>Half the growth: ${say(B)}.<br>No growth: ${say(Z)}.`;
+    });
+  })();
+</script>
+</body>
+</html>
