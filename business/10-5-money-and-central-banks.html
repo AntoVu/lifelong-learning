@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money, inflation, and central banks | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .mo-ctl { display: grid; grid-template-columns: 13rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .mo-ctl input { width: 100%; accent-color: var(--ink); }
+  .mo-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .mo-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .mo-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .mo-ctl span { grid-column: 2; } }
+  .mo-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 10: The wider economy, lesson 5 of 7</div>
+    <h1>Money, inflation, and central banks</h1>
+    <p class="lede">Eight times a year, twelve people sit around a table in Washington and decide about one number. The next day, a couple in Ohio can no longer afford a house, a startup in Austin stops hiring, and the dollar rises against the yen. None of the twelve has spoken to any of them. This lesson follows the number on its way from the table to you. It also explains why somebody would raise it on purpose, knowing that people will lose their jobs.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="mo-title">
+    <h2 id="mo-title" style="margin-top:0">Move the rate</h2>
+    <div class="try">Set the central bank's rate, and follow it. Assumed: 30-year mortgages cost 3 points more, and companies want 5 points more from a project. A company has 100 ideas, and their returns are spread evenly from 0% to 25%. Nothing is graded.</div>
+    <div class="mo-ctl">
+      <label for="mo-r">Central bank's rate, %</label><input type="range" id="mo-r" min="0" max="20" step="0.25" value="4"><span id="mo-r-v"></span>
+      <label for="mo-i">Inflation people expect, %</label><input type="range" id="mo-i" min="0" max="15" step="0.5" value="3"><span id="mo-i-v"></span>
+      <label for="mo-b">Can pay for a home, $ a month</label><input type="range" id="mo-b" min="1000" max="5000" step="100" value="2000"><span id="mo-b-v"></span>
+    </div>
+    <div id="mo-chart" style="margin-top:.8rem"></div>
+    <div class="mo-out" id="mo-out" aria-live="polite"></div>
+  </section>
+
+  <p>At 4%, two thirds of the ideas are worth doing. At 19%, the highest level of 1981, almost none are. This is how one number slows a whole country. It doesn't forbid anything. It makes waiting pay.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Follow a change in the central bank's rate to a mortgage and a hiring plan.</li>
+      <li>Work out a real interest rate.</li>
+      <li>Tell inflation from too much demand apart from inflation from too little supply.</li>
+      <li>Explain why central banks are independent, and what that costs.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#what">What a central bank does</a></li>
+      <li><a href="#chain">From the rate to you</a></li>
+      <li><a href="#inflation">Two kinds of inflation</a></li>
+      <li><a href="#indep">Why nobody can order them around</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="what">What a central bank does</h2>
+  <p>The <span class="hl">Federal Reserve</span> (the Fed) is the bank of the banks. The European Central Bank and the Bank of England do the same job. In stage 7 you saw that commercial banks create most of the money, by lending. The central bank sets the price of doing so.</p>
+  <p>It directly sets just one interest rate, for money that banks lend each other overnight or leave at the Fed. In the United States it's called the <span class="hl">federal funds rate</span>. In December 2026 the Fed raised it to between 4.00 and 4.25%.</p>
+  <p>Everything else follows, with different delays:</p>
+  <div class="table-scroll"><table class="tx"><thead><tr><th>What</th><th>How fast</th></tr></thead><tbody>
+    <tr><td>savings accounts, credit cards</td><td>days to weeks (up faster than down for cards, and the reverse for savings)</td></tr>
+    <tr><td>stocks and currencies</td><td>minutes, often before the decision, since people guess it</td></tr>
+    <tr><td>mortgages, company loans</td><td>with the 10-year rate, which depends on <em>expected</em> rates</td></tr>
+    <tr><td>hiring, building, prices</td><td>one to two years</td></tr>
+  </tbody></table></div>
+  <p>The long delay makes it hard. It's like a shower whose water takes a minute to respond. If you keep turning the tap until it feels right, you'll get burned.</p>
+  <p>Its goals, given by Congress, are stable prices and as many jobs as possible. For prices it aims at 2% inflation a year. The two goals can point in opposite directions.</p>
+
+  <div class="mcq" data-id="mon-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">The Fed lowers its rate by half a point, and mortgage rates <em>rise</em>. How can that be?</p>
+    <div class="choices">
+      <button type="button" data-why="It happened in the fall of 2024.">It's a mistake in the statistics</button>
+      <button type="button">Mortgages follow what people expect for years ahead, and they now expect more inflation</button>
+      <button type="button" data-why="They follow it closely for short loans.">Banks ignore the Fed</button>
+      <button type="button" data-why="They aren't.">Mortgages are set by law</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Does a 30-year loan depend on tonight's rate, or on the next ten years?</details>
+    <div class="solution" hidden><p><strong>Expectations.</strong> The Fed holds one end of a rope. The market holds the other.</p></div>
+  </div>
+
+  <h2 id="chain">From the rate to you</h2>
+  <p><strong>The house.</strong> On a 30-year loan at 3%, each $1,000 costs $4.22 a month. At 7%, it's $6.65. If you can pay $2,000 a month, you can borrow $474,000 in the first case, and $301,000 in the second. The house is the same. So either prices fall, or fewer people buy. Usually it's mostly the second.</p>
+  <p><strong>The hiring plan.</strong> A company compares each project with what the money costs, as you did in stage 9. At a higher rate, fewer projects pass. The ones that pay off far in the future suffer the most, since they're discounted the longest. It's one reason why tech companies, which live on the far future, laid off more than 400,000 people around the world in 2022 and 2023 by one count, just as rates went from almost 0% to more than 5%.</p>
+  <p><strong>The saver.</strong> Anyone with money in the bank is happy. A higher rate moves income from those who owe to those who own.</p>
+  <p>What matters for decisions is the <span class="hl">real interest rate</span>: the rate minus the inflation you expect. A loan at 6% while prices rise by 8% is a present.</p>
+
+  <div class="problem" data-id="mon-p1" data-answer="-2|-2%|2|2%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">The bank asks 6% for a loan, and prices and wages rise by 8% a year. What is the real interest rate, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Rate minus inflation.</details>
+    <div class="solution" hidden><p><strong>−2%.</strong> You'd be paid for borrowing. So when inflation rises and the central bank does nothing, it has in fact made money cheaper. To brake, it must raise the rate by <em>more</em> than inflation has risen.</p></div>
+  </div>
+
+  <div class="problem" data-id="mon-p2" data-answer="301000|$301000|301k|$301k|300000|$300000|300k|301|300|300752|300,752|$300,752">
+    <span class="qtag">Practice 2</span>
+    <p class="q">At 7%, a 30-year loan costs $6.65 a month for each $1,000. How much can you borrow if you can pay $2,000 a month? (To the nearest thousand dollars.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many times does 6.65 go into 2,000?</details>
+    <div class="solution" hidden><p><strong>About $301,000.</strong> At 3% it was $474,000. The difference is larger than most people's down payment. When rates fall, this money goes into house prices, which is why waiting for lower rates doesn't always make a house cheaper.</p></div>
+  </div>
+
+  <h2 id="inflation">Two kinds of inflation</h2>
+  <p>Prices rise for two quite different reasons, which you know from lesson 1.</p>
+  <p><strong>Too much demand.</strong> Everyone has money and wants to spend it, more than can be made. A higher rate is the right medicine: it cools demand.</p>
+  <p><strong>Too little supply.</strong> Oil gets scarce, or ports close. Prices rise <em>and</em> output falls. Now the central bank has only bad options. Raising the rate doesn't find any oil, and costs jobs. Not raising it risks that people get used to inflation.</p>
+  <p>Getting used to it is the real danger. If everyone expects 8%, workers ask for 8%, companies raise prices by 8%, and there it is. So central bankers talk so much. They're trying to manage what you expect.</p>
+  <p>The inflation of 2021 to 2023 was a mixture of both, and economists still argue about the shares. In November 2026, prices in the United States were 3.7% higher than a year before.</p>
+
+  <div class="mcq" data-id="mon-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A war doubles the price of gas and grain. The economy is weak already. What makes the central bank's decision so hard?</p>
+    <div class="choices">
+      <button type="button" data-why="It does.">It doesn't have the data</button>
+      <button type="button">A higher rate fights the inflation and makes the weakness worse</button>
+      <button type="button" data-why="It is.">It isn't allowed to act in a war</button>
+      <button type="button" data-why="They matter most to people with little.">Prices don't matter in a weak economy</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What are its two goals, and which way does each point?</details>
+    <div class="solution" hidden><p><strong>The goals conflict.</strong> Many would "look through" a single jump in prices, as long as people don't start to expect more. That's easier to say after the event.</p></div>
+  </div>
+
+  <h2 id="indep">Why nobody can order them around</h2>
+  <p>Lower rates feel good soon. The inflation comes a year or two later. A government that faces an election in ten months would like the first, and could leave the second to its successor. Richard Nixon pressed his Fed chairman in this way before the election of 1972, and we can hear it on his tapes.</p>
+  <p>So most rich countries have made their central banks <span class="hl">independent</span>. The government appoints the leaders, for long terms, and can't give them orders. On average, such countries have had less inflation. How far this should go is disputed. Critics ask why people who weren't elected should decide about millions of jobs. Supporters answer that the elected set the goal, and only the tool is out of their hands. The argument has been loud in the United States in recent years.</p>
+  <p>When the rate is at zero and more is needed, a central bank can buy bonds with new money, which lowers long-term rates (<span class="hl">quantitative easing</span>). It mostly raises the prices of assets, so it helps people who own some.</p>
+
+  <div class="mcq" data-id="mon-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">What is the strongest argument for an independent central bank?</p>
+    <div class="choices">
+      <button type="button" data-why="They missed 2008, and they misjudged 2021.">Economists are always right</button>
+      <button type="button">The benefit of cheap money comes before the election, and the cost comes after it</button>
+      <button type="button" data-why="It usually pays its profit to the state. That's not the reason.">It saves taxes</button>
+      <button type="button" data-why="It can, a little.">It can react faster</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who would be tempted, and by what?</details>
+    <div class="solution" hidden><p><strong>The timing.</strong> It's like giving your credit card to a friend before you go into the shop. You've set the goal. You just don't trust yourself at the counter.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Volcker's Fed</h3>
+    <p>In 1979, Americans had lived with rising prices for more than ten years. People bought things quickly, before they became more expensive, and that made them more expensive. Presidents had tried price controls and badges that said "Whip Inflation Now". Then Paul Volcker became the head of the Fed. He was six feet seven, smoked cheap cigars, and had decided that he'd end it.</p>
+    <p>On a Saturday evening in October 1979, he announced that the Fed would let interest rates go as high as they had to. They went to about 20%. A mortgage cost more than 18% in 1981. Builders sent him wooden beams with angry messages on them, and farmers drove their tractors to Washington and blocked his building. Unemployment rose to 10.8% at the end of 1982, higher than it would get in 2009. Whole industrial towns never recovered.</p>
+    <p>Inflation fell from almost 15% in the spring of 1980 to about 3% in 1983. What followed were 25 years with low inflation and few recessions. Many economists consider Volcker the greatest central banker. Others ask whether it could have been done more slowly, and who paid. It wasn't the people around the table. Both can be true. It's the best example of what it costs to let people get used to something bad.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>The central bank sets one short rate. Mortgages follow what people expect.</li>
+    <li>Real rate = rate − expected inflation. It decides whether borrowing pays.</li>
+    <li>Higher rates stop the projects with the most distant payoffs first.</li>
+    <li>Rates cure too much demand. They can't make more oil.</li>
+    <li>Inflation that people expect is the kind that's expensive to end.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="mon-c1" data-answer="1.25|1.3|1.2">
+    <span class="qtag">Challenge</span>
+    <p class="q">What did it cost? Suppose 6% unemployment was normal at the time. The yearly averages were 7.1, 7.6, 9.7, 9.6, and 7.5% from 1980 to 1984. Inflation fell from 13.5% to 4.3%. How many extra points of unemployment, each lasting a year, did it take to bring inflation down by one point?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Add up what's above 6 in each year. Divide by the fall in inflation.</details>
+    <div class="solution" hidden><p><strong>1.25.</strong> 1.1 + 1.6 + 3.7 + 3.6 + 1.5 = 11.5, divided by 9.2. It's called the <em>sacrifice ratio</em>. In 2022, many economists feared something like it. Inflation then fell from 9% to about 3% with hardly any rise in unemployment. So the ratio isn't a law. It depends on what caused the inflation, and on whether people had begun to expect it.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="mon-c2" data-answer="4.5|4.5%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A well-known rule of thumb (the Taylor rule) says: rate = neutral real rate + inflation + ½ × (inflation − 2). It leaves out a part for the state of the economy. If the neutral real rate is 1% and inflation is 3%, what rate does it suggest, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>1 + 3 + half of the excess.</details>
+    <div class="solution" hidden><p><strong>4.5%.</strong> Notice that for one point more of inflation, the rate goes up by 1.5 points, so that the real rate rises too. Nobody follows the rule exactly. It's a useful check on whether a central bank is unusually loose or strict. The neutral rate can't be observed, and there the arguments begin.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-money">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Trade and exchange rates</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.federalreserveeducation.org/" target="_blank" rel="noopener">Federal Reserve Education</a><span>What the Fed does, for students.</span></li>
+      <li><a href="https://www.federalreservehistory.org/essays/anti-inflation-measures" target="_blank" rel="noopener">Federal Reserve History: Volcker's announcement of anti-inflation measures</a><span>October 1979 and after.</span></li>
+      <li><a href="https://www.bankofengland.co.uk/explainers" target="_blank" rel="noopener">Bank of England: Explainers</a><span>Short answers about rates, inflation, and money.</span></li>
+      <li><a href="https://fred.stlouisfed.org/series/FEDFUNDS" target="_blank" rel="noopener">FRED: Federal funds effective rate</a><span>The whole history in one chart.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('mo', { r: v => v + '%', i: v => v + '%', b: v => usd(v) }, ({ r, i, b }, el) => {
+      const loan = q => { const m = (q + 3) / 1200; return b * (1 - (1 + m) ** -360) / m; }, L = loan(r), ideas = Math.round(Math.max(0, 25 - r - 5) / 25 * 100), real = r - i;
+      line(el, { label: 'What you can borrow at each rate', x: [0, 20], xl: "central bank's rate", xt: [0, 5, 10, 15, 20].map(v => [v, v + '%']), yf: v => short(v), lo: 0, dots: [[r, L]], series: [{ f: loan, name: 'you can borrow for a home' }] });
+      return `Mortgage at ${r + 3}%: you can borrow <strong>${usd(Math.round(L / 1000) * 1000)}</strong>.<br>The company wants at least ${r + 5}% and starts <strong>${ideas} of its 100 ideas</strong>.<br>Real rate: <strong>${real > 0 ? '+' : ''}${real}%</strong>. ${real < 0 ? 'Money is being given away, and people will borrow.' : real > 4 ? 'That\'s a hard brake.' : ''}`;
+    });
+  })();
+</script>
+</body>
+</html>

@@ -107,6 +107,7 @@
     'business/10-2-competition.html': 'cmpt-p1 cmpt-q1 cmpt-p2 cmpt-q2 cmpt-q3 cmpt-q4 cmpt-c1 -cmpt-c2',
     'business/10-3-market-failures.html': 'mfa-p1 mfa-q1 mfa-p2 mfa-q2 mfa-q3 mfa-q4 -mfa-c1 mfa-c2',
     'business/10-4-growth-and-recessions.html': 'cyc-p1 cyc-q1 cyc-p2 cyc-p3 cyc-q2 cyc-q3 cyc-c1 cyc-c2',
+    'business/10-5-money-and-central-banks.html': 'mon-q1 mon-p1 mon-p2 mon-q2 mon-q3 mon-c1 mon-c2',
     'business/2-1-income-statement.html': 'inc-p1 inc-q1 inc-p2 inc-q2 inc-p3 inc-p4 inc-q3 inc-q4 inc-c1 -inc-c2',
     'business/2-2-balance-sheet.html': 'bal-p1 bal-q1 bal-p2 bal-q2 bal-p3 bal-p4 bal-q3 bal-p5 bal-q4 bal-c1 -bal-c2',
     'business/2-3-cash-flow.html': 'cfs-q1 cfs-q2 cfs-p1 cfs-q3 cfs-p2 cfs-p3 cfs-q4 cfs-c1 cfs-c2',
