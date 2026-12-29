@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technology, productivity, and jobs | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .au-ctl { display: grid; grid-template-columns: 15rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .au-ctl input { width: 100%; accent-color: var(--ink); }
+  .au-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .au-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .au-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .au-ctl span { grid-column: 2; } }
+  .au-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 10: The wider economy, lesson 7 of 7</div>
+    <h1>Technology, productivity, and jobs</h1>
+    <p class="lede">You write software, and a machine has begun to write software. You're not the first to be in this position. Weavers were, and typesetters, telephone operators, draftsmen, and people whose job title was "computer". In some of these cases the work vanished. In others there was more of it afterward than before. The difference wasn't how clever the machine was. This lesson is about what it was, with numbers that you can apply to your own job.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="au-title">
+    <h2 id="au-title" style="margin-top:0">A machine takes over some of the tasks</h2>
+    <div class="try">Set what share of a job a machine can help with, and how much faster that part gets. If the work gets cheaper, customers may want more of it. How strongly they react decides what happens to the number of jobs. Nothing is graded.</div>
+    <div class="au-ctl">
+      <label for="au-s">Share of the job it helps with, %</label><input type="range" id="au-s" min="0" max="100" step="5" value="40"><span id="au-s-v"></span>
+      <label for="au-k">How many times faster</label><input type="range" id="au-k" min="1" max="20" step="1" value="5"><span id="au-k-v"></span>
+      <label for="au-e">Customers' reaction (elasticity)</label><input type="range" id="au-e" min="0" max="2.5" step="0.1" value="0.5"><span id="au-e-v"></span>
+    </div>
+    <div id="au-chart" style="margin-top:.8rem"></div>
+    <div class="au-out" id="au-out" aria-live="polite"></div>
+  </section>
+
+  <p>Leave the machine as it is, and change only the last slider. No two people agree on this number for software, and it's the one that decides. Below 1, better tools mean fewer jobs. Above 1, they mean more.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Work out how much more a person produces when part of the job gets faster.</li>
+      <li>Say when better tools lead to more jobs, and when to fewer.</li>
+      <li>Look at a job as a bundle of tasks.</li>
+      <li>Judge claims about technology and work, in both directions.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#prod">Output per hour</a></li>
+      <li><a href="#demand">Fewer jobs, or more?</a></li>
+      <li><a href="#tasks">A job is a bundle of tasks</a></li>
+      <li><a href="#people">The average isn't a person</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="prod">Output per hour</h2>
+  <p><span class="hl">Productivity</span> is what one hour of work produces. In the long run almost nothing else matters for how well people live. If it grows by 2% a year, the next generation is twice as rich after 35 years. If it grows by 1%, it takes 70.</p>
+  <p>Now let a machine do 40% of a job, five times as fast. You might expect an enormous jump. But the other 60% take as long as before:</p>
+  <p style="text-align:center" class="mono">time left = (1 − share) + share / speedup = 0.6 + 0.08 = 0.68</p>
+  <p>Output per hour rises by 1 / 0.68, or 47%. Engineers know this as Amdahl's law. If the machine were infinitely fast, it would only be 67%. <em>The part that doesn't get faster decides.</em> If writing code takes a third of an engineer's week, then a tool that writes all of it in no time makes a team at most half again as productive, until meetings, decisions, and checking change as well.</p>
+
+  <div class="problem" data-id="aut-p1" data-answer="2.5|2.5times|2.5 times">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A machine does 60% of a job, and is so fast that this part takes no time at all. How many times as much can a person now get done?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's left of each hour?</details>
+    <div class="solution" hidden><p><strong>2.5 times.</strong> 1 / 0.4. The remaining 40% have become the whole job. So their value goes up. It's a good idea to be good at them.</p></div>
+  </div>
+
+  <h2 id="demand">Fewer jobs, or more?</h2>
+  <p>If each piece of work takes half the time, half of the people are enough, <em>unless customers want more</em>. If they pass on the lower cost and sales double, everybody stays. It depends on elasticity, from lesson 1. This time it's good news if it's high.</p>
+  <ul>
+    <li><strong>Food.</strong> Tractors made it cheap, and nobody eats three times as much. In 1900 about 40% of Americans worked on farms. Now it's less than 2%.</li>
+    <li><strong>Cloth, at first.</strong> In the 19th century, looms got many times faster, and the number of weavers <em>grew</em>, because ordinary people could now afford a second shirt. When everybody had enough shirts, it turned around.</li>
+    <li><strong>Bank tellers.</strong> A cash machine does what tellers did. Branches needed fewer of them, and so became cheaper, and banks opened more. From about 1980 to 2010, the number of tellers in the United States rose slightly. Then came the phone, people stopped going to branches, and it fell.</li>
+  </ul>
+  <p>It's an old pattern: first growth, while there's much unmet need, and later decline. For software the question is whether the world has nearly enough of it, or hardly any of what it would want at a tenth of the price. Reasonable people disagree. Nobody knows.</p>
+
+  <div class="problem" data-id="aut-p2" data-answer="75|75jobs|75 jobs">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A tool halves the time for a piece of work. The price falls by half, and customers buy 50% more. There were 100 jobs. How many are left?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Work to be done × time per piece.</details>
+    <div class="solution" hidden><p><strong>75.</strong> 1.5 × 0.5. Customers would have to buy twice as much for all 100 to stay.</p></div>
+  </div>
+
+  <div class="mcq" data-id="aut-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A tool makes tax advisers twice as fast. In which case would there be <em>more</em> advisers in five years?</p>
+    <div class="choices">
+      <button type="button" data-why="That makes it a better tool. It doesn't bring more customers.">If the tool makes no mistakes</button>
+      <button type="button">If many people who do their taxes alone today would pay for help at half the price</button>
+      <button type="button" data-why="Others will use it.">If advisers refuse to use it</button>
+      <button type="button" data-why="Not by itself.">If taxes get higher</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Whose unmet need could become demand?</details>
+    <div class="solution" hidden><p><strong>If there's hidden demand.</strong> This is also a good question about your own product: who can't afford it now?</p></div>
+  </div>
+
+  <h2 id="tasks">A job is a bundle of tasks</h2>
+  <p>Machines take over tasks, and rarely whole jobs. Write down what you did last week, and ask about each item:</p>
+  <div class="table-scroll"><table class="tx"><thead><tr><th>Question</th><th>If yes</th></tr></thead><tbody>
+    <tr><td>Is it clear what a good result is?</td><td>easy to hand over</td></tr>
+    <tr><td>Can a mistake be found cheaply?</td><td>easy to hand over</td></tr>
+    <tr><td>Has it been done thousands of times in public?</td><td>the machine has learned it</td></tr>
+    <tr><td>Does it need knowledge that's only in people's heads here?</td><td>hard</td></tr>
+    <tr><td>Must somebody answer for it?</td><td>hard: a person has to sign</td></tr>
+  </tbody></table></div>
+  <p>If the easy part goes, two things can happen to the rest. If it was the <em>expert</em> part that's left, the job gets better paid, and harder to enter. If the machine takes the expert part, more people can do the job, and pay falls. Taxi drivers in London had learned 25,000 streets by heart. Then came the navigation system.</p>
+  <p>What do studies say about AI so far? In one with about 5,000 customer service agents, those with an AI assistant solved around 15% more problems per hour. New agents gained most, and the best hardly anything. In a small experiment in early 2025, experienced open-source developers were 19% <em>slower</em> with AI tools on their own projects, and believed that they'd been 20% faster. The tools have changed since, and both results will age. Keep the second half of the last one: people are bad at judging their own speed. Measure it.</p>
+
+  <div class="mcq" data-id="aut-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which part of an engineer's work would you expect to keep its value the longest, by the table?</p>
+    <div class="choices">
+      <button type="button" data-why="Done thousands of times in public, and easy to check.">Writing a function that sorts a list</button>
+      <button type="button">Finding out what the customers of this hospital need, and answering for it when it's live</button>
+      <button type="button" data-why="The result is clearly defined, and tests can check it.">Translating code from one language to another</button>
+      <button type="button" data-why="That was the first to go.">Remembering the syntax</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where's the knowledge that isn't written down? And who has to sign?</details>
+    <div class="solution" hidden><p><strong>Knowing the customer, and being responsible.</strong> It's the reason for this whole course. But nobody can promise it for twenty years.</p></div>
+  </div>
+
+  <h2 id="people">The average isn't a person</h2>
+  <p>For 200 years, people have predicted that machines would lead to mass unemployment. So far they've been wrong. New work kept appearing: about six out of ten Americans have a job whose title didn't exist in 1940. "So far" is a fact about the past. It isn't a law.</p>
+  <p>And it was little comfort to many who lived through it. In the first decades of the Industrial Revolution, English output per worker rose much faster than wages, for perhaps 50 years. A weaver who lost everything in 1820 isn't helped by the fact that his grandson has a bicycle.</p>
+  <p>So always ask two questions. <em>What happens to the number of jobs?</em> And <em>what happens to those who have them now?</em> The answers are often different, as you'll see in a moment.</p>
+
+  <div class="mcq" data-id="aut-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A minister says, "Technology has never caused lasting mass unemployment, so nobody needs to worry." What's missing?</p>
+    <div class="choices">
+      <button type="button" data-why="Look at the second half of the sentence.">Nothing</button>
+      <button type="button">Even if the total recovers, those who lose their work can be worse off for the rest of their lives</button>
+      <button type="button" data-why="It hasn't.">It's false: unemployment has risen for 200 years</button>
+      <button type="button" data-why="That would keep everyone poor.">Machines should be forbidden</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Is he talking about the average, or about people?</details>
+    <div class="solution" hidden><p><strong>The people in between.</strong> Both the fear ("all jobs will be gone") and the comfort ("it always works out") leave out the same thing.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Number, please</h3>
+    <p>Around 1920, if you wanted to call someone, you picked up the phone, and a woman asked, "Number, please?" She plugged a cable into the right socket. In the American cities, it was one of the most common jobs for young women. The telephone company AT&T was the country's largest private employer. Then it began to install switches that let people dial by themselves, one city after another. By 1940, more than half of the network had been changed over.</p>
+    <p>Two economists, James Feigenbaum and Daniel Gross, looked at what happened in each city after its switch, with census records of real people. It's a rare gift for research: the same machine arrives in different places in different years. For young women who came of age <em>after</em> it, nothing much changed. As many of them had a job as before. They became secretaries, or worked in restaurants, jobs that were growing.</p>
+    <p>For the women who had been operators, it was different. Ten years later, they were more often without work, and those who did work more often had a lower-paid job. So the optimists were right about the town, and the pessimists about the women. The machine hadn't destroyed work. It had destroyed what these women knew how to do. If you're young, or keep learning, you're closer to the first group. That's a choice, partly, and you're making it right now.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>The part that doesn't get faster decides how much you gain.</li>
+    <li>Jobs grow if customers want much more at a lower price. Otherwise they shrink.</li>
+    <li>Machines take tasks. Look at what's left, and be good at it.</li>
+    <li>People misjudge their own speed. Measure.</li>
+    <li>The next generation usually adapts. Those in the middle often don't, unless they learn.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="aut-c1" data-answer="41|41%|42|42%">
+    <span class="qtag">Challenge</span>
+    <p class="q">In one country, output per hour grows by 2% a year, in another by 1%. They start equal. By how many percent is the first one richer after 35 years? (You may use 1.02³⁵ ≈ 2.00 and 1.01³⁵ ≈ 1.42.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Divide.</details>
+    <div class="solution" hidden><p><strong>About 41%.</strong> That's roughly the difference between the United States and Italy today, and it came from one single point a year. It's why economists get excited about tools that make everyone a little faster, and why they're so careful about believing it.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="aut-c2" data-answer="115000|$115000|115k|$115k">
+    <span class="qtag">Challenge</span>
+    <p class="q">A team of 10 engineers costs $2,000,000 a year. A tool saves 20% of the time for coding, and coding is 30% of their work. It costs $500 a year for each engineer. If the time saved is used as well as the rest, what is the tool worth to the company in a year, in dollars, after its cost?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What share of the whole week is saved?</details>
+    <div class="solution" hidden><p><strong>$115,000.</strong> 20% × 30% = 6% of $2 million is $120,000, minus $5,000. An excellent deal, and still only 6%, and not the 20% on the slide. Then ask the uncomfortable question from the business case lesson: where does the time go? If it goes into more features that nobody uses, it's worth nothing.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 7</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-automation">Finish lesson</button>
+
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.nber.org/papers/w28061" target="_blank" rel="noopener">Feigenbaum and Gross: Answering the call of automation</a><span>The telephone operators.</span></li>
+      <li><a href="https://www.nber.org/papers/w31161" target="_blank" rel="noopener">Brynjolfsson, Li, and Raymond: Generative AI at work</a><span>The study of customer service agents.</span></li>
+      <li><a href="https://arxiv.org/abs/2507.09089" target="_blank" rel="noopener">METR: Measuring the impact of early-2025 AI on experienced open-source developers</a><span>The 19% experiment, with its limits explained.</span></li>
+      <li><a href="https://www.imf.org/external/pubs/ft/fandd/2015/03/bessen.htm" target="_blank" rel="noopener">James Bessen: Toil and technology</a><span>Bank tellers, weavers, and demand, 2015.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('au', { s: v => v + '%', k: v => v + '×', e: v => v.toFixed(1) }, ({ s, k, e }, el) => {
+      const left = x => 1 - x / 100 + x / 100 / k, jobs = x => 100 * left(x) ** (1 - e), n = Math.round(jobs(s)), t = left(s);
+      line(el, { label: 'Jobs left out of 100', x: [0, 100], xl: 'share of the job the machine helps with', xt: [0, 25, 50, 75, 100].map(v => [v, v + '%']), yf: v => num(v), lo: 0, hi: Math.max(150, nice(Math.max(jobs(100), n) * 1.02)), dots: [[s, jobs(s)]], series: [{ f: jobs, name: 'jobs, out of 100 before' }, { f: () => 100, name: 'as before', color: ORANGE, dash: true }] });
+      return `Each piece of work takes <strong>${Math.round(t * 100)}%</strong> of the time. Output per hour: <strong>+${Math.round((1 / t - 1) * 100)}%</strong>.<br>Customers buy ${Math.round((t ** -e - 1) * 100)}% more. Of 100 jobs, there are now <strong>${num(n)}</strong>.`;
+    });
+  })();
+</script>
+</body>
+</html>

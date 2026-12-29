@@ -9,9 +9,8 @@ Finished, the course has 11 stages and 67 lessons, about 45 minutes each: roughl
 
 | | Stage | Lessons | Why now |
 |---|---|---|---|
-| Written | 1, 2, 3, 4, 5, 6, 7, 8, 9 | 53 | |
-| 1st | 10, The wider economy | 7 | |
-| 2nd | 11, Strategy and starting something | 7 | Uses everything, and ends with the final project |
+| Written | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | 60 | |
+| 1st | 11, Strategy and starting something | 7 | Uses everything, and ends with the final project |
 
 ## Ways through it
 
@@ -105,7 +104,7 @@ Turn a stream of future cash into a price, and see how sensitive the answer is. 
 | 5 | Debt, dividends, and buybacks | What should a company do with spare cash? | What a buyback does to earnings per share, and doesn't do to value | Boeing's buybacks, 2013 to 2019 |
 | 6 | Mergers and buyouts | Why do firms buy each other, and who gains? | A premium against its savings; a buyout's return with debt | HP and Autonomy, 2011 |
 
-### Stage 10: The wider economy
+### Stage 10: The wider economy (written)
 
 The forces outside any one company: prices, competition, jobs, and interest rates. Needs: none. Stage 7 helps with lesson 5.
 
