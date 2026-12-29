@@ -128,7 +128,7 @@
       lessons: [
         { id: 'biz-markets101', title: 'Supply, demand, and prices', href: 'business/10-1-supply-and-demand.html', minutes: 45 },
         { id: 'biz-competition', title: 'Competition and market power', href: 'business/10-2-competition.html', minutes: 45 },
-        { id: 'biz-failures', title: 'When markets fail', minutes: 45 },
+        { id: 'biz-failures', title: 'When markets fail', href: 'business/10-3-market-failures.html', minutes: 45 },
         { id: 'biz-cycle', title: 'Growth, jobs, and recessions', minutes: 45 },
         { id: 'biz-money', title: 'Money, inflation, and central banks', minutes: 45 },
         { id: 'biz-trade', title: 'Trade and exchange rates', minutes: 45 },
@@ -196,6 +196,7 @@
     'biz-growth': ['gro-c1', 'gro-c2'],
     'biz-markets101': ['sdm-c1', 'sdm-c2'],
     'biz-competition': ['cmpt-c1', 'cmpt-c2'],
+    'biz-failures': ['mfa-c1', 'mfa-c2'],
   };
 
   const COURSES = [
