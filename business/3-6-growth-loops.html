@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth that feeds itself | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .gr-ctl { display: grid; grid-template-columns: 15rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .gr-ctl input { width: 100%; accent-color: var(--ink); }
+  .gr-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .gr-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .gr-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .gr-ctl span { grid-column: 2; } }
+  .gr-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 3: Marketing and sales, lesson 6 of 6</div>
+    <h1>Growth that feeds itself</h1>
+    <p class="lede">The cheapest customer is the one that another customer brings you. A payment app sends money to your friend, and now your friend needs the app. A shared document is an invitation. When this works well enough, a product grows by itself, and it looks like magic. It's actually a short formula with two numbers in it, and most attempts fail because of a third one that nobody mentions: how many people leave.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="gr-title">
+    <h2 id="gr-title" style="margin-top:0">Does it grow by itself?</h2>
+    <div class="try">You start with 1,000 users. Each month, users invite people, and some of them join. Meanwhile some users leave. Find the point at which it takes off, and then see what a slightly leakier bucket does to it. Nothing is graded.</div>
+    <div class="gr-ctl">
+      <label for="gr-i">Invitations per user, per month</label><input type="range" id="gr-i" min="0" max="5" step="0.1" value="1"><span id="gr-i-v"></span>
+      <label for="gr-c">Of those invited, who join</label><input type="range" id="gr-c" min="0" max="40" step="1" value="12"><span id="gr-c-v"></span>
+      <label for="gr-l">Users who leave each month</label><input type="range" id="gr-l" min="0" max="40" step="1" value="10"><span id="gr-l-v"></span>
+      <label for="gr-a">New users from ads, per month</label><input type="range" id="gr-a" min="0" max="2000" step="50" value="200"><span id="gr-a-v"></span>
+    </div>
+    <div id="gr-chart" style="margin-top:.8rem"></div>
+    <div class="gr-out" id="gr-out" aria-live="polite"></div>
+  </section>
+
+  <p>It takes off when each month's invited users outnumber those who leave. Below that line, it still helps: it makes each customer you pay for bring a fraction of another one.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Work out how many people one user brings, and what follows from it.</li>
+      <li>Draw a growth loop, and find its weakest step.</li>
+      <li>Use a retention curve to see whether a product is worth growing.</li>
+      <li>Tell a network effect from ordinary word of mouth.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#viral">One user brings the next</a></li>
+      <li><a href="#loop">Loops, and not funnels</a></li>
+      <li><a href="#stay">The bucket</a></li>
+      <li><a href="#network">Network effects</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="viral">One user brings the next</h2>
+  <p>If each user invites <em>i</em> people, and a share <em>c</em> of them join, each user brings <span class="hl">K</span> = i × c more. It's called the <span class="hl">viral coefficient</span>, because it's the same arithmetic as for a virus.</p>
+  <ul>
+    <li><strong>K above 1</strong>: each generation is larger than the last. It explodes, until you run out of people. It's very rare, and never lasts.</li>
+    <li><strong>K below 1</strong>: each generation is smaller. But it all adds up. 1,000 users bring 600, who bring 360, and so on. In the end there are 1,000 / (1 − K).</li>
+  </ul>
+  <p>At K = 0.6 that's 2,500 users. So each user you paid for turned into 2.5, and if one costs you $50 to acquire, the real cost is $20. That's an excellent business, though nobody would call it viral.</p>
+
+  <div class="problem" data-id="gro-p1" data-answer="0.3|.3">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Each user invites 5 people on average, and 6% of those invited join. What is K?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>5 × 0.06.</details>
+    <div class="solution" hidden><p><strong>0.3.</strong> Each 100 users bring 30, who bring 9, who bring about 3: 143 in all.</p></div>
+  </div>
+
+  <div class="problem" data-id="gro-p2" data-answer="2000">
+    <span class="qtag">Practice 2</span>
+    <p class="q">You bring in 1,000 users through ads, and K is 0.5. How many users do you have in the end, counting everyone they bring?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>1,000 / (1 − K).</details>
+    <div class="solution" hidden><p><strong>2,000.</strong> If you raise K from 0.5 to 0.6, it's 2,500. The closer you get to 1, the more each small improvement is worth.</p></div>
+  </div>
+
+  <h2 id="loop">Loops, and not funnels</h2>
+  <p>A funnel ends at the bottom. A <span class="hl">growth loop</span> feeds what comes out back into the top:</p>
+  <ul>
+    <li><strong>Invitation</strong>: a user shares → somebody sees it → signs up → shares.</li>
+    <li><strong>Content</strong>: a user writes an answer → a search engine shows it → a reader signs up → writes an answer.</li>
+    <li><strong>Paid</strong>: a customer pays → the money buys ads → a new customer pays.</li>
+  </ul>
+  <p>The best invitations are part of <em>using</em> the product. If you send someone a calendar link or a design file, they see what it does while they're getting what they wanted. "Invite 5 friends for a badge" is the opposite. It annoys the friends, and brings people who wanted a badge.</p>
+  <p>Paid referrals can work very well when the reward is the product itself. Dropbox gave both sides extra storage space, and grew from 100,000 to 4 million users in 15 months. When the reward is cash, check who comes. Some people will invite themselves twenty times.</p>
+
+  <div class="mcq" data-id="gro-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which product has the strongest natural loop?</p>
+    <div class="choices">
+      <button type="button" data-why="You use it alone. Nobody sees it.">A calculator app</button>
+      <button type="button">A tool for scheduling meetings, in which you send others a link to pick a time</button>
+      <button type="button" data-why="Few people tell others how they slept, and fewer listen.">A sleep tracker</button>
+      <button type="button" data-why="Useful, and private. Invoices with your logo might help a little.">An accounting program for freelancers</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one can't be used without showing it to somebody else?</details>
+    <div class="solution" hidden><p><strong>The scheduling link.</strong> Every use is a demonstration to someone who also has meetings.</p></div>
+  </div>
+
+  <h2 id="stay">The bucket</h2>
+  <p>All this assumes that people stay. The most important chart for a young product is the <span class="hl">retention curve</span>: take everyone who joined in March, and plot what share of them is still active after one month, two months, and so on.</p>
+  <ul>
+    <li>If the curve <strong>falls to zero</strong>, you have a leaky bucket. Growth only makes it leak faster. Stop marketing, and repair the product.</li>
+    <li>If it <strong>levels off</strong>, even at 20%, there's a group of people for whom this is really useful. Find out who they are, and look for more of them.</li>
+  </ul>
+  <p>The level at which it settles matters more than anything at the top of the funnel. In a consumer app, holding 25% after six months can be very good. In business software sold to large companies, 90% after a year is only acceptable.</p>
+
+  <div class="problem" data-id="gro-p3" data-answer="3000">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Every month you gain 600 new users, and 20% of your users leave. At how many users does growth stop?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>When do as many leave as join?</details>
+    <div class="solution" hidden><p><strong>3,000.</strong> 20% of 3,000 is 600. If you halve the churn to 10%, the ceiling is 6,000. If you double your marketing instead, it's also 6,000, and it costs you money every month, forever.</p></div>
+  </div>
+
+  <div class="mcq" data-id="gro-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Product A keeps 60% after a month, 35% after three, 12% after six, and 3% after twelve. Product B keeps 35%, 24%, 21%, and 20%. Which one would you rather own?</p>
+    <div class="choices">
+      <button type="button" data-why="And practically nobody after a year.">A: it keeps far more in the first month</button>
+      <button type="button">B: a fifth of its users have found something they need</button>
+      <button type="button" data-why="Look at the right-hand end.">They're about the same</button>
+      <button type="button" data-why="It would help. The shape already says a lot.">Neither can be judged without the revenue</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What will the two look like in year two?</details>
+    <div class="solution" hidden><p><strong>B.</strong> A is a novelty. Its owners will be pleased for about three months.</p></div>
+  </div>
+
+  <h2 id="network">Network effects</h2>
+  <p>A <span class="hl">network effect</span> is something else: the product gets <em>better for everyone</em> with each user. One telephone is useless. A thousand are useful. Payment systems, marketplaces, and messaging work like this. Word of mouth brings users, and a network effect makes them stay.</p>
+  <p>It's one of the strongest protections against competitors, and you'll meet it again in stage 11. At the start, it works against you. An empty marketplace is worthless, so nobody comes, so it stays empty. The way out is to begin so small that it feels full: one university, one city, one industry. And often, the founders do one side by hand. The first drivers were paid to wait, and the first restaurant menus were typed in at night.</p>
+
+  <div class="mcq" data-id="gro-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these is a true network effect?</p>
+    <div class="choices">
+      <button type="button" data-why="That's word of mouth. The food doesn't improve with each guest. The waiting time gets worse.">A restaurant gets more popular because of good reviews</button>
+      <button type="button">More buyers on a marketplace attract more sellers, and that makes it better for buyers</button>
+      <button type="button" data-why="That's economies of scale, and good too.">A company gets cheaper servers because it's large</button>
+      <button type="button" data-why="Large, and that's all.">An app is downloaded a million times</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Does the next user make it better for the users who are already there?</details>
+    <div class="solution" hidden><p><strong>The marketplace.</strong> People call everything a network effect, because investors like to hear it. The test is one question long.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Homejoy, 2015</h3>
+    <p>Homejoy sent cleaners to people's homes. It was easy to book, it was in over 30 cities, and it had raised about $40 million. Its growth looked wonderful. New customers were offered a first cleaning for $19, which normally cost around $85. They came in crowds.</p>
+    <p>Most never came back. According to an analysis of its figures seen by a journalist, only about a quarter used it again after the first month, and fewer than one in ten after six months. Some had only wanted the $19. Others liked their cleaner so much that they made a private arrangement, and paid them directly. The better the cleaner, the surer the company was to lose both.</p>
+    <p>In July 2015 it announced that it would close. The founder named lawsuits over whether the cleaners were employees. They were real, and they made it impossible to raise more money. But the bucket had been leaking all along, and the water had been bought at $66 a time. The number on the slides was "cleanings booked". The number that mattered would have been "customers from March who are still here in September".</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>K = invitations × share who join. Below 1, each user becomes 1 / (1 − K).</li>
+    <li>The best invitation is a normal use of the product.</li>
+    <li>Look at the retention curve before you spend on growth. Does it level off?</li>
+    <li>The ceiling is new users per month divided by churn.</li>
+    <li>A network effect makes the product better for those already there. Start where it feels full.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="gro-c1" data-answer="20|$20">
+    <span class="qtag">Challenge</span>
+    <p class="q">A new user costs you $50 in ads. Each user invites 4 people, and 15% of those join. Counting everyone they bring, what does a user really cost you, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>K first. How many users does one become?</details>
+    <div class="solution" hidden><p><strong>$20.</strong> K = 0.6, so one user becomes 2.5. If you could raise the share who join from 15% to 20%, K would be 0.8, one user would become five, and the cost would be $10. The page that invited people see may be the best place in the whole product to spend a week.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="gro-c2" data-answer="12500">
+    <span class="qtag">Challenge</span>
+    <p class="q">Each month you get 1,000 new users from ads. Existing users bring in new ones equal to 7% of all users each month, and 15% of users leave. At how many users does it settle?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>In balance, those who arrive equal those who leave. Users bring 7% and lose 15%.</details>
+    <div class="solution" hidden><p><strong>12,500.</strong> The net loss is 8% a month, so 1,000 / 0.08. Without the invitations it would settle at 6,667. If churn fell from 15% to 11%, it'd be 25,000. That's a difference of four points in a number that's rarely on the first slide.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-growth">Finish lesson</button>
+
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://medium.com/backchannel/why-homejoy-failed-bb0ab39d901a" target="_blank" rel="noopener">Backchannel: Why Homejoy failed</a><span>The journalist's investigation, with the retention figures.</span></li>
+      <li><a href="https://www.ycombinator.com/library/6l-growth-for-startups" target="_blank" rel="noopener">Y Combinator: Growth for startups</a><span>Why retention comes before everything else.</span></li>
+      <li><a href="https://ocw.mit.edu/courses/15-390-new-enterprises-spring-2013/" target="_blank" rel="noopener">MIT 15.390: New Enterprises</a><span>A free course on building a company from an idea.</span></li>
+      <li><a href="https://openstax.org/details/books/principles-marketing" target="_blank" rel="noopener">OpenStax: Principles of Marketing</a><span>On word of mouth and social media.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('gr', { i: v => v.toFixed(1), c: v => v + '%', l: v => v + '%', a: v => num(v) }, ({ i, c, l, a }, el) => {
+      const gain = i * c / 100, loss = l / 100, run = extra => { let u = 1000; const p = [[0, u]]; for (let m = 1; m <= 24; m++) { u = Math.min(5e7, u * (1 + gain * extra - loss) + a); p.push([m, u]); } return p; };
+      const now = run(1), without = run(0), big = v => v >= 1e6 ? (v / 1e6).toFixed(v < 1e7 && v % 1e6 ? 1 : 0) + 'm' : v >= 1e4 ? num(v / 1e3) + 'k' : num(v);
+      line(el, { label: 'Users over two years', x: [0, 24], xl: 'months', xt: [0, 6, 12, 18, 24].map(v => [v, String(v)]), yf: big, series: [{ pts: now, name: 'with invitations' }, { pts: without, name: 'without', color: ORANGE, dash: true }] });
+      const net = gain - loss;
+      return `Each month users bring ${(gain * 100).toFixed(1)}% more and ${l}% leave. After two years: <strong>${big(now[24][1])} users</strong>.<br>${net > .001 ? '<strong>It grows by itself</strong>, even without ads. For as long as there are people left to invite.' : Math.abs(net) <= .001 ? 'Exactly in balance. Ads add on top.' : a ? `It will settle at about <strong>${big(a / -net)}</strong>. Without invitations: ${loss ? big(a / loss) : 'no limit'}.` : 'Without ads, it slowly empties.'}`;
+    });
+  })();
+</script>
+</body>
+</html>

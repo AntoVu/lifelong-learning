@@ -9,10 +9,9 @@ Finished, the course has 11 stages and 67 lessons, about 45 minutes each: roughl
 
 | | Stage | Lessons | Why now |
 |---|---|---|---|
-| Written | 1, 2, 4, 5, 6, 7, 8, 9 | 47 | |
-| 1st | 3, Marketing and sales | 6 | |
-| 2nd | 10, The wider economy | 7 | |
-| 3rd | 11, Strategy and starting something | 7 | Uses everything, and ends with the final project |
+| Written | 1, 2, 3, 4, 5, 6, 7, 8, 9 | 53 | |
+| 1st | 10, The wider economy | 7 | |
+| 2nd | 11, Strategy and starting something | 7 | Uses everything, and ends with the final project |
 
 ## Ways through it
 
@@ -27,7 +26,7 @@ The map's order works for everyone. With a goal in mind:
 A story is a candidate until its facts have been checked against at least one good source while the lesson is written. If
 they don't hold up, or another case teaches the idea better, replace it.
 
-### Stage 3: Marketing and sales
+### Stage 3: Marketing and sales (written)
 
 Find the people who have the problem, tell them in words they'd use, and know what each new customer costs. Needs: Stage 1.
 
