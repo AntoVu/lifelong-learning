@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who has the problem | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .cw-ctl { display: grid; grid-template-columns: 14rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .cw-ctl input { width: 100%; accent-color: var(--ink); }
+  .cw-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .cw-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .cw-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .cw-ctl span { grid-column: 2; } }
+  .cw-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 3: Marketing and sales, lesson 1 of 6</div>
+    <h1>Who has the problem</h1>
+    <p class="lede">Most products that fail aren't badly built. They're well built for somebody who doesn't exist. Engineers are especially good at this, because building feels like progress, and asking people what they do all day feels like a delay. This lesson is about finding out, before the building starts, who has the problem, how badly, and how many of them there are. It ends in a number that you can defend.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cw-title">
+    <h2 id="cw-title" style="margin-top:0">Count your market from the bottom</h2>
+    <div class="try">You're thinking of selling scheduling software to dental practices. Start with how many there are, and keep only those who would really pay you. Compare the result with the easy way: "The market for medical software is $50 billion, and we only need 1%." Nothing is graded.</div>
+    <div class="cw-ctl">
+      <label for="cw-n">Practices in the country, thousand</label><input type="range" id="cw-n" min="10" max="200" step="5" value="130"><span id="cw-n-v"></span>
+      <label for="cw-p">Have this problem badly</label><input type="range" id="cw-p" min="1" max="100" step="1" value="25"><span id="cw-p-v"></span>
+      <label for="cw-w">Would pay to solve it</label><input type="range" id="cw-w" min="1" max="100" step="1" value="30"><span id="cw-w-v"></span>
+      <label for="cw-r">You could reach and win</label><input type="range" id="cw-r" min="1" max="50" step="1" value="10"><span id="cw-r-v"></span>
+      <label for="cw-y">Price per year, $</label><input type="range" id="cw-y" min="200" max="10000" step="100" value="1800"><span id="cw-y-v"></span>
+    </div>
+    <div id="cw-chart" style="margin-top:.8rem"></div>
+    <div class="cw-out" id="cw-out" aria-live="polite"></div>
+  </section>
+
+  <p>1% of $50 billion is $500 million, and it's a daydream. Your number may be only $1.8 million. But each step in it is a claim about real people, and you can go and check every one.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Describe a customer by the problem and not by age or job title.</li>
+      <li>Ask questions whose answers you can trust.</li>
+      <li>Size a market from the bottom up.</li>
+      <li>Decide whom to serve first, and whom to leave alone.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#problem">A customer is someone with a problem</a></li>
+      <li><a href="#ask">Questions that get true answers</a></li>
+      <li><a href="#size">How many of them are there?</a></li>
+      <li><a href="#first">Whom to serve first</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="problem">A customer is someone with a problem</h2>
+  <p>"Women between 25 and 40" isn't a customer. It's 45 million people who have nothing in common that would make them buy your software. A useful description says <em>what they're trying to get done, and what gets in the way</em>:</p>
+  <p style="text-align:center"><em>"The receptionist at a dental practice with three dentists, who spends the first hour of every day phoning patients to fill canceled slots."</em></p>
+  <p>That one sentence tells you what to build, where to find her, and what it's worth: an hour a day. This view is often called <span class="hl">jobs to be done</span>. People don't want a drill. They want the picture on the wall, and perhaps to feel like someone who can put it there.</p>
+  <p>It also shows you who you're really competing with. It's not other startups. It's the phone, a paper list, and "we've always done it like this". Whatever people do <em>now</em> is the competitor that wins most often.</p>
+  <p>In a company, three different people may be involved. The <strong>user</strong> suffers, the <strong>buyer</strong> has the budget, and somebody in IT can say no. If you only please one, you haven't sold anything.</p>
+
+  <div class="mcq" data-id="who-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which description helps you most to decide what to build?</p>
+    <div class="choices">
+      <button type="button" data-why="Everybody says that they do. Whom would you phone tomorrow?">"Small businesses that value innovation"</button>
+      <button type="button" data-why="That's nearly all of them.">"Millennials with a smartphone"</button>
+      <button type="button">"Accountants who type the same numbers from PDFs into a spreadsheet for two days every quarter"</button>
+      <button type="button" data-why="So, everyone. And you can't build for everyone.">"Anyone who wants to save time"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one could you watch for an afternoon?</details>
+    <div class="solution" hidden><p><strong>The accountants.</strong> You know what hurts, when, and how much. You could find ten of them this week.</p></div>
+  </div>
+
+  <h2 id="ask">Questions that get true answers</h2>
+  <p>If you ask, "Would you use an app that does this?", nearly everybody says yes. They're being kind. It costs them nothing, and they can't predict their own behavior any better than you can. So don't ask about the future or about your idea. Ask about <strong>the past, and about them</strong>:</p>
+  <ul>
+    <li>"When did this last happen? Talk me through it."</li>
+    <li>"What did you do about it? What did that cost you?"</li>
+    <li>"What else have you tried? Did you pay for anything?"</li>
+  </ul>
+  <p>The strongest sign is that they've <em>already</em> spent money or built something ugly to solve it. A horrible spreadsheet with 14 tabs is a love letter to your future product. The weakest sign is "Great idea! Keep me posted."</p>
+  <p>Talk to 10 to 20 people of the <em>same</em> kind. If the stories start to repeat, you've found something. If every one is different, you're mixing several kinds of customers, or there's no common problem.</p>
+
+  <div class="mcq" data-id="who-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You're testing an idea for software that helps landlords collect rent. Which question gives you the most reliable information?</p>
+    <div class="choices">
+      <button type="button" data-why="They'll guess, and politely.">"Would you pay $20 a month for this?"</button>
+      <button type="button" data-why="You'll hear yes. It tells you that they're nice.">"Do you think that this is a good idea?"</button>
+      <button type="button">"What happened the last time a tenant paid late?"</button>
+      <button type="button" data-why="You'll get a list, and most of it would never be used.">"What features would you like?"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one is about something that has really happened?</details>
+    <div class="solution" hidden><p><strong>The last time.</strong> If the answer is "I can't remember, they just pay", you've saved yourself a year.</p></div>
+  </div>
+
+  <div class="problem" data-id="who-p1" data-answer="15|15%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You interview 20 people. 16 say that it's a great idea. 8 say that they have the problem. 3 have already paid for something to solve it. What percentage should you carry into your calculation of who would pay?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which group has shown it with money?</details>
+    <div class="solution" hidden><p><strong>15%.</strong> 3 of 20. The 16 tell you about manners. This is a tiny sample, so the truth may well lie between 3% and 40%. But a wide range around the right question beats a precise answer to the wrong one.</p></div>
+  </div>
+
+  <h2 id="size">How many of them are there?</h2>
+  <p>Investors talk about three circles. The <span class="hl">TAM</span> (total addressable market) is everyone who could ever use something like this. The <span class="hl">SAM</span> (serviceable) is the part that your product and sales can serve. The <span class="hl">SOM</span> (obtainable) is what you could realistically win in a few years.</p>
+  <p>The numbers can be made in two ways. <strong>Top-down</strong> starts from a report: "The market is $50 billion. We need only 1%." Nobody has ever got 1% of a market by needing it. <strong>Bottom-up</strong> counts: how many customers, times how much each would pay.</p>
+  <p style="text-align:center" class="mono">market = customers × share with the problem × share who'd pay × price per year</p>
+  <p>It's nearly always smaller, and nearly always more useful. When it's wrong, you can see where.</p>
+
+  <div class="problem" data-id="who-p2" data-answer="7.2|$7.2|7.2m|$7.2m|7.2million|$7.2million|7200000|$7,200,000">
+    <span class="qtag">Practice 2</span>
+    <p class="q">There are 40,000 veterinary practices. 30% have your problem, and half of those would pay to solve it. You'd charge $1,200 a year. How large is the market, in millions of dollars a year? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many practices would pay?</details>
+    <div class="solution" hidden><p><strong>$7.2 million.</strong> 6,000 × 1,200. For two founders who want a good living, that may be excellent. For investors who need a company worth a billion, it's far too small. The same number is good or bad depending on what you want.</p></div>
+  </div>
+
+  <div class="mcq" data-id="who-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A pitch says, "There are 5 billion phone users. If only 0.1% pay us $10 a year, that's $50 million." What's the main weakness?</p>
+    <div class="choices">
+      <button type="button" data-why="It might be. Nobody can say, and that's the trouble.">0.1% is too optimistic</button>
+      <button type="button">Nothing in it says who those people are, or why they'd pay</button>
+      <button type="button" data-why="It may be too high.">The price is too low</button>
+      <button type="button" data-why="Even so.">There are more than 5 billion phones</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Whom would they call first?</details>
+    <div class="solution" hidden><p><strong>There's no reason in it.</strong> A small percentage of a large number feels careful. It's a guess with a costume on.</p></div>
+  </div>
+
+  <h2 id="first">Whom to serve first</h2>
+  <p>Splitting the market into groups with different needs is called <span class="hl">segmentation</span>. Choosing one of them is harder, because it feels like giving up the rest. But a small team can be the <em>best</em> choice for one group, or an acceptable choice for five, and nobody pays for acceptable.</p>
+  <p>A good first segment has these four:</p>
+  <ul>
+    <li>the problem <strong>hurts</strong>, now, and costs them money;</li>
+    <li>you can <strong>reach</strong> them: they read the same newsletter, or go to the same event;</li>
+    <li>they <strong>talk to each other</strong>, so that one happy customer brings the next;</li>
+    <li>there's a <strong>neighbor</strong> to go to afterward.</li>
+  </ul>
+  <p>Amazon began with books, and Facebook with one university. Neither stayed there. If you work in a large company, the same thinking applies to a new feature: which twenty customers would be upset if we took it away?</p>
+
+  <div class="mcq" data-id="who-q4" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">You have a tool that checks contracts. Which group is the best place to start?</p>
+    <div class="choices">
+      <button type="button" data-why="That's all companies.">All companies that sign contracts</button>
+      <button type="button" data-why="They have the problem. They also take a year to buy, and want 40 features first.">The Fortune 500</button>
+      <button type="button">Agencies of 10 to 50 people that sign several client contracts a week and have no lawyer</button>
+      <button type="button" data-why="They're easy to reach, and have neither the problem nor the money.">Law students</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Check each against the four points.</details>
+    <div class="solution" hidden><p><strong>The agencies.</strong> It hurts weekly, they have a budget, they know each other, and slightly larger agencies are next door.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Quibi, 2020</h3>
+    <p>Quibi was to be television for the phone: shows by famous directors in episodes of ten minutes or less, for people with a moment to spare. Its founders had run Disney's film studio and eBay. They raised $1.75 billion before the first customer had seen anything, and spent much of it on stars.</p>
+    <p>It went live in April 2020 and expected over 7 million paying subscribers in its first year. By autumn it had perhaps half a million. In October, six months after the launch, it announced that it would close. The shows were later sold for a fraction of what they'd cost.</p>
+    <p>The founders blamed the pandemic: nobody was waiting for a bus any more. Perhaps. But phones full of short videos did better than ever that spring. They were called TikTok and YouTube, and they were free. The question that $1.75 billion hadn't answered was a small one: when people have ten minutes, what do they do <em>now</em>, and what exactly is wrong with it?</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Describe customers by what they're trying to do and what gets in the way.</li>
+    <li>Ask about the last time, and not about your idea. Look for money already spent.</li>
+    <li>Count from the bottom: customers × share with the problem × share who'd pay × price.</li>
+    <li>The real competitor is what they do today.</li>
+    <li>Start with a small group that hurts, can be reached, and talks to each other.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="who-c1" data-answer="1.5|$1.5|1.5m|$1.5m|1.5million|$1.5million|1500000|$1,500,000">
+    <span class="qtag">Challenge</span>
+    <p class="q">You've interviewed 20 of the 20,000 firms in your segment. 14 love the idea, and 3 have already paid for some solution. You'd charge $500 a year. Using the careful figure, how large is the market, in millions of dollars a year? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which share do you believe?</details>
+    <div class="solution" hidden><p><strong>$1.5 million.</strong> 15% of 20,000 = 3,000 firms × $500. With the kind 70% it would have been $7 million. The difference between the two is the money that you'd have raised, spent, and lost.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="who-c2" data-answer="40000">
+    <span class="qtag">Challenge</span>
+    <p class="q">You need $2 million of revenue a year to pay for a small team. You'd charge $1,000 a year. One firm in ten has the problem badly enough to pay, and you expect to win half of those. How many firms must there be in the segment altogether?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many customers do you need? Then go back up the funnel.</details>
+    <div class="solution" hidden><p><strong>40,000.</strong> 2,000 customers, out of 4,000 who'd pay, out of 40,000 firms. Do this one <em>before</em> building. If there are only 9,000 such firms in the country, the plan can't work however good the product is, unless you charge four or five times as much.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-customers">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Positioning and the message</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://openstax.org/details/books/principles-marketing" target="_blank" rel="noopener">OpenStax: Principles of Marketing</a><span>Free textbook. Chapters 3 and 5 are on customers and segments.</span></li>
+      <li><a href="https://hbr.org/2016/09/know-your-customers-jobs-to-be-done" target="_blank" rel="noopener">Harvard Business Review: Know your customers' "jobs to be done"</a><span>The idea, by Clayton Christensen, who made it famous.</span></li>
+      <li><a href="https://www.ycombinator.com/library/6g-how-to-talk-to-users" target="_blank" rel="noopener">Y Combinator: How to talk to users</a><span>Half an hour on interviews, and on the questions to avoid.</span></li>
+      <li><a href="https://www.census.gov/programs-surveys/susb.html" target="_blank" rel="noopener">U.S. Census: Statistics of U.S. Businesses</a><span>How many firms of each kind and size there are. The place to start counting.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('cw', { n: v => v + 'k', p: v => v + '%', w: v => v + '%', r: v => v + '%', y: v => '$' + v.toLocaleString('en-US') }, ({ n, p, w, r, y }, el) => {
+      const a = n * 1000, b = a * p / 100, c = b * w / 100, d = c * r / 100;
+      bars(el, { label: 'From all practices to your customers', left: 118, f: v => num(v), items: [['All practices', a, PALE], ['Have the problem', b, '#7aa5e8'], ['Would pay', c, BLUE], ['You could win', d, 'var(--hl)']] });
+      return `The market is about <strong>${short(c * y)}</strong> a year. What you could win: <strong>${num(d)} customers</strong>, ${short(d * y)} a year.<br>${d * y < 1e6 ? 'That pays for a few people. Is it the start of something larger?' : d * y < 1e7 ? 'A good small company.' : 'Large. Which of these numbers have you checked with real people?'}`;
+    });
+  })();
+</script>
+</body>
+</html>

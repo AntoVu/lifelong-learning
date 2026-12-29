@@ -33,7 +33,7 @@
       summary: 'Finding who has the problem, positioning, channels, funnels, and how large deals are sold.',
       sources: ['MIT 15.810', 'OpenStax', 'case studies'],
       lessons: [
-        { id: 'biz-customers', title: 'Who has the problem', minutes: 45 },
+        { id: 'biz-customers', title: 'Who has the problem', href: 'business/3-1-customers.html', minutes: 45 },
         { id: 'biz-positioning', title: 'Positioning and the message', minutes: 45 },
         { id: 'biz-funnels', title: 'Channels and funnels', minutes: 45 },
         { id: 'biz-experiments', title: 'Did the ad work?', minutes: 45 },
@@ -188,6 +188,7 @@
     'biz-multiples': ['mlt-c1', 'mlt-c2'],
     'biz-payout': ['pay2-c1', 'pay2-c2'],
     'biz-mergers': ['mna-c1', 'mna-c2'],
+    'biz-customers': ['who-c1', 'who-c2'],
   };
 
   const COURSES = [

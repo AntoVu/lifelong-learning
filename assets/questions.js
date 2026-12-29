@@ -108,6 +108,7 @@
     'business/2-3-cash-flow.html': 'cfs-q1 cfs-q2 cfs-p1 cfs-q3 cfs-p2 cfs-p3 cfs-q4 cfs-c1 cfs-c2',
     'business/2-4-ratios.html': 'rat-p1 rat-p2 rat-q1 rat-p3 rat-q2 rat-p4 rat-q3 rat-p5 rat-p6 rat-q4 rat-c1 rat-c2',
     'business/2-5-annual-report.html': 'ten-q1 -ten-p1 -ten-p2 ten-q2 -ten-p3 -ten-p4 -ten-q3 ten-q4 -ten-c1 -ten-c2',
+    'business/3-1-customers.html': 'who-q1 who-q2 who-p1 who-p2 who-q3 who-q4 who-c1 who-c2',
     'business/4-1-compound-growth.html': 'cmp-p1 cmp-q1 cmp-p2 cmp-p3 cmp-p4 cmp-q2 cmp-q3 cmp-p5 cmp-c1 cmp-c2',
     'business/4-2-inflation.html': 'ifl-p1 ifl-q1 ifl-p2 ifl-q2 ifl-p3 ifl-p4 ifl-q3 ifl-c1 ifl-c2',
     'business/4-3-present-value.html': 'pvl-p1 pvl-q1 pvl-p2 pvl-p3 pvl-q2 pvl-q3 pvl-c1 pvl-c2',
