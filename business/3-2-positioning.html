@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Positioning and the message | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .po2-ctl { display: grid; grid-template-columns: 14rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .po2-ctl input { width: 100%; accent-color: var(--ink); }
+  .po2-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .po2-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .po2-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .po2-ctl span { grid-column: 2; } }
+  .po2-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .say { font: .97rem/1.6 var(--sans); padding: .2rem 1rem; border-left: 4px solid var(--hl); background: var(--card, var(--paper)); margin: 1rem 0; max-width: 40rem; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 3: Marketing and sales, lesson 2 of 6</div>
+    <h1>Positioning and the message</h1>
+    <p class="lede">A technology can be described truthfully in a hundred ways, and only a few of them make anyone want it. "A distributed event-streaming platform with exactly-once semantics" is accurate. "Your customers never get charged twice" is what somebody pays for. Positioning is deciding which of the true things to say, to whom, and compared with what. It costs nothing to change, and it can multiply everything that comes after.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="po2-title">
+    <h2 id="po2-title" style="margin-top:0">Is it worth switching?</h2>
+    <div class="try">Your tool replaces something that people do by hand. Set how much time it saves, what it costs, and how painful it is to change over. Buyers rarely switch for a small gain. See how large it has to be. Nothing is graded.</div>
+    <div class="po2-ctl">
+      <label for="po2-h">Hours saved per week, per person</label><input type="range" id="po2-h" min="0" max="20" step="0.5" value="4"><span id="po2-h-v"></span>
+      <label for="po2-v">What an hour is worth, $</label><input type="range" id="po2-v" min="20" max="150" step="5" value="60"><span id="po2-v-v"></span>
+      <label for="po2-n">People in the team</label><input type="range" id="po2-n" min="1" max="50" step="1" value="5"><span id="po2-n-v"></span>
+      <label for="po2-p">Your price per person, per month</label><input type="range" id="po2-p" min="5" max="500" step="5" value="60"><span id="po2-p-v"></span>
+      <label for="po2-s">Hours each needs to switch and learn</label><input type="range" id="po2-s" min="0" max="80" step="2" value="16"><span id="po2-s-v"></span>
+    </div>
+    <div id="po2-chart" style="margin-top:.8rem"></div>
+    <div class="po2-out" id="po2-out" aria-live="polite"></div>
+  </section>
+
+  <p>The customer compares you with doing nothing, and doing nothing is free, familiar, and never anyone's fault. That's why "a bit better" so often loses.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what positioning is, and choose what to be compared with.</li>
+      <li>Turn a feature into a benefit, and the benefit into a number.</li>
+      <li>Write a message that a stranger understands in five seconds.</li>
+      <li>Test a message, and know when a brand should be left alone.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#compare">Compared with what?</a></li>
+      <li><a href="#benefit">From feature to benefit to number</a></li>
+      <li><a href="#words">Words</a></li>
+      <li><a href="#brand">When to leave it alone</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="compare">Compared with what?</h2>
+  <p><span class="hl">Positioning</span> is the place that you take in somebody's mind, next to the things already there. People understand a new thing by comparing it with something they know. If you don't choose the comparison, they will.</p>
+  <p>The same product can be:</p>
+  <ul>
+    <li>a cheap alternative to a consultant ($5,000 → $200),</li>
+    <li>an expensive alternative to a spreadsheet (free → $200),</li>
+    <li>or a safer alternative to a mistake ($50,000 → $200).</li>
+  </ul>
+  <p>Nothing about it has changed, only the neighbor. Next to the first and third it looks like a bargain, and next to the second like a luxury. Before you write one word of marketing, fill in this sentence:</p>
+  <div class="say"><p>For <strong>[who]</strong> who <strong>[struggle with what]</strong>, our product is a <strong>[kind of thing]</strong> that <strong>[does what for them]</strong>. Unlike <strong>[what they do now]</strong>, it <strong>[the one difference that matters]</strong>.</p></div>
+  <p>The last gap is the hardest. If you find three differences, you haven't decided yet.</p>
+
+  <div class="mcq" data-id="pos-q1" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">A startup sells $300-a-month software that finds errors in tax returns before they're filed. Which comparison helps it most?</p>
+    <div class="choices">
+      <button type="button" data-why="You'd be three times as expensive, and have to explain why.">Other tax software, at $100</button>
+      <button type="button" data-why="You'd be infinitely more expensive.">Doing nothing, at $0</button>
+      <button type="button">The average penalty for a wrong return, at $9,000</button>
+      <button type="button" data-why="It makes the product sound small.">A calculator</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Next to which one does $300 look small?</details>
+    <div class="solution" hidden><p><strong>The penalty.</strong> It must be true, of course, and it has to be a real fear of the people you're talking to. Then it turns the price from a cost into insurance.</p></div>
+  </div>
+
+  <h2 id="benefit">From feature to benefit to number</h2>
+  <p>A <strong>feature</strong> is what it has. A <strong>benefit</strong> is what the customer gets. Ask "so what?" until you reach something that a person cares about:</p>
+  <p>"It has offline sync." <em>So what?</em> "You can work without a connection." <em>So what?</em> "Your technicians can finish the report in the customer's basement, and go home on time."</p>
+  <p>Then put a number on it, as in the lesson on visible work. For a business: <strong>hours saved × what an hour costs</strong>, or money earned, or a loss avoided. A rule of thumb among people who sell software is that the value should be around <em>ten times</em> the price. It isn't science. It's there because buyers don't believe your number, have to defend the purchase, and must go through the trouble of switching.</p>
+
+  <div class="problem" data-id="pos-p1" data-answer="9.6|9.6times|9.6 times|10|10times">
+    <span class="qtag">Practice 1</span>
+    <p class="q">Your tool saves a manager 4 hours a week, for 48 weeks, at $60 an hour. It costs $1,200 a year. How many times its price is it worth? (One decimal place.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is a year of saved hours worth?</details>
+    <div class="solution" hidden><p><strong>9.6 times.</strong> 192 hours × $60 = $11,520. If the buyer believes only half of it, it's still almost five times the price. That's what the margin is for.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pos-q2" data-correct="2">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these is a benefit?</p>
+    <div class="choices">
+      <button type="button" data-why="To a few engineers it hints at something. So what?">"Built with Rust"</button>
+      <button type="button" data-why="By now, everything is. So what?">"AI-powered"</button>
+      <button type="button">"Month-end close takes two days instead of nine"</button>
+      <button type="button" data-why="Better. But so what? What doesn't happen any more?">"99.99% uptime"</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which one would the customer tell a colleague about?</details>
+    <div class="solution" hidden><p><strong>Two days instead of nine.</strong> It can be pictured, and checked.</p></div>
+  </div>
+
+  <h2 id="words">Words</h2>
+  <p>Someone sees your page for about five seconds. In that time they need three answers: <em>What is it? Is it for me? What do I do next?</em> So:</p>
+  <ul>
+    <li>Use <strong>their words</strong>, taken from the interviews. If they say "chasing invoices", don't write "accounts receivable optimization".</li>
+    <li><strong>Be specific.</strong> "Saves time" is a sound. "Saves 4 hours a week" is a claim.</li>
+    <li><strong>One thing.</strong> A message with five points has none.</li>
+    <li><strong>Prove it</strong>: a number, a named customer, a free trial.</li>
+  </ul>
+  <p>To test it, show the page to a stranger for five seconds, take it away, and ask what the company does. It's cheap, quick, and usually humbling.</p>
+  <p>It works inside a company as well. The title of a proposal, or the first line of an email to a director, is positioning.</p>
+
+  <div class="mcq" data-id="pos-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A page says, "We empower teams to unlock synergies through next-generation collaboration." What's the quickest way to improve it?</p>
+    <div class="choices">
+      <button type="button" data-why="They'd be happy about nothing in particular.">Add a picture of happy people</button>
+      <button type="button">Replace it with what a customer said it did for her, in her words</button>
+      <button type="button" data-why="Shorter, and just as empty.">Make it shorter: "Empower your team"</button>
+      <button type="button" data-why="It says nothing in all of them.">Translate it into more languages</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Could a competitor put the same sentence on their page?</details>
+    <div class="solution" hidden><p><strong>Use a customer's words.</strong> If the sentence would fit any other company, it isn't about yours. "I found out on Monday that the project was late, and not in the review on Friday" would only fit one.</p></div>
+  </div>
+
+  <div class="mcq" data-id="pos-q4" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You show your page to ten strangers for five seconds each. Seven say, "Something with computers?" What now?</p>
+    <div class="choices">
+      <button type="button" data-why="More people would be puzzled.">Buy more advertising, so that more people see it</button>
+      <button type="button">Rewrite the first line, and test again tomorrow</button>
+      <button type="button" data-why="You won't be standing next to every visitor.">Explain it to them until they understand</button>
+      <button type="button" data-why="Tempting.">Hire different strangers</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's the cheapest thing that you can change?</details>
+    <div class="solution" hidden><p><strong>Rewrite and repeat.</strong> It's a loop that takes an afternoon. Software has very few loops as fast as this.</p></div>
+  </div>
+
+  <h2 id="brand">When to leave it alone</h2>
+  <p>A <span class="hl">brand</span> is what people expect before they've checked. It saves them thinking. In a supermarket, someone chooses among 30 orange juices in a few seconds, by color and shape, without reading. This is worth a lot: it's part of the goodwill from stage 2, though it only appears on the balance sheet if somebody buys it.</p>
+  <p>It takes years to build, through consistency. So the people who work on it get bored with it about ten years before the customers do. Before you change a name, a logo, or a familiar screen, ask how your customers <em>find</em> you. Engineers know this as breaking a public interface.</p>
+
+  <div class="problem" data-id="pos-p2" data-answer="20|$20|20m|$20m|20million|$20million|20000000|$20000000">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A brand earns $100 million a year in sales. After a redesign, sales are 20% lower for the whole year. How many millions of dollars of sales does that cost?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>20% of 100.</details>
+    <div class="solution" hidden><p><strong>$20 million.</strong> The designer's bill was the small part. In a redesign, the money isn't in the pixels. It's in the habit that you interrupt.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Tropicana, 2009</h3>
+    <p>Tropicana was America's best-selling orange juice, in a carton that showed an orange with a straw in it. In January 2009 its owner, PepsiCo, introduced a new design. The orange was gone. There was a glass of juice, a modern typeface, and a clever cap shaped like half an orange. The campaign cost $35 million.</p>
+    <p>Customers stood in front of the shelf and couldn't find their juice. Some thought that it was the shop's cheap brand. From January 1 to February 22, sales fell by about 20%, around $30 million, and rival brands gained. People wrote angry letters. On February 23 the company announced that the old carton was coming back.</p>
+    <p>The new one wasn't ugly. Many designers liked it. But nobody buying juice at 6 pm is looking at design. They're looking for the orange with the straw. The team had tested whether people liked the carton. It hadn't asked the question that mattered: can you still find it in two seconds?</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Choose what you're compared with. The same price looks small next to one thing and large next to another.</li>
+    <li>"So what?" until you reach something a person cares about. Then a number.</li>
+    <li>Aim for a value of about ten times the price. Doing nothing is the strongest competitor.</li>
+    <li>Their words, one point, specific, with proof. Test it on a stranger for five seconds.</li>
+    <li>A brand is a public interface. Don't break it because you're bored.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="pos-c1" data-answer="5|5months|5 months">
+    <span class="qtag">Challenge</span>
+    <p class="q">A tool saves each person 5 hours a month, worth $50 an hour, and costs $50 per person a month. Switching costs each person 20 hours once. After how many months has it paid for itself?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What does each month bring, after the price? What did switching cost?</details>
+    <div class="solution" hidden><p><strong>5 months.</strong> $250 − $50 = $200 a month, against $1,000 for switching. The price could fall to zero, and it would still take 4 months. When people don't buy, the price is often not the reason. Making the switch easier, by importing their old data for them, may be worth more than a discount of 50%.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="pos-c2" data-answer="3600|$3600">
+    <span class="qtag">Challenge</span>
+    <p class="q">Your software prevents an error that costs a customer $40,000. It happens to one in five customers a year, and your software catches 90% of such errors. If you aim for a value of twice the price, what can you charge per year, in dollars?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is the expected loss avoided each year?</details>
+    <div class="solution" hidden><p><strong>$3,600.</strong> 0.20 × 40,000 × 0.90 = $7,200 a year, and half of it. You've used expected loss for loans, for insurance, and for your own review. It prices software just as well.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 2</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-positioning">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Channels and funnels</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.aprildunford.com/books" target="_blank" rel="noopener">April Dunford: Obviously Awesome</a><span>A short book on positioning for technology products. Her talks are free online.</span></li>
+      <li><a href="https://openstax.org/details/books/principles-marketing" target="_blank" rel="noopener">OpenStax: Principles of Marketing</a><span>Chapter 5 covers targeting and positioning.</span></li>
+      <li><a href="https://www.nytimes.com/2009/02/23/business/media/23adcol.html" target="_blank" rel="noopener">New York Times: Tropicana discovers some buyers are passionate about packaging</a><span>The day the old carton came back.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('po2', { h: v => v, v: v => '$' + v, n: v => v, p: v => '$' + v, s: v => v }, ({ h, v, n, p, s }, el) => {
+      const gain = h * 48 * v * n, cost = p * 12 * n, change = s * v * n, net = gain - cost - change, times = gain / cost;
+      bars(el, { label: 'The first year, for the customer', left: 104, items: [['Time saved', gain, 'var(--good)'], ['Your price', -cost, PEACH], ['Switching', -change, ORANGE], ['Left over', net, net < 0 ? ORANGE : 'var(--hl)']] });
+      return `Worth <strong>${times.toFixed(1)} times</strong> its price. In the first year the customer is ${net >= 0 ? 'ahead by' : 'behind by'} <strong>${usd(Math.abs(net))}</strong>.<br>${times >= 10 ? 'An easy story to tell.' : times >= 4 ? 'Worth it, for those who believe your numbers.' : times >= 1 ? 'On paper it pays. Most people won\'t bother.' : 'It costs more than it\'s worth.'} ${h * 4 * v - p > 0 ? `The switch pays for itself after ${Math.max(1, Math.ceil(s * v / (h * 4 * v - p)))} month${Math.ceil(s * v / (h * 4 * v - p)) > 1 ? 's' : ''}.` : ''}`;
+    });
+  })();
+</script>
+</body>
+</html>
