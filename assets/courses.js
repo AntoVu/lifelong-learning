@@ -126,7 +126,7 @@
       summary: 'Supply and demand, competition, central banks, interest rates, recessions, and what they do to tech.',
       sources: ['OpenStax', 'CORE Econ', 'Federal Reserve'],
       lessons: [
-        { id: 'biz-markets101', title: 'Supply, demand, and prices', minutes: 45 },
+        { id: 'biz-markets101', title: 'Supply, demand, and prices', href: 'business/10-1-supply-and-demand.html', minutes: 45 },
         { id: 'biz-competition', title: 'Competition and market power', minutes: 45 },
         { id: 'biz-failures', title: 'When markets fail', minutes: 45 },
         { id: 'biz-cycle', title: 'Growth, jobs, and recessions', minutes: 45 },
@@ -194,6 +194,7 @@
     'biz-experiments': ['exp-c1', 'exp-c2'],
     'biz-sales': ['sal-c1', 'sal-c2'],
     'biz-growth': ['gro-c1', 'gro-c2'],
+    'biz-markets101': ['sdm-c1', 'sdm-c2'],
   };
 
   const COURSES = [

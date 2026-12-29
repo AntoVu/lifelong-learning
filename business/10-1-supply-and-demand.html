@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supply, demand, and prices | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sd-ctl { display: grid; grid-template-columns: 13rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .sd-ctl input { width: 100%; accent-color: var(--ink); }
+  .sd-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .sd-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .sd-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .sd-ctl span { grid-column: 2; } }
+  .sd-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 10: The wider economy, lesson 1 of 7</div>
+    <h1>Supply, demand, and prices</h1>
+    <p class="lede">In 2021 you couldn't buy a graphics card at the official price. Shops were empty, and on auction sites the same card cost three times as much. People were furious at the resellers. But the resellers hadn't caused it: there were 100 cards and 300 people who wanted one, and somebody had to go without. Prices are one way to decide who. This lesson is about how they do it, what happens when you forbid them to, and who really pays a tax.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sd-title">
+    <h2 id="sd-title" style="margin-top:0">Find the price</h2>
+    <div class="try">Buyers want more when it's cheap, and sellers offer more when it's expensive. Where the lines cross, everyone who wants to trade at that price can. Shift demand, put on a tax, or forbid the price to rise, and see who gets what. Nothing is graded.</div>
+    <div class="sd-ctl">
+      <label for="sd-d">Demand (100 = normal)</label><input type="range" id="sd-d" min="50" max="200" step="5" value="100"><span id="sd-d-v"></span>
+      <label for="sd-f">Buyers' flexibility</label><input type="range" id="sd-f" min="2" max="20" step="1" value="8"><span id="sd-f-v"></span>
+      <label for="sd-t">Tax per item, $</label><input type="range" id="sd-t" min="0" max="40" step="1" value="0"><span id="sd-t-v"></span>
+      <label for="sd-c">Highest legal price, $</label><input type="range" id="sd-c" min="10" max="120" step="1" value="120"><span id="sd-c-v"></span>
+    </div>
+    <div id="sd-chart" style="margin-top:.8rem"></div>
+    <div class="sd-out" id="sd-out" aria-live="polite"></div>
+  </section>
+
+  <p>A price limit doesn't make more of anything. It makes it cheaper for those who get one, and replaces money with queues, luck, and friends. Whether that's fairer is a question about values. That it creates a shortage isn't.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Explain how a price settles, and what moves it.</li>
+      <li>Work out an elasticity, and use it to predict what a price change does to revenue.</li>
+      <li>Say who really carries a tax.</li>
+      <li>Predict what a price limit does.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#cross">Two curves</a></li>
+      <li><a href="#elastic">How strongly do people react?</a></li>
+      <li><a href="#tax">Who pays a tax?</a></li>
+      <li><a href="#limit">Forbidding the price to move</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="cross">Two curves</h2>
+  <p><span class="hl">Demand</span> is how much people want to buy at each price. It falls as the price rises. <span class="hl">Supply</span> is how much sellers offer at each price. It rises, because at a higher price it pays to work a Saturday, or to open an old mine.</p>
+  <p>Where they meet is the <span class="hl">equilibrium</span>. If the price is above it, goods pile up, and sellers lower it. If it's below, there are queues, and somebody offers more. Nobody has to be in charge.</p>
+  <p>To predict a change, ask <em>which curve moved</em>:</p>
+  <div class="table-scroll"><table class="tx"><thead><tr><th>What happened</th><th>Which curve</th><th>Price</th><th>Quantity</th></tr></thead><tbody>
+    <tr><td>A celebrity is seen with it</td><td>demand up</td><td>up</td><td>up</td></tr>
+    <tr><td>A factory burns down</td><td>supply down</td><td>up</td><td>down</td></tr>
+    <tr><td>A cheaper way to make it</td><td>supply up</td><td>down</td><td>up</td></tr>
+    <tr><td>A better rival appears</td><td>demand down</td><td>down</td><td>down</td></tr>
+  </tbody></table></div>
+  <p>Both of the first two raise the price, for opposite reasons. If you see the quantity as well, you can tell which it was. That's a neat trick for reading the news: "House prices are up, and fewer houses are being sold" points to supply, or to owners who don't want to give up a cheap mortgage.</p>
+
+  <div class="mcq" data-id="sdm-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">The price of eggs doubles, and fewer eggs are sold than before. What most likely happened?</p>
+    <div class="choices">
+      <button type="button" data-why="Then more would be sold.">People suddenly love eggs</button>
+      <button type="button">Something reduced the supply, such as a disease among hens</button>
+      <button type="button" data-why="They're as greedy as last year. What allowed them to charge more?">Shops got greedier</button>
+      <button type="button" data-why="Then the price would fall.">People stopped liking eggs</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Price up, quantity down: which row of the table?</details>
+    <div class="solution" hidden><p><strong>Less supply.</strong> It happened in 2022 and again in early 2025, with bird flu. The high price also does something useful: it makes those who can do without eggs leave them to others, and it makes farmers raise more hens.</p></div>
+  </div>
+
+  <h2 id="elastic">How strongly do people react?</h2>
+  <p><span class="hl">Elasticity</span> measures how sensitive buyers are:</p>
+  <p style="text-align:center" class="mono">elasticity = % change in quantity / % change in price</p>
+  <p>If a price goes up by 10% and sales fall by 20%, it's 2 (people leave out the minus sign). Above 1, demand is <strong>elastic</strong>: a higher price <em>lowers</em> revenue. Below 1, it's <strong>inelastic</strong>: a higher price <em>raises</em> it.</p>
+  <p>What makes demand elastic? Good substitutes, a large share of the budget, and time. Gasoline is inelastic this week, since you have to get to work. Over five years it isn't, because people buy other cars and move house. One brand of gasoline is always elastic: the next station is across the street.</p>
+  <p>It's the science behind the pricing lesson in stage 1. A company that raises prices without knowing its elasticity is guessing.</p>
+
+  <div class="problem" data-id="sdm-p1" data-answer="0.5|.5">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A streaming service raises its price by 20%, and loses 10% of its subscribers. What is the elasticity of demand? (Leave out the minus sign.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>% change in quantity / % change in price.</details>
+    <div class="solution" hidden><p><strong>0.5</strong>, inelastic. Revenue changes by 1.20 × 0.90 = 1.08, so 8% more. That's why they keep doing it.</p></div>
+  </div>
+
+  <div class="mcq" data-id="sdm-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Demand for your product has an elasticity of 3. You raise the price by 10%. What happens to revenue?</p>
+    <div class="choices">
+      <button type="button" data-why="Only if nobody left.">It rises by about 10%</button>
+      <button type="button">It falls by about 23%</button>
+      <button type="button" data-why="That would be at an elasticity of 1.">It doesn't change</button>
+      <button type="button" data-why="The other way round.">It rises by about 3%</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Quantity falls by 30%. Now multiply.</details>
+    <div class="solution" hidden><p><strong>It falls.</strong> 1.10 × 0.70 = 0.77. You sell something that people can easily get elsewhere. Your costs fall too, so profit falls by less. But the message is: don't compete on price, become harder to replace.</p></div>
+  </div>
+
+  <h2 id="tax">Who pays a tax?</h2>
+  <p>A city puts a tax of $10 on concert tickets. The law says that the <em>venue</em> pays it. Who really does? Perhaps nobody who reads the law would guess.</p>
+  <p>If fans would come at almost any price, the venue adds the $10 to the ticket, and the fans pay it all. If fans would rather stay at home, the venue can't raise the price, and pays it all. In general:</p>
+  <p style="text-align:center"><strong>the less flexible side carries more of the tax, whoever sends the check.</strong></p>
+  <p>It's the same for tariffs, for payroll taxes, and for the fees of an app store. "The company should pay for it" is a fine sentence, but it doesn't decide who will. Look for whoever has nowhere else to go.</p>
+
+  <div class="mcq" data-id="sdm-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">The government puts a tax on cigarettes, collected from the shops. Many smokers find it hard to stop. Who carries most of it?</p>
+    <div class="choices">
+      <button type="button" data-why="Sending it isn't the same as carrying it.">The shops, since they send in the money</button>
+      <button type="button">The smokers</button>
+      <button type="button" data-why="A little. They've other crops.">The tobacco farmers</button>
+      <button type="button" data-why="It depends on who's more flexible.">Half each, always</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Which side can't easily walk away?</details>
+    <div class="solution" hidden><p><strong>The smokers.</strong> It's also why the tax brings in so much money. And because young people have less money and less of a habit, it does keep many of them from starting. One tax, and two groups with different elasticities.</p></div>
+  </div>
+
+  <div class="problem" data-id="sdm-p2" data-answer="7|$7">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A tax of $10 is put on an item that cost $50. The price that buyers pay rises to $57. How many dollars of the tax do the buyers carry?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How much more do they pay than before?</details>
+    <div class="solution" hidden><p><strong>$7.</strong> The seller gets $57, hands over $10, and keeps $47: three dollars less than before. So 70% on the buyers, and 30% on the seller.</p></div>
+  </div>
+
+  <h2 id="limit">Forbidding the price to move</h2>
+  <p>If a price seems unfair, it's tempting to forbid it. A <span class="hl">price ceiling</span> below the equilibrium does three things. Those who get the item pay less. More people want it. And less of it is offered. So there's a shortage, and something other than price decides who gets it: standing in line, knowing someone, bribes, or a landlord's taste.</p>
+  <p>Most economists are therefore skeptical of rent control as a cure for expensive housing. Studies of San Francisco found that it really did protect those who already had an apartment, and also that landlords took apartments off the market, which raised rents for everyone who came later. Both are true. Which one counts for more is a political question.</p>
+  <p>Alternatives go for the cause (allow more to be built), or give money to those who need it and leave the price alone. A <strong>floor</strong>, such as a minimum wage, is the mirror image. There, the evidence is more mixed than the simple picture suggests: moderate ones have often cost few jobs or none, partly because employers have more power than in the textbook. That's the next lesson.</p>
+
+  <div class="problem" data-id="sdm-p3" data-answer="400">
+    <span class="qtag">Practice 3</span>
+    <p class="q">At $1,200 a month, landlords offer 1,000 apartments and 1,000 people want one. The law sets a maximum of $900. Now 1,250 people want one, and landlords offer 850. How many are left without?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>How many more want one than there are?</details>
+    <div class="solution" hidden><p><strong>400.</strong> 850 households pay $300 less a month, which matters a great deal to them. 150 apartments are gone, and 400 people are on a list. When you hear a policy praised or damned, ask which of these groups the speaker is talking about.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Gas lines</h3>
+    <p>In October 1973 Arab countries stopped selling oil to the United States, and the price of crude oil nearly quadrupled within months. American law had fixed the price of gasoline. So it couldn't rise enough to make people drive less, or to bring more fuel to where it was missing. Instead, it ran out. Drivers queued for hours, often before dawn, with the engine running.</p>
+    <p>States introduced rules: cars with odd license plates could fill up on odd days, and those with even numbers on even days. People stole gas from parked cars, and got into fights. In 1979, after the revolution in Iran, it happened again. The world was short of only a few percent of its oil. Other rich countries, which had let the price rise, had expensive gasoline and hardly any lines.</p>
+    <p>Price controls on oil ended in January 1981. The limits had been popular, and they had been meant to protect the poor. But waiting has a price as well, and it falls on everybody who has something to do. The fuel wasn't cheap. Only the part that you paid in money was.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Ask which curve moved. Price and quantity together tell you.</li>
+    <li>Elasticity above 1: a higher price lowers revenue. Below 1: it raises it.</li>
+    <li>The less flexible side carries a tax, whoever pays the bill.</li>
+    <li>A price ceiling helps those who get the item, and creates a shortage for the rest.</li>
+    <li>Whether that's worth it is about values. That it happens isn't.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="sdm-c1" data-answer="-6000|-$6000|6k|$6k|$-6000|6000|$6000">
+    <span class="qtag">Challenge</span>
+    <p class="q">You sell 1,000 licenses at $100, and each costs you $30 to serve. You raise the price by 10%, and the elasticity of demand is 2. By how many dollars does your profit change? (Use a minus sign for a fall.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The new price is $110. How many do you sell? Profit is quantity × (price − cost).</details>
+    <div class="solution" hidden><p><strong>−$6,000.</strong> Before: 1,000 × 70 = $70,000. After: 800 × 80 = $64,000. If the elasticity were 1, you'd sell 900 and earn $72,000. Revenue would be about the same, and you'd save the cost of serving 100 customers. So the best price is always one at which demand is elastic, unless serving another customer costs nothing.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="sdm-c2" data-answer="-3|-$3|$-3|3|$3">
+    <span class="qtag">Challenge</span>
+    <p class="q">The law holds gasoline at $3 a gallon, and without the law it would cost $4. You buy 12 gallons, and wait 45 minutes in the queue. An hour of your time is worth $20. By how many dollars are you better or worse off than at $4 without a queue? (Use a minus sign for worse off.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What do you save, and what does the waiting cost?</details>
+    <div class="solution" hidden><p><strong>−$3.</strong> You save $12, and your time costs $15. At $10 an hour you'd be $4.50 ahead. So queues do favor those with cheap time, and that may be what a voter wants. But notice the difference from a price: when you pay $4, somebody receives it, and has a reason to bring more gasoline. Nobody receives your 45 minutes.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 1</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-markets101">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Competition and market power</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://openstax.org/details/books/principles-economics-3e" target="_blank" rel="noopener">OpenStax: Principles of Economics</a><span>Chapters 3 to 5: demand, supply, and elasticity.</span></li>
+      <li><a href="https://www.core-econ.org/the-economy/" target="_blank" rel="noopener">CORE Econ: The Economy</a><span>A free modern textbook that starts from real questions.</span></li>
+      <li><a href="https://www.federalreservehistory.org/essays/oil-shock-of-1973-74" target="_blank" rel="noopener">Federal Reserve History: Oil shock of 1973 to 1974</a><span>What happened, and what policy did.</span></li>
+      <li><a href="https://www.aeaweb.org/articles?id=10.1257/aer.20181289" target="_blank" rel="noopener">Diamond, McQuade, and Qian: The effects of rent control expansion</a><span>The San Francisco study, 2019.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('sd', { d: v => v, f: v => v, t: v => '$' + v, c: v => v >= 120 ? 'none' : '$' + v }, ({ d, f, t, c }, el) => {
+      // Demand: q = d + 50·f/8 − (f/8)·p·…  written so that at d = 100 and f = 8 the market clears at $50 and 100 items.
+      const D = p => Math.max(0, d * (1 + f / 8 * (50 - p) / 50)), S = p => Math.max(0, 2 * (p - t)), find = () => { let lo = 0, hi = 400; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; D(m) > S(m) ? lo = m : hi = m; } return lo; };
+      const free = find(), limit = c < 120 && c < free, p = limit ? c : free, sold = Math.min(D(p), S(p)), short_ = Math.max(0, D(p) - S(p));
+      line(el, { label: 'Demand and supply', x: [0, 120], xl: 'price', xt: [0, 40, 80, 120].map(v => [v, '$' + v]), yf: v => num(v), lo: 0, hi: 300, vline: c < 120 ? c : undefined, dots: [[p, sold]], series: [{ f: D, name: 'buyers want' }, { f: S, name: 'sellers offer', color: ORANGE }] });
+      const base = (() => { let lo = 0, hi = 400; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; D(m) > 2 * m ? lo = m : hi = m; } return lo; })();
+      return `Price: <strong>$${p.toFixed(0)}</strong>. Sold: <strong>${num(sold)}</strong>.${limit ? `<br><strong>${num(short_)} buyers go without.</strong> Without the limit, the price would be $${free.toFixed(0)}, and ${num(D(free))} would be sold.` : c < 120 ? '<br>The limit is above the market price, so it does nothing.' : ''}${t && !limit ? `<br>Of the $${t} tax, buyers carry <strong>$${(p - base).toFixed(1)}</strong> and sellers $${(t - (p - base)).toFixed(1)}.` : ''}`;
+    });
+  })();
+</script>
+</body>
+</html>
