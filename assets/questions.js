@@ -112,6 +112,7 @@
     'business/3-2-positioning.html': 'pos-q1 pos-p1 pos-q2 pos-q3 pos-q4 pos-p2 pos-c1 pos-c2',
     'business/3-3-funnels.html': 'fun-p1 fun-q1 fun-q2 fun-p2 fun-p3 fun-q3 fun-c1 fun-c2',
     'business/3-4-did-the-ad-work.html': 'exp-q1 exp-p1 exp-p2 exp-q2 exp-p3 exp-q3 exp-q4 exp-c1 exp-c2',
+    'business/3-5-large-deals.html': 'sal-q1 sal-p1 sal-p2 sal-p3 sal-q2 sal-q3 sal-c1 sal-c2',
     'business/4-1-compound-growth.html': 'cmp-p1 cmp-q1 cmp-p2 cmp-p3 cmp-p4 cmp-q2 cmp-q3 cmp-p5 cmp-c1 cmp-c2',
     'business/4-2-inflation.html': 'ifl-p1 ifl-q1 ifl-p2 ifl-q2 ifl-p3 ifl-p4 ifl-q3 ifl-c1 ifl-c2',
     'business/4-3-present-value.html': 'pvl-p1 pvl-q1 pvl-p2 pvl-p3 pvl-q2 pvl-q3 pvl-c1 pvl-c2',

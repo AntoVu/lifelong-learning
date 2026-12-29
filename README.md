@@ -105,7 +105,7 @@ banking, and careers. It teaches how things work; it isn't personal financial, t
 |---|---|---|
 | 1 | How a software business works | 4 lessons |
 | 2 | Reading the numbers | 5 lessons |
-| 3 | Marketing and sales | 4 of 6 lessons |
+| 3 | Marketing and sales | 5 of 6 lessons |
 | 4 | Money over time | 4 lessons |
 | 5 | Your own money | 7 lessons |
 | 6 | Investing | 7 lessons |
