@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth, jobs, and recessions | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .cy-ctl { display: grid; grid-template-columns: 13rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .cy-ctl input { width: 100%; accent-color: var(--ink); }
+  .cy-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .cy-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .cy-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .cy-ctl span { grid-column: 2; } }
+  .cy-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 10: The wider economy, lesson 4 of 7</div>
+    <h1>Growth, jobs, and recessions</h1>
+    <p class="lede">Twice a year or so, the news says that "the economy grew", or that "unemployment fell to 4%", and share prices jump. Few people could say what was counted. It matters to you for a simple reason: these numbers decide whether your company hires next spring, what your mortgage costs, and how hard it is to find another job. They're also much stranger than they look. A person can lose hope, and the unemployment rate goes down.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cy-title">
+    <h2 id="cy-title" style="margin-top:0">Count a town</h2>
+    <div class="try">A town has 1,000 adults. Set how many have a job, and how many are looking for one. The rest are students, pensioners, parents at home, people who are ill, and people who've given up. Then set how fast the town's total sales grew, and how much of that was only higher prices. Nothing is graded.</div>
+    <div class="cy-ctl">
+      <label for="cy-e">Adults with a job</label><input type="range" id="cy-e" min="450" max="700" step="5" value="590"><span id="cy-e-v"></span>
+      <label for="cy-u">Looking for a job</label><input type="range" id="cy-u" min="5" max="120" step="5" value="25"><span id="cy-u-v"></span>
+      <label for="cy-g">Growth in dollars, % a year</label><input type="range" id="cy-g" min="-10" max="15" step="0.5" value="6"><span id="cy-g-v"></span>
+      <label for="cy-i">Inflation, % a year</label><input type="range" id="cy-i" min="-2" max="15" step="0.5" value="3.5"><span id="cy-i-v"></span>
+    </div>
+    <div id="cy-chart" style="margin-top:.8rem"></div>
+    <div class="cy-out" id="cy-out" aria-live="polite"></div>
+  </section>
+
+  <p>Move ten people from "looking" to neither. The rate falls, and nobody has found a job. For that reason, look at two numbers: the share who can't find work, and the share of all adults who do have work.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Say what GDP counts, and what it leaves out.</li>
+      <li>Get from growth in dollars to real growth per person.</li>
+      <li>Work out the unemployment rate, and name who isn't in it.</li>
+      <li>Explain what a recession is, who says so, and what usually happens in one.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#gdp">What GDP counts</a></li>
+      <li><a href="#real">Real, and per person</a></li>
+      <li><a href="#jobs">What the unemployment rate leaves out</a></li>
+      <li><a href="#rec">Recessions</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="gdp">What GDP counts</h2>
+  <p><span class="hl">GDP</span> (gross domestic product) is the value of all the finished goods and services made in a country in a year. "Finished" is there to avoid counting twice. A farmer sells wheat to a miller for $1, the miller sells flour to a baker for $2.50, and you buy the bread for $4. GDP rises by $4, not by $7.50. The wheat is already inside the bread.</p>
+  <p>You can count it in three ways, and they should all give the same answer: what's made, what's spent, or what's earned. By spending:</p>
+  <p style="text-align:center" class="mono">GDP = consumption + investment + government + exports − imports</p>
+  <p>Consumption is by far the largest part in the United States, about two thirds. Imports are subtracted only because they're already inside the other parts, and weren't made here. They don't make a country poorer.</p>
+  <p>GDP leaves out a lot. If you look after your own child, nothing is counted. If you look after your neighbor's and she looks after yours, and you pay each other, GDP goes up. It counts the repair after a flood, and not the damage. It says nothing about who gets the money. It measures activity, not happiness. But countries with a high GDP per person also tend to have long lives, few dead children, and good schools, so it isn't meaningless.</p>
+
+  <div class="problem" data-id="cyc-p1" data-answer="900|$900">
+    <span class="qtag">Practice 1</span>
+    <p class="q">A lumberyard sells wood to a carpenter for $300. She makes a table, and sells it to a shop for $600. The shop sells it to a family for $900. By how many dollars does GDP rise?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is the finished product?</details>
+    <div class="solution" hidden><p><strong>$900.</strong> Each of the three added $300 in value, and that's the other way of counting: 300 + 300 + 300.</p></div>
+  </div>
+
+  <div class="mcq" data-id="cyc-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which of these raises GDP this year?</p>
+    <div class="choices">
+      <button type="button" data-why="It was counted when it was new. Only the dealer's fee would count.">Someone sells a used car for $10,000</button>
+      <button type="button">A plumber repairs a burst pipe for $400</button>
+      <button type="button" data-why="A fine thing, and uncounted. The ingredients count.">You cook dinner for six friends</button>
+      <button type="button" data-why="Nothing was produced.">Your shares rise by $5,000</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What was newly made, and paid for?</details>
+    <div class="solution" hidden><p><strong>The plumber.</strong> You're not better off than before the pipe burst, but he did work. This is a good moment to remember what the number is for.</p></div>
+  </div>
+
+  <h2 id="real">Real, and per person</h2>
+  <p>If the economy grew by 6% in dollars, and prices went up by 4%, only about 2% more was made. That's <span class="hl">real growth</span>, and it's the one in the headlines. If the population grew by 1% at the same time, the average person has about 1% more.</p>
+  <p style="text-align:center" class="mono">real growth per person ≈ growth in dollars − inflation − population growth</p>
+  <p>Now a trap. The United States reports each quarter's growth <em>as if it continued for a year</em>. Most of the world doesn't. A quarter in which output rises by 1% is reported as about 4% in Washington, and as 1% in Berlin. The numbers are also corrected for months afterward, sometimes by a lot. So don't build a decision on the first one.</p>
+  <p>At the end of 2026, the latest figure for the United States was 4.3%, at a yearly rate, for the third quarter.</p>
+
+  <div class="problem" data-id="cyc-p2" data-answer="-28|-28%|28|28%|-28.4|-28.4%">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A quarter's output is 8% lower than the quarter before. What will the American headline say, as a yearly rate? (In percent, with a minus sign.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Four quarters like this: 0.92 × 0.92 × 0.92 × 0.92.</details>
+    <div class="solution" hidden><p><strong>−28%.</strong> 0.92⁴ = 0.716. That's what was reported for spring 2020. The economy didn't shrink by more than a quarter. It shrank by 8%, which was terrible enough.</p></div>
+  </div>
+
+  <h2 id="jobs">What the unemployment rate leaves out</h2>
+  <p>To be <span class="hl">unemployed</span> in the statistics, you must have no job, want one, be able to start, <em>and have looked for one in the last four weeks</em>. The rate is:</p>
+  <p style="text-align:center" class="mono">unemployed / (unemployed + employed)</p>
+  <p>If you've stopped looking, you're not unemployed. You're "not in the labor force", like a student or a pensioner. If you work ten hours a week and want forty, you're employed. So look at some others as well:</p>
+  <div class="table-scroll"><table class="tx"><thead><tr><th>Measure</th><th>What it tells you</th></tr></thead><tbody>
+    <tr><td>participation rate</td><td>the share of adults who work or are looking</td></tr>
+    <tr><td>employment, ages 25 to 54</td><td>leaves out students and pensioners: perhaps the best single number</td></tr>
+    <tr><td>U-6</td><td>adds those who gave up recently, and part-timers who want full time</td></tr>
+    <tr><td>new jobs per month</td><td>from a survey of employers, corrected later</td></tr>
+  </tbody></table></div>
+  <p>Zero isn't the goal. People move, finish school, and leave bad jobs, and that takes some weeks. In the United States, something between 4 and 5% is usually called full employment. In November 2026 the rate was 4.0%.</p>
+
+  <div class="problem" data-id="cyc-p3" data-answer="5|5%">
+    <span class="qtag">Practice 3</span>
+    <p class="q">Of 1,000 adults, 570 work, 30 are looking for work, and 400 do neither. What is the unemployment rate, in percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The 400 don't appear in it.</details>
+    <div class="solution" hidden><p><strong>5%.</strong> 30 / 600.</p></div>
+  </div>
+
+  <div class="mcq" data-id="cyc-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">In the same town, ten of the 30 give up looking. Nobody finds a job. What happens to the rate?</p>
+    <div class="choices">
+      <button type="button" data-why="The ten disappear from the top and from the bottom.">It stays at 5%</button>
+      <button type="button">It falls to about 3.4%</button>
+      <button type="button" data-why="They no longer count as unemployed.">It rises</button>
+      <button type="button" data-why="It can: 20 / 590.">It can't be calculated</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who's left on top, and who's left below?</details>
+    <div class="solution" hidden><p><strong>It falls.</strong> 20 / 590. The reverse happens at the start of a recovery: people gain hope, start to look, and the rate rises although things are better.</p></div>
+  </div>
+
+  <h2 id="rec">Recessions</h2>
+  <p>A <span class="hl">recession</span> is a broad fall in activity that lasts more than a few months. The common rule is two quarters of falling GDP. In the United States, though, a small committee of economists at the NBER, a private research institute, decides, and often a year later. They look at jobs and incomes, too.</p>
+  <p>The causes differ: a burst bubble, a bank panic, a jump in the oil price, a central bank that raises rates, a virus. What follows is similar. One family saves, a shop loses sales, it lets someone go, and another family saves. What's sensible for each makes it worse for all, as in a bank run.</p>
+  <p>It doesn't hit everyone alike. People put off buying cars, houses, machines, and advertising. They go on buying toothpaste and paying their electricity bill. If you want to know how safe an employer is, ask whether its customers could wait a year.</p>
+  <p>Nobody can reliably predict recessions. The best-known signal, when long-term interest rates fall below short ones, had come before every American recession for half a century. In 2022 it appeared again, and in the two years that followed, the recession didn't.</p>
+  <p>Graduates who start in a recession earn less for years. In a large Canadian study, it was about 9% at the start, and took around ten years to vanish, faster for those who changed to a better employer. If it happens to you, it isn't your fault, and moving helps.</p>
+
+  <div class="mcq" data-id="cyc-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Which company's sales will probably fall the most in a recession?</p>
+    <div class="choices">
+      <button type="button" data-why="People eat. Some of them eat at home more often.">A supermarket chain</button>
+      <button type="button">A maker of trucks for construction companies</button>
+      <button type="button" data-why="Few people stop washing.">A water utility</button>
+      <button type="button" data-why="Hardly any change.">A seller of generic medicines</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Whose customers can wait a year?</details>
+    <div class="solution" hidden><p><strong>The truck maker.</strong> Such companies are called <em>cyclical</em>. Their profits look best just before the fall, so their shares look cheapest at the most dangerous time.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Spring 2020</h3>
+    <p>In February 2020, American unemployment was at 3.5%, the lowest in 50 years. Then came the virus. Within two months, about 22 million jobs were gone, more than had been created in the ten years before. The rate jumped to 14.8% in April, the highest since the monthly numbers began in 1948.</p>
+    <p>And that was too low. The statisticians themselves wrote that many people who'd been sent home had been put down as "absent from work", and not as unemployed. Several million more weren't looking, because there was nothing to look for, and so they weren't counted. For the second quarter, GDP was reported at around −30% as a yearly rate. Newspapers wrote that the economy had lost a third. It had lost roughly 8% from one quarter to the next.</p>
+    <p>The committee at the NBER later said that the recession had lasted two months, the shortest on record. The government had sent money to nearly every household, so that the average income actually <em>rose</em> while people were out of work. The usual chain, in which one person's saving is the next one's lost job, had been cut. The next chapter of that story was inflation, and it's in the next lesson.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>GDP counts what's newly made and paid for. It measures activity, not well-being.</li>
+    <li>Take off inflation and population growth to see whether people have more.</li>
+    <li>American growth figures are shown as yearly rates. Divide by about four.</li>
+    <li>You're only unemployed if you're looking. Check the share of people with a job as well.</li>
+    <li>In a recession, whatever can wait a year falls first.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="cyc-c1" data-answer="19|19%|18.96|18.9|19.0">
+    <span class="qtag">Challenge</span>
+    <p class="q">Of every 1,000 American adults in February 2020, about 611 had a job and 22 were looking. In April, 513 had a job and 89 were looking. The official rate rose from 3.5% to 14.8%. What would it have been in April if everyone who'd left the count had still been counted as looking? (Whole percent.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>In February 633 were in the count, and in April 602.</details>
+    <div class="solution" hidden><p><strong>19%.</strong> 31 people had vanished from the count. (89 + 31) / 633. Nobody had falsified anything. The question "have you looked for work in the last four weeks?" just makes little sense when everything is closed.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="cyc-c2" data-answer="48|48years|48 years">
+    <span class="qtag">Challenge</span>
+    <p class="q">Country A's economy grows by 3% a year in real terms, and its population by 2.5%. Country B's grows by 1%, and its population <em>shrinks</em> by 0.5%. By the rule of 72, in how many years will the average person in B have twice as much?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is the growth per person?</details>
+    <div class="solution" hidden><p><strong>48 years.</strong> 72 / 1.5. In A, it takes 72 / 0.5 = 144 years. The headlines call A a boom, and B a country in decline. Japan is often described as B. Its growth per person has looked far better than its growth.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 4</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-cycle">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Money, inflation, and central banks</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.bls.gov/cps/cps_htgm.htm" target="_blank" rel="noopener">Bureau of Labor Statistics: How the government measures unemployment</a><span>Who's counted, and who isn't.</span></li>
+      <li><a href="https://www.bea.gov/resources/learning-center/what-to-know-gdp" target="_blank" rel="noopener">Bureau of Economic Analysis: What to know about GDP</a><span>The definitions, from those who calculate it.</span></li>
+      <li><a href="https://www.nber.org/research/business-cycle-dating" target="_blank" rel="noopener">NBER: Business cycle dating</a><span>The dates of every American recession since 1854.</span></li>
+      <li><a href="https://www.aeaweb.org/articles?id=10.1257/app.4.1.1" target="_blank" rel="noopener">Oreopoulos, von Wachter, and Heisz: Graduating in a recession</a><span>The Canadian study, 2012.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('cy', { e: v => v, u: v => v, g: v => v + '%', i: v => v + '%' }, ({ e, u, g, i }, el) => {
+      const rate = u / (e + u) * 100, real = ((1 + g / 100) / (1 + i / 100) - 1) * 100, out = 1000 - e - u;
+      bars(el, { label: 'The adults of the town', items: [['Have a job', e, BLUE, String(e)], ['Looking', u, ORANGE, String(u)], ['Neither', out, PALE, String(out)]], left: 92, max: 700 });
+      return `Unemployment rate: <strong>${rate.toFixed(1)}%</strong>. Adults with a job: <strong>${(e / 10).toFixed(1)}%</strong>.<br>Real growth: <strong>${(Math.round(real * 10) / 10 || 0).toFixed(1)}%</strong>. ${real < 0 && g > 0 ? 'The town took in more dollars, and made less.' : real < 0 ? 'The town made less than last year.' : 'The rest of the growth was only higher prices.'}`;
+    });
+  })();
+</script>
+</body>
+</html>
