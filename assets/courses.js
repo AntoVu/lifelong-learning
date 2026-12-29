@@ -141,7 +141,7 @@
       sources: ['Y Combinator', 'Stanford', 'MIT OpenCourseWare'],
       lessons: [
         { id: 'biz-moats', title: 'Advantages that last', href: 'business/11-1-lasting-advantages.html', minutes: 45 },
-        { id: 'biz-testing', title: 'Testing an idea cheaply', minutes: 45 },
+        { id: 'biz-testing', title: 'Testing an idea cheaply', href: 'business/11-2-testing-an-idea.html', minutes: 45 },
         { id: 'biz-startupplan', title: 'A plan in numbers', minutes: 45 },
         { id: 'biz-equity', title: 'Funding, equity, and dilution', minutes: 45 },
         { id: 'biz-deals', title: 'Negotiating deals', minutes: 45 },
@@ -202,6 +202,7 @@
     'biz-trade': ['trd-c1', 'trd-c2'],
     'biz-automation': ['aut-c1', 'aut-c2'],
     'biz-moats': ['moa-c1', 'moa-c2'],
+    'biz-testing': ['tst-c1', 'tst-c2'],
   };
 
   const COURSES = [
