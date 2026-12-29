@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade and exchange rates | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tr-ctl { display: grid; grid-template-columns: 13rem 1fr 4rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .tr-ctl input { width: 100%; accent-color: var(--ink); }
+  .tr-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .tr-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .tr-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .tr-ctl span { grid-column: 2; } }
+  .tr-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 10: The wider economy, lesson 6 of 7</div>
+    <h1>Trade and exchange rates</h1>
+    <p class="lede">Suppose a lawyer types twice as fast as her assistant. Should she type her own letters? Of course not. An hour of typing costs her an hour of law. This small thought is, according to many economists, the least understood true idea in their field. It explains why countries trade with others who are worse at everything. It also explains, honestly told, why trade can make a country richer and a town poorer in the same year.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="tr-title">
+    <h2 id="tr-title" style="margin-top:0">Who should make what?</h2>
+    <div class="try">Two countries make machines and food, and each works 120 hours. Set how long each needs. Alone, each spends half of its time on either. Together, they make just as much food as before, and see how many machines they get. Nothing is graded.</div>
+    <div class="tr-ctl">
+      <label for="tr-am">A: hours for a machine</label><input type="range" id="tr-am" min="1" max="12" step="1" value="2"><span id="tr-am-v"></span>
+      <label for="tr-af">A: hours for a ton of food</label><input type="range" id="tr-af" min="1" max="12" step="1" value="2"><span id="tr-af-v"></span>
+      <label for="tr-bm">B: hours for a machine</label><input type="range" id="tr-bm" min="1" max="12" step="1" value="6"><span id="tr-bm-v"></span>
+      <label for="tr-bf">B: hours for a ton of food</label><input type="range" id="tr-bf" min="1" max="12" step="1" value="3"><span id="tr-bf-v"></span>
+    </div>
+    <div id="tr-chart" style="margin-top:.8rem"></div>
+    <div class="tr-out" id="tr-out" aria-live="polite"></div>
+  </section>
+
+  <p>With these settings, A is better at both. Trade helps anyway. It stops helping only when the two have the <em>same ratio</em>. So it isn't about who's better. It's about who gives up less.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Work out an opportunity cost, and find out who should do what.</li>
+      <li>Say who gains and who loses when trade opens or a tariff goes up.</li>
+      <li>Calculate what a contract in another currency is worth, and what it risks.</li>
+      <li>Explain what a hedge does.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#comp">Comparative advantage</a></li>
+      <li><a href="#who">Who gains, and who pays</a></li>
+      <li><a href="#fx">Exchange rates</a></li>
+      <li><a href="#hedge">Taking the risk out</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="comp">Comparative advantage</h2>
+  <p>In the panel, A makes a machine in 2 hours, and a ton of food in 2. B needs 6 and 3. A is faster at both. That's <span class="hl">absolute advantage</span>, and it doesn't matter here.</p>
+  <p>Ask what each gives up. If A makes a machine, it loses 2 hours, or one ton of food. If B makes a machine, it loses 6 hours, or <em>two</em> tons. So machines are cheap in A, counted in food. And food is cheap in B: a ton costs half a machine there, and a whole one in A. B has a <span class="hl">comparative advantage</span> in food.</p>
+  <p style="text-align:center" class="mono">opportunity cost of one X = hours for X / hours for one Y</p>
+  <p>If each does more of what costs it less, there's more of everything, and any exchange between one and two tons per machine leaves both better off.</p>
+  <p>It's true in a team as well. The senior engineer may write better documentation than anyone else. If she's ten times better at hard bugs and twice as good at documentation, she should fix bugs. And whoever is worse at everything still has a comparative advantage in something. It's a mathematical fact, and rather a comforting one.</p>
+
+  <div class="problem" data-id="trd-p1" data-answer="2|2tons|2 tons|tons of food">
+    <span class="qtag">Practice 1</span>
+    <p class="q">In B, a machine takes 6 hours, and a ton of food 3 hours. How many tons of food does B give up for one machine?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What else could it do in those 6 hours?</details>
+    <div class="solution" hidden><p><strong>2 tons.</strong> In A it's 1. So A should make the machines.</p></div>
+  </div>
+
+  <div class="mcq" data-id="trd-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">You're better than your new colleague at both testing and coding: three times as fast at coding, and one and a half times as fast at testing. Who should test?</p>
+    <div class="choices">
+      <button type="button" data-why="An hour of your testing costs an hour of your coding.">You, since you're faster at it</button>
+      <button type="button">Your colleague</button>
+      <button type="button" data-why="Fair in hours, and less gets done.">Both the same amount, to be fair</button>
+      <button type="button" data-why="Please don't.">Nobody</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Where is your lead the smallest?</details>
+    <div class="solution" hidden><p><strong>Your colleague.</strong> The lead is smallest there. One warning: the calculation takes skills as given. If your colleague never codes, he'll never learn to. Countries have made the same objection for 200 years.</p></div>
+  </div>
+
+  <h2 id="who">Who gains, and who pays</h2>
+  <p>The gain is real, and so are the losers. When cheap furniture comes in from abroad, millions of families save $50 a year each, and don't notice. A factory in one town closes, and 800 people notice very much. In theory, the winners could pay the losers and still be ahead. In practice they rarely do.</p>
+  <p>Economists used to think that people would move on quickly. Then a team led by David Autor looked at the American towns that competed with imports from China after 2000. Even ten years later, wages were lower there, and fewer people worked. They estimated that at least a million factory jobs had gone, and about two million jobs in all. It changed the minds of many in the profession about the speed of the repair, though of few about whether trade pays overall.</p>
+  <p>A <span class="hl">tariff</span> is a tax on imports. The importer at home pays it to the customs office, and, as you know from lesson 1, who <em>carries</em> it depends on who has nowhere else to go. For the American tariffs of 2018, several studies found that nearly all of it ended up with American buyers. A tariff protects those who make the product at home. It costs those who use it, including other factories, and it usually gets an answer from the other side.</p>
+  <p>There are serious reasons to protect something all the same: medicines and chips in a war, or a new industry that needs time to learn. The question to ask is whether this measure really does it, for how long, and at what price.</p>
+
+  <div class="problem" data-id="trd-p2" data-answer="833|$833|833k|$833k|833000|$833000|833thousand|833,000|$833,000">
+    <span class="qtag">Practice 2</span>
+    <p class="q">In 2018 the United States put a tariff on washing machines. According to one study, buyers paid about $1.5 billion a year more, and about 1,800 jobs were created. How many thousand dollars did buyers pay per job and year?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>1,500,000 thousand / 1,800.</details>
+    <div class="solution" hidden><p><strong>About 833.</strong> The study itself takes off what the government collected, and gets about $815,000. The jobs are real, and you can photograph them. The $86 more that each machine cost was spread over millions of people, and had no face. That's most of the politics of trade in one example.</p></div>
+  </div>
+
+  <h2 id="fx">Exchange rates</h2>
+  <p>An <span class="hl">exchange rate</span> is a price as well: what one currency costs in another. If a euro costs $1.10, then €500,000 are $550,000. A <em>stronger</em> dollar means that you get more euros for it.</p>
+  <div class="table-scroll"><table class="tx"><thead><tr><th>If the dollar gets stronger</th><th></th></tr></thead><tbody>
+    <tr><td>Americans who import, or travel abroad</td><td>gain</td></tr>
+    <tr><td>American companies that sell abroad</td><td>lose: they're more expensive there, or earn less in dollars</td></tr>
+    <tr><td>foreigners who owe dollars</td><td>lose, sometimes everything</td></tr>
+  </tbody></table></div>
+  <p>What moves it? In the short run, above all interest rates. If the Fed pays 4% and Europe 2%, money moves to where it earns more. Also fear, since many people buy dollars when they're afraid. In the long run, prices matter: the same basket of goods should cost roughly the same everywhere. But "long" can mean ten years, and nobody predicts the next six months better than a coin does.</p>
+
+  <div class="problem" data-id="trd-p3" data-answer="-40000|-$40000|40k|$40k|$-40000|40000|$40000|-40k">
+    <span class="qtag">Practice 3</span>
+    <p class="q">You sell software to a German company for €500,000, to be paid in 90 days. The euro costs $1.10 today, and $1.02 on the day of payment. By how many dollars does the value of your contract change? (Use a minus sign for a loss.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>500,000 × the change.</details>
+    <div class="solution" hidden><p><strong>−$40,000.</strong> If your margin was 8%, all of it is gone, and nobody at your company did anything wrong. Notice also who had the risk. If you'd written the contract in dollars, it would have been the customer's, and he might have asked for a discount for it.</p></div>
+  </div>
+
+  <h2 id="hedge">Taking the risk out</h2>
+  <p>With a <span class="hl">forward contract</span> you agree with a bank today to exchange €500,000 in 90 days at a fixed rate. If it's $1.095, you know today that you'll receive $547,500. Whatever the market does isn't your problem anymore. You also give up the profit if the euro rises. That's a <span class="hl">hedge</span>: not a way to earn money, but a way to stop gambling.</p>
+  <p>Many companies hedge part of what they expect, for example 60% of the next year. The bank passes on the risk to somebody who wants it, or who has the opposite problem. That's the trading desk from stage 7, and you can now see what it's for.</p>
+  <p>And if you ever work on software for this: the date matters as much as the amount, every amount needs its currency beside it, and "the exchange rate" doesn't exist. There's a rate to buy, a rate to sell, and a time.</p>
+
+  <div class="mcq" data-id="trd-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Your company hedged its euros at $1.095. Then the euro rises to $1.20. Someone in the finance meeting says, "The hedge cost us $52,500." What's a fair answer?</p>
+    <div class="choices">
+      <button type="button" data-why="By that logic, last year's fire insurance was a loss as well.">He's right, and we should stop</button>
+      <button type="button">It did its job: we wanted to know the amount in advance, and we did</button>
+      <button type="button" data-why="The bank had a contract, just as we did.">The bank cheated us</button>
+      <button type="button" data-why="Then we wouldn't need a software business.">We should have guessed better</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What was the hedge for?</details>
+    <div class="solution" hidden><p><strong>It did its job.</strong> If you only hedge when you think that you'll be right, it's a bet with a nicer name.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The pound, 1992</h3>
+    <p>In 1990 Britain joined a system in which European currencies kept nearly fixed rates to each other, the ERM. A pound had to stay close to 2.95 German marks. It was meant to bring Germany's low inflation to Britain. But Germany, after its reunification, was raising its interest rates. To keep the pound attractive, Britain had to keep its own rates high as well, in the middle of a recession, while families were losing their homes.</p>
+    <p>Traders asked themselves how long a government would do that. If they borrowed pounds, sold them, and the pound then fell, they'd win. If it held, they'd lose very little. The best known was the fund of George Soros, which bet about $10 billion. On September 16, 1992, the Bank of England bought pounds all day long, with billions from its reserves. In the morning the government raised its rate from 10 to 12%, and in the afternoon it announced 15%. Nobody believed it. That evening, Britain left the system.</p>
+    <p>The pound fell by about 15% within weeks. Soros is said to have made a billion dollars. Years later, the Treasury estimated its own loss at £3.3 billion. And then something happened that hardly anyone had expected: with lower rates and a cheaper pound, the British economy recovered, sooner than its neighbors. What the government had defended with all its might had been the problem.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Compare what each gives up, and not who's faster.</li>
+    <li>Trade makes the total larger. It doesn't say who gets it, and the losses are concentrated.</li>
+    <li>A tariff helps those who make it, and is mostly paid by those who buy it.</li>
+    <li>A contract in another currency contains a bet. A hedge removes it, in both directions.</li>
+    <li>Nobody knows next month's exchange rate.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="trd-c1" data-answer="4|4features|4 features">
+    <span class="qtag">Challenge</span>
+    <p class="q">You need 1 hour for a feature, and 1 hour for a page of documentation. Your colleague needs 4 hours and 2 hours. Each of you works 40 hours. Together you must deliver 24 pages. If each of you writes 12, you complete 28 features, and your colleague 4. How many more features do you get in total with the best division of work?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Who gives up less for a page? How many pages can that person write in 40 hours?</details>
+    <div class="solution" hidden><p><strong>4 more</strong>, 36 instead of 32. A page costs you one feature, and your colleague half a feature. He writes 20 pages, and you write the other 4 and 36 features. You're twice as fast at writing, and should hardly write.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="trd-c2" data-answer="527000|$527000|527k|$527k">
+    <span class="qtag">Challenge</span>
+    <p class="q">You'll receive €500,000 in a year. You hedge 60% of it at $1.09. When the time comes, the euro is at $1.00. How many dollars do you get in all?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Two parts: 300,000 at the fixed rate, and the rest at the market rate.</details>
+    <div class="solution" hidden><p><strong>$527,000.</strong> $327,000 + $200,000. Without a hedge it would have been $500,000, and with a full one $545,000. Half measures are common, partly because nobody can then be accused of having been completely wrong.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 6</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-trade">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Technology, productivity, and jobs</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://openstax.org/books/principles-economics-3e/pages/33-introduction-to-international-trade" target="_blank" rel="noopener">OpenStax: Principles of Economics, chapter 33</a><span>Comparative advantage, step by step.</span></li>
+      <li><a href="https://www.nber.org/papers/w21906" target="_blank" rel="noopener">Autor, Dorn, and Hanson: The China shock</a><span>What happened to the towns, 2016.</span></li>
+      <li><a href="https://www.aeaweb.org/articles?id=10.1257/aer.20190611" target="_blank" rel="noopener">Flaaen, Hortaçsu, and Tintelnot: The production relocation and price effects of U.S. trade policy</a><span>The washing machine study, 2020.</span></li>
+      <li><a href="https://www.bbc.com/news/business-19559508" target="_blank" rel="noopener">BBC: Black Wednesday</a><span>A look back at September 16, 1992.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('tr', { am: v => v + ' h', af: v => v + ' h', bm: v => v + ' h', bf: v => v + ' h' }, ({ am, af, bm, bf }, el) => {
+      const H = 120, food = H / 2 / af + H / 2 / bf, alone = H / 2 / am + H / 2 / bm, ca = am / af, cb = bm / bf;
+      // The one with the dearer machine (in food) grows food first; the other covers what's missing.
+      const aGrows = ca > cb, f = aGrows ? [af, am, bf, bm] : [bf, bm, af, am], t1 = Math.min(H, food * f[0]), left = Math.max(0, food - t1 / f[0]) * f[2];
+      const both = ca === cb ? alone : (H - t1) / f[1] + (H - left) / f[3], one = v => (Math.round(v * 10) / 10).toString();
+      bars(el, { label: 'Machines made, with the same amount of food', items: [['Each alone', alone, ORANGE, one(alone)], ['With trade', both, BLUE, one(both)]], left: 82, max: Math.max(alone, both) });
+      return `A machine costs <strong>${one(ca)}</strong> tons of food in A, and <strong>${one(cb)}</strong> in B.<br>${ca === cb ? 'The same ratio: trade brings <strong>nothing</strong>, however different the two are.' : `So ${aGrows ? 'A' : 'B'} should make food, and ${aGrows ? 'B' : 'A'} machines. Together they get <strong>${Math.round((both / alone - 1) * 100)}% more machines</strong>, and the same ${one(food)} tons of food.`}`;
+    });
+  })();
+</script>
+</body>
+</html>

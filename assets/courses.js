@@ -131,7 +131,7 @@
         { id: 'biz-failures', title: 'When markets fail', href: 'business/10-3-market-failures.html', minutes: 45 },
         { id: 'biz-cycle', title: 'Growth, jobs, and recessions', href: 'business/10-4-growth-and-recessions.html', minutes: 45 },
         { id: 'biz-money', title: 'Money, inflation, and central banks', href: 'business/10-5-money-and-central-banks.html', minutes: 45 },
-        { id: 'biz-trade', title: 'Trade and exchange rates', minutes: 45 },
+        { id: 'biz-trade', title: 'Trade and exchange rates', href: 'business/10-6-trade.html', minutes: 45 },
         { id: 'biz-automation', title: 'Technology, productivity, and jobs', minutes: 45 },
       ],
     },
@@ -199,6 +199,7 @@
     'biz-failures': ['mfa-c1', 'mfa-c2'],
     'biz-cycle': ['cyc-c1', 'cyc-c2'],
     'biz-money': ['mon-c1', 'mon-c2'],
+    'biz-trade': ['trd-c1', 'trd-c2'],
   };
 
   const COURSES = [

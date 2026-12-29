@@ -112,7 +112,7 @@ banking, and careers. It teaches how things work; it isn't personal financial, t
 | 7 | How banks work | 7 lessons |
 | 8 | Getting ahead at work | 7 lessons |
 | 9 | What a company is worth | 6 lessons |
-| 10 | The wider economy | 5 of 7 lessons |
+| 10 | The wider economy | 6 of 7 lessons |
 | 11 | Strategy and starting something | 7 lessons planned |
 
 ## Found a mistake?
