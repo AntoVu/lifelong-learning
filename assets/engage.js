@@ -17,6 +17,8 @@
   const GAPS = [1, 3, 7, 16, 35, 90];   // days until a question comes back, by box
   const SESSION = 10;          // most questions in one review
   const REVIEW_XP = { first: 5, retry: 2, reveal: 0 };
+  const CHECK = 7;             // questions in a stage check
+  const CHECK_XP = 15;
   const QUEST_XP = 5;
   const TRACE_XP = [10, 7, 4]; // by number of tries
   const TRACE_START = '2026-12-28';
@@ -24,7 +26,7 @@
   const blank = () => ({
     goal: 0, rest: 1, restCount: 0, lastActive: '', rested: {}, best: 0, comeback: null,
     review: {}, seeded: false, reviewed: {}, quests: null, trace: {}, cards: {}, lost: '',
-    goalDay: '', level: 0, quiet: false, sound: false,
+    goalDay: '', level: 0, quiet: false, sound: false, checks: {},
   });
   // Fills in anything missing, in place, so every caller holds the same object.
   const data = s => {
@@ -147,6 +149,31 @@
     return REVIEW_XP[mode];
   }
 
+  // ---- Stage checks: questions from a whole stage, mixed, so that choosing the method is part of the work ----
+
+  // Picks up to CHECK questions from the lessons of a stage: one from each lesson first, then more at random.
+  function checkSet(files, index, rnd = Math.random) {
+    const pools = files.map(file => shuffled((index[file] || '').split(' ').filter(id => id && id[0] !== '-').map(id => ({ id, file })), rnd));
+    const picked = [];
+    for (let round = 0; picked.length < CHECK && pools.some(p => p.length); round++)
+      for (const pool of shuffled(pools, rnd)) if (pool.length && picked.length < CHECK) picked.push(pool.pop());
+    return shuffled(picked, rnd);
+  }
+
+  // A missed question joins the reviews and is due tomorrow. A right answer changes nothing, so a check can't be used to skip reviews.
+  function checkMiss(s, id, file, today) {
+    data(s).review[id] = { box: 0, due: P.shift(today, GAPS[0]), file };
+  }
+
+  // A finished check earns XP once a day for each stage. Returns the XP earned.
+  function checkDone(s, key, today) {
+    const e = data(s);
+    if (e.checks[key] === today) return 0;
+    e.checks[key] = today;
+    P.award(s, CHECK_XP, today);
+    return CHECK_XP;
+  }
+
   // ---- Quests: three small aims a day, one easy, one medium, one that stretches ----
 
   const QUESTS = {
@@ -265,7 +292,7 @@
   extra.forEach(a => { if (!P.ACHIEVEMENTS.some(x => x.id === a.id)) P.ACHIEVEMENTS.push(a); });
 
   const api = { GOALS, REST_MAX, REST_EVERY, COMEBACK_ANSWERS, GAPS, SESSION, REVIEW_XP, QUESTS, TIERS, data, fileOf, pageOf, daysBetween, settle, activity, isReviewable,
-    schedule, seed, due, session, grade, quests, progress, level, levelStart, drawCard, traceNumber, traceOf, tryTrace, shareText, weekXp, bestWeek, reminder };
+    schedule, seed, due, session, grade, checkSet, checkMiss, checkDone, CHECK, quests, progress, level, levelStart, drawCard, traceNumber, traceOf, tryTrace, shareText, weekXp, bestWeek, reminder };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Engage = api;
 })(this);

@@ -61,6 +61,8 @@
   .lessons .meta { margin-left: auto; font-size: .85rem; color: var(--ink-2); white-space: nowrap; }
   .lessons .planned { color: var(--pencil); }
   .lessons li { line-height: 1.4; }
+  .stage-check { font: .92rem var(--sans); color: var(--ink-2); margin: .7rem 0 0; }
+  .stage-check a { font-weight: 600; }
   @media (max-width: 600px) {
     .stop { padding-left: 54px; }
     .lessons li { display: grid; grid-template-columns: 1.6em 1fr; gap: .2rem .8rem; }
@@ -165,7 +167,7 @@
         <summary>Lessons <span class="count">${st.lessons.length} lessons, ${finished} finished</span></summary>
         <ol class="lessons">${st.lessons.map((l, j) => `
         <li><span class="n ${tier(l) === 'todo' ? '' : tier(l)}" title="${{ todo: '', finished: 'Finished', mastered: 'Mastered: finished, with every challenge solved' }[tier(l)]}">${j + 1}</span>${l.href ? `<a href="${l.href}">${l.title}</a>` : `<span class="planned">${l.title}</span>`}
-        <span class="meta">${meta(l)}</span></li>`).join('')}</ol></details>` : '';
+        <span class="meta">${meta(l)}</span></li>`).join('')}</ol>${st.lessons.some(l => l.href) ? `<p class="stage-check"><a href="check.html?course=${course.id}&stage=${n}">Stage check</a>: seven questions from this stage, mixed</p>` : ''}</details>` : '';
       return `<li class="stop ${cls}"><span class="dot" aria-hidden="true">${n}</span>
         <h3>Stage ${n}: ${st.title}</h3><p>${st.summary}</p>
         <div class="src">Draws on ${st.sources.join(', ')}</div>${lessons}</li>`;

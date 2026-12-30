@@ -25,6 +25,8 @@ on your machine.
 A few minutes a day beats a long weekend, so the course map has a **Today** section:
 
 - **Review**: questions you've answered come back days and weeks later, just before you'd forget them.
+- **Stage checks**: seven questions from a whole stage, mixed, so you have to choose the method yourself. They're below
+  each stage's lessons.
 - **Daily trace**: one short program a day. Work out what it prints in three tries.
 - **Streaks with rest days**: one answer keeps your streak, rest days cover the days you miss, and a comeback brings back
   a lost streak.
@@ -82,7 +84,7 @@ A plain static site with no build step and no dependencies: HTML, CSS, and JavaS
 - `assets/progress.js`: XP, streaks, and achievements.
 - `assets/engage.js`: rest days, reviews, quests, levels, and the daily trace; `assets/today.js` draws them.
 - `assets/theme.js` and `assets/themes.css`: the themes. A new one takes a line in the first and a block in the second.
-- `review.html` and `trace.html`: the daily review and the daily trace.
+- `review.html` and `trace.html`: the daily review and the daily trace; `check.html`: seven mixed questions from one stage.
 - `assets/shell.js`: the in-browser practice terminal (a simulated shell and Git) used by stages 0 and 8.
 - `assets/alice.js`: the text of *Alice's Adventures in Wonderland*, for the word predictor in lesson 89.
 - `assets/charts.js`: sliders, lines, and bars for the widgets in the business lessons.

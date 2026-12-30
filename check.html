@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage check | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="index.html">Lifelong Learning</a><div class="stats" id="stats"></div></div></header>
+<main class="wrap session" id="session"></main>
+
+<script src="assets/progress.js"></script>
+<script src="assets/engage.js"></script>
+<script src="assets/curriculum.js"></script>
+<script src="assets/courses.js"></script>
+<script src="assets/questions.js"></script>
+<script src="assets/cards.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/today.js"></script>
+<script>
+  // A stage check: questions from every lesson of one stage, mixed, with nothing that says which lesson they're from.
+  // The questions are drawn from the lessons themselves, as in review.html. The address says which: ?course=business&stage=3
+  (function () {
+    const E = Engage, day = Progress.dayKey(), root = document.getElementById('session'), args = new URLSearchParams(location.search);
+    const course = COURSES.find(c => c.id === args.get('course')) || COURSES[0], n = Number(args.get('stage')), stage = course.stages[n - course.first];
+    const files = (stage?.lessons || []).filter(l => l.href).map(l => E.fileOf('/' + l.href));
+    let queue = [], at = 0, results = [];
+
+    function start() {
+      queue = stage ? E.checkSet(files, QUESTIONS) : []; at = 0; results = [];
+      if (queue.length) return show();
+      root.innerHTML = '<h1>No check here yet</h1><p>This stage has no questions to draw from.</p><p><a class="btn" href="index.html">Back to the course map</a></p>';
+    }
+    const pips = () => queue.map((_, i) => `<i class="${results[i] || (i === at ? 'now' : '')}"></i>`).join('');
+
+    function show() {
+      const q = queue[at];
+      if (!q) return finish();
+      root.innerHTML = `<h1>Stage ${n} check</h1>
+        <div class="pips" role="img" aria-label="Question ${at + 1} of ${queue.length}">${pips()}</div>
+        <div class="where"><span>${stage.title}</span><span>${at + 1} of ${queue.length}</span></div>
+        <iframe title="Question ${at + 1}" src="${encodeURI(E.pageOf(q.file))}?review=${encodeURIComponent(q.id)}"></iframe>
+        <div class="after-answer" aria-live="polite"></div>`;
+    }
+
+    function answered(mode) {
+      const q = queue[at];
+      if (results[at]) return;
+      results[at] = mode;
+      if (mode !== 'first') E.checkMiss(UI.state, q.id, q.file, day);
+      Today.learned(mode === 'reveal' ? [] : mode === 'first' ? ['answer', 'first'] : ['answer']);
+      if (mode !== 'reveal') Today.chime([659, 880]);
+      UI.commit(0);
+      const box = root.querySelector('.after-answer');
+      box.innerHTML = `<span>From <a href="${encodeURI(E.pageOf(q.file))}${q.section ? '#' + encodeURIComponent(q.section) : ''}">${Today.titleOf(q.file)}</a>.</span>
+        <button type="button" class="btn">${at + 1 < queue.length ? 'Next question' : 'See the result'}</button>`;
+      root.querySelector('.pips').children[at].className = mode;
+      box.querySelector('button').onclick = () => { at++; show(); };
+      box.querySelector('button').focus({ preventScroll: true });
+    }
+
+    function finish() {
+      const first = results.filter(r => r === 'first').length, missed = [...new Set(queue.filter((_, i) => results[i] !== 'first').map(q => q.file))];
+      const xp = E.checkDone(UI.state, `${course.id}-${n}`, day);
+      UI.commit(xp);
+      root.innerHTML = `<h1>${first} of ${results.length} on the first try</h1>
+        <div class="pips" aria-hidden="true">${results.map(r => `<i class="${r}"></i>`).join('')}</div>
+        ${missed.length ? `<p style="margin-top:1rem">Worth another look:</p><ul>${missed.map(f => `<li><a href="${encodeURI(E.pageOf(f))}">${Today.titleOf(f)}</a></li>`).join('')}</ul><p>The questions you missed will be in tomorrow's review.</p>`
+          : '<p style="margin-top:1rem">You knew which method to use without being told. That\'s the hard part.</p>'}
+        <p><a class="btn" href="index.html#${course.id}">Back to the course map</a> <button type="button" class="linkish" id="more">Another mix</button></p>`;
+      document.getElementById('more').onclick = start;
+    }
+
+    addEventListener('message', ev => {
+      const frame = root.querySelector('iframe'), q = queue[at];
+      if (!frame || ev.source !== frame.contentWindow || ev.data?.id !== q?.id) return;
+      if (ev.data.type === 'review-size') frame.style.height = `${Math.max(120, Math.min(4000, +ev.data.height || 0)) + 8}px`;
+      if (ev.data.type === 'review-ready') q.section = /^[\w-]*$/.test(ev.data.section) ? ev.data.section : '';
+      if (ev.data.type === 'review-answer' && ['first', 'retry', 'reveal'].includes(ev.data.mode)) answered(ev.data.mode);
+      if (ev.data.type === 'review-missing') { queue.splice(at, 1); show(); }
+    });
+    start();
+  })();
+</script>
+</body>
+</html>

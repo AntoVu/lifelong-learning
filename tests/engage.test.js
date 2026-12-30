@@ -182,3 +182,25 @@ test('the reminder is a daily calendar event at local time', () => {
   assert.match(ics, /RRULE:FREQ=DAILY/);
   assert.match(ics, /SUMMARY:After coffee\\, before work: one question/);
 });
+
+test('a stage check takes a question from every lesson before a second one from any', () => {
+  const index = { 'a.html': 'a1 -a2 a3 a4 a5', 'b.html': 'b1 b2 b3', 'c.html': '-c1 c2' };
+  for (let k = 0; k < 50; k++) {
+    const set = E.checkSet(['a.html', 'b.html', 'c.html', 'none.html'], index);
+    assert.equal(set.length, E.CHECK);
+    assert.equal(new Set(set.map(q => q.id)).size, E.CHECK);
+    assert.ok(set.some(q => q.id === 'c2'));
+    assert.ok(!set.some(q => q.id[0] === '-'));
+  }
+  assert.deepEqual(E.checkSet([], index), []);
+});
+
+test('a check brings back what was missed, and pays once a day for each stage', () => {
+  const s = P.fresh();
+  E.checkMiss(s, 'a1', 'a.html', '2027-01-01');
+  assert.deepEqual(s.engage.review.a1, { box: 0, due: '2027-01-02', file: 'a.html' });
+  assert.ok(E.checkDone(s, 'business-3', '2027-01-01') > 0);
+  assert.equal(E.checkDone(s, 'business-3', '2027-01-01'), 0);
+  assert.ok(E.checkDone(s, 'business-4', '2027-01-01') > 0);
+  assert.ok(E.checkDone(s, 'business-3', '2027-01-02') > 0);
+});
