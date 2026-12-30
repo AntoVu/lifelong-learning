@@ -32,7 +32,7 @@
 
   <section class="panel" aria-labelledby="vo-title">
     <h2 id="vo-title" style="margin-top:0">The range of what might happen</h2>
-    <div class="try">You invest $10,000 and leave it. The model uses past averages for shares and bonds, after inflation, and random years. Eight times out of ten, you'd end between the two dashed lines. Change the share of stocks, and the years. Nothing is graded.</div>
+    <div class="try">You invest $10,000 and leave it. The model assumes average years of 7% for shares and 2% for bonds, after inflation, with ups and downs like those of the past. Eight times out of ten, you'd end between the two dashed lines. Change the share of stocks, and the years. Nothing is graded.</div>
     <div class="vo-ctl">
       <label for="vo-w">In shares, rest in bonds</label><input type="range" id="vo-w" min="0" max="100" step="10" value="80"><span id="vo-w-v"></span>
       <label for="vo-y">Years</label><input type="range" id="vo-y" min="1" max="40" step="1" value="20"><span id="vo-y-v"></span>
@@ -97,7 +97,7 @@
 
   <h2 id="vol">Volatility</h2>
   <p><span class="hl">Volatility</span> is the standard deviation of yearly returns: how far a typical year is from the average. For American shares it has been around 15 to 20%, and for medium-term government bonds about 6%. With an average of 10% and a volatility of 17%, about two years in three lie between −7% and +27%.</p>
-  <p>It's useful, and has the same weakness as VaR in stage 7: it describes ordinary years. Real markets have <span class="hl">fat tails</span>, which means that extreme days and years come far more often than the bell curve says. By that curve, the crash of October 19, 1987, when shares lost more than 20% in one day, should never have happened in the life of the universe.</p>
+  <p>It's useful, and it has one weakness: it describes ordinary years. Real markets have <span class="hl">fat tails</span>, which means that extreme days and years come far more often than the bell curve says. By that curve, the crash of October 19, 1987, when shares lost more than 20% in one day, should never have happened in the life of the universe.</p>
   <p>And volatility isn't the risk you care about. If your goal is 30 years away, the danger isn't a bad Tuesday. It's not having enough at the end. By that measure, savings that lose to inflation for 30 years are very risky, and very smooth.</p>
 
   <div class="mcq" data-id="vlt-q1" data-correct="1">
