@@ -43,7 +43,7 @@ test('links between pages, and to sections, point at something that exists', () 
   const ids = {};
   const idsIn = file => ids[file] = ids[file] || new Set([...fs.readFileSync(file, 'utf8').matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
   for (const { f, html } of pages) for (const m of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)) {
-    if (/^(https?:|mailto:)/.test(m[1])) continue;
+    if (/^(https?:|mailto:)|\$\{/.test(m[1])) continue;   // ${...}: a widget fills it in
     const [file, hash] = m[1].split('#'), target = file ? path.resolve(root, path.dirname(f), file) : path.join(root, f);
     assert.ok(fs.existsSync(target), `${f}: ${m[1]}`);
     if (hash && !target.endsWith('index.html')) assert.ok(idsIn(target).has(hash), `${f}: ${m[1]}`);
