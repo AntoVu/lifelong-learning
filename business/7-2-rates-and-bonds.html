@@ -250,7 +250,7 @@
         <path d="${curve(n)}" fill="none" stroke="#2f6fd6" stroke-width="3"/>
         <circle cx="${X(r)}" cy="${Y(p)}" r="7" fill="var(--hl)" stroke="var(--ink)" stroke-width="2"/></svg>`;
       const up = (price(r / 100 + .01, n) / p - 1) * 100, change = (p / 1000 - 1) * 100;
-      $('bd-out').innerHTML = `Worth <strong>${usd(p)}</strong> today${Math.abs(change) < .05 ? ', what you paid' : `, ${change < 0 ? 'a loss' : 'a gain'} of ${Math.abs(change).toFixed(0)}%`}.<br>If rates rose one more point, it would lose another ${Math.abs(up).toFixed(1)}%. The grey line is a bond with 2 years left.`;
+      $('bd-out').innerHTML = `Worth <strong>${usd(p)}</strong> today${Math.abs(change) < .05 ? ', what you paid' : `, ${change < 0 ? 'a loss' : 'a gain'} of ${Math.abs(change).toFixed(0)}%`}.<br>If rates rose one more point, it would lose another ${Math.abs(up).toFixed(1)}%. The gray line is a bond with 2 years left.`;
     }
     $('bd-r').oninput = render; $('bd-n').oninput = render;
     render();
