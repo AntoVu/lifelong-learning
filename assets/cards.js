@@ -47,7 +47,7 @@
     C('pagerank', '72-eigen.html', 'One eigenvector', 'Google\'s first ranking of the web, PageRank, is one eigenvector of an enormous matrix of links.'),
     C('flu', '75-learning.html', 'Fifty million guesses', 'Google Flu Trends tested about 50 million search terms to find ones that tracked the flu, and later overestimated badly.'),
     C('ebay', 'business/3-4-did-the-ad-work.html', 'The ads that did nothing', 'eBay switched off its ads for searches of its own name, and almost as many people came anyway.'),
-    C('homejoy', 'business/3-3-funnels.html', 'A quarter stayed', 'The cleaning service Homejoy won customers with a first visit for $19. Only about one in four still used it after a month.'),
+    C('homejoy', 'business/3-6-growth-loops.html', 'A quarter stayed', 'The cleaning service Homejoy won customers with a first visit for $19. Only about one in four still used it after a month.'),
     C('citi', 'business/7-5-payments.html', 'A $900 million click', 'In 2020 Citibank meant to pay about $8 million in interest for Revlon, and paid off the whole loan by accident, about $900 million.'),
     C('svb', 'business/7-3-runs-and-capital.html', '$42 billion in a day', 'On March 9, 2023, customers took $42 billion out of Silicon Valley Bank. It was closed the next morning.'),
     C('nopoach', 'business/8-5-negotiating-pay.html', 'We don\'t hire from each other', 'Apple, Google, Intel, and Adobe paid $415 million to settle a lawsuit over a promise not to recruit each other\'s engineers.'),
