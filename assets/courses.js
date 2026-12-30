@@ -146,7 +146,7 @@
         { id: 'biz-equity', title: 'Funding, equity, and dilution', href: 'business/11-4-equity-and-dilution.html', minutes: 50 },
         { id: 'biz-deals', title: 'Negotiating deals', href: 'business/11-5-negotiating-deals.html', minutes: 45 },
         { id: 'biz-legal', title: 'Companies, contracts, and who owns your code', href: 'business/11-6-companies-and-contracts.html', minutes: 45 },
-        { id: 'biz-capstone', title: 'Final project: take a company apart', minutes: 50 },
+        { id: 'biz-capstone', title: 'Final project: take a company apart', href: 'business/11-7-final-project.html', minutes: 90 },
       ],
     },
   ];
@@ -207,6 +207,7 @@
     'biz-equity': ['equ-c1', 'equ-c2'],
     'biz-deals': ['dea-c1', 'dea-c2'],
     'biz-legal': ['lgl-c1', 'lgl-c2'],
+    'biz-capstone': ['cap-c1', 'cap-c2'],
   };
 
   const COURSES = [

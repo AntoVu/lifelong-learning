@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final project: take a company apart | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .cp2-ctl { display: grid; grid-template-columns: 15rem 1fr 4.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .cp2-ctl input { width: 100%; accent-color: var(--ink); }
+  .cp2-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .cp2-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .cp2-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .cp2-ctl span { grid-column: 2; } }
+  .cp2-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+  .say { font: .97rem/1.6 var(--sans); padding: .2rem 1rem; border-left: 4px solid var(--hl); background: var(--card, var(--paper)); margin: 1rem 0; max-width: 40rem; }
+  .fs { max-width: 34rem; }
+  .fs .sum td { font-weight: 700; border-top: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 11: Strategy and starting something, lesson 7 of 7</div>
+    <h1>Final project: take a company apart</h1>
+    <p class="lede">You've worked through eleven stages. Now use all of it on one company, a real one, in one evening or two. You'll write two pages that answer three questions: would you work there, would you buy from it, and would you invest in it? The answers often differ, and that's the point. A wonderful product can come from a miserable employer, and both can be an awful investment. Nobody will grade it. In a year, reality will.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cp2-title">
+    <h2 id="cp2-title" style="margin-top:0">Three questions, one company</h2>
+    <div class="try">Give your company 1 to 5 points for each of six things. An employee, a customer, and an investor care about different ones, so the panel weighs them differently. The weights are my opinion. Disagree with them. Nothing is graded.</div>
+    <div class="cp2-ctl">
+      <label for="cp2-m">Customers want it</label><input type="range" id="cp2-m" min="1" max="5" step="1" value="4"><span id="cp2-m-v"></span>
+      <label for="cp2-e">It earns money on each customer</label><input type="range" id="cp2-e" min="1" max="5" step="1" value="3"><span id="cp2-e-v"></span>
+      <label for="cp2-c">Cash and debt are healthy</label><input type="range" id="cp2-c" min="1" max="5" step="1" value="3"><span id="cp2-c-v"></span>
+      <label for="cp2-a">It's hard to copy</label><input type="range" id="cp2-a" min="1" max="5" step="1" value="2"><span id="cp2-a-v"></span>
+      <label for="cp2-p">People and incentives</label><input type="range" id="cp2-p" min="1" max="5" step="1" value="3"><span id="cp2-p-v"></span>
+      <label for="cp2-v">The price of its shares is reasonable</label><input type="range" id="cp2-v" min="1" max="5" step="1" value="2"><span id="cp2-v-v"></span>
+    </div>
+    <div id="cp2-chart" style="margin-top:.8rem"></div>
+    <div class="cp2-out" id="cp2-out" aria-live="polite"></div>
+  </section>
+
+  <p>The total isn't the result. It's there to make you give a reason for each number. If you can't say why it's a 3 and not a 4, you've found the next thing to look up.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Choose a company, and find the sources that count.</li>
+      <li>Fill two pages, one part per stage, with at least one number in each.</li>
+      <li>Reach three verdicts, and say what would change your mind.</li>
+      <li>Check your own work with a list, and set a date for looking at it again.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#choose">Choose, and collect</a></li>
+      <li><a href="#pages">The two pages</a></li>
+      <li><a href="#example">An example, half done</a></li>
+      <li><a href="#check">Check your work</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="choose">Choose, and collect</h2>
+  <p>For the first one, take a company that's listed in the United States, does one thing rather than twenty, and that you know as a customer or as an employee. A listed company must publish everything you need. A private one, such as the startup that made you an offer, is a good <em>second</em> project. There, half of the work is asking.</p>
+  <p>You need four things, all free:</p>
+  <div class="table-scroll"><table class="tx"><thead><tr><th>Source</th><th>What to take from it</th></tr></thead><tbody>
+    <tr><td>The annual report (10-K), on sec.gov</td><td>Item 1: what it does. Item 1A: the risks. Item 7: how managers explain the year. Item 8: the statements</td></tr>
+    <tr><td>The proxy statement (DEF 14A)</td><td>what the top people are paid <em>for</em></td></tr>
+    <tr><td>The last earnings call</td><td>what analysts ask twice</td></tr>
+    <tr><td>Ten reviews by customers, and ten by employees</td><td>what comes up again and again (and not the average)</td></tr>
+  </tbody></table></div>
+  <p>Set a limit: two evenings. Research expands without end, and the second evening is worth more than the seventh. An AI assistant can find and summarize for you. But look up every number that ends up on your page in the original. They invent some, with great confidence.</p>
+
+  <div class="mcq" data-id="cap-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Where do you find out most reliably what a company itself considers its largest risks?</p>
+    <div class="choices">
+      <button type="button" data-why="It's written to make you feel good.">In the press release about the quarter</button>
+      <button type="button">In Item 1A of the annual report</button>
+      <button type="button" data-why="Sometimes interesting. Never the first source.">In an online forum</button>
+      <button type="button" data-why="You'll find a photo of happy people.">On the "About us" page</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>In which document can leaving something out lead to a lawsuit?</details>
+    <div class="solution" hidden><p><strong>Item 1A.</strong> Much of it is standard text. So compare with last year's: what's <em>new</em> was put in for a reason.</p></div>
+  </div>
+
+  <h2 id="pages">The two pages</h2>
+  <p>One line or two for each question. If you can't answer one, write "unknown", and how you'd find out. That's worth more than a guess.</p>
+  <h3>Page one: the business</h3>
+  <ol>
+    <li><strong>What does it sell, to whom, and who pays?</strong> In a sentence that your grandmother would understand. (Stage 1)</li>
+    <li><strong>What does it earn on one customer?</strong> Price, gross margin, how long they stay. An estimate is fine. (<a href="02-subscriptions.html">unit economics</a>)</li>
+    <li><strong>How does it find customers?</strong> And what does that cost? (<a href="3-3-funnels.html">channels and funnels</a>)</li>
+    <li><strong>Three years of numbers:</strong> revenue, operating margin, free cash flow, net debt. (<a href="2-1-income-statement.html">stage 2</a>)</li>
+    <li><strong>What keeps rivals out?</strong> Benefit and barrier. (<a href="11-1-lasting-advantages.html">advantages that last</a>)</li>
+    <li><strong>What does it depend on</strong> outside of its control? Interest rates, a currency, a regulator, one large customer. (<a href="10-4-growth-and-recessions.html">stage 10</a>)</li>
+  </ol>
+  <h3>Page two: the verdicts</h3>
+  <ol start="7">
+    <li><strong>What are its people paid for?</strong> And what will they therefore neglect? (<a href="8-1-promotions.html">stage 8</a>)</li>
+    <li><strong>What does today's share price assume?</strong> Work backward from the price to the growth. (<a href="9-3-valuing-cash.html">valuing a business from its cash</a>, <a href="9-4-multiples.html">valuing by comparison</a>)</li>
+    <li><strong>Would I work there?</strong> Yes or no, and the best argument against it.</li>
+    <li><strong>Would I buy from it?</strong> And how would I leave again?</li>
+    <li><strong>Would I invest in it?</strong> And why not in an index fund instead? (<a href="6-5-beating-the-market.html">why beating the market is hard</a>)</li>
+    <li><strong>What would change my mind?</strong> Three numbers or events, with a date.</li>
+  </ol>
+
+  <div class="mcq" data-id="cap-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Your notes say: "Strong brand, excellent team, growing market." What's missing the most?</p>
+    <div class="choices">
+      <button type="button" data-why="You have enough of those.">A fourth strength</button>
+      <button type="button">A number for each, and one argument against</button>
+      <button type="button" data-why="Later. Or never.">A nicer layout</button>
+      <button type="button" data-why="You'd be borrowing his number, and still have no argument.">The opinion of an analyst</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Could the sentence be false? How would you notice?</details>
+    <div class="solution" hidden><p><strong>Numbers, and the other side.</strong> The three words would fit any company on the day before its collapse. Try: "Customers pay 20% more than for the store brand, down from 28% three years ago."</p></div>
+  </div>
+
+  <h2 id="example">An example, half done</h2>
+  <p>Here are some lines for Microsoft, from its report on the year that ended in June 2026. You already know most of them from stage 2. They show how a number becomes a sentence.</p>
+  <div class="table-scroll"><table class="fs"><thead><tr><th></th><th class="num">2025</th><th class="num">2026</th></tr></thead><tbody>
+    <tr><td>Revenue</td><td class="num">$281.7b</td><td class="num">$331.8b</td></tr>
+    <tr><td>Operating income</td><td class="num">$128.5b</td><td class="num">$155.2b</td></tr>
+    <tr><td>Cash from operations</td><td class="num">$136.2b</td><td class="num">$182.9b</td></tr>
+    <tr><td>Buildings and equipment</td><td class="num">$64.6b</td><td class="num">$115.9b</td></tr>
+  </tbody></table></div>
+  <div class="say"><strong>4. Numbers.</strong> Revenue grew by 18%, and the operating margin is enormous. Cash from operations grew faster than profit, partly because depreciation is rising. But spending on data centers grew by 80%. It now takes more than 60 cents of every dollar of cash that comes in.<br><br><strong>5. What keeps rivals out?</strong> Switching costs. A company with 5,000 employees doesn't change its mail, its files, and its logins for a 10% discount. Weaker in AI: customers can use several models at once.<br><br><strong>12. What would change my mind?</strong> If spending on data centers is still growing faster than cloud revenue in two years, somebody has overbuilt.</div>
+  <p>Notice what these lines do. Each has a number or a reason, each could turn out to be wrong, and the last one says when. The other nine are for you, if you'd like to finish it as an exercise.</p>
+
+  <div class="problem" data-id="cap-p1" data-answer="47|47%|46.8|46.8%">
+    <span class="qtag">Practice 1</span>
+    <p class="q">What was Microsoft's operating margin in the year to June 2026, in whole percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Operating income / revenue.</details>
+    <div class="solution" hidden><p><strong>47%.</strong> 155.2 / 331.8. From each dollar of sales, 47 cents were left before interest and taxes. Not many large companies in the world come close.</p></div>
+  </div>
+
+  <div class="problem" data-id="cap-p2" data-answer="67|$67|67b|$67b|67billion|$67billion|67000000000|$67000000000">
+    <span class="qtag">Practice 2</span>
+    <p class="q">What was its free cash flow in that year, in billions of dollars, to the nearest billion?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Cash from operations minus what was spent on buildings and equipment.</details>
+    <div class="solution" hidden><p><strong>$67 billion.</strong> 182.9 − 115.9. A year earlier it was 136.2 − 64.6 = $71.6 billion. So with 18% more sales, there was <em>less</em> left over. Whether that's a warning or an investment is the most interesting question about the company, and there you can have an opinion of your own.</p></div>
+  </div>
+
+  <h2 id="check">Check your work</h2>
+  <p>Go through this list a day later, with a pencil. Give yourself a point for each honest yes. With nine or more, it's good. Below six, look at the first "no", and fix that one.</p>
+  <ol>
+    <li>The first sentence says who pays whom for what, without a single buzzword.</li>
+    <li>Every number has a source and a year.</li>
+    <li>I've worked out at least three numbers myself, instead of copying them.</li>
+    <li>I compared with a rival, or with three years ago.</li>
+    <li>My moat passes the second question: why can't a rich rival copy it?</li>
+    <li>I know what the top managers are paid for.</li>
+    <li>I can say what the share price assumes.</li>
+    <li>There's an argument against each of my verdicts, and it's one that its supporters would recognize.</li>
+    <li>At least one line says "unknown".</li>
+    <li>My three verdicts aren't automatically the same.</li>
+    <li>I've written down what would change my mind, with a date.</li>
+    <li>It fits on two pages.</li>
+  </ol>
+  <p>Then show it to someone who disagrees with you. If you're applying for a job there, take it with you, in your head. Hardly any candidate can say what the company earns on a customer.</p>
+
+  <div class="mcq" data-id="cap-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A year later you look at your pages. The shares have risen by 40%, but none of your reasons turned out to be right. How good was your analysis?</p>
+    <div class="choices">
+      <button type="button" data-why="Would you say the same if a coin had picked it?">Excellent: 40%</button>
+      <button type="button">It was wrong, and you were lucky</button>
+      <button type="button" data-why="You can, because you wrote down the reasons.">You can't learn anything from it</button>
+      <button type="button" data-why="That's the lesson many people take from luck.">Terrible: you should have bought more</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Result, or reasons?</details>
+    <div class="solution" hidden><p><strong>Wrong, and lucky.</strong> That's why you write the reasons down. Without the page, you'd remember that you'd known it all along.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>The story is yours to write</h3>
+    <p>Every lesson so far has told you how something went wrong for others. For this one, only you can write it. Put your two pages away, and make an entry in your calendar for a year from today: "Read what I thought about this company."</p>
+    <p>When the day comes, don't begin with the share price. Read your twelfth line first, the one that says what would change your mind. Did it happen? Did you notice it? Then look for the line in which you were the most certain. In the stories of this course, it was nearly always there that things broke: at Kodak, at BlackBerry, at the bank with the safe bonds. It wasn't what they didn't know. It was what they no longer checked.</p>
+    <p>Then do another one. The first takes two evenings, and the fifth takes one. After ten companies, you'll read the news differently, and you'll hear things in a job interview or in a meeting that others miss. That was the aim of this course: not that you know all the answers, but that you know which number to ask for.</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Twelve questions, two pages, two evenings.</li>
+    <li>A number or a reason in every line. "Unknown" is allowed.</li>
+    <li>Working there, buying, and investing are three different questions.</li>
+    <li>Write down what would change your mind, and when you'll check.</li>
+    <li>Judge yourself by your reasons, and not by the result.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="cap-c1" data-answer="80|80%|79.6|79.6%">
+    <span class="qtag">Challenge</span>
+    <p class="q">By how many percent did Microsoft's spending on buildings and equipment grow, from $64.6 billion to $115.9 billion? (Whole percent.)</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>The change, divided by where it started.</details>
+    <div class="solution" hidden><p><strong>About 80%</strong>, while revenue grew by 18%. If both went on for two more years at these speeds, spending would be larger than $370 billion, on revenue of $460 billion. That can't happen. So one of the two rates must change, and you've found a question for the next earnings call.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="cap-c2" data-answer="2.6">
+    <span class="qtag">Challenge</span>
+    <p class="q">A private software company has made you an offer. In the interview you learn: it has $40 million in yearly recurring revenue, 30% more than a year ago, and burns $2 million a month. What's its burn multiple, to one decimal?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What was the revenue a year ago? How much was added? How much was burned in the year?</details>
+    <div class="solution" hidden><p><strong>2.6.</strong> A year ago it was 40 / 1.3 = 30.8, so 9.2 was added, and 24 burned. By the rule of thumb, that's on the way to a warning. Now ask how much cash is left. If it's $30 million, it lasts 15 months, and you'd want to know the plan for month 9 <em>before</em> you sign. It took you two questions, and less than a minute. You've finished the course.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 7</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-capstone">Finish lesson</button>
+
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener">SEC: EDGAR full text search</a><span>Every filing by every listed American company.</span></li>
+      <li><a href="https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k" target="_blank" rel="noopener">Investor.gov: How to read a 10-K</a><span>The parts of the annual report, explained.</span></li>
+      <li><a href="https://www.microsoft.com/investor/reports/ar26/" target="_blank" rel="noopener">Microsoft: Annual report 2026</a><span>The source of the example.</span></li>
+      <li><a href="https://pages.stern.nyu.edu/~adamodar/" target="_blank" rel="noopener">Aswath Damodaran: Data and valuations</a><span>Margins and growth by industry, to compare with.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    const pt = v => v + ' of 5', names = { m: 'whether customers want it', e: 'what it earns on each customer', c: 'its cash and debt', a: 'how hard it is to copy', p: 'its people and incentives', v: 'the price of its shares' };
+    const W3 = { work: { m: 2, e: 1, c: 3, a: 1, p: 4, v: 0 }, buy: { m: 4, e: 1, c: 3, a: 0, p: 1, v: 0 }, invest: { m: 2, e: 3, c: 2, a: 3, p: 1, v: 4 } };
+    ui('cp2', { m: pt, e: pt, c: pt, a: pt, p: pt, v: pt }, (s, el) => {
+      const score = w => { let t = 0, n = 0; for (const k in w) { t += w[k] * s[k]; n += w[k]; } return (t / n - 1) / 4 * 100; }, weak = w => Object.keys(w).filter(k => w[k] > 1).sort((x, y) => s[x] - s[y] || w[y] - w[x])[0];
+      const r = ['work', 'buy', 'invest'].map(k => [k, score(W3[k])]), name = { work: 'Work there', buy: 'Buy from it', invest: 'Invest in it' };
+      bars(el, { label: 'Three scores out of 100', items: r.map(([k, v]) => [name[k], v, v < 40 ? ORANGE : v < 65 ? PALE : BLUE, String(Math.round(v))]), left: 92, max: 100 });
+      return r.map(([k, v]) => `${name[k]}: <strong>${Math.round(v)}</strong> of 100. ${v >= 99.5 ? 'Nothing to complain about? Look again.' : 'Look first at ' + names[weak(W3[k])] + '.'}`).join('<br>');
+    });
+  })();
+</script>
+</body>
+</html>

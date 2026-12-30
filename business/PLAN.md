@@ -9,8 +9,7 @@ Finished, the course has 11 stages and 67 lessons, about 45 minutes each: roughl
 
 | | Stage | Lessons | Why now |
 |---|---|---|---|
-| Written | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | 60 | |
-| 1st | 11, Strategy and starting something | 7 | Uses everything, and ends with the final project |
+| Written | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | 67 | |
 
 ## Ways through it
 
@@ -118,7 +117,7 @@ The forces outside any one company: prices, competition, jobs, and interest rate
 | 6 | Trade and exchange rates | Why buy abroad what you could make at home? | Comparative advantage, and a contract in another currency | The pound leaves the ERM, 1992 |
 | 7 | Technology, productivity, and jobs | What happens to work when a machine can do it? | Output per hour, and which tasks in a job are exposed | Telephone operators, 1920 to 1940 |
 
-### Stage 11: Strategy and starting something
+### Stage 11: Strategy and starting something (written)
 
 Put it all together: find an advantage, test it cheaply, fund it, and keep what you build. Needs: Stages 1 to 3. Stage 9 for lesson 4.
 
