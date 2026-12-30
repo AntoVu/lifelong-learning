@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negotiating deals | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .dl-ctl { display: grid; grid-template-columns: 15rem 1fr 5.5rem; gap: .4rem .7rem; align-items: center; font: .9rem var(--sans); max-width: 640px; margin: .8rem 0 0; }
+  .dl-ctl input { width: 100%; accent-color: var(--ink); }
+  .dl-ctl span { font-family: var(--mono); text-align: right; }
+  @media (max-width: 600px) { .dl-ctl { grid-template-columns: 1fr auto; grid-auto-flow: row dense; } .dl-ctl input { grid-column: 1 / -1; margin-bottom: .5rem; } .dl-ctl span { grid-column: 2; } }
+  .dl-out { font: .95rem/1.6 var(--sans); padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--paper); margin: .8rem 0 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="../index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div><div class="readbar"></div></header>
+
+<main class="wrap">
+  <header class="lesson-head">
+    <div class="crumb"><a href="../index.html#business">Course map</a>, business stage 11: Strategy and starting something, lesson 5 of 7</div>
+    <h1>Negotiating deals</h1>
+    <p class="lede">Two sisters argue about an orange, and in the end each gets half. One squeezes hers, and throws the peel away. The other needed only the peel, for a cake. It's the oldest story in books about negotiation, and it describes most contracts between companies. People fight over the price, since it's the number that everyone can see. Meanwhile, both leave money on the table that neither would have missed.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="dl-title">
+    <h2 id="dl-title" style="margin-top:0">Find the deal</h2>
+    <div class="try">You're selling software. There's a lowest price you'd accept, and a highest price the customer would pay. Then there's one more thing to trade: she could pay the whole year in advance. It's worth something to you, and costs her something. Nothing is graded.</div>
+    <div class="dl-ctl">
+      <label for="dl-s">Your lowest price, $ thousand</label><input type="range" id="dl-s" min="40" max="150" step="5" value="80"><span id="dl-s-v"></span>
+      <label for="dl-b">Her highest price, $ thousand</label><input type="range" id="dl-b" min="40" max="150" step="5" value="110"><span id="dl-b-v"></span>
+      <label for="dl-p">Price agreed, $ thousand</label><input type="range" id="dl-p" min="40" max="150" step="1" value="95"><span id="dl-p-v"></span>
+      <label for="dl-u">Payment in advance is worth to you, $ thousand</label><input type="range" id="dl-u" min="0" max="20" step="0.5" value="8"><span id="dl-u-v"></span>
+      <label for="dl-v">It costs her, $ thousand</label><input type="range" id="dl-v" min="0" max="20" step="0.5" value="2"><span id="dl-v-v"></span>
+    </div>
+    <div id="dl-chart" style="margin-top:.8rem"></div>
+    <div class="dl-out" id="dl-out" aria-live="polite"></div>
+  </section>
+
+  <p>Move the price, and the sum of both gains stays the same: what one wins, the other loses. Now look at the second pair of bars. Everything there is <em>new</em>. If one of you gets more than the other in the end, you can correct that with the price.</p>
+
+  <div class="goals">
+    <h2>By the end of this lesson you can</h2>
+    <ul>
+      <li>Find the range in which a deal is possible, and know when there's none.</li>
+      <li>Trade things that aren't worth the same to both.</li>
+      <li>Use a disagreement about the future.</li>
+      <li>Read the clauses that cost more than the price.</li>
+    </ul>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#zone">Is there a deal at all?</a></li>
+      <li><a href="#trade">Trade what isn't worth the same</a></li>
+      <li><a href="#future">When you disagree about the future</a></li>
+      <li><a href="#words">The words that cost more than the price</a></li>
+      <li><a href="#challenge">Challenge</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="zone">Is there a deal at all?</h2>
+  <p>You already know the most important idea from the lesson on pay: what you do if there's no deal, your <span class="hl">BATNA</span>, sets your limit. The customer has one too. Between your lowest price and her highest lies the <span class="hl">zone of possible agreement</span>.</p>
+  <p>If her limit is below yours, there's no zone. Then the best negotiator in the world can't help, and a friendly "no" on the first day saves both of you a month. Many bad deals come from the feeling that after all this work, there has to be <em>something</em>.</p>
+  <p>You know your own limit, and must guess the other. So prepare: what does it cost her to do nothing? What do rivals charge? By when does she need it? And improve your own alternative before you begin. A second interested customer does more for your price than any clever sentence.</p>
+
+  <div class="problem" data-id="dea-p1" data-answer="30000|$30000|30k|$30k">
+    <span class="qtag">Practice 1</span>
+    <p class="q">You'd sell for $80,000 or more. The customer would pay up to $110,000. How many dollars does the deal create in all, whatever the price turns out to be?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What's it worth to her, and what to you?</details>
+    <div class="solution" hidden><p><strong>$30,000.</strong> At $95,000, each has gained 15,000. At $108,000, you've gained 28,000 and she 2,000, and she'll be looking for someone else by next year. If you want to work together for a long time, the middle isn't a bad place.</p></div>
+  </div>
+
+  <div class="mcq" data-id="dea-q1" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">After six weeks of talks, you notice that the customer can't go above $70,000. Your limit is $80,000. What now?</p>
+    <div class="choices">
+      <button type="button" data-why="They're spent either way. That's the sunk cost again.">Sign at $70,000, or the six weeks were for nothing</button>
+      <button type="button">Look for a smaller package that's worth $70,000, or part as friends</button>
+      <button type="button" data-why="It moves you further apart, and it isn't true.">Say that your limit is $100,000</button>
+      <button type="button" data-why="She can't. You've just found that out.">Wait until she gives in</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>Can the shape of the deal change?</details>
+    <div class="solution" hidden><p><strong>Change the deal, or leave.</strong> Fewer users, fewer features, a later start. If you just go lower, she'll learn that your limits aren't limits.</p></div>
+  </div>
+
+  <h2 id="trade">Trade what isn't worth the same</h2>
+  <p>List everything that can be negotiated: price, length, time of payment, number of users, support hours, start date, a public recommendation, training, the right to leave early. For each, ask what it's worth <em>to you</em>, and what <em>to them</em>. Wherever the two differ, there's something to gain.</p>
+  <div class="table-scroll"><table class="tx"><thead><tr><th>Term</th><th>Worth to you</th><th>Costs them</th></tr></thead><tbody>
+    <tr><td>Payment a year in advance</td><td>a lot, if you're short of cash</td><td>little, if they aren't</td></tr>
+    <tr><td>A two-year contract</td><td>a lot: safe revenue</td><td>little, if they're sure</td></tr>
+    <tr><td>You may name them as a customer</td><td>a lot, if you're unknown</td><td>a signature</td></tr>
+    <tr><td>Start in the quiet month</td><td>a team that has time</td><td>nothing</td></tr>
+  </tbody></table></div>
+  <p>So never give anything away alone. "I can't do 10% off just like that. I could if you signed for two years and paid in advance." <strong>If, then.</strong> And don't settle one point after another, with the price at the end. Then there's nothing left to exchange. Offer two whole packages, and ask which one they like better. The answer tells you what they value, without any question about it.</p>
+
+  <div class="problem" data-id="dea-p2" data-answer="5500|$5500">
+    <span class="qtag">Practice 2</span>
+    <p class="q">A customer could pay $100,000 for the year in advance, and not in monthly amounts. On average you'd get the money half a year earlier. Money costs you 15% a year, and her 4%. How many dollars does paying in advance create for the two of you together?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What do you save in half a year? What does she lose?</details>
+    <div class="solution" hidden><p><strong>$5,500.</strong> You gain $7,500, and she loses $2,000. A discount of anything between the two makes both better off. Suggest $4,000. It's the commonest useful trade in software, and explains why "two months free if you pay yearly" is everywhere.</p></div>
+  </div>
+
+  <h2 id="future">When you disagree about the future</h2>
+  <p>You're selling a small company. You're sure that sales will double. The buyer doesn't believe it. You could argue for weeks. Or you could bet: part of the price is paid only if it happens. That's an <span class="hl">earn-out</span>.</p>
+  <p>If you believe in an 80% chance, a promise of $1,000,000 is worth $800,000 to you. The buyer thinks it's 30%, so it costs him $300,000 in his mind. Both of you like it, <em>because</em> you disagree. The same idea is behind guarantees, bonuses for early delivery, and price per use.</p>
+  <p>Two warnings. After the sale, the buyer runs the company, and may do things that prevent your goal. A large part of earn-outs ends in quarrels. So measure something simple that he can't bend, such as revenue rather than profit. And only accept one if you could live with getting nothing.</p>
+
+  <div class="mcq" data-id="dea-q2" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">A customer says, "I don't believe your software will save us 20%." What's a good answer?</p>
+    <div class="choices">
+      <button type="button" data-why="She has seen it.">Show the slide with the 20% once more</button>
+      <button type="button">"Then pay the lower price now, and the rest only if it saves you 15%."</button>
+      <button type="button" data-why="It costs you, and proves her right.">Offer 20% off</button>
+      <button type="button" data-why="Perhaps. It doesn't help.">"You'll regret it."</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>You believe it and she doesn't. How can that be an advantage?</details>
+    <div class="solution" hidden><p><strong>Bet on it.</strong> If you hesitate to make this offer, ask yourself whether you believe your own slide.</p></div>
+  </div>
+
+  <h2 id="words">The words that cost more than the price</h2>
+  <p>When everyone is tired and the price is settled, a contract arrives. Some clauses are worth more than the last 5%:</p>
+  <ul>
+    <li><strong>Automatic renewal.</strong> A year is added unless you cancel 60 or 90 days before the end. Put the date in your calendar on the day you sign.</li>
+    <li><strong>Limit of liability.</strong> What's the most that one side has to pay if something goes badly wrong? Often it's the fees of the last 12 months.</li>
+    <li><strong>Indemnity.</strong> Who pays if a third party sues? It's often outside of that limit.</li>
+    <li><strong>Exclusivity.</strong> "You may not sell to our competitors" can be worth more than the whole contract. Limit it in time, or ask to be paid for it.</li>
+    <li><strong>Leaving.</strong> Do you get your data, in what form, and for how long?</li>
+  </ul>
+  <p>For something large, a lawyer who reads it for two hours is cheap insurance. Tell her what you're worried about. She knows the law. You know the business.</p>
+
+  <div class="mcq" data-id="dea-q3" data-correct="1">
+    <span class="qtag">Check</span>
+    <p class="q">Your small company gets its first large customer. The contract says that you may not work for "any other company in the retail sector" for five years. The price is excellent. What do you do?</p>
+    <div class="choices">
+      <button type="button" data-why="For one customer. You're selling a whole market.">Sign: the price is excellent</button>
+      <button type="button">Offer a narrow version: three named rivals, for one year, or a yearly fee for more</button>
+      <button type="button" data-why="A bad beginning, and an expensive one.">Sign and ignore it</button>
+      <button type="button" data-why="She probably cares about two competitors, and not about the word.">Refuse to talk any further</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What is she really afraid of?</details>
+    <div class="solution" hidden><p><strong>Ask what it's for, and make it narrow.</strong> "Which companies are you thinking of?" is a question that often solves the whole thing.</p></div>
+  </div>
+
+  <h2>When this goes wrong</h2>
+  <div class="story">
+    <h3>Yahoo says no</h3>
+    <p>On February 1, 2008, Microsoft offered $44.6 billion for Yahoo, or $31 a share. The day before, a share had cost $19.18. Yahoo was losing the search business to Google, and had just announced layoffs. Its board answered that the offer "substantially undervalues" the company. Its founder and chief, Jerry Yang, didn't want to sell to Microsoft at all, and looked for other partners, even for Google.</p>
+    <p>Microsoft raised its offer to $33. Yahoo asked for $37. On May 3, Microsoft walked away. The next trading day, Yahoo's shares fell to around $24, and by the end of that year, in the financial crisis, they were near $12. Shareholders were furious. Yang resigned as chief within months. In 2017, Yahoo's main business went to Verizon for less than $4.5 billion.</p>
+    <p>The story has a strange tail. In 2005 Yahoo had bought a large part of a little-known Chinese company called Alibaba. That piece alone was later worth tens of billions, and patient shareholders ended up with more than $33 after all. So was the "no" right? Judge the decision, and not the luck. The case that the board made in public in 2008 was mostly that Yahoo itself would recover, and it didn't. The question for such a moment is a calm one: if we say no, what exactly do we have?</p>
+  </div>
+
+  <h2>What to remember</h2>
+  <ul>
+    <li>Know your limit, estimate theirs, and check that there's a zone.</li>
+    <li>List every term, and trade those that aren't worth the same to both.</li>
+    <li>If, then. Never give without getting. Offer packages.</li>
+    <li>Turn a disagreement about the future into a bet.</li>
+    <li>Read the renewal, the liability, and the exclusivity before you celebrate the price.</li>
+  </ul>
+
+  <h2 id="challenge">Challenge</h2>
+  <p>Optional, and harder on purpose: each one combines several ideas from this lesson. You can finish the lesson without them. Solve every challenge in a stage without showing the answer to earn that stage's challenge achievement.</p>
+
+  <div class="problem challenge" data-id="dea-c1" data-answer="62|62%|61.6|61.6%">
+    <span class="qtag">Challenge</span>
+    <p class="q">A share of Yahoo cost $19.18 the day before the offer of $31. What premium did Microsoft offer, in whole percent?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>(31 − 19.18) / 19.18.</details>
+    <div class="solution" hidden><p><strong>62%.</strong> Typical premiums are 20 to 40%, as you saw in the lesson on mergers. For the "no" to be right, the board had to believe that it could raise the value of the company by more than 62% within a reasonable time. Put like this, it's a claim that you can test. "Undervalued" isn't.</p></div>
+  </div>
+
+  <div class="problem challenge" data-id="dea-c2" data-answer="25000|$25000|25k|$25k|25">
+    <span class="qtag">Challenge</span>
+    <p class="q">A customer wants a discount on $100,000. You could get three things in return: a two-year contract (worth $12,000 to you, costs her $3,000), a public recommendation (worth $8,000, costs her $1,000), and payment in advance (worth $5,000, costs her $2,000). What's the largest discount, in dollars, at which you're no worse off than at the full price?</p>
+    <form class="answer-row"><input aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></form>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="hint"><summary>Hint</summary>What are all three worth to you?</details>
+    <div class="solution" hidden><p><strong>$25,000.</strong> And she'd take part from $6,000 on. So there's $19,000 between the two. Offer 12%, and both of you have made a good deal. If you'd simply given her 12%, as many salespeople do on the last day of a quarter, you'd have lost $12,000, and taught her to come back on the last day of the next.</p></div>
+  </div>
+
+  <section class="finish">
+    <h2 style="margin-top:0">Finish lesson 5</h2>
+    <p class="finish-note"></p>
+    <button class="btn" type="button" data-finish="biz-deals">Finish lesson</button>
+    <p style="margin:1.2rem 0 0">Next: <strong>Companies, contracts, and who owns your code</strong>.</p>
+  </section>
+
+  <section class="refs" aria-labelledby="refs-title">
+    <h2 id="refs-title">Learn more from the source</h2>
+    <ul>
+      <li><a href="https://www.pon.harvard.edu/category/daily/" target="_blank" rel="noopener">Program on Negotiation at Harvard Law School</a><span>Short articles on every part of the subject.</span></li>
+      <li><a href="https://www.williamury.com/books/getting-to-yes/" target="_blank" rel="noopener">Fisher, Ury, and Patton: Getting to Yes</a><span>The classic, with the orange in it.</span></li>
+      <li><a href="https://www.sec.gov/Archives/edgar/data/1011006/000119312508017359/dex991.htm" target="_blank" rel="noopener">Microsoft's letter to Yahoo's board, 2008</a><span>The offer, in the original.</span></li>
+      <li><a href="https://www.nytimes.com/2008/05/04/technology/04soft.html" target="_blank" rel="noopener">The New York Times: Microsoft withdraws its bid</a><span>The report from May 2008.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="../assets/progress.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="../assets/charts.js"></script>
+<script>
+  (function () {
+    const { ui, line, bars, columns, num, usd, short, wide, nice, BLUE, ORANGE, PALE, PEACH } = Charts, $ = id => document.getElementById(id);
+    ui('dl', { s: v => short(v * 1000), b: v => short(v * 1000), p: v => short(v * 1000), u: v => short(v * 1000), v: v => short(v * 1000) }, ({ s, b, p, u, v }, el) => {
+      const you = p - s, she = b - p, k = x => (x < 0 ? '−' : '') + '$' + Math.abs(Math.round(x * 10) / 10) + 'k', C = x => x < 0 ? ORANGE : BLUE;
+      bars(el, { label: 'What each side gains', items: [['You', you, C(you), k(you)], ['She', she, C(she), k(she)], ['You, in advance', you + u, C(you + u), k(you + u)], ['She, in advance', she - v, C(she - v), k(she - v)]], left: 112 });
+      if (b < s) return `<strong>No price works.</strong> She\'d pay up to ${short(b * 1000)}, and you need ${short(s * 1000)}.${b + u - v >= s ? ' But with payment in advance, there\'s a deal after all.' : ' Change the package, or part as friends.'}`;
+      return `Together you gain <strong>${k(b - s)}</strong>, at any price between ${short(s * 1000)} and ${short(b * 1000)}.${you < 0 || she < 0 ? ` At this price, ${you < 0 ? 'you lose' : 'she loses'}, so there\'s no deal.` : ''}<br>With payment in advance: <strong>${k(b - s + u - v)}</strong>. ${u > v ? 'More for both, if you share it.' : u < v ? 'Less. It costs her more than it brings you, so don\'t ask for it.' : 'No change.'}`;
+    });
+  })();
+</script>
+</body>
+</html>

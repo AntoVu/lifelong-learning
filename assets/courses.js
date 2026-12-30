@@ -144,7 +144,7 @@
         { id: 'biz-testing', title: 'Testing an idea cheaply', href: 'business/11-2-testing-an-idea.html', minutes: 45 },
         { id: 'biz-startupplan', title: 'A plan in numbers', href: 'business/11-3-plan-in-numbers.html', minutes: 45 },
         { id: 'biz-equity', title: 'Funding, equity, and dilution', href: 'business/11-4-equity-and-dilution.html', minutes: 50 },
-        { id: 'biz-deals', title: 'Negotiating deals', minutes: 45 },
+        { id: 'biz-deals', title: 'Negotiating deals', href: 'business/11-5-negotiating-deals.html', minutes: 45 },
         { id: 'biz-legal', title: 'Companies, contracts, and who owns your code', minutes: 45 },
         { id: 'biz-capstone', title: 'Final project: take a company apart', minutes: 50 },
       ],
@@ -205,6 +205,7 @@
     'biz-testing': ['tst-c1', 'tst-c2'],
     'biz-startupplan': ['stp-c1', 'stp-c2'],
     'biz-equity': ['equ-c1', 'equ-c2'],
+    'biz-deals': ['dea-c1', 'dea-c2'],
   };
 
   const COURSES = [
