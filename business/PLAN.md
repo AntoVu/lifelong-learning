@@ -1,15 +1,8 @@
 # The plan for the business and finance course
 
-What the finished course contains, in what order to write it, and what "finished" means. The course map shows the same
-lessons, with "Coming soon" on the ones that aren't written. How a lesson should teach is in [TEACHING.md](../TEACHING.md).
+What the course contains, how the lessons fit together, and what has to be checked every year. How a lesson should teach is in [TEACHING.md](../TEACHING.md).
 
-Finished, the course has 11 stages and 67 lessons, about 45 minutes each: roughly 50 hours.
-
-## Order of writing
-
-| | Stage | Lessons | Why now |
-|---|---|---|---|
-| Written | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | 67 | |
+All lessons are written. The course has 11 stages and 67 lessons, about 45 minutes each: roughly 50 hours.
 
 ## Ways through it
 
@@ -19,12 +12,12 @@ The map's order works for everyone. With a goal in mind:
 - **Your own money first:** 4, 5, 6, then the rest.
 - **A business of your own:** 1, 3, 2, 4, 11, 9.
 
-## Lessons to come
+## The lessons
 
 A story is a candidate until its facts have been checked against at least one good source while the lesson is written. If
 they don't hold up, or another case teaches the idea better, replace it.
 
-### Stage 3: Marketing and sales (written)
+### Stage 3: Marketing and sales
 
 Find the people who have the problem, tell them in words they'd use, and know what each new customer costs. Needs: Stage 1.
 
@@ -37,7 +30,7 @@ Find the people who have the problem, tell them in words they'd use, and know wh
 | 5 | How large deals are sold | What does a salesperson do all quarter, and why do deals stall? | A weighted pipeline, a quota, and what a rep has to bring in to pay for themselves | Oracle's booked sales, 1990 |
 | 6 | Growth that feeds itself | When does one customer bring the next? | Referrals per customer, and what churn does to them | Homejoy, 2015 |
 
-### Stage 4: Money over time (written)
+### Stage 4: Money over time
 
 One idea, a dollar today isn't a dollar later, used for saving, borrowing, and prices. Needs: none. Best before stages 5, 6, and 9.
 
@@ -48,7 +41,7 @@ One idea, a dollar today isn't a dollar later, used for saving, borrowing, and p
 | 3 | Comparing money at different times | A lump sum now, or payments for years? | The present value of a stream of payments | Settlement payments sold for cents, Baltimore, 2015 |
 | 4 | How a loan works | Where does the first year of payments go? | A payment schedule, the total interest, and when refinancing pays off | Loans where the debt grew, 2004 to 2008 |
 
-### Stage 5: Your own money (written)
+### Stage 5: Your own money
 
 A working system for a household: a cushion first, then debt, taxes, insurance, and large choices. Needs: Stage 4.
 
@@ -62,7 +55,7 @@ A working system for a household: a cushion first, then debt, taxes, insurance, 
 | 6 | Benefits, retirement accounts, and equity | What is the rest of your pay worth? | An employer match, vesting, and tax now against tax later | Enron's retirement plans, 2001 |
 | 7 | Renting or buying | Is rent really thrown away? | The yearly cost of owning compared with rent; the break-even stay | American houses, 2006 to 2012 |
 
-### Stage 6: Investing (written)
+### Stage 6: Investing
 
 What you're buying, what it can do to you, and why cheap and boring is hard to beat. Needs: Stage 4.
 
@@ -76,7 +69,7 @@ What you're buying, what it can do to you, and why cheap and boring is hard to b
 | 6 | Your own worst enemy | Why do investors earn less than their funds? | The gap between a fund's return and its investors' | Madoff, 2008 |
 | 7 | Building a portfolio and leaving it alone | What do you do on an ordinary Tuesday? | An allocation, rebalancing, and too much of your employer's stock | Selling at the bottom, March 2020 |
 
-### Stage 8: Getting ahead at work (written)
+### Stage 8: Getting ahead at work
 
 How decisions about people are really made, and what you can do about the ones that concern you. Needs: Stage 2 helps. Stage 7 before the bank lesson.
 
@@ -90,7 +83,7 @@ How decisions about people are really made, and what you can do about the ones t
 | 6 | Getting into a bank, and being paid there | Which seat, how do you get it, and what are the strings? | Salary, bonus, and what you'd forfeit by leaving | The Goldman Sachs programmer, 2009 |
 | 7 | Stay, move, or lead | Is it time to go, and do you want to manage? | The value of a switch after its costs; months of runway | Google without managers, 2002 |
 
-### Stage 9: What a company is worth (written)
+### Stage 9: What a company is worth
 
 Turn a stream of future cash into a price, and see how sensitive the answer is. Needs: Stages 2 and 4.
 
@@ -103,7 +96,7 @@ Turn a stream of future cash into a price, and see how sensitive the answer is. 
 | 5 | Debt, dividends, and buybacks | What should a company do with spare cash? | What a buyback does to earnings per share, and doesn't do to value | Boeing's buybacks, 2013 to 2019 |
 | 6 | Mergers and buyouts | Why do firms buy each other, and who gains? | A premium against its savings; a buyout's return with debt | HP and Autonomy, 2011 |
 
-### Stage 10: The wider economy (written)
+### Stage 10: The wider economy
 
 The forces outside any one company: prices, competition, jobs, and interest rates. Needs: none. Stage 7 helps with lesson 5.
 
@@ -117,7 +110,7 @@ The forces outside any one company: prices, competition, jobs, and interest rate
 | 6 | Trade and exchange rates | Why buy abroad what you could make at home? | Comparative advantage, and a contract in another currency | The pound leaves the ERM, 1992 |
 | 7 | Technology, productivity, and jobs | What happens to work when a machine can do it? | Output per hour, and which tasks in a job are exposed | Telephone operators, 1920 to 1940 |
 
-### Stage 11: Strategy and starting something (written)
+### Stage 11: Strategy and starting something
 
 Put it all together: find an advantage, test it cheaply, fund it, and keep what you build. Needs: Stages 1 to 3. Stage 9 for lesson 4.
 
@@ -142,13 +135,14 @@ Put it all together: find an advantage, test it cheaply, fund it, and keep what 
 | Negotiation | 8.5, for pay | 11.5, for deals with several terms |
 | Mergers | 7.6, seen by the bank | 9.6, seen by the buyer |
 
-## What else a finished course needs
+## What else belongs to the course
 
 1. **A final project** (11.7), with a checklist to mark your own work against.
-2. **A glossary page**: every highlighted term, one plain sentence, and a link to its lesson. Best made by a script from
-   the lessons, so that it can't fall out of date.
-3. **A formula page**: the thirty or so calculations of the course, each with a worked line and a link.
-4. **A stage check** at the end of each stage: six or seven mixed questions, because choosing the method is the hard part.
+2. **A glossary page** (`glossary.html`, words in `assets/glossary.js`). A test fails if a lesson highlights a term that
+   isn't in it, so it can't fall out of date.
+3. **A formula page** (`formulas.html`, entries in `assets/formulas.js`). A test works out every example.
+4. **A stage check** (`check.html`): seven mixed questions from any stage, because choosing the method is the hard part.
+   It draws them from the lessons, so there's nothing to keep up to date.
 5. **One full read-through** after the last lesson: terms used the same way, no idea needed before it's taught, every
    link and source still working.
 6. **A yearly check** of everything with a date on it. So far:
@@ -157,6 +151,10 @@ Put it all together: find an advantage, test it cheaply, fund it, and keep what 
 |---|---|---|
 | 1.4 | Model prices and AI margins | The vendors' price pages |
 | 2.5 | Microsoft's statements (fiscal 2026) | Its annual report, each July |
+| 4.2, 10.4, 10.5 | Inflation, unemployment, growth, and the Fed's rate | BLS, BEA, Federal Reserve |
+| 5.2, 5.3, 5.7 | Rates on savings, cards, student loans, and mortgages | FDIC, Federal Reserve, Freddie Mac, studentaid.gov |
+| 5.4, 5.6 | Tax brackets and account limits for 2027 | IRS, every October and November |
+| 6.4 to 6.6 | Active funds against their index, and what investors really earn | SPIVA, Morningstar's Mind the Gap |
 | 7.1 | Bank margins and number of banks | FDIC Quarterly Banking Profile |
 | 7.3 | Insurance limit and capital rules | FDIC, Federal Reserve |
 | 7.5 | Payment speeds, limits, and fees | Federal Reserve |
@@ -164,9 +162,14 @@ Put it all together: find an advantage, test it cheaply, fund it, and keep what 
 | 8.5 | States that require pay ranges in job ads | State labor departments |
 | 8.6 | Wall Street bonuses, outside-activity rules | New York State Comptroller, FINRA |
 | 8.7 | Pay growth of people who switch jobs | Atlanta Fed Wage Growth Tracker |
+| 9.2, 9.4 | The safe rate, and what shares cost | U.S. Treasury, S&P 500 data |
+| 10.2 | The Google search case, and merger limits | The D.C. Circuit, FTC |
+| 10.7 | Studies of AI at work | New ones appear every month |
+| 11.4 | The FanDuel lawsuit, SAFE terms | Court news, Y Combinator |
+| 11.7 | Microsoft's figures (fiscal 2026) | Its annual report, each July |
 
-Stage 5 will add the most: tax brackets, account limits, and insurance rules change every year. Its lessons should teach
-with round, made-up figures and keep the real ones in one dated box.
+Stage 5 has the most: tax brackets, account limits, and insurance rules change every year. Its lessons teach with round,
+made-up figures where they can, and give real ones with their year.
 
 ## A lesson is finished when
 

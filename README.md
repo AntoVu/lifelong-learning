@@ -88,6 +88,7 @@ A plain static site with no build step and no dependencies: HTML, CSS, and JavaS
 - `assets/shell.js`: the in-browser practice terminal (a simulated shell and Git) used by stages 0 and 8.
 - `assets/alice.js`: the text of *Alice's Adventures in Wonderland*, for the word predictor in lesson 89.
 - `assets/charts.js`: sliders, lines, and bars for the widgets in the business lessons.
+- `glossary.html` and `formulas.html`: the business course's words and calculations, from `assets/glossary.js` and `assets/formulas.js`.
 - `assets/courses.js`: the course tabs, and the business course's stages and challenges.
 - `lessons/`: one HTML file per software lesson; `business/`: the same for the business course.
 - `tests/`: run with `node --test`.
@@ -101,7 +102,7 @@ A plain static site with no build step and no dependencies: HTML, CSS, and JavaS
 
 A second course, on its own tab of the course map. It starts with the business side of software and moves on to money,
 banking, and careers. It teaches how things work; it isn't personal financial, tax, or legal advice.
-[business/PLAN.md](business/PLAN.md) lists every lesson still to come, the order they'll be written in, and what finishes the course.
+[business/PLAN.md](business/PLAN.md) lists what each lesson teaches, three ways through the course, and what has to be checked every year.
 
 | Stage | Topic | Status |
 |---|---|---|

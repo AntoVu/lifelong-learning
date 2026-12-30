@@ -215,6 +215,7 @@
       intro: 'A broad, self-paced course through software engineering and AI, built from what the best university programs teach in common. Each stage builds on the last, from a single bit to the systems shaping where AI goes next.' },
     { id: 'business', name: 'Business and finance', first: 1, stages: BUSINESS,
       intro: 'How companies make money, how money itself works, and how to use both: for the work you do, the career you want, and your own savings. It starts with the business you already know from the inside, software.',
+      pages: [['Glossary', 'glossary.html'], ['Formulas', 'formulas.html']],
       note: 'This course teaches how things work. It isn\'t personal financial, tax, or legal advice.' },
   ];
 

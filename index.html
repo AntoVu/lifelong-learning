@@ -61,7 +61,9 @@
   .lessons .meta { margin-left: auto; font-size: .85rem; color: var(--ink-2); white-space: nowrap; }
   .lessons .planned { color: var(--pencil); }
   .lessons li { line-height: 1.4; }
-  .stage-check { font: .92rem var(--sans); color: var(--ink-2); margin: .7rem 0 0; }
+  .stop .stage-check { font: .92rem var(--sans); color: var(--ink-2); margin: .7rem 0 0; }
+  .refs-row { font: 1rem var(--sans); margin: 0; }
+  .refs-row a { font-weight: 600; margin-right: 1.2rem; }
   .stage-check a { font-weight: 600; }
   @media (max-width: 600px) {
     .stop { padding-left: 54px; }
@@ -94,6 +96,7 @@
   <section class="today" id="today"></section>
 
   <h2>Your route</h2>
+  <p class="refs-row" id="pages" hidden></p>
   <ol class="route" id="route"></ol>
 
   <section class="game">
@@ -134,6 +137,9 @@
       tabs.dataset.on = course.id;
       tabs.innerHTML = COURSES.map(c => `<button type="button" aria-pressed="${c === course}">${c.name}</button>`).join('');
       [...tabs.children].forEach((b, i) => { b.onclick = () => { pick(COURSES[i]); tabs.children[i].focus(); }; });
+      const pages = document.getElementById('pages');
+      pages.innerHTML = (course.pages || []).map(([name, href]) => `<a href="${href}">${name}</a>`).join('');
+      pages.hidden = !course.pages;
       document.getElementById('intro').innerHTML = course.intro + (course.note ? ` <small>${course.note}</small>` : '');
     }
     const stages = course.stages, all = stages.flatMap(st => st.lessons || []);
@@ -145,6 +151,8 @@
 
     document.getElementById('next').innerHTML = next
       ? `<div><small>${begun ? 'Up next' : 'Start here'}</small><strong>${next.title}</strong></div><a class="btn" href="${next.href}">${begun ? 'Continue lesson' : 'Start lesson'}</a>`
+      : all.every(l => l.href) && stages.every(st => st.lessons)
+      ? '<div><small>Every lesson finished</small><strong>That\'s the whole course. Reviews and stage checks will keep it fresh.</strong></div>'
       : `<div><small>All written lessons finished</small><strong>New lessons are on the way.</strong></div>`;
 
     // Re-rendering (after progress changes) must not snap open stages shut.

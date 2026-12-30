@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary | Lifelong Learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23f6e15a%27 stroke=%27%231b2a41%27 stroke-width=%273%27/%3E%3Crect x=%2710%27 y=%279%27 width=%2712%27 height=%277%27 rx=%272%27 fill=%27%231b2a41%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .find { width: 100%; font: 1.05rem var(--sans); padding: .7rem .9rem; border: 2px solid var(--ink); border-radius: 8px; background: var(--panel); color: var(--ink); margin: .5rem 0 1rem; }
+  .terms { margin: 0; }
+  .terms dt { font: 700 1.05rem var(--sans); margin-top: 1.1rem; }
+  .terms dd { margin: .15rem 0 0; }
+  .terms dd a { font: .9rem var(--sans); white-space: nowrap; }
+  .count { font: .92rem var(--sans); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wide"><a class="brand" href="index.html#business">Lifelong Learning</a><div class="stats" id="stats"></div></div></header>
+<main class="wrap">
+  <h1>Glossary</h1>
+  <p>Every highlighted word of the <a href="index.html#business">business course</a> in one plain sentence. The calculations are on the <a href="formulas.html">formula page</a>.</p>
+  <label class="count" for="find">Find a term, or a word in its meaning</label>
+  <input class="find" id="find" type="search" autocomplete="off" spellcheck="false">
+  <p class="count" id="count" aria-live="polite"></p>
+  <dl class="terms" id="terms"></dl>
+</main>
+
+<script src="assets/progress.js"></script>
+<script src="assets/glossary.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+  (function () {
+    const list = document.getElementById('terms'), find = document.getElementById('find'), plain = t => t.replace(/<[^>]+>/g, '').toLowerCase();
+    list.innerHTML = GLOSSARY.map(([term, meaning, page]) => `<div><dt>${term}</dt><dd>${meaning} <a href="business/${page}">Lesson ${page.replace(/^0(\d)-.*/, '1.$1').replace(/^(\d+)-(\d+)-.*/, '$1.$2')}</a></dd></div>`).join('');
+    const rows = [...list.children].map((el, i) => ({ el, term: plain(GLOSSARY[i][0]), all: plain(GLOSSARY[i].slice(0, 2).join(' ')) }));
+    // Terms that begin with the search come first, then terms that contain it, then meanings that do.
+    function show() {
+      const q = find.value.trim().toLowerCase(), rank = r => !q || r.term.startsWith(q) ? 0 : r.term.includes(q) ? 1 : r.all.includes(q) ? 2 : 3;
+      const hits = rows.filter(r => { const on = rank(r) < 3; r.el.hidden = !on; return on; }).sort((a, b) => rank(a) - rank(b));
+      hits.forEach(r => list.append(r.el));
+      document.getElementById('count').textContent = hits.length ? `${hits.length} ${hits.length === 1 ? 'term' : 'terms'}` : 'Nothing found. Try a shorter word.';
+    }
+    find.oninput = show;
+    if (location.hash) find.value = decodeURIComponent(location.hash.slice(1));
+    show();
+  })();
+</script>
+</body>
+</html>

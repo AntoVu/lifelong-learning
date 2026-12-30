@@ -46,6 +46,22 @@
     C('ceres', '71-least-squares.html', 'A lost world', 'In 1801 astronomers lost sight of Ceres after about 40 days. Gauss worked out where to look, and it was found again.'),
     C('pagerank', '72-eigen.html', 'One eigenvector', 'Google\'s first ranking of the web, PageRank, is one eigenvector of an enormous matrix of links.'),
     C('flu', '75-learning.html', 'Fifty million guesses', 'Google Flu Trends tested about 50 million search terms to find ones that tracked the flu, and later overestimated badly.'),
+    C('ebay', 'business/3-4-did-the-ad-work.html', 'The ads that did nothing', 'eBay switched off its ads for searches of its own name, and almost as many people came anyway.'),
+    C('homejoy', 'business/3-3-funnels.html', 'A quarter stayed', 'The cleaning service Homejoy won customers with a first visit for $19. Only about one in four still used it after a month.'),
+    C('citi', 'business/7-5-payments.html', 'A $900 million click', 'In 2020 Citibank meant to pay about $8 million in interest for Revlon, and paid off the whole loan by accident, about $900 million.'),
+    C('svb', 'business/7-3-runs-and-capital.html', '$42 billion in a day', 'On March 9, 2023, customers took $42 billion out of Silicon Valley Bank. It was closed the next morning.'),
+    C('nopoach', 'business/8-5-negotiating-pay.html', 'We don\'t hire from each other', 'Apple, Google, Intel, and Adobe paid $415 million to settle a lawsuit over a promise not to recruit each other\'s engineers.'),
+    C('peter', 'business/8-1-promotions.html', 'The best seller', 'In a study of 214 companies, the best salespeople were the most likely to be promoted, and then often made worse managers.'),
+    C('kodak', 'business/8-4-influence.html', 'That\'s cute', 'A Kodak engineer built the first digital camera in 1975. Management found it cute, and asked him not to tell anyone.'),
+    C('spiva', 'business/6-5-beating-the-market.html', 'Four out of five', 'In 2025, 79% of the actively managed funds for large American companies did worse than the S&P 500.'),
+    C('cod', 'business/10-3-market-failures.html', 'Closed for two years', 'In 1992 Canada closed its cod fishery off Newfoundland for two years. A small commercial catch returned after 32.'),
+    C('operator', 'business/10-7-technology-and-jobs.html', 'Number, please', 'When dial phones replaced operators, young women found other work about as often as before. The operators themselves did worse.'),
+    C('washing', 'business/10-6-trade.html', 'The price of a job', 'A tariff on washing machines in 2018 created about 1,800 American jobs. Buyers paid around $815,000 a year for each.'),
+    C('annualized', 'business/10-4-growth-and-recessions.html', 'It didn\'t lose a third', 'American output fell about 8% in spring 2020. Shown as a yearly rate, as is usual there, it looked like about 30%.'),
+    C('webvan', 'business/11-2-testing-an-idea.html', 'A billion for warehouses', 'Webvan signed a contract for a billion dollars\' worth of warehouses before the first one had shown that it worked.'),
+    C('fast', 'business/11-3-plan-in-numbers.html', 'One day of costs', 'The startup Fast took in about $600,000 in 2021. By its last months it spent about $10 million a month.'),
+    C('fanduel', 'business/11-4-equity-and-dilution.html', 'Sold for $465 million', 'When FanDuel was sold in 2018, its founders got nothing. Investors had the right to the first $559 million.'),
+    C('yahoo', 'business/11-5-negotiating-deals.html', 'Worth more than that', 'Yahoo turned down $44.6 billion from Microsoft in 2008. Its main business was sold in 2017 for less than $5 billion.'),
   ];
   if (typeof module !== 'undefined') module.exports = CARDS;
   else root.CARDS = CARDS;
